@@ -55,7 +55,9 @@ class InboxResource(Resource):
     ) -> InboxPage:
         """Return one page of the inbox or of one tab; ``next_cursor`` leads to the next.
 
-        The entries come in the order of :meth:`list`, a yellow document once per question.
+        The entries come in the order of :meth:`list`, a yellow document once per question. The
+        cursor names the group the page ended in; one that names none (of ``done``, or of a
+        Lekto before 0.18) raises :class:`pylekto.LektoValidationError` without ``tab="done"``.
 
         Args:
             cursor: Where the page starts: the ``next_cursor`` of the page before.
@@ -73,7 +75,8 @@ class InboxResource(Resource):
     async def summary(self, *, all_users: bool | None = None) -> InboxSummaryOut:
         """Count the documents under each tab and the entries of each group; name the worst lane.
 
-        ``groups`` counts what is open by group, a yellow document once per question.
+        ``groups`` counts what is open by group, a yellow document once per question; a group
+        without an entry is left out.
 
         Args:
             all_users: Every user's inbox (admins).
@@ -81,7 +84,7 @@ class InboxResource(Resource):
         Example::
 
             summary = await lekto.inbox.summary()
-            print(summary.open, summary.groups, summary.worst_lane)
+            print(summary.open, summary.groups.get("contact", 0), summary.worst_lane)
 
         """
         return await self._http.get(

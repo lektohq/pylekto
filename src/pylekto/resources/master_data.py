@@ -341,7 +341,8 @@ class TagsResource(Resource):
     async def update(self, tag_id: Id, changes: TagPatch) -> TagOut:
         """Change a tag; only the values set in ``changes`` change.
 
-        ``closed`` closes a document tag, and with it the tags below, or opens it again.
+        ``closed`` closes a document tag, and with it the tags below, or opens it again; for a
+        tag of another scope Lekto refuses (:class:`pylekto.LektoValidationError`).
 
         Args:
             tag_id: The tag.
