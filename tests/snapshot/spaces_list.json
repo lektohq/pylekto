@@ -9,39 +9,39 @@
   "status": 200,
   "body": [
     {
-      "id": "01a230e5-f9ae-739a-bc61-1b2428fd15f6",
+      "id": "01a230fc-7aa4-7b67-8fb9-2c0bac4d672a",
       "name": "Personal",
-      "personal_of": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+      "personal_of": "01a230fc-7aa0-7609-b61f-b69a054480d8",
       "description": null,
       "role": "edit",
       "members": [
         {
-          "user_id": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+          "user_id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
           "role": "edit",
           "username": "admin",
           "display_name": null,
           "active": true
         }
       ],
-      "created_at": "2026-12-01T09:18:27.749825Z",
+      "created_at": "2026-12-01T09:43:02.558616Z",
       "version": 1
     },
     {
-      "id": "01a230ed-d2c7-7984-a4e9-23f800507780",
+      "id": "01a23104-22a2-7a72-b883-5816f174cdca",
       "name": "Muster Archive",
       "personal_of": null,
       "description": null,
       "role": "edit",
       "members": [
         {
-          "user_id": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+          "user_id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
           "role": "edit",
           "username": "admin",
           "display_name": null,
           "active": true
         }
       ],
-      "created_at": "2026-12-01T09:27:02.087025Z",
+      "created_at": "2026-12-01T09:51:24.322250Z",
       "version": 1
     }
   ]

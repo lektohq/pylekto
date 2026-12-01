@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/rules/{id}/versions/{number}",
-  "path": "/rules/01a230ed-ed87-7fee-9161-5eb51821d8a8/versions/1",
+  "path": "/rules/01a23104-4a0e-75be-8cc6-58b31ac937c4/versions/1",
   "params": {},
   "json": null,
   "data": {},
@@ -33,15 +33,15 @@
       {
         "type": "add_tags",
         "tag_ids": [
-          "01a230ed-ed7c-7399-bedb-05285960fac1"
+          "01a23104-4a01-754f-b632-88b68c002f07"
         ]
       }
     ],
-    "rule_id": "01a230ed-ed87-7fee-9161-5eb51821d8a8",
+    "rule_id": "01a23104-4a0e-75be-8cc6-58b31ac937c4",
     "version": 1,
     "scope": "global",
     "space_id": null,
-    "created_at": "2026-12-01T09:27:08.935763Z",
-    "created_by": "01a230e5-f9a7-79db-82fb-c891fc56b098"
+    "created_at": "2026-12-01T09:51:34.414306Z",
+    "created_by": "01a230fc-7aa0-7609-b61f-b69a054480d8"
   }
 }

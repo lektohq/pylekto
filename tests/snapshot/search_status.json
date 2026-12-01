@@ -14,7 +14,7 @@
       "embedded": 0,
       "vectors": 0,
       "indexing": false,
-      "size_bytes": 5332992
+      "size_bytes": 5169152
     },
     "running": 0,
     "queued": 0,
@@ -22,12 +22,12 @@
     "embedded_jobs": null,
     "plain_jobs": {
       "count": 197,
-      "median_ms": 81.2,
-      "p90_ms": 114.6
+      "median_ms": 78.8,
+      "p90_ms": 107.4
     },
     "per_section_ms": null,
     "model": null,
     "dimensions": null,
-    "since": "2026-11-24T09:26:35.830969Z"
+    "since": "2026-11-24T09:50:58.165431Z"
   }
 }

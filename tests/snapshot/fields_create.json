@@ -12,7 +12,7 @@
   "data": {},
   "status": 201,
   "body": {
-    "id": "01a230ed-d6d5-7322-8efd-1dc15d444051",
+    "id": "01a23104-2720-75d5-ba8f-4f5f48fd365f",
     "name": "Muster Number",
     "key": "muster_number",
     "data_type": "text",
@@ -23,7 +23,7 @@
     "description": null,
     "assignment": "auto",
     "position": 0,
-    "created_at": "2026-12-01T09:27:03.125809Z",
+    "created_at": "2026-12-01T09:51:25.472736Z",
     "document_count": null
   }
 }

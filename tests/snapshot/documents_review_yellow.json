@@ -2,21 +2,21 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/documents/{id}/review",
-  "path": "/documents/01a230ed-d836-7820-b7cc-fd6f44466cd0/review",
+  "path": "/documents/01a23104-288b-768f-ab02-61125063cc45/review",
   "params": {},
   "json": null,
   "data": {},
   "status": 200,
   "body": {
     "document": {
-      "id": "01a230ed-d836-7820-b7cc-fd6f44466cd0",
+      "id": "01a23104-288b-768f-ab02-61125063cc45",
       "title": "Muster Review",
       "original_filename": "review.pdf",
       "media_type": "application/pdf",
       "channel": "migration",
       "sha256": "a138ab48b8e69b23807f77fd07936d0a40b474c16dc54c4415db964f2d916a64",
-      "uploaded_by": "01a230e5-f9a7-79db-82fb-c891fc56b098",
-      "space_id": "01a230e5-f9ae-739a-bc61-1b2428fd15f6",
+      "uploaded_by": "01a230fc-7aa0-7609-b61f-b69a054480d8",
+      "space_id": "01a230fc-7aa4-7b67-8fb9-2c0bac4d672a",
       "access": "edit",
       "contact_id": null,
       "document_type_id": null,
@@ -37,104 +37,104 @@
             "node": "receive",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:03.472536Z",
-            "finished_at": "2026-12-01T09:27:03.472536Z",
+            "started_at": "2026-12-01T09:51:25.830845Z",
+            "finished_at": "2026-12-01T09:51:25.830845Z",
             "deadline": null
           },
           {
             "node": "separate",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:03.598905Z",
-            "finished_at": "2026-12-01T09:27:03.656036Z",
+            "started_at": "2026-12-01T09:51:26.109045Z",
+            "finished_at": "2026-12-01T09:51:26.124396Z",
             "deadline": null
           },
           {
             "node": "ocr",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:03.705959Z",
-            "finished_at": "2026-12-01T09:27:06.344860Z",
+            "started_at": "2026-12-01T09:51:26.164742Z",
+            "finished_at": "2026-12-01T09:51:29.145829Z",
             "deadline": null
           },
           {
             "node": "pages",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:03.740061Z",
-            "finished_at": "2026-12-01T09:27:04.818285Z",
+            "started_at": "2026-12-01T09:51:26.208624Z",
+            "finished_at": "2026-12-01T09:51:27.604350Z",
             "deadline": null
           },
           {
             "node": "parse",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:06.397118Z",
-            "finished_at": "2026-12-01T09:27:07.366991Z",
+            "started_at": "2026-12-01T09:51:29.247095Z",
+            "finished_at": "2026-12-01T09:51:30.302531Z",
             "deadline": null
           },
           {
             "node": "signal_llm",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.431464Z",
-            "finished_at": "2026-12-01T09:27:07.463029Z",
+            "started_at": "2026-12-01T09:51:30.381435Z",
+            "finished_at": "2026-12-01T09:51:30.412144Z",
             "deadline": null
           },
           {
             "node": "signal_classifier",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.524019Z",
-            "finished_at": "2026-12-01T09:27:07.564829Z",
+            "started_at": "2026-12-01T09:51:30.485582Z",
+            "finished_at": "2026-12-01T09:51:30.530788Z",
             "deadline": null
           },
           {
             "node": "signal_neighbours",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.622837Z",
-            "finished_at": "2026-12-01T09:27:07.646061Z",
+            "started_at": "2026-12-01T09:51:30.622032Z",
+            "finished_at": "2026-12-01T09:51:30.667442Z",
             "deadline": null
           },
           {
             "node": "signal_facts",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.697251Z",
-            "finished_at": "2026-12-01T09:27:07.738626Z",
+            "started_at": "2026-12-01T09:51:30.760647Z",
+            "finished_at": "2026-12-01T09:51:30.797506Z",
             "deadline": null
           },
           {
             "node": "judge",
             "status": "done",
             "outcome": "uncertain",
-            "started_at": "2026-12-01T09:27:07.799640Z",
-            "finished_at": "2026-12-01T09:27:07.838995Z",
+            "started_at": "2026-12-01T09:51:30.879426Z",
+            "finished_at": "2026-12-01T09:51:30.925692Z",
             "deadline": null
           },
           {
             "node": "fields",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.915925Z",
-            "finished_at": "2026-12-01T09:27:07.955179Z",
+            "started_at": "2026-12-01T09:51:31.007944Z",
+            "finished_at": "2026-12-01T09:51:31.046741Z",
             "deadline": null
           },
           {
             "node": "relate",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:07.999974Z",
-            "finished_at": "2026-12-01T09:27:08.013433Z",
+            "started_at": "2026-12-01T09:51:31.128976Z",
+            "finished_at": "2026-12-01T09:51:31.155654Z",
             "deadline": null
           },
           {
             "node": "apply_rules",
             "status": "done",
             "outcome": "ok",
-            "started_at": "2026-12-01T09:27:08.051264Z",
-            "finished_at": "2026-12-01T09:27:08.060633Z",
+            "started_at": "2026-12-01T09:51:31.231935Z",
+            "finished_at": "2026-12-01T09:51:31.252324Z",
             "deadline": null
           },
           {
@@ -148,8 +148,8 @@
         ],
         "vision": false
       },
-      "created_at": "2026-12-01T09:27:03.472536Z",
-      "updated_at": "2026-12-01T09:27:08.060633Z"
+      "created_at": "2026-12-01T09:51:25.830845Z",
+      "updated_at": "2026-12-01T09:51:31.252324Z"
     },
     "open": [
       {

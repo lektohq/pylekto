@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "PUT",
   "operation": "/documents/{id}/seen",
-  "path": "/documents/01a230e6-082f-7c43-a46a-ab8cbc4c3c45/seen",
+  "path": "/documents/01a230fc-8351-70bb-b426-1bb68454b823/seen",
   "params": {},
   "json": null,
   "data": {},

@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "DELETE",
   "operation": "/push/devices/{id}",
-  "path": "/push/devices/01a230ed-f7b7-7222-b23a-33e487e35812",
+  "path": "/push/devices/01a23104-55e2-7969-89a2-3ace7ee66012",
   "params": {},
   "json": null,
   "data": {},

@@ -63,7 +63,7 @@
         "due": 0,
         "planned": 0,
         "failed": 3,
-        "done": 1323
+        "done": 1325
       },
       {
         "kind": "pipeline.relate",
@@ -71,7 +71,7 @@
         "due": 101,
         "planned": 0,
         "failed": 0,
-        "done": 2
+        "done": 3
       },
       {
         "kind": "pipeline.reparse",
@@ -95,7 +95,7 @@
         "due": 0,
         "planned": 0,
         "failed": 0,
-        "done": 221
+        "done": 224
       },
       {
         "kind": "search.rebuild",
@@ -122,8 +122,8 @@
         "done": 1
       }
     ],
-    "last_started_at": "2026-12-01T09:27:08.219609Z",
-    "now": "2026-12-01T09:27:12.058914Z",
-    "kept_since": "2026-11-24T09:27:12.058914Z"
+    "last_started_at": "2026-12-01T09:51:33.792270Z",
+    "now": "2026-12-01T09:51:37.878269Z",
+    "kept_since": "2026-11-24T09:51:37.878269Z"
   }
 }

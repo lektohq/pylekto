@@ -5,9 +5,9 @@
   "path": "/mail-rules/dry-run",
   "params": {},
   "json": {
-    "mailbox_id": "01a230ed-f68a-734f-9416-ac837d0d9623",
+    "mailbox_id": "01a23104-54a8-7c83-bcb4-88d554f1e526",
     "name": "Muster Mail Rule",
-    "user_id": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+    "user_id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
     "conditions": {
       "all": [
         {

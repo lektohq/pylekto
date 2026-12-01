@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/rules/{id}/apply/hits/{document_id}",
-  "path": "/rules/01a230ed-ed87-7fee-9161-5eb51821d8a8/apply/hits/01a230e6-082f-7c43-a46a-ab8cbc4c3c45",
+  "path": "/rules/01a23104-4a0e-75be-8cc6-58b31ac937c4/apply/hits/01a230fc-8351-70bb-b426-1bb68454b823",
   "params": {},
   "json": null,
   "data": {},

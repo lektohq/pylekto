@@ -4,11 +4,11 @@
   "operation": "/events",
   "path": "/events",
   "params": {
-    "document_id": "01a230e6-082f-7c43-a46a-ab8cbc4c3c45"
+    "document_id": "01a230fc-8351-70bb-b426-1bb68454b823"
   },
   "json": null,
   "data": {},
   "status": 200,
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-01T09:28:24.191420+00:00\", \"id\": \"01a230ef-137f-7bd5-9e6b-8dce4dbf6bda\", \"document_id\": \"01a230e6-082f-7c43-a46a-ab8cbc4c3c45\", \"fields\": [\"title\"]}\nid: 01a230ef-137f-7bd5-9e6b-8dce4dbf6bda\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-01T09:52:51.093901+00:00\", \"id\": \"01a23105-7596-76f6-ad98-3e5431657654\", \"document_id\": \"01a230fc-8351-70bb-b426-1bb68454b823\", \"fields\": [\"title\"]}\nid: 01a23105-7596-76f6-ad98-3e5431657654\n\n"
 }

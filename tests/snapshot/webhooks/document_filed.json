@@ -1,6 +1,6 @@
 {
   "lekto_version": "0.18.0",
-  "secret": "whsec_vvunzI0teRu44dZT7zN6uyf3ppZV2rkWyHtyJYxoZxM=",
+  "secret": "whsec_wyDZmBFcu/4aONv9Mo1ZrXFsioJRSknHJ7fMSvfLpzk=",
   "path": "/hook",
   "headers": {
     "Host": "hook18:8080",
@@ -9,10 +9,10 @@
     "Connection": "keep-alive",
     "User-Agent": "Lekto/0.18.0",
     "Content-Type": "application/json",
-    "webhook-id": "01a230ef-5fb5-7291-9397-2b237ab14146",
-    "webhook-timestamp": "1796117324",
-    "webhook-signature": "v1,qeSyq33lmxCzpLM5INne86aXNDtbiGcuKzxjhWLWCmM=",
+    "webhook-id": "01a23105-d362-7e12-a0a0-a3b83b5598e1",
+    "webhook-timestamp": "1796118795",
+    "webhook-signature": "v1,c1KZMReNwIptOIiNOf46UU2TdFssEh+Cm1JQJEjut8w=",
     "Content-Length": "724"
   },
-  "body": "{\"id\":\"01a230ef-5fb5-7291-9397-2b237ab14146\",\"type\":\"document.filed\",\"occurred_at\":\"2026-12-01T09:28:43Z\",\"document_id\":\"01a230ef-2752-799f-9376-932c719a59a8\",\"document\":{\"id\":\"01a230ef-2752-799f-9376-932c719a59a8\",\"title\":\"Muster Frage\",\"original_filename\":\"question.pdf\",\"contact\":{\"id\":\"01a230e6-053c-74ab-8d4d-5e0b1adb61c2\",\"name\":\"Volkshochschule Musterstadt\"},\"document_type\":{\"id\":\"01a230e6-05f0-783b-8d2d-4e8ddf6e25ab\",\"name\":\"Rechnung\"},\"topic\":null,\"tags\":[],\"document_date\":\"2026-10-01\",\"added\":\"2026-12-01\",\"space\":{\"id\":\"01a230e5-f9ae-739a-bc61-1b2428fd15f6\",\"name\":\"admin\"},\"lane\":\"green\",\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18000/ui/documents/01a230ef-2752-799f-9376-932c719a59a8\"}}"
+  "body": "{\"id\":\"01a23105-d362-7e12-a0a0-a3b83b5598e1\",\"type\":\"document.filed\",\"occurred_at\":\"2026-12-01T09:53:15Z\",\"document_id\":\"01a23105-896f-7651-b896-a40445c2914b\",\"document\":{\"id\":\"01a23105-896f-7651-b896-a40445c2914b\",\"title\":\"Muster Frage\",\"original_filename\":\"question.pdf\",\"contact\":{\"id\":\"01a230fc-807e-7a97-bd4e-3a09bde8cf47\",\"name\":\"Volkshochschule Musterstadt\"},\"document_type\":{\"id\":\"01a230fc-8118-7669-913d-c0fd7a33f13f\",\"name\":\"Rechnung\"},\"topic\":null,\"tags\":[],\"document_date\":\"2026-10-01\",\"added\":\"2026-12-01\",\"space\":{\"id\":\"01a230fc-7aa4-7b67-8fb9-2c0bac4d672a\",\"name\":\"admin\"},\"lane\":\"green\",\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18000/ui/documents/01a23105-896f-7651-b896-a40445c2914b\"}}"
 }

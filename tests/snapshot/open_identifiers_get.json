@@ -16,7 +16,7 @@
       "source": "learned",
       "contacts": [
         {
-          "id": "01a230e6-0350-7943-8f47-d595dc589ac1",
+          "id": "01a230fc-7ec7-76a3-870f-0e2b6da9cc3b",
           "name": "FernNetz Telekommunikation GmbH"
         }
       ],
@@ -39,7 +39,7 @@
     },
     "places": [
       {
-        "document_id": "01a230e6-15d5-7ede-be0e-c69817c4aecc",
+        "document_id": "01a230fc-8eba-7bc6-bd00-150f878d42d8",
         "title": "Telefonrechnung Juli 2026",
         "date": "2026-07-05",
         "role": "target",
@@ -68,7 +68,7 @@
         ]
       },
       {
-        "document_id": "01a230e6-153a-7580-bae3-ecff1f515da0",
+        "document_id": "01a230fc-8e7e-71e2-8b77-bc4792e4b9bd",
         "title": "Telefonrechnung März 2026",
         "date": "2026-03-05",
         "role": "target",
@@ -97,7 +97,7 @@
         ]
       },
       {
-        "document_id": "01a230e6-1504-7a00-8fa4-391db9b3fc47",
+        "document_id": "01a230fc-8e4a-7cf4-8388-80fa5da1a07d",
         "title": "Telefonrechnung November 2025",
         "date": "2025-11-05",
         "role": "target",
@@ -126,7 +126,7 @@
         ]
       },
       {
-        "document_id": "01a230e6-14c9-7cf2-ba1f-336085247ff0",
+        "document_id": "01a230fc-8e1f-72aa-bb9e-b3c32c01683c",
         "title": "Telefonrechnung Juli 2025",
         "date": "2025-07-05",
         "role": "target",
@@ -155,7 +155,7 @@
         ]
       },
       {
-        "document_id": "01a230e6-148f-7ceb-a509-0f9b3ff62d7b",
+        "document_id": "01a230fc-8de4-7edc-9034-a0455dd3de65",
         "title": "Telefonrechnung April 2025",
         "date": "2025-04-05",
         "role": "target",

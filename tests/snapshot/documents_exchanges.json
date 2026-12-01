@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/documents/{id}/exchanges/{node}",
-  "path": "/documents/01a230e6-082f-7c43-a46a-ab8cbc4c3c45/exchanges/fields",
+  "path": "/documents/01a230fc-8351-70bb-b426-1bb68454b823/exchanges/fields",
   "params": {},
   "json": null,
   "data": {},

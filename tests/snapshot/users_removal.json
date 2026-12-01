@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/users/{id}/removal",
-  "path": "/users/01a230ed-d55a-7719-aa98-f7c1342371b9/removal",
+  "path": "/users/01a23104-2589-7517-8875-4bd530516128/removal",
   "params": {},
   "json": null,
   "data": {},

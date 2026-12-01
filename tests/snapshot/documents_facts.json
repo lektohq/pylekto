@@ -2,16 +2,16 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/documents/{id}/facts",
-  "path": "/documents/01a230e6-082f-7c43-a46a-ab8cbc4c3c45/facts",
+  "path": "/documents/01a230fc-8351-70bb-b426-1bb68454b823/facts",
   "params": {},
   "json": null,
   "data": {},
   "status": 200,
   "body": {
-    "contact_id": "01a230e6-053c-74ab-8d4d-5e0b1adb61c2",
+    "contact_id": "01a230fc-807e-7a97-bd4e-3a09bde8cf47",
     "named": [
       {
-        "contact_id": "01a230e6-0481-710c-8965-e6dde5ccb949",
+        "contact_id": "01a230fc-7fed-7111-b943-ec80092b2320",
         "name": "Sparkasse Musterstadt",
         "alias": false,
         "in_text": true,
@@ -37,7 +37,7 @@
         ]
       },
       {
-        "contact_id": "01a230e6-053c-74ab-8d4d-5e0b1adb61c2",
+        "contact_id": "01a230fc-807e-7a97-bd4e-3a09bde8cf47",
         "name": "Volkshochschule Musterstadt",
         "alias": false,
         "in_text": true,

@@ -12,12 +12,12 @@
   "data": {},
   "status": 201,
   "body": {
-    "id": "01a230ed-d55a-7719-aa98-f7c1342371b9",
+    "id": "01a23104-2589-7517-8875-4bd530516128",
     "username": "jane",
     "display_name": "Jane Doe",
     "personal_space_id": null,
     "role": "user",
     "active": true,
-    "created_at": "2026-12-01T09:27:02.745908Z"
+    "created_at": "2026-12-01T09:51:25.064508Z"
   }
 }

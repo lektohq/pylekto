@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/contacts/{id}/logo/fetch",
-  "path": "/contacts/01a230ed-d5f6-78b8-a6bd-677954eecb51/logo/fetch",
+  "path": "/contacts/01a23104-2650-759d-8210-cfdf5f6f1a25/logo/fetch",
   "params": {},
   "json": null,
   "data": {},

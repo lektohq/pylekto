@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "PATCH",
   "operation": "/tags/{id}",
-  "path": "/tags/01a230ed-d7df-7d60-9ef8-45ad6b6f7e41",
+  "path": "/tags/01a23104-283e-7ffc-9016-b6dedd44ebf7",
   "params": {},
   "json": {
     "closed": true

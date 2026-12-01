@@ -11,21 +11,21 @@
   "data": {},
   "status": 201,
   "body": {
-    "id": "01a230ed-d5a7-74d7-a19f-5111ca1f9818",
+    "id": "01a23104-25e4-7bda-a073-c347e5513272",
     "name": "Muster Household",
     "personal_of": null,
     "description": "Made up for the snapshot",
     "role": "edit",
     "members": [
       {
-        "user_id": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+        "user_id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
         "role": "edit",
         "username": "admin",
         "display_name": null,
         "active": true
       }
     ],
-    "created_at": "2026-12-01T09:27:02.823487Z",
+    "created_at": "2026-12-01T09:51:25.156385Z",
     "version": 1
   }
 }

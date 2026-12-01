@@ -8,5 +8,5 @@
   "data": {},
   "status": 200,
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-01T09:29:14.835359+00:00\", \"id\": \"01a230ef-d953-7da5-9e9d-a211aa77ca10\", \"document_id\": \"01a230e6-082f-7c43-a46a-ab8cbc4c3c45\", \"fields\": [\"title\"]}\nid: 01a230ef-d953-7da5-9e9d-a211aa77ca10\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-01T09:52:46.025446+00:00\", \"id\": \"01a23105-61c9-75ea-b054-bae3ad1dcbef\", \"document_id\": \"01a230fc-8351-70bb-b426-1bb68454b823\", \"fields\": [\"title\"]}\nid: 01a23105-61c9-75ea-b054-bae3ad1dcbef\n\n"
 }

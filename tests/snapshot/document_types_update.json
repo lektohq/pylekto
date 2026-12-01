@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "PATCH",
   "operation": "/document-types/{id}",
-  "path": "/document-types/01a230ed-d703-732f-9763-5a97a565d198",
+  "path": "/document-types/01a23104-274f-7ec9-a728-979f9561a045",
   "params": {},
   "json": {
     "description": "Insurance policies"
@@ -10,9 +10,9 @@
   "data": {},
   "status": 200,
   "body": {
-    "id": "01a230ed-d703-732f-9763-5a97a565d198",
+    "id": "01a23104-274f-7ec9-a728-979f9561a045",
     "name": "Muster Policy",
-    "created_at": "2026-12-01T09:27:03.171743Z",
+    "created_at": "2026-12-01T09:51:25.519440Z",
     "document_count": null,
     "description": "Insurance policies",
     "title_pattern": null,

@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.18.0",
+  "method": "GET",
+  "operation": "/inbox",
+  "path": "/inbox",
+  "params": {
+    "cursor": "AaIxBCiLdo-rAmESUGPMRQ"
+  },
+  "json": null,
+  "data": {},
+  "status": 422,
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "cursor: it names no group; start from the first page"
+  }
+}

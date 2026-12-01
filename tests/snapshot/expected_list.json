@@ -12,11 +12,11 @@
   "body": [
     {
       "contact": {
-        "id": "01a230e6-02b4-7a99-b119-7d8785ea7ce9",
+        "id": "01a230fc-7e59-7eed-90aa-7311bb0c3198",
         "name": "Brückner Maschinenbau GmbH"
       },
       "document_type": {
-        "id": "01a230e6-05c3-758f-a4d1-4cc403a32878",
+        "id": "01a230fc-80f2-7979-9ac1-41afba74c5ca",
         "name": "Lohnabrechnung"
       },
       "number": null,
@@ -25,7 +25,7 @@
       "spread_days": 30,
       "documents": 8,
       "last": {
-        "id": "01a230e6-0bb6-70f5-9f84-f1cc1db2e525",
+        "id": "01a230fc-866a-7902-b4dc-f66be6255431",
         "title": "Gehaltsabrechnung Juli 2026",
         "document_date": "2026-07-25"
       },
@@ -35,11 +35,11 @@
     },
     {
       "contact": {
-        "id": "01a230e6-0481-710c-8965-e6dde5ccb949",
+        "id": "01a230fc-7fed-7111-b943-ec80092b2320",
         "name": "Sparkasse Musterstadt"
       },
       "document_type": {
-        "id": "01a230e6-05ae-719f-a2d7-d2323c46ef24",
+        "id": "01a230fc-80e1-757e-8b57-346aa47413fd",
         "name": "Kontoauszug"
       },
       "number": {
@@ -51,7 +51,7 @@
       "spread_days": 2,
       "documents": 5,
       "last": {
-        "id": "01a230e6-1048-7b71-9623-2e6fe2f06792",
+        "id": "01a230fc-8a4e-78f8-9f19-8e5d36253a0b",
         "title": "Kontoauszug 8/2026",
         "document_date": "2026-08-31"
       },
@@ -61,11 +61,11 @@
     },
     {
       "contact": {
-        "id": "01a230e6-02fa-7f5f-a29d-45353e9a36dd",
+        "id": "01a230fc-7e86-7b7e-b431-88b11e440001",
         "name": "Cloudberry Hosting Inc."
       },
       "document_type": {
-        "id": "01a230e6-05f0-783b-8d2d-4e8ddf6e25ab",
+        "id": "01a230fc-8118-7669-913d-c0fd7a33f13f",
         "name": "Rechnung"
       },
       "number": {
@@ -77,7 +77,7 @@
       "spread_days": 2,
       "documents": 5,
       "last": {
-        "id": "01a230e6-1db1-7b88-918c-d2843c2be59a",
+        "id": "01a230fc-9504-70da-bec6-644faa436e6b",
         "title": "Cloudberry invoice September 2026",
         "document_date": "2026-09-01"
       },
@@ -87,11 +87,11 @@
     },
     {
       "contact": {
-        "id": "01a230e6-04df-7acd-ab5a-91c85366d84d",
+        "id": "01a230fc-8041-7b5d-a43e-af7c948a0f73",
         "name": "Tankstelle Nord GmbH"
       },
       "document_type": {
-        "id": "01a230e6-05a2-754e-b027-b6883b422f0a",
+        "id": "01a230fc-80d9-7b1e-8ecd-3e4328e6edb7",
         "name": "Kassenbon"
       },
       "number": null,
@@ -100,7 +100,7 @@
       "spread_days": 67,
       "documents": 3,
       "last": {
-        "id": "01a230e6-1aeb-7b40-96e4-90ad932a2957",
+        "id": "01a230fc-935b-70d6-b994-0c8fc67eb1b1",
         "title": "Tankbeleg 18.03.2026",
         "document_date": "2026-03-18"
       },

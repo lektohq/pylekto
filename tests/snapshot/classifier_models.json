@@ -10,9 +10,9 @@
   "body": [
     {
       "number": 1,
-      "trained_at": "2026-12-01T09:25:05.668766Z",
+      "trained_at": "2026-12-01T09:49:39.950619Z",
       "examples": 97,
-      "examples_until": "2026-12-01T09:24:37.397689Z",
+      "examples_until": "2026-12-01T09:49:10.348627Z",
       "classes": {
         "contact": 15,
         "document_type": 10,
@@ -30,9 +30,9 @@
     },
     {
       "number": 2,
-      "trained_at": "2026-12-01T09:26:29.673580Z",
+      "trained_at": "2026-12-01T09:50:52.279904Z",
       "examples": 97,
-      "examples_until": "2026-12-01T09:24:37.397689Z",
+      "examples_until": "2026-12-01T09:49:10.348627Z",
       "classes": {
         "contact": 15,
         "document_type": 10,

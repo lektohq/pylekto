@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "DELETE",
   "operation": "/lenses/{id}",
-  "path": "/lenses/01a230ed-ed1d-75d7-a585-cb84ad70b9db",
+  "path": "/lenses/01a23104-4992-7dfc-99be-74fc0fc54a5d",
   "params": {},
   "json": null,
   "data": {},

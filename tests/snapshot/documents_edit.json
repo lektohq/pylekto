@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents/{id}/edit",
-  "path": "/documents/01a230ed-6dc3-7063-824a-9850b569cda7/edit",
+  "path": "/documents/01a23103-be37-785a-acc4-cb0ba0ca71e4/edit",
   "params": {},
   "json": null,
   "data": {
@@ -12,14 +12,14 @@
   "body": {
     "documents": [
       {
-        "id": "01a230ed-6dc3-7063-824a-9850b569cda7",
+        "id": "01a23103-be37-785a-acc4-cb0ba0ca71e4",
         "title": "documents_upload",
         "original_filename": "documents_add_version.pdf",
         "media_type": "application/pdf",
         "channel": "api",
-        "sha256": "38172ad3b259ce522569aa4284382dc8925dd4daa67c71c59514d19b176cfe10",
-        "uploaded_by": "01a230e5-f9a7-79db-82fb-c891fc56b098",
-        "space_id": "01a230e5-f9ae-739a-bc61-1b2428fd15f6",
+        "sha256": "c9e088c02192652b2cdffb7adf83f2fd1393b765d15ba6ca2341be6821563f54",
+        "uploaded_by": "01a230fc-7aa0-7609-b61f-b69a054480d8",
+        "space_id": "01a230fc-7aa4-7b67-8fb9-2c0bac4d672a",
         "access": "edit",
         "contact_id": null,
         "document_type_id": null,
@@ -40,8 +40,8 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-01T09:26:36.222351Z",
-              "finished_at": "2026-12-01T09:26:36.222351Z",
+              "started_at": "2026-12-01T09:50:58.608510Z",
+              "finished_at": "2026-12-01T09:50:58.608510Z",
               "deadline": null
             },
             {
@@ -151,8 +151,8 @@
           ],
           "vision": false
         },
-        "created_at": "2026-12-01T09:26:36.222351Z",
-        "updated_at": "2026-12-01T09:26:52.791699Z"
+        "created_at": "2026-12-01T09:50:58.608510Z",
+        "updated_at": "2026-12-01T09:51:15.006332Z"
       }
     ],
     "deleted": false,

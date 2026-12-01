@@ -9,12 +9,12 @@
   "status": 200,
   "body": [
     {
-      "id": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+      "id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
       "username": "admin",
-      "personal_space_id": "01a230e5-f9ae-739a-bc61-1b2428fd15f6",
+      "personal_space_id": "01a230fc-7aa4-7b67-8fb9-2c0bac4d672a",
       "role": "admin",
       "active": true,
-      "created_at": "2026-12-01T09:18:27.749825Z"
+      "created_at": "2026-12-01T09:43:02.558616Z"
     }
   ]
 }

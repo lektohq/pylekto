@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/mailboxes/{id}/mails/summary",
-  "path": "/mailboxes/01a230ed-f68a-734f-9416-ac837d0d9623/mails/summary",
+  "path": "/mailboxes/01a23104-54a8-7c83-bcb4-88d554f1e526/mails/summary",
   "params": {},
   "json": null,
   "data": {},

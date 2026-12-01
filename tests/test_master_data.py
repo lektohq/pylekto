@@ -175,7 +175,7 @@ async def test_the_list_shows_closed_tags(api: Api, lekto: LektoClient) -> None:
 
 
 async def test_only_a_document_tag_closes(api: Api, lekto: LektoClient) -> None:
-    """A topic, as a group, cannot be closed: Lekto refuses with its reason."""
+    """Only a document tag closes: Lekto refuses to close a topic, with its reason."""
     recorded = api.replay("tags_close_refused")
     with pytest.raises(LektoValidationError) as raised:
         await lekto.tags.update(first(recorded), TagPatch(closed=True))

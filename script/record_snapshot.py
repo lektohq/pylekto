@@ -388,15 +388,6 @@ def _created(name: str, path: str, key: str, value: str) -> Lookup:
     return lookup
 
 
-def _rule_tag(recorder: Recorder) -> str:
-    """Look up the tag the recorded rule adds, made on the first run."""
-    for tag in recorder.call("GET", "/tags"):
-        if tag["name"] == "Muster Rule Tag":
-            return str(tag["id"])
-    tag = {"name": "Muster Rule Tag", "scope": "document"}
-    return str(recorder.call("POST", "/tags", json=tag)["id"])
-
-
 def _job(recorder: Recorder) -> str:
     """Look up a job that is done (retrying it is refused)."""
     page = recorder.call("GET", "/jobs", params={"state": "done", "limit": 1})
@@ -452,19 +443,36 @@ def _inbox_limit(recorder: Recorder) -> str:
     The next page then reaches into the questions of the yellow document.
     """
     recorder.settle(recorder.value("yellow"))
-    groups = recorder.call("GET", "/inbox/summary")["groups"]
-    return str(max(2, groups.get("intervene", 0) - 1))
+    red = recorder.call("GET", "/inbox/summary")["groups"].get("intervene", 0)
+    if red < 2:
+        message = f"{red} red documents: the first page would not end among them"
+        raise SystemExit(message)
+    return str(max(2, red - 1))
+
+
+def _confirmed(recorder: Recorder) -> str:
+    """Confirm the yellow document with a contact and a type; it then stands under done."""
+    document = recorder.value("yellow")
+    changes = {
+        "contact_id": recorder.value("contact"),
+        "document_type_id": recorder.value("document_type"),
+    }
+    recorder.call("POST", f"/documents/{document}/confirm", json={"changes": changes})
+    return document
 
 
 def _cursor(name: str) -> Lookup:
     """Look up the cursor to the page after an earlier recording's."""
 
     def lookup(recorder: Recorder) -> str:
-        cursor = recorder.answers[name]["next_cursor"]
-        if cursor is None:
+        answer = recorder.answers.get(name)
+        if not isinstance(answer, dict):
+            message = f"record {name} in the same run first"
+            raise SystemExit(message)
+        if answer["next_cursor"] is None:
             message = f"{name} has no page after it"
             raise SystemExit(message)
-        return str(cursor)
+        return str(answer["next_cursor"])
 
     return lookup
 
@@ -492,7 +500,7 @@ LOOKUPS: dict[str, Lookup] = {
     "new_tag": _created("tags_create", "/tags", "name", "Muster Tag"),
     "new_lens": _created("lenses_create", "/lenses", "name", "Muster Lens"),
     "new_rule": _created("rules_create", "/rules?include_disabled=true", "name", "Muster Rule"),
-    "rule_tag": _rule_tag,
+    "rule_tag": _tag("Muster Rule Tag", "document"),
     "application": _answer("rules_apply"),
     "new_mailbox": _created("mailboxes_create", "/mailboxes", "name", "Muster Mailbox"),
     "new_mail_rule": _created("mail_rules_create", "/mail-rules", "name", "Muster Mail Rule"),
@@ -507,6 +515,8 @@ LOOKUPS: dict[str, Lookup] = {
     "inbox_limit": _inbox_limit,
     "inbox_cursor": _cursor("inbox_page_grouped"),
     "inbox_cursor_next": _cursor("inbox_page_grouped_next"),
+    "confirmed": _confirmed,
+    "done_cursor": _cursor("inbox_page_done"),
 }
 
 # The metadata of the yellow document: a person is to decide its contact and its type.
@@ -1007,6 +1017,7 @@ RECORDINGS: list[Recording] = [
     Recording("tags_get", "GET", "/tags/{new_tag}", "/tags/{id}"),
     Recording("tags_update", "PATCH", "/tags/{new_tag}", "/tags/{id}", json={"color": "#0d6b6b"}),
     Recording("tags_delete", "DELETE", "/tags/{new_tag}", "/tags/{id}"),
+    # The names of a scope are unique: on a run again, creating the tag below answers 409.
     Recording(
         "tags_create_child",
         "POST",
@@ -1051,6 +1062,18 @@ RECORDINGS: list[Recording] = [
     Recording("inbox_summary", "GET", "/inbox/summary", "/inbox/summary"),
     Recording(
         "documents_review_yellow", "GET", "/documents/{yellow}/review", "/documents/{id}/review"
+    ),
+    # Done holds no groups: its cursor names none, and the open inbox refuses such a cursor.
+    Recording(
+        "inbox_page_done",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"tab": "done", "limit": 1},
+        settle="confirmed",
+    ),
+    Recording(
+        "inbox_page_cursor_refused", "GET", "/inbox", "/inbox", params={"cursor": "{done_cursor}"}
     ),
     Recording("inbox_mark_seen", "POST", "/inbox/seen", "/inbox/seen"),
     Recording("expected_list", "GET", "/expected", "/expected", params={"tz": "Europe/Berlin"}),

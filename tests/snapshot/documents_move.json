@@ -2,10 +2,10 @@
   "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents/{id}/move",
-  "path": "/documents/01a230ed-6dc3-7063-824a-9850b569cda7/move",
+  "path": "/documents/01a23103-be37-785a-acc4-cb0ba0ca71e4/move",
   "params": {},
   "json": {
-    "space_id": "01a230ed-d2c7-7984-a4e9-23f800507780"
+    "space_id": "01a23104-22a2-7a72-b883-5816f174cdca"
   },
   "data": {},
   "status": 204,

@@ -2,7 +2,7 @@
   "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents/{id}/search-places",
-  "path": "/documents/01a230e6-082f-7c43-a46a-ab8cbc4c3c45/search-places",
+  "path": "/documents/01a230fc-8351-70bb-b426-1bb68454b823/search-places",
   "params": {},
   "json": {
     "q": "Strom"
