@@ -5,7 +5,7 @@
 datamodel-codegen writes ``src/pylekto/models.py`` from ``openapi.json`` with the settings in
 ``pyproject.toml``. Before, every enum of strings in a copy of the description also admits
 :class:`pylekto.Unknown` (``Literal[...] | Unknown``): a newer Lekto may send a value this
-pylekto does not know (.knowledge/open/pylekto-tolerant-enums-fas.md). ``--check`` changes
+pylekto does not know (.knowledge/closed/pylekto-tolerant-enums-fas.md). ``--check`` changes
 nothing and fails if ``models.py`` differs.
 """
 

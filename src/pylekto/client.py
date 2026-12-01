@@ -236,7 +236,7 @@ def _fit(answered: str | None, spoken: str) -> ApiFit:
     """Compare against ``spoken`` so the tests reach the rules from 1.0 on.
 
     During the beta every change raises MINOR, breaking or not; from 1.0 on a breaking one raises
-    MAJOR (.knowledge/open/api-version-fas.md).
+    MAJOR (.knowledge/closed/api-version-fas.md).
     """
     server = _API_VERSION.fullmatch(answered or "")
     ours = _API_VERSION.fullmatch(spoken)
