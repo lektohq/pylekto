@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "DELETE",
   "operation": "/mailboxes/{id}",
-  "path": "/mailboxes/01a20d17-efac-783b-938c-9ab899f47b3c",
+  "path": "/mailboxes/01a230ed-f68a-734f-9416-ac837d0d9623",
   "params": {},
   "json": null,
   "data": {},

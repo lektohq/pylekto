@@ -1,14 +1,14 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/events",
   "path": "/events",
   "params": {
-    "document_id": "01a20d12-b44f-7657-84fb-1a14b136c0e4"
+    "document_id": "01a230e6-082f-7c43-a46a-ab8cbc4c3c45"
   },
   "json": null,
   "data": {},
   "status": 200,
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-11-24T10:27:31.351775+00:00\", \"id\": \"01a20d18-af98-7117-9c83-8e639bbef011\", \"document_id\": \"01a20d12-b44f-7657-84fb-1a14b136c0e4\", \"fields\": [\"title\"]}\nid: 01a20d18-af98-7117-9c83-8e639bbef011\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-01T09:28:24.191420+00:00\", \"id\": \"01a230ef-137f-7bd5-9e6b-8dce4dbf6bda\", \"document_id\": \"01a230e6-082f-7c43-a46a-ab8cbc4c3c45\", \"fields\": [\"title\"]}\nid: 01a230ef-137f-7bd5-9e6b-8dce4dbf6bda\n\n"
 }

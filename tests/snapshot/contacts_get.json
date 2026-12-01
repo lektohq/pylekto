@@ -1,16 +1,16 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/contacts/{id}",
-  "path": "/contacts/01a20d17-e73b-7d13-9978-0b1db03ad418",
+  "path": "/contacts/01a230ed-d5f6-78b8-a6bd-677954eecb51",
   "params": {},
   "json": null,
   "data": {},
   "status": 200,
   "body": {
-    "id": "01a20d17-e73b-7d13-9978-0b1db03ad418",
+    "id": "01a230ed-d5f6-78b8-a6bd-677954eecb51",
     "name": "Muster Bakery",
-    "created_at": "2026-11-24T10:26:40.059021Z",
+    "created_at": "2026-12-01T09:27:02.902879Z",
     "document_count": null,
     "aliases": [
       "Bakery Muster"

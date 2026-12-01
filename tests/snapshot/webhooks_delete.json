@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "DELETE",
   "operation": "/webhooks/{id}",
-  "path": "/webhooks/01a20d17-f02b-7829-b48c-fa867f53f487",
+  "path": "/webhooks/01a230ed-f733-7e8e-962d-44405b008452",
   "params": {},
   "json": null,
   "data": {},

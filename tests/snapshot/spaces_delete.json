@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "DELETE",
   "operation": "/spaces/{id}",
-  "path": "/spaces/01a20d17-e6e9-788b-8d1c-f39cb66d6a4b",
+  "path": "/spaces/01a230ed-d5a7-74d7-a19f-5111ca1f9818",
   "params": {},
   "json": null,
   "data": {},

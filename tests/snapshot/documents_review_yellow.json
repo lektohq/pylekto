@@ -1,0 +1,346 @@
+{
+  "lekto_version": "0.18.0",
+  "method": "GET",
+  "operation": "/documents/{id}/review",
+  "path": "/documents/01a230ed-d836-7820-b7cc-fd6f44466cd0/review",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "document": {
+      "id": "01a230ed-d836-7820-b7cc-fd6f44466cd0",
+      "title": "Muster Review",
+      "original_filename": "review.pdf",
+      "media_type": "application/pdf",
+      "channel": "migration",
+      "sha256": "a138ab48b8e69b23807f77fd07936d0a40b474c16dc54c4415db964f2d916a64",
+      "uploaded_by": "01a230e5-f9a7-79db-82fb-c891fc56b098",
+      "space_id": "01a230e5-f9ae-739a-bc61-1b2428fd15f6",
+      "access": "edit",
+      "contact_id": null,
+      "document_type_id": null,
+      "topic_id": null,
+      "tag_ids": [],
+      "document_date": "2025-03-14",
+      "fields": {},
+      "lane": "yellow",
+      "first_lane": "yellow",
+      "page_count": 1,
+      "confirmed_at": null,
+      "space_confirmed_at": null,
+      "processing": {
+        "status": "review",
+        "run": 1,
+        "nodes": [
+          {
+            "node": "receive",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:03.472536Z",
+            "finished_at": "2026-12-01T09:27:03.472536Z",
+            "deadline": null
+          },
+          {
+            "node": "separate",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:03.598905Z",
+            "finished_at": "2026-12-01T09:27:03.656036Z",
+            "deadline": null
+          },
+          {
+            "node": "ocr",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:03.705959Z",
+            "finished_at": "2026-12-01T09:27:06.344860Z",
+            "deadline": null
+          },
+          {
+            "node": "pages",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:03.740061Z",
+            "finished_at": "2026-12-01T09:27:04.818285Z",
+            "deadline": null
+          },
+          {
+            "node": "parse",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:06.397118Z",
+            "finished_at": "2026-12-01T09:27:07.366991Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_llm",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.431464Z",
+            "finished_at": "2026-12-01T09:27:07.463029Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_classifier",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.524019Z",
+            "finished_at": "2026-12-01T09:27:07.564829Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_neighbours",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.622837Z",
+            "finished_at": "2026-12-01T09:27:07.646061Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_facts",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.697251Z",
+            "finished_at": "2026-12-01T09:27:07.738626Z",
+            "deadline": null
+          },
+          {
+            "node": "judge",
+            "status": "done",
+            "outcome": "uncertain",
+            "started_at": "2026-12-01T09:27:07.799640Z",
+            "finished_at": "2026-12-01T09:27:07.838995Z",
+            "deadline": null
+          },
+          {
+            "node": "fields",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.915925Z",
+            "finished_at": "2026-12-01T09:27:07.955179Z",
+            "deadline": null
+          },
+          {
+            "node": "relate",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:07.999974Z",
+            "finished_at": "2026-12-01T09:27:08.013433Z",
+            "deadline": null
+          },
+          {
+            "node": "apply_rules",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-01T09:27:08.051264Z",
+            "finished_at": "2026-12-01T09:27:08.060633Z",
+            "deadline": null
+          },
+          {
+            "node": "file",
+            "status": "waiting",
+            "outcome": null,
+            "started_at": null,
+            "finished_at": null,
+            "deadline": null
+          }
+        ],
+        "vision": false
+      },
+      "created_at": "2026-12-01T09:27:03.472536Z",
+      "updated_at": "2026-12-01T09:27:08.060633Z"
+    },
+    "open": [
+      {
+        "node": "judge",
+        "outcome": "uncertain",
+        "reason": "Two senders on the first page; Invoice or reminder?",
+        "reasons": [
+          {
+            "code": "text",
+            "params": {
+              "text": "Two senders on the first page"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          },
+          {
+            "code": "text",
+            "params": {
+              "text": "Invoice or reminder?"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        ],
+        "fields": [
+          {
+            "field": "contact",
+            "question": "contact",
+            "outcome": "uncertain",
+            "confidence": 0.0,
+            "reason": "Two senders on the first page",
+            "reasons": [
+              {
+                "code": "text",
+                "params": {
+                  "text": "Two senders on the first page"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "proposed": null,
+            "evidence": null,
+            "value": null,
+            "suggestion": null,
+            "new_name": null,
+            "quote_shows_value": null,
+            "locations": [],
+            "candidates": [],
+            "label": null,
+            "unseen_by": []
+          },
+          {
+            "field": "document_type",
+            "question": "document_type",
+            "outcome": "uncertain",
+            "confidence": 0.0,
+            "reason": "Invoice or reminder?",
+            "reasons": [
+              {
+                "code": "text",
+                "params": {
+                  "text": "Invoice or reminder?"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "proposed": null,
+            "evidence": null,
+            "value": null,
+            "suggestion": null,
+            "new_name": null,
+            "quote_shows_value": null,
+            "locations": [],
+            "candidates": [],
+            "label": null,
+            "unseen_by": []
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "node": "judge",
+        "run": 1,
+        "outcome": "uncertain",
+        "reason": "Two senders on the first page; Invoice or reminder?",
+        "reasons": [
+          {
+            "code": "text",
+            "params": {
+              "text": "Two senders on the first page"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          },
+          {
+            "code": "text",
+            "params": {
+              "text": "Invoice or reminder?"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        ],
+        "model_version": "imported",
+        "truncated": null,
+        "fields": [
+          {
+            "field": "contact",
+            "question": "contact",
+            "outcome": "uncertain",
+            "confidence": 0.0,
+            "reason": "Two senders on the first page",
+            "reasons": [
+              {
+                "code": "text",
+                "params": {
+                  "text": "Two senders on the first page"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "proposed": null,
+            "evidence": null,
+            "value": null,
+            "suggestion": null,
+            "new_name": null,
+            "quote_shows_value": null,
+            "locations": [],
+            "candidates": [],
+            "label": null,
+            "unseen_by": []
+          },
+          {
+            "field": "document_type",
+            "question": "document_type",
+            "outcome": "uncertain",
+            "confidence": 0.0,
+            "reason": "Invoice or reminder?",
+            "reasons": [
+              {
+                "code": "text",
+                "params": {
+                  "text": "Invoice or reminder?"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "proposed": null,
+            "evidence": null,
+            "value": null,
+            "suggestion": null,
+            "new_name": null,
+            "quote_shows_value": null,
+            "locations": [],
+            "candidates": [],
+            "label": null,
+            "unseen_by": []
+          }
+        ]
+      },
+      {
+        "node": "fields",
+        "run": 1,
+        "outcome": "ok",
+        "reason": "taken over from the source system",
+        "reasons": [
+          {
+            "code": "taken_over",
+            "params": {},
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        ],
+        "model_version": "imported",
+        "truncated": null,
+        "fields": []
+      }
+    ]
+  }
+}

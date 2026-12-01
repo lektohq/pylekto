@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/jobs/summary",
   "path": "/jobs/summary",
@@ -52,7 +52,7 @@
       {
         "kind": "pipeline.facts",
         "running": 0,
-        "due": 97,
+        "due": 98,
         "planned": 0,
         "failed": 0,
         "done": 97
@@ -63,12 +63,12 @@
         "due": 0,
         "planned": 0,
         "failed": 3,
-        "done": 1311
+        "done": 1323
       },
       {
         "kind": "pipeline.relate",
         "running": 0,
-        "due": 100,
+        "due": 101,
         "planned": 0,
         "failed": 0,
         "done": 2
@@ -76,7 +76,7 @@
       {
         "kind": "pipeline.reparse",
         "running": 0,
-        "due": 100,
+        "due": 101,
         "planned": 0,
         "failed": 0,
         "done": 0
@@ -93,17 +93,17 @@
         "kind": "search.index",
         "running": 0,
         "due": 0,
-        "planned": 1,
+        "planned": 0,
         "failed": 0,
         "done": 221
       },
       {
         "kind": "search.rebuild",
-        "running": 1,
+        "running": 0,
         "due": 0,
         "planned": 0,
         "failed": 0,
-        "done": 0
+        "done": 1
       },
       {
         "kind": "search.reconcile",
@@ -122,8 +122,8 @@
         "done": 1
       }
     ],
-    "last_started_at": "2026-11-24T10:26:40.904029Z",
-    "now": "2026-11-24T10:26:42.721700Z",
-    "kept_since": "2026-11-17T10:26:42.721700Z"
+    "last_started_at": "2026-12-01T09:27:08.219609Z",
+    "now": "2026-12-01T09:27:12.058914Z",
+    "kept_since": "2026-11-24T09:27:12.058914Z"
   }
 }

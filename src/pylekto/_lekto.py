@@ -3,5 +3,5 @@
 script/update_openapi.py writes this file.
 """
 
-LEKTO_VERSION = "0.17.3"
-API_VERSION = "0.9"
+LEKTO_VERSION = "0.18.0"
+API_VERSION = "0.13"

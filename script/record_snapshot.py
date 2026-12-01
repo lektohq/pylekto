@@ -10,8 +10,8 @@ Never point it at an instance with real documents: the snapshot is public. Use a
 of the release ``LEKTO_VERSION`` names, filled with the synthetic documents of Lekto's
 repository. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.17.4 -t lekto:0.17.4 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.17.3``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.18.0 -t lekto:0.18.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.18.0``::
 
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
@@ -21,9 +21,9 @@ in place of ``ghcr.io/lektohq/lekto:0.17.3``::
       -e LEKTO_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      ghcr.io/lektohq/lekto:0.17.3
-    # the push key: docker exec lekto-snapshot lekto-run lekto vapid-key (first line); tasks
-    # need the public URL, the address the script answers them at
+      ghcr.io/lektohq/lekto:0.18.0
+    # the push key: docker exec lekto-snapshot lekto-run lekto vapid-key (the value its first
+    # line sets); tasks need the public URL, the address the script answers them at
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
     python <lekto>/examples/mcp-eval/seed.py --url http://127.0.0.1:18000 --token ... \
       --documents 100
@@ -414,6 +414,61 @@ def _open(part: str) -> Lookup:
     return lookup
 
 
+def _tag(name: str, scope: str) -> Lookup:
+    """Look up a tag of a scope by its name, made on the first run."""
+
+    def lookup(recorder: Recorder) -> str:
+        for tag in recorder.call("GET", "/tags", params={"scope": scope}):
+            if tag["name"] == name:
+                return str(tag["id"])
+        return str(recorder.call("POST", "/tags", json={"name": name, "scope": scope})["id"])
+
+    return lookup
+
+
+def _yellow(recorder: Recorder) -> str:
+    """Look up the yellow document with two open questions, taken over on the first run.
+
+    Taken over from another system with a review of its contact and of its type, it stands in
+    the inbox once under each of the two questions.
+    """
+    page = recorder.call("GET", "/inbox", params={"tab": "review", "limit": 100})
+    for item in page["items"]:
+        if item["document"]["title"] == YELLOW["title"]:
+            return str(item["document"]["id"])
+    files = [
+        ("channel", (None, "migration")),
+        ("metadata", (None, json.dumps(YELLOW))),
+        ("file", ("review.pdf", pdf("Muster Rueckfrage 2025"), FILE_TYPE)),
+    ]
+    document = str(recorder.call("POST", "/documents", files=files)["id"])
+    recorder.settle(document)
+    return document
+
+
+def _inbox_limit(recorder: Recorder) -> str:
+    """Return a page size whose first page of the open inbox ends among the red documents.
+
+    The next page then reaches into the questions of the yellow document.
+    """
+    recorder.settle(recorder.value("yellow"))
+    groups = recorder.call("GET", "/inbox/summary")["groups"]
+    return str(max(2, groups.get("intervene", 0) - 1))
+
+
+def _cursor(name: str) -> Lookup:
+    """Look up the cursor to the page after an earlier recording's."""
+
+    def lookup(recorder: Recorder) -> str:
+        cursor = recorder.answers[name]["next_cursor"]
+        if cursor is None:
+            message = f"{name} has no page after it"
+            raise SystemExit(message)
+        return str(cursor)
+
+    return lookup
+
+
 LOOKUPS: dict[str, Lookup] = {
     "document": _document,
     "other_document": _other_document,
@@ -445,6 +500,23 @@ LOOKUPS: dict[str, Lookup] = {
     "new_device": _created("push_add_device", "/push/devices", "name", "Muster Phone"),
     "job": _job,
     "me": lambda recorder: str(recorder.call("GET", "/auth/me")["user"]["id"]),
+    "season_tag": _tag("Muster Season 2025", "document"),
+    "season_child": _created("tags_create_child", "/tags", "name", "Muster Receipts 2025"),
+    "topic_tag": _tag("Muster Topic", "topic"),
+    "yellow": _yellow,
+    "inbox_limit": _inbox_limit,
+    "inbox_cursor": _cursor("inbox_page_grouped"),
+    "inbox_cursor_next": _cursor("inbox_page_grouped_next"),
+}
+
+# The metadata of the yellow document: a person is to decide its contact and its type.
+YELLOW = {
+    "title": "Muster Review",
+    "document_date": "2025-03-14",
+    "review": [
+        {"reason": "Two senders on the first page", "field": "contact"},
+        {"reason": "Invoice or reminder?", "field": "document_type"},
+    ],
 }
 
 MAILBOX = {
@@ -925,7 +997,6 @@ RECORDINGS: list[Recording] = [
     Recording(
         "document_types_delete", "DELETE", "/document-types/{new_type}", "/document-types/{id}"
     ),
-    Recording("tags_list", "GET", "/tags", "/tags", params={"scope": "document"}),
     Recording(
         "tags_create",
         "POST",
@@ -936,9 +1007,51 @@ RECORDINGS: list[Recording] = [
     Recording("tags_get", "GET", "/tags/{new_tag}", "/tags/{id}"),
     Recording("tags_update", "PATCH", "/tags/{new_tag}", "/tags/{id}", json={"color": "#0d6b6b"}),
     Recording("tags_delete", "DELETE", "/tags/{new_tag}", "/tags/{id}"),
-    # Inbox and expected documents.
+    Recording(
+        "tags_create_child",
+        "POST",
+        "/tags",
+        "/tags",
+        json={"name": "Muster Receipts 2025", "scope": "document", "parent_id": "{season_tag}"},
+    ),
+    Recording("tags_close", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": True}),
+    # Listed while closed, so that the list shows a closed tag and one below it.
+    Recording("tags_list", "GET", "/tags", "/tags", params={"scope": "document"}),
+    Recording("tags_get_closed_child", "GET", "/tags/{season_child}", "/tags/{id}"),
+    Recording("tags_reopen", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": False}),
+    Recording(
+        "tags_close_refused", "PATCH", "/tags/{topic_tag}", "/tags/{id}", json={"closed": True}
+    ),
+    # Inbox and expected documents. The yellow document comes only now, so that no change of
+    # many documents before reaches it.
     Recording("inbox_page", "GET", "/inbox", "/inbox", params={"tab": "intervene", "limit": 5}),
+    Recording(
+        "inbox_page_review",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"tab": "review", "limit": 5},
+        settle="yellow",
+    ),
+    Recording("inbox_page_grouped", "GET", "/inbox", "/inbox", params={"limit": "{inbox_limit}"}),
+    Recording(
+        "inbox_page_grouped_next",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"limit": "{inbox_limit}", "cursor": "{inbox_cursor}"},
+    ),
+    Recording(
+        "inbox_page_grouped_last",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"limit": "{inbox_limit}", "cursor": "{inbox_cursor_next}"},
+    ),
     Recording("inbox_summary", "GET", "/inbox/summary", "/inbox/summary"),
+    Recording(
+        "documents_review_yellow", "GET", "/documents/{yellow}/review", "/documents/{id}/review"
+    ),
     Recording("inbox_mark_seen", "POST", "/inbox/seen", "/inbox/seen"),
     Recording("expected_list", "GET", "/expected", "/expected", params={"tz": "Europe/Berlin"}),
     # Lenses.

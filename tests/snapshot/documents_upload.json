@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents",
   "path": "/documents",
@@ -8,7 +8,7 @@
   "data": {},
   "status": 202,
   "body": {
-    "id": "01a20d17-957e-7b94-bd3c-f0720c871760",
-    "status_url": "/api/v1/documents/01a20d17-957e-7b94-bd3c-f0720c871760"
+    "id": "01a230ed-6dc3-7063-824a-9850b569cda7",
+    "status_url": "/api/v1/documents/01a230ed-6dc3-7063-824a-9850b569cda7"
   }
 }

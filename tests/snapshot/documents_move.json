@@ -1,11 +1,11 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents/{id}/move",
-  "path": "/documents/01a20d17-957e-7b94-bd3c-f0720c871760/move",
+  "path": "/documents/01a230ed-6dc3-7063-824a-9850b569cda7/move",
   "params": {},
   "json": {
-    "space_id": "01a20d17-e4a1-730f-96f4-f2f0e51713b3"
+    "space_id": "01a230ed-d2c7-7984-a4e9-23f800507780"
   },
   "data": {},
   "status": 204,

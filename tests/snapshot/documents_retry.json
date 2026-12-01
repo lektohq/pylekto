@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/documents/{id}/retry",
-  "path": "/documents/01a20d12-b44f-7657-84fb-1a14b136c0e4/retry",
+  "path": "/documents/01a230e6-082f-7c43-a46a-ab8cbc4c3c45/retry",
   "params": {},
   "json": null,
   "data": {},
@@ -11,11 +11,11 @@
     "type": "about:blank",
     "title": "Conflict",
     "status": 409,
-    "detail": "document 01a20d12-b44f-7657-84fb-1a14b136c0e4: only failed processing is retried",
+    "detail": "document 01a230e6-082f-7c43-a46a-ab8cbc4c3c45: only failed processing is retried",
     "reason": {
       "code": "only_failed_retried",
       "params": {
-        "id": "01a20d12-b44f-7657-84fb-1a14b136c0e4"
+        "id": "01a230e6-082f-7c43-a46a-ab8cbc4c3c45"
       }
     }
   }
