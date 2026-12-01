@@ -18,21 +18,26 @@ _EXPECTED = TypeAdapter(list[ExpectedOut])
 
 
 class InboxResource(Resource):
-    """The caller's inbox: new documents, those to review, to intervene, in processing, done."""
+    """The caller's inbox: what waits for them, by what is to be done, and what left it."""
 
     def list(
         self, *, page_size: int | None = None, **filters: Unpack[InboxFilter]
     ) -> AsyncIterator[InboxItemOut]:
-        """Iterate over every document of an inbox tab, page after page.
+        """Iterate over every entry of the inbox or of one tab, page after page.
+
+        What is open comes by group (``group``): red first, then the questions of the yellow
+        documents, then those in processing, then new ones, newest first in each. A yellow
+        document comes once under each question it leaves open, so a document may come more
+        than once. ``done`` comes without groups, newest first by when it left.
 
         Args:
-            page_size: How many documents each request fetches.
+            page_size: How many entries each request fetches.
             **filters: The tab and whose inbox (:class:`pylekto.types.InboxFilter`).
 
         Example::
 
             async for item in lekto.inbox.list(tab="review"):
-                print(item.document.title)
+                print(item.group, item.document.title)
 
         """
 
@@ -48,11 +53,15 @@ class InboxResource(Resource):
         limit: int | None = None,
         **filters: Unpack[InboxFilter],
     ) -> InboxPage:
-        """Return one page of an inbox tab; ``next_cursor`` leads to the next.
+        """Return one page of the inbox or of one tab; ``next_cursor`` leads to the next.
+
+        The entries come in the order of :meth:`list`, a yellow document once per question. The
+        cursor names the group the page ended in; one that names none (of ``done``, or of a
+        Lekto before 0.18) raises :class:`pylekto.LektoValidationError` without ``tab="done"``.
 
         Args:
             cursor: Where the page starts: the ``next_cursor`` of the page before.
-            limit: How many documents the page holds at most.
+            limit: How many entries the page holds at most.
             **filters: The tab and whose inbox (:class:`pylekto.types.InboxFilter`).
 
         Example::
@@ -64,7 +73,10 @@ class InboxResource(Resource):
         return await self._http.get("/inbox", InboxPage, params=params)
 
     async def summary(self, *, all_users: bool | None = None) -> InboxSummaryOut:
-        """Count the documents under each tab, and name the worst lane among the open ones.
+        """Count the documents under each tab and the entries of each group; name the worst lane.
+
+        ``groups`` counts what is open by group, a yellow document once per question; a group
+        without an entry is left out.
 
         Args:
             all_users: Every user's inbox (admins).
@@ -72,7 +84,7 @@ class InboxResource(Resource):
         Example::
 
             summary = await lekto.inbox.summary()
-            print(summary.open, summary.worst_lane)
+            print(summary.open, summary.groups.get("contact", 0), summary.worst_lane)
 
         """
         return await self._http.get(

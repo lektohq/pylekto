@@ -78,7 +78,7 @@ class ListedFilter(DocumentFilter, total=False):
 
 
 class InboxFilter(TypedDict, total=False):
-    """Which documents of the inbox a list takes.
+    """Which entries of the inbox a list takes.
 
     Example::
 
@@ -88,7 +88,7 @@ class InboxFilter(TypedDict, total=False):
     """
 
     tab: InboxTab
-    """The tab; default: everything open."""
+    """The tab; default: everything open, by group."""
     all_users: bool
     """Every user's inbox (admins)."""
 

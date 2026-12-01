@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/auth/me",
   "path": "/auth/me",
@@ -9,13 +9,13 @@
   "status": 200,
   "body": {
     "user": {
-      "id": "01a20d12-adc9-7f12-a9f3-ec8bc12b5e27",
+      "id": "01a230fc-7aa0-7609-b61f-b69a054480d8",
       "username": "admin",
       "display_name": null,
       "personal_space_id": null,
       "role": "admin",
       "active": true,
-      "created_at": "2026-11-24T10:20:57.672124Z"
+      "created_at": "2026-12-01T09:43:02.558616Z"
     },
     "authenticated_with": "token",
     "csrf_token": null,
@@ -49,9 +49,9 @@
     "has_password": true,
     "totp_enabled": false,
     "linked_accounts": [],
-    "lekto_version": "0.17.3",
-    "api_version": "0.9",
-    "instance_id": "f1d014f4-4fb7-4290-9e79-f5ba66b1157f",
+    "lekto_version": "0.18.0",
+    "api_version": "0.13",
+    "instance_id": "b0c00bee-8bc1-4fad-b0f9-381600bc3e7c",
     "shortcut_url": null
   }
 }

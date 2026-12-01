@@ -57,6 +57,7 @@ ANSWERS: dict[str, Call] = {
     "documents_files": lambda lekto, r: lekto.documents.files(document(r)),
     "documents_reading": lambda lekto, r: lekto.documents.reading(document(r)),
     "documents_review": lambda lekto, r: lekto.documents.review(document(r)),
+    "documents_review_yellow": lambda lekto, r: lekto.documents.review(document(r)),
     "documents_origin": lambda lekto, r: lekto.documents.origin(document(r)),
     "documents_exchanges": lambda lekto, r: lekto.documents.exchanges(document(r), "fields"),
     "documents_dry_run": lambda lekto, r: lekto.documents.dry_run(

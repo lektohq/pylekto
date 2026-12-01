@@ -1,23 +1,26 @@
 """Tests of the inbox, the expected documents, the lenses and the rules against the snapshot."""
 
 from collections.abc import Awaitable, Callable
+from typing import TypeAliasType, get_args
 
 import pytest
 
-from pylekto import LektoClient
+from pylekto import LektoClient, LektoValidationError
 from pylekto.models import (
     ApplyPreviewRequest,
     ApplyRequest,
+    InboxGroup,
     LensCreate,
     LensOrder,
     LensPatch,
+    Question,
     RuleChange,
     RuleCreate,
     RulePatch,
     TemplatePreviewIn,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain
+from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -29,6 +32,15 @@ def first(recorded: Snapshot) -> str:
 
 ANSWERS: dict[str, Call] = {
     "inbox_page": lambda lekto, _: lekto.inbox.page(tab="intervene", limit=5),
+    "inbox_page_review": lambda lekto, _: lekto.inbox.page(tab="review", limit=5),
+    "inbox_page_grouped": lambda lekto, r: lekto.inbox.page(limit=int(r.params["limit"])),
+    "inbox_page_grouped_next": lambda lekto, r: lekto.inbox.page(
+        cursor=r.params["cursor"], limit=int(r.params["limit"])
+    ),
+    "inbox_page_grouped_last": lambda lekto, r: lekto.inbox.page(
+        cursor=r.params["cursor"], limit=int(r.params["limit"])
+    ),
+    "inbox_page_done": lambda lekto, _: lekto.inbox.page(tab="done", limit=1),
     "inbox_summary": lambda lekto, _: lekto.inbox.summary(),
     "inbox_mark_seen": lambda lekto, _: lekto.inbox.mark_seen(),
     "expected_list": lambda lekto, _: lekto.expected.list(tz="Europe/Berlin"),
@@ -85,7 +97,7 @@ async def test_empty_answer(api: Api, lekto: LektoClient, name: str) -> None:
 
 
 async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:
-    """``inbox.list`` yields the documents of every page of a tab."""
+    """``inbox.list`` yields the entries of every page of a tab."""
     recorded = api.replay("inbox_page")
     api.answer(
         "GET",
@@ -103,3 +115,77 @@ async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> No
     assert len(found) == len(recorded.body["items"])
     assert [request.url.params.get("cursor") for request in api.requests] == [None, "next"]
     assert all(request.url.params.get("limit") == "5" for request in api.requests)
+
+
+def known(choice: TypeAliasType) -> list[str]:
+    """Return the values a choice of the models knows, in the description's order."""
+    values, _ = get_args(choice.__value__)
+    literal, _ = get_args(values)
+    return list(get_args(literal))
+
+
+GROUPED = ("inbox_page_grouped", "inbox_page_grouped_next", "inbox_page_grouped_last")
+
+
+async def test_inbox_list_goes_by_group(api: Api, lekto: LektoClient) -> None:
+    """``inbox.list`` follows Lekto's cursors across groups, a yellow document once per question."""
+    pages = [snapshot(name) for name in GROUPED]
+    for page in pages:
+        cursor = page.params.get("cursor")
+        api.answer("GET", "/inbox", json=page.body, when={"cursor": cursor} if cursor else {})
+    after = pages[-1].body["next_cursor"]
+    if after is not None:
+        api.answer("GET", "/inbox", json={"items": [], "next_cursor": None}, when={"cursor": after})
+    found = [item async for item in lekto.inbox.list(page_size=int(pages[0].params["limit"]))]
+    assert [str(item.document.id) for item in found] == [
+        item["document"]["id"] for page in pages for item in page.body["items"]
+    ]
+    order = known(InboxGroup)
+    ranks = [order.index(str(item.group)) for item in found]
+    assert ranks == sorted(ranks)
+    assert pages[0].body["items"][-1]["group"] == "intervene"
+    assert {item["group"] for item in pages[1].body["items"]} - {"intervene"}
+    yellow = [str(item.group) for item in found if item.document.title == "Muster Review"]
+    assert yellow == ["contact", "document_type"]
+
+
+async def test_a_yellow_document_stands_under_each_question(api: Api, lekto: LektoClient) -> None:
+    """A yellow document with two open questions stands in its tab once under each of them."""
+    api.replay("inbox_page_review")
+    page = await lekto.inbox.page(tab="review", limit=5)
+    entries = [item for item in page.items if item.document.title == "Muster Review"]
+    assert [item.group for item in entries] == ["contact", "document_type"]
+    assert len({item.document.id for item in entries}) == 1
+    asked = {check.question for node in entries[0].open for check in node.fields}
+    assert {"contact", "document_type"} <= asked
+
+
+async def test_the_summary_counts_each_question(api: Api, lekto: LektoClient) -> None:
+    """The summary counts the groups of what is open, a yellow document once per question."""
+    api.replay("inbox_summary")
+    summary = await lekto.inbox.summary()
+    assert summary.groups["intervene"] == summary.intervene
+    assert summary.groups["contact"] >= 1
+    assert summary.groups["document_type"] >= 1
+    questions = set(known(Question))
+    assert sum(count for group, count in summary.groups.items() if group in questions) > (
+        summary.review
+    )
+
+
+async def test_done_stands_without_a_group(api: Api, lekto: LektoClient) -> None:
+    """What left the inbox stands under done without a group, with how it left."""
+    api.replay("inbox_page_done")
+    page = await lekto.inbox.page(tab="done", limit=1)
+    assert [item.group for item in page.items] == [None]
+    assert page.items[0].done is not None
+    assert page.next_cursor is not None
+
+
+async def test_a_cursor_without_its_group_is_refused(api: Api, lekto: LektoClient) -> None:
+    """The open inbox refuses a cursor that names no group, such as one of done."""
+    recorded = api.replay("inbox_page_cursor_refused")
+    assert recorded.params["cursor"] == snapshot("inbox_page_done").body["next_cursor"]
+    with pytest.raises(LektoValidationError, match="names no group"):
+        await lekto.inbox.page(cursor=recorded.params["cursor"])
+    assert_sent(api, recorded)

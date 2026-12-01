@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "GET",
   "operation": "/tags",
   "path": "/tags",
@@ -9,5 +9,45 @@
   "json": null,
   "data": {},
   "status": 200,
-  "body": []
+  "body": [
+    {
+      "id": "01a23104-27e8-7b3d-8663-fda918bb3531",
+      "name": "Muster Season 2025",
+      "created_at": "2026-12-01T09:51:25.672581Z",
+      "document_count": null,
+      "scope": "document",
+      "parent_id": null,
+      "path": [
+        "Muster Season 2025"
+      ],
+      "assignment": "auto",
+      "shown": true,
+      "icon": null,
+      "color": null,
+      "closed_at": "2026-12-01T09:51:25.703057Z",
+      "closed": true,
+      "contact_count": null,
+      "document_type_count": null
+    },
+    {
+      "id": "01a23104-27f4-7f9a-902e-bb827e401c99",
+      "name": "Muster Receipts 2025",
+      "created_at": "2026-12-01T09:51:25.684774Z",
+      "document_count": null,
+      "scope": "document",
+      "parent_id": "01a23104-27e8-7b3d-8663-fda918bb3531",
+      "path": [
+        "Muster Season 2025",
+        "Muster Receipts 2025"
+      ],
+      "assignment": "auto",
+      "shown": true,
+      "icon": null,
+      "color": null,
+      "closed_at": null,
+      "closed": true,
+      "contact_count": null,
+      "document_type_count": null
+    }
+  ]
 }

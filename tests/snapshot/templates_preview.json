@@ -1,12 +1,12 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/templates/preview",
   "path": "/templates/preview",
   "params": {},
   "json": {
     "template": "{{ title }} ({{ document_date }})",
-    "document_id": "01a20d12-b44f-7657-84fb-1a14b136c0e4"
+    "document_id": "01a230fc-8351-70bb-b426-1bb68454b823"
   },
   "data": {},
   "status": 200,
@@ -26,7 +26,7 @@
       "contact": "Volkshochschule Musterstadt",
       "document_type": "Rechnung",
       "document_date": "2026-01-10",
-      "added": "2026-11-24",
+      "added": "2026-12-01",
       "tags": "",
       "contact_groups": "",
       "document_type_groups": "",

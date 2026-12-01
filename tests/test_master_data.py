@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 
 import pytest
 
-from pylekto import LektoClient, LektoForbiddenError, LektoServerError
+from pylekto import LektoClient, LektoForbiddenError, LektoServerError, LektoValidationError
 from pylekto.models import (
     ContactCreate,
     ContactPatch,
@@ -80,6 +80,10 @@ ANSWERS: dict[str, Call] = {
     "tags_create": lambda lekto, r: lekto.tags.create(TagCreate.model_validate(r.json)),
     "tags_get": lambda lekto, r: lekto.tags.get(first(r)),
     "tags_update": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
+    "tags_create_child": lambda lekto, r: lekto.tags.create(TagCreate.model_validate(r.json)),
+    "tags_close": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
+    "tags_get_closed_child": lambda lekto, r: lekto.tags.get(first(r)),
+    "tags_reopen": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
     "fields_list": lambda lekto, _: lekto.fields.list(),
     "fields_create": lambda lekto, r: lekto.fields.create(FieldCreate.model_validate(r.json)),
     "fields_get": lambda lekto, r: lekto.fields.get(first(r)),
@@ -142,6 +146,42 @@ async def test_profile_needs_a_session_beyond_name_and_mail(api: Api, lekto: Lek
         await lekto.users.update_profile(first(recorded), ProfilePatch(aliases=["Jane"]))
     assert raised.value.reason is not None
     assert raised.value.reason.code == "session_needed_profile"
+
+
+async def test_close_a_tag_and_open_it_again(api: Api, lekto: LektoClient) -> None:
+    """A closed tag says since when; the tag below counts as closed without a time of its own."""
+    recorded = api.replay("tags_close")
+    closed = await lekto.tags.update(first(recorded), TagPatch(closed=True))
+    assert_sent(api, recorded)
+    assert closed.closed
+    assert closed.closed_at is not None
+    child = await lekto.tags.get(first(api.replay("tags_get_closed_child")))
+    assert child.parent_id == closed.id
+    assert child.closed
+    assert child.closed_at is None
+    recorded = api.replay("tags_reopen")
+    opened = await lekto.tags.update(first(recorded), TagPatch(closed=False))
+    assert_sent(api, recorded)
+    assert not opened.closed
+    assert opened.closed_at is None
+
+
+async def test_the_list_shows_closed_tags(api: Api, lekto: LektoClient) -> None:
+    """The list holds a closed tag with its time and the tag below it, closed through it."""
+    api.replay("tags_list")
+    closed = {tag.name: tag for tag in await lekto.tags.list(scope="document") if tag.closed}
+    assert closed["Muster Season 2025"].closed_at is not None
+    assert closed["Muster Receipts 2025"].closed_at is None
+
+
+async def test_only_a_document_tag_closes(api: Api, lekto: LektoClient) -> None:
+    """Only a document tag closes: Lekto refuses to close a topic, with its reason."""
+    recorded = api.replay("tags_close_refused")
+    with pytest.raises(LektoValidationError) as raised:
+        await lekto.tags.update(first(recorded), TagPatch(closed=True))
+    assert_sent(api, recorded)
+    assert raised.value.reason is not None
+    assert raised.value.reason.code == "closed_document_tags_only"
 
 
 async def test_logo_not_fetched(api: Api, lekto: LektoClient) -> None:

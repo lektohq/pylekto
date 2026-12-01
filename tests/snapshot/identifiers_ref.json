@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.17.3",
+  "lekto_version": "0.18.0",
   "method": "POST",
   "operation": "/identifiers/refs",
   "path": "/identifiers/refs",
@@ -13,6 +13,6 @@
   "body": {
     "kind": "customer_number",
     "value": "T208811",
-    "ref": "Ae-Cbb8u_Mr2vfsSeM9acEtKYW5np37a"
+    "ref": "AchCzYOsDFZ2a3E2sw5y11WptczM9n8C"
   }
 }

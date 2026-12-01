@@ -341,6 +341,9 @@ class TagsResource(Resource):
     async def update(self, tag_id: Id, changes: TagPatch) -> TagOut:
         """Change a tag; only the values set in ``changes`` change.
 
+        ``closed`` closes a document tag, and with it the tags below, or opens it again; for a
+        tag of another scope Lekto refuses (:class:`pylekto.LektoValidationError`).
+
         Args:
             tag_id: The tag.
             changes: The new values.
@@ -348,6 +351,7 @@ class TagsResource(Resource):
         Example::
 
             await lekto.tags.update(tag_id, TagPatch(color="#0d6b6b"))
+            await lekto.tags.update(season_id, TagPatch(closed=True))
 
         """
         return await self._http.call("PATCH", t"/tags/{tag_id}", TagOut, json=body(changes))

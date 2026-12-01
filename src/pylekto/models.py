@@ -962,6 +962,32 @@ class InboxDoneOut(BaseModel):
     """
 
 
+type InboxGroup = Annotated[
+    Literal[
+        "intervene",
+        "document_date",
+        "contact",
+        "topic",
+        "document_type",
+        "fields",
+        "space",
+        "title",
+        "review",
+        "other",
+        "processing",
+        "new",
+    ]
+    | Unknown,
+    Field(title="InboxGroup"),
+]
+"""
+What an open document waits for, the groups of the inbox in their order: red first, the
+questions of a yellow document in the order of the document's details (date, contact, topic,
+type, fields, space; then the title, a review a rule asks for, and what no field names: a
+reading without PDF/A, a document changed meanwhile), then processing, then new.
+"""
+
+
 class InboxSeenOut(BaseModel):
     marked: Annotated[int, Field(title="Marked")]
     """
@@ -2115,6 +2141,23 @@ class PushTestOut(BaseModel):
     """
 
 
+type Question = Annotated[
+    Literal[
+        "document_date",
+        "contact",
+        "topic",
+        "document_type",
+        "fields",
+        "space",
+        "title",
+        "review",
+        "other",
+    ]
+    | Unknown,
+    Field(title="Question"),
+]
+
+
 class QueuedOut(BaseModel):
     queued: Annotated[int, Field(title="Queued")]
     """
@@ -2482,6 +2525,7 @@ type ReasonCode = Annotated[
         "template_unknown_value_at",
         "tag_own_parent",
         "groups_manual",
+        "closed_document_tags_only",
         "tag_wrong_scope",
         "tag_parent_other_scope",
         "tag_under_own_child",
@@ -3219,6 +3263,10 @@ class TagPatch(BaseModel):
     shown: Annotated[bool | None, Field(title="Shown")] = None
     icon: Annotated[Icon | None, Field(title="Icon")] = None
     color: Annotated[Color | None, Field(title="Color")] = None
+    closed: Annotated[bool | None, Field(title="Closed")] = None
+    """
+    `true` closes a document tag (a season or a project that is over), `false` opens it again; see `closed_at`.
+    """
 
 
 type TagScope = Annotated[
@@ -3570,7 +3618,7 @@ class VersionOut(BaseModel):
 
 
 type VisionAdvice = Annotated[
-    Literal["no_text", "poor_page"] | Unknown, Field(title="VisionAdvice")
+    Literal["no_text", "nothing_recognised", "poor_page"] | Unknown, Field(title="VisionAdvice")
 ]
 """
 Why a person is advised to have the document read by the vision language model: the
@@ -4841,6 +4889,10 @@ class InboxSummaryOut(BaseModel):
     """
     The worst lane among the open documents, `red` before `yellow` before `green` (new ones); null with only documents in processing, or none.
     """
+    groups: Annotated[dict[InboxGroup, int], Field(title="Groups")]
+    """
+    How many entries stand in each group of what is open (`GET /inbox`, `group`); a yellow document counts once per question. Groups without an entry are left out.
+    """
 
 
 class JobDurationsOut(BaseModel):
@@ -5572,7 +5624,7 @@ class ReadingOut(BaseModel):
     """
     advice: VisionAdvice | None
     """
-    Why reading the document with the vision language model is advised, if it is: `no_text`, the OCR found no text (red); `poor_page`, it waits for a person and a page was read poorly. None once the model has read it.
+    Why reading the document with the vision language model is advised, if it is: `no_text`, the OCR found no text (red); `nothing_recognised`, classification recognised nothing in the text read (red); `poor_page`, it waits for a person and a page was read poorly. None once the model has read it.
     """
 
 
@@ -5867,6 +5919,14 @@ class TagOut(BaseModel):
     color: Annotated[str | None, Field(title="Color")]
     """
     A colour of the palette or `#rrggbb`.
+    """
+    closed_at: Annotated[AwareDatetime | None, Field(title="Closed At")]
+    """
+    When a person closed it, a document tag of a season or a project that is over: it stays on its documents, in the search and in the rules, the classification no longer proposes it, and the web UI hides it but in the document view and the master data. Null while it is open.
+    """
+    closed: Annotated[bool, Field(title="Closed")]
+    """
+    Whether it counts as closed: closed itself, or below a closed tag.
     """
     contact_count: Annotated[int | None, Field(title="Contact Count")] = None
     """
@@ -6530,6 +6590,10 @@ class FieldCheckOut(BaseModel):
     """
     `contact`, `document_type`, `topic`, `tags`, `document_date`, or `field:<id>`. The topic, as the tags, is never uncertain: one not set comes as a `suggestion`.
     """
+    question: Question
+    """
+    The question the field asks where its check is open: the group a yellow document stands in for it in the inbox (`group` of `GET /inbox`; `document_date`, `contact`, `topic`, `document_type`, `fields`, `space`, `title`, `review`, `other`). A custom field asks `fields`, a field no group names (the tags) `other`.
+    """
     outcome: Outcome
     """
     `ok` or `uncertain`.
@@ -6941,7 +7005,7 @@ class OpenNodeOut(BaseModel):
     """
     fields: Annotated[list[FieldCheckOut], Field(title="Fields")]
     """
-    Uncertain fields of classification, field extraction and the rules (also `space`, `title`, `review`), and of filing (`space`).
+    Uncertain fields of classification, field extraction and the rules (also `space`, `title`, `review`), and of filing (`space`); of a failed node only where classification recognised nothing (reason `nothing_recognised`): a person decides them and confirms, repeating it would fail again.
     """
 
 
@@ -7179,6 +7243,10 @@ class InboxItemOut(BaseModel):
     tab: InboxTab
     """
     Where it stands: `new` (green by itself, not seen by the caller since it became new), `review` (yellow), `intervene` (red), `processing` (no lane yet), `done` (left the caller's inbox in the last 14 days).
+    """
+    group: InboxGroup | None
+    """
+    The group it stands in, by what is to be done (`GET /inbox`): `intervene`, a question of a yellow document (`document_date`, `contact`, `topic`, `document_type`, `fields`, `space`, `title`, `review`, `other`), `processing`, `new`; null under `done`. A yellow document stands once under each question.
     """
     open: Annotated[list[OpenNodeOut], Field(title="Open")]
     done: InboxDoneOut | None
