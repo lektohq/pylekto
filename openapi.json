@@ -3,8 +3,8 @@
   "info": {
     "title": "Lekto DMS API",
     "description": "Lekto is a headless document management system; this API is the only way in.\n\nErrors are problem details (RFC 9457, `application/problem+json`).\n\nAuthentication: a session cookie from `POST /auth/login` (web UI; changing requests also send\nthe header `X-CSRF-Token`) or a personal API token as `Authorization: Bearer lekto_…`. Every\nendpoint needs one of them (401 without), except health, the sign-in endpoints (`POST\n/auth/login` and, below `/auth/oidc`, information, start and callback) and the answer to a task\n(`/external/tasks/{id}/result`, with the task's own token).\n\nAn API token carries rights: the read and write right of each area (`documents`,\n`master_data`, `rules`, `spaces`, `webhooks`, `lenses`, `push`, `system`), `documents:upload`,\n`documents:count` (the numbers alone), and for an admin's token the admin rights one by one\n(`admin:count_all`, `admin:documents_all`, `admin:mailboxes`, `admin:private_webhooks`,\n`admin:manage`), which count only while the user is an active admin. Each operation names the\nright it needs as `x-right` (`any`: every token; `session`: no token); without it a token gets\n403 (`token_lacks_right`). The presets `read`, `read_write` and `upload` give a token the rights\nit had as a scope (`POST /auth/tokens`).\n\nA session is needed, and a token gets 403, for the own account (profile, password, sessions,\nTOTP, API tokens, provider links) and, for admins, for creating a user with a password or the\nrole admin, resetting a user's sign-in and deleting a user. Documents and spaces the caller may\nnot see are \"not found\" (404), the same as ones that do not exist.\n\nThe same services are available to AI clients over MCP (Streamable HTTP, stateless) at\n`/api/v1/mcp`, with the same API tokens as bearer; it is not part of this OpenAPI document.\nTools are named `<area>_<verb>` (such as `documents_search` or `inbox_confirm`); each needs the\nright of its area, a tool for admins also an admin right. `tools/list` names the tools the\ncaller may use.\n",
-    "version": "0.13",
-    "x-lekto-version": "0.18.0"
+    "version": "0.15",
+    "x-lekto-version": "0.19.0"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -4298,7 +4298,7 @@
           "master data"
         ],
         "summary": "Attach an identifier to a contact",
-        "description": "Admins only. Enters one identifier by hand (as found on a document, see `GET /documents/{id}/facts`), with a topic the contact enables (422 otherwise) or none; the contact's other identifiers stay as they are. One the contact learned or rejected is then entered by hand; one another contact learned or rejected moves here; 409 if another contact has it entered by hand. Documents use it from their next processing on.",
+        "description": "Admins only. Enters one identifier by hand (as found on a document, see `GET /documents/{id}/facts`), with a topic the contact enables (422 otherwise) or none; the contact's other identifiers stay as they are. One the contact learned or rejected is then entered by hand; one another contact learned or rejected moves here; 409 if another contact has it entered by hand. If it did not count for the contact before, the documents waiting for a person whose contact is open and that show it are judged again (the worker processes them again from the judge, without asking the language model), except `from_document_id`; other documents use it from their next processing on.",
         "operationId": "attach_identifier_api_v1_contacts__id__identifiers_post",
         "parameters": [
           {
@@ -4317,7 +4317,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/IdentifierIn"
+                "$ref": "#/components/schemas/IdentifierAttach"
               }
             }
           }
@@ -28838,6 +28838,19 @@
             "maxItems": 100,
             "title": "Topic Ids",
             "description": "The topics it enables (tags of scope `topic`): its documents carry one of them at most, and its identifiers may point to one. Taking one away is a conflict (409) while a document of the contact carries it; its identifiers lose it."
+          },
+          "from_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Document Id",
+            "description": "The document it is made from, in its review: the documents waiting for a person that proposed its name, or (a contact's) show one of its identifiers while their contact is open, are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides."
           }
         },
         "additionalProperties": false,
@@ -30715,6 +30728,19 @@
             "maxItems": 500,
             "title": "Fields",
             "description": "The fields of the type besides the global ones, each once, required or optional: set with it in one transaction (as `PUT /document-types/{id}/fields`)."
+          },
+          "from_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Document Id",
+            "description": "The document it is made from, in its review: the documents waiting for a person that proposed its name, or (a contact's) show one of its identifiers while their contact is open, are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides."
           }
         },
         "additionalProperties": false,
@@ -33266,6 +33292,75 @@
           "recommendation"
         ],
         "title": "HoldersOut"
+      },
+      "IdentifierAttach": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/IdentifierKind"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "examples": [
+              "DE89 3704 0044 0532 0130 00"
+            ]
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "One of the contact's topics it points to (a personnel number to work): found in a document, it is evidence for the contact and the topic. Not for a rejected one."
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "The user a customer, contract or personnel number belongs to (Erika's contract): found in a document, it is hard evidence for whose it is. Not for other kinds, not for a rejected one."
+          },
+          "from_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Document Id",
+            "description": "The document it is attached from, in its review: the documents waiting for a person whose contact is open and that show it are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "IdentifierAttach",
+        "description": "An identifier attached to a contact, as found on a document.",
+        "examples": [
+          {
+            "kind": "customer_number",
+            "value": "1234-5678"
+          }
+        ]
       },
       "IdentifierIn": {
         "properties": {

@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "POST",
   "operation": "/tags",
   "path": "/tags",
@@ -11,9 +11,9 @@
   "data": {},
   "status": 201,
   "body": {
-    "id": "01a23104-27a8-757b-9ece-191a3df38cdf",
+    "id": "01a23728-7750-7521-b680-715a05b0428a",
     "name": "Muster Tag",
-    "created_at": "2026-12-01T09:51:25.608650Z",
+    "created_at": "2026-12-02T14:28:48.592025Z",
     "document_count": null,
     "scope": "document",
     "parent_id": null,

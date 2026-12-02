@@ -4357,6 +4357,10 @@ class DocumentTypeCreate(BaseModel):
     """
     The fields of the type besides the global ones, each once, required or optional: set with it in one transaction (as `PUT /document-types/{id}/fields`).
     """
+    from_document_id: Annotated[UUID | None, Field(title="From Document Id")] = None
+    """
+    The document it is made from, in its review: the documents waiting for a person that proposed its name, or (a contact's) show one of its identifiers while their contact is open, are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides.
+    """
 
 
 class DocumentVersionOut(BaseModel):
@@ -4813,6 +4817,35 @@ class HoldersOut(BaseModel):
     recommendation: TallyOut
     """
     The open list's recommendation, every kind.
+    """
+
+
+class IdentifierAttach(BaseModel):
+    """
+    An identifier attached to a contact, as found on a document.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: IdentifierKind
+    value: Annotated[
+        str,
+        Field(
+            examples=["DE89 3704 0044 0532 0130 00"], max_length=200, min_length=1, title="Value"
+        ),
+    ]
+    topic_id: Annotated[UUID | None, Field(title="Topic Id")] = None
+    """
+    One of the contact's topics it points to (a personnel number to work): found in a document, it is evidence for the contact and the topic. Not for a rejected one.
+    """
+    user_id: Annotated[UUID | None, Field(title="User Id")] = None
+    """
+    The user a customer, contract or personnel number belongs to (Erika's contract): found in a document, it is hard evidence for whose it is. Not for other kinds, not for a rejected one.
+    """
+    from_document_id: Annotated[UUID | None, Field(title="From Document Id")] = None
+    """
+    The document it is attached from, in its review: the documents waiting for a person whose contact is open and that show it are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides.
     """
 
 
@@ -6252,6 +6285,10 @@ class ContactCreate(BaseModel):
     topic_ids: Annotated[list[UUID] | None, Field(max_length=100, title="Topic Ids")] = None
     """
     The topics it enables (tags of scope `topic`): its documents carry one of them at most, and its identifiers may point to one. Taking one away is a conflict (409) while a document of the contact carries it; its identifiers lose it.
+    """
+    from_document_id: Annotated[UUID | None, Field(title="From Document Id")] = None
+    """
+    The document it is made from, in its review: the documents waiting for a person that proposed its name, or (a contact's) show one of its identifiers while their contact is open, are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides.
     """
 
 

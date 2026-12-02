@@ -13,7 +13,7 @@ from pylekto.models import (
     FieldAssignmentsIn,
     FieldCreate,
     FieldPatch,
-    IdentifierIn,
+    IdentifierAttach,
     MemberIn,
     OpenDecisionsIn,
     ProfilePatch,
@@ -63,7 +63,7 @@ ANSWERS: dict[str, Call] = {
         first(r), ContactPatch.model_validate(r.json)
     ),
     "contacts_attach_identifier": lambda lekto, r: lekto.contacts.attach_identifier(
-        first(r), IdentifierIn.model_validate(r.json)
+        first(r), IdentifierAttach.model_validate(r.json)
     ),
     "document_types_list": lambda lekto, _: lekto.document_types.list(document_counts=True),
     "document_types_create": lambda lekto, r: lekto.document_types.create(

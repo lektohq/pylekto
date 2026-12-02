@@ -16,7 +16,7 @@ from pylekto.models import (
     FieldCreate,
     FieldOut,
     FieldPatch,
-    IdentifierIn,
+    IdentifierAttach,
     QueuedOut,
     TagCreate,
     TagOut,
@@ -57,12 +57,18 @@ class ContactsResource(Resource):
     async def create(self, contact: ContactCreate) -> ContactOut:
         """Create a contact.
 
+        Lekto then judges again the documents waiting for a person that proposed its name or
+        show one of its identifiers, except the one it is made from (``from_document_id``).
+
         Args:
-            contact: The name, aliases, identifiers, groups and topics.
+            contact: The name, aliases, identifiers, groups and topics, and the document in
+                review it is made from.
 
         Example::
 
-            bakery = await lekto.contacts.create(ContactCreate(name="Muster Bäckerei"))
+            bakery = await lekto.contacts.create(
+                ContactCreate(name="Muster Bäckerei", from_document_id=document_id)
+            )
 
         """
         return await self._http.call("POST", "/contacts", ContactOut, json=body(contact))
@@ -109,17 +115,25 @@ class ContactsResource(Resource):
         """
         await self._http.call_empty("DELETE", t"/contacts/{contact_id}")
 
-    async def attach_identifier(self, contact_id: Id, identifier: IdentifierIn) -> ContactOut:
+    async def attach_identifier(self, contact_id: Id, identifier: IdentifierAttach) -> ContactOut:
         """Attach an identifier from a document's facts to a contact.
+
+        If it did not count for the contact before, Lekto then judges again the documents
+        waiting for a person whose contact is open and that show it, except the one it is
+        attached from (``from_document_id``).
 
         Args:
             contact_id: The contact.
-            identifier: The kind and value, and the topic or user it belongs to.
+            identifier: The kind and value, the topic or user it belongs to, and the document in
+                review it is attached from.
 
         Example::
 
             await lekto.contacts.attach_identifier(
-                contact_id, IdentifierIn(kind="customer_number", value="12345")
+                contact_id,
+                IdentifierAttach(
+                    kind="customer_number", value="12345", from_document_id=document_id
+                ),
             )
 
         """
@@ -217,12 +231,18 @@ class DocumentTypesResource(Resource):
     async def create(self, document_type: DocumentTypeCreate) -> DocumentTypeOut:
         """Create a document type.
 
+        Lekto then judges again the documents waiting for a person that proposed its name,
+        except the one it is made from (``from_document_id``).
+
         Args:
-            document_type: The name, a description, a title pattern, groups and fields.
+            document_type: The name, a description, a title pattern, groups and fields, and the
+                document in review it is made from.
 
         Example::
 
-            policy = await lekto.document_types.create(DocumentTypeCreate(name="Policy"))
+            policy = await lekto.document_types.create(
+                DocumentTypeCreate(name="Policy", from_document_id=document_id)
+            )
 
         """
         return await self._http.call(

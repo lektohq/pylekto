@@ -1,19 +1,19 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "PUT",
   "operation": "/lenses/order",
   "path": "/lenses/order",
   "params": {},
   "json": {
     "ids": [
-      "01a23104-4992-7dfc-99be-74fc0fc54a5d"
+      "01a23728-9888-728f-8516-8d86a8a7d905"
     ]
   },
   "data": {},
   "status": 200,
   "body": [
     {
-      "id": "01a23104-4992-7dfc-99be-74fc0fc54a5d",
+      "id": "01a23728-9888-728f-8516-8d86a8a7d905",
       "name": "Muster Lens",
       "position": 0,
       "filter": {
@@ -37,8 +37,8 @@
       "layout": "list",
       "card_field_ids": [],
       "due_field_id": null,
-      "created_at": "2026-12-01T09:51:34.290725Z",
-      "updated_at": "2026-12-01T09:51:34.355507Z"
+      "created_at": "2026-12-02T14:28:57.096983Z",
+      "updated_at": "2026-12-02T14:28:57.133344Z"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "POST",
   "operation": "/documents/{id}/confirm",
-  "path": "/documents/01a23103-be37-785a-acc4-cb0ba0ca71e4/confirm",
+  "path": "/documents/01a23728-265f-7a81-851c-fc73c83a4bb2/confirm",
   "params": {},
   "json": {
     "changes": {

@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "GET",
   "operation": "/documents/{id}/text",
-  "path": "/documents/01a230fc-8351-70bb-b426-1bb68454b823/text",
+  "path": "/documents/01a23722-9d83-75d8-869f-f84c90ec4339/text",
   "params": {
     "limit": 400
   },

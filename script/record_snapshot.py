@@ -10,8 +10,8 @@ Never point it at an instance with real documents: the snapshot is public. Use a
 of the release ``LEKTO_VERSION`` names, filled with the synthetic documents of Lekto's
 repository. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.18.0 -t lekto:0.18.0 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.18.0``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.19.0 -t lekto:0.19.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.19.0``::
 
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
@@ -21,7 +21,7 @@ in place of ``ghcr.io/lektohq/lekto:0.18.0``::
       -e LEKTO_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      ghcr.io/lektohq/lekto:0.18.0
+      ghcr.io/lektohq/lekto:0.19.0
     # the push key: docker exec lekto-snapshot lekto-run lekto vapid-key (the value its first
     # line sets); tasks need the public URL, the address the script answers them at
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -921,7 +921,11 @@ RECORDINGS: list[Recording] = [
         "POST",
         "/contacts",
         "/contacts",
-        json={"name": "Muster Bakery", "aliases": ["Bakery Muster"]},
+        json={
+            "name": "Muster Bakery",
+            "aliases": ["Bakery Muster"],
+            "from_document_id": "{document}",
+        },
     ),
     Recording("contacts_get", "GET", "/contacts/{new_contact}", "/contacts/{id}"),
     Recording(
@@ -936,7 +940,7 @@ RECORDINGS: list[Recording] = [
         "POST",
         "/contacts/{new_contact}/identifiers",
         "/contacts/{id}/identifiers",
-        json={"kind": "customer_number", "value": "12345"},
+        json={"kind": "customer_number", "value": "12345", "from_document_id": "{document}"},
     ),
     Recording(
         "contacts_upload_logo",
@@ -985,7 +989,7 @@ RECORDINGS: list[Recording] = [
         "POST",
         "/document-types",
         "/document-types",
-        json={"name": "Muster Policy"},
+        json={"name": "Muster Policy", "from_document_id": "{document}"},
     ),
     Recording("document_types_get", "GET", "/document-types/{new_type}", "/document-types/{id}"),
     Recording(
