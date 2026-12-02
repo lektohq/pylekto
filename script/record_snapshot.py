@@ -36,6 +36,11 @@ For what Lekto sends to a webhook, a server on the same network writes every req
 (path, headers and body as one JSON line) to a file the script reads, such as ``receiver.py``
 in a container: ``--receiver http://<its name>:8080/hook --receiver-log <that file>``.
 
+``push_add_device_refused`` is ``push_add_device`` from a second instance of the image without
+``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (409, push is off): record that one name there before the full
+run and rename its file. ``events_listen`` may catch ``classifier.trained`` of the training just
+before it; record it again on its own then.
+
 Each recording becomes ``tests/snapshot/<name>.json``: the request (method, path, query, body)
 and the answer (status, body). The address of the instance is replaced by the one the tests use.
 Many recordings change the instance (they create, change or delete), so the order matters and
