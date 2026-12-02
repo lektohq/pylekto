@@ -57,8 +57,9 @@ class ContactsResource(Resource):
     async def create(self, contact: ContactCreate) -> ContactOut:
         """Create a contact.
 
-        Lekto then judges again the documents waiting for a person that proposed its name or
-        show one of its identifiers, except the one it is made from (``from_document_id``).
+        Lekto's worker then judges again the documents waiting for a person that proposed one
+        of its names, or whose contact is open and that show one of its identifiers, except the
+        one it is made from (``from_document_id``).
 
         Args:
             contact: The name, aliases, identifiers, groups and topics, and the document in
@@ -118,9 +119,9 @@ class ContactsResource(Resource):
     async def attach_identifier(self, contact_id: Id, identifier: IdentifierAttach) -> ContactOut:
         """Attach an identifier from a document's facts to a contact.
 
-        If it did not count for the contact before, Lekto then judges again the documents
-        waiting for a person whose contact is open and that show it, except the one it is
-        attached from (``from_document_id``).
+        If it did not count for the contact before, Lekto's worker then judges again the
+        documents waiting for a person whose contact is open and that show it, except the one
+        it is attached from (``from_document_id``).
 
         Args:
             contact_id: The contact.
@@ -231,8 +232,8 @@ class DocumentTypesResource(Resource):
     async def create(self, document_type: DocumentTypeCreate) -> DocumentTypeOut:
         """Create a document type.
 
-        Lekto then judges again the documents waiting for a person that proposed its name,
-        except the one it is made from (``from_document_id``).
+        Lekto's worker then judges again the documents waiting for a person that proposed its
+        name, except the one it is made from (``from_document_id``).
 
         Args:
             document_type: The name, a description, a title pattern, groups and fields, and the
