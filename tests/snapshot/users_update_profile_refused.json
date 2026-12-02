@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "PATCH",
   "operation": "/users/{id}/profile",
-  "path": "/users/01a23104-2589-7517-8875-4bd530516128/profile",
+  "path": "/users/01a23728-74df-7974-8257-d673c90fe419/profile",
   "params": {},
   "json": {
     "aliases": [

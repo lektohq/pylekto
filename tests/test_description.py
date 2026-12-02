@@ -4,10 +4,15 @@ import ast
 import json
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from .conftest import API, DESCRIPTION, ROOT, SNAPSHOT
 
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
 PATHS = DESCRIPTION["paths"]
+SCHEMAS = DESCRIPTION["components"]["schemas"]
 METHODS = {"get", "post", "put", "patch", "delete"}
 CREDENTIALS = {"token", "taskToken", "fileSignature"}
 
@@ -43,6 +48,8 @@ UNRECORDED: dict[Operation, str] = {
 # What the client's HTTP layer offers; these send GET, the others take the method first.
 _GETS = {"get", "download", "lines"}
 _SENDS = {"call", "call_as", "call_empty", "request"}
+# The keyword argument of the HTTP layer that sends a body of each media type.
+_BODIES = {"application/json": "json", "multipart/form-data": "files"}
 
 
 def template(path: str) -> str:
@@ -79,26 +86,78 @@ def _path(node: ast.expr) -> str:
     )
 
 
+def sends() -> Iterator[tuple[ast.AsyncFunctionDef, ast.Call, Operation]]:
+    """Yield each request the methods of ``pylekto.resources`` send: method, call, operation."""
+    for module in (ROOT / "src" / "pylekto" / "resources").glob("*.py"):
+        for function in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
+            if not isinstance(function, ast.AsyncFunctionDef):
+                continue
+            for node in ast.walk(function):
+                if not (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Attribute)
+                    and node.func.value.attr == "_http"
+                ):
+                    continue
+                if node.func.attr in _GETS:
+                    yield function, node, ("GET", _path(node.args[0]))
+                elif node.func.attr in _SENDS:
+                    method = node.args[0]
+                    assert isinstance(method, ast.Constant), ast.unparse(method)
+                    assert isinstance(method.value, str), ast.unparse(method)
+                    yield function, node, (method.value, _path(node.args[1]))
+
+
 def resources() -> set[Operation]:
     """Return the operations the methods of ``pylekto.resources`` send, read from their code."""
-    found: set[Operation] = set()
-    for module in (ROOT / "src" / "pylekto" / "resources").glob("*.py"):
-        for node in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
-            if not (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and isinstance(node.func.value, ast.Attribute)
-                and node.func.value.attr == "_http"
-            ):
-                continue
-            if node.func.attr in _GETS:
-                found.add(("GET", _path(node.args[0])))
-            elif node.func.attr in _SENDS:
-                method = node.args[0]
-                assert isinstance(method, ast.Constant), ast.unparse(method)
-                assert isinstance(method.value, str), ast.unparse(method)
-                found.add((method.value, _path(node.args[1])))
-    return found
+    return {operation for _, _, operation in sends()}
+
+
+def request_bodies() -> dict[Operation, dict[str, Any]]:
+    """Return the schema of the request body of each operation that takes one, by media type."""
+    return {
+        (method.upper(), template(path)): {
+            media: content.get("schema")
+            for media, content in operation["requestBody"]["content"].items()
+        }
+        for path, item in PATHS.items()
+        for method, operation in item.items()
+        if method in METHODS and "requestBody" in operation
+    }
+
+
+def _named(schema: dict[str, Any]) -> str:
+    """Return the name of a schema the description refers to."""
+    return str(schema["$ref"]).rsplit("/", 1)[-1]
+
+
+def _check_json(function: ast.AsyncFunctionDef, sent: ast.expr, schema: dict[str, Any]) -> None:
+    """Check a JSON body against its schema: a model of its name, or a dict of its fields.
+
+    A body that is a single required value is passed as that value, and sent as a dict.
+    """
+    where = function.name
+    if isinstance(sent, ast.Dict):
+        fields = SCHEMAS[_named(schema)]
+        keys: set[object] = set()
+        for key in sent.keys:
+            assert isinstance(key, ast.Constant), where
+            keys.add(key.value)
+        assert set(fields.get("required", [])) <= keys <= set(fields["properties"]), where
+        return
+    assert isinstance(sent, ast.Call), where
+    assert isinstance(sent.func, ast.Name), where
+    assert sent.func.id == "body", where
+    model = sent.args[0]
+    assert isinstance(model, ast.Name), where
+    parameters = {argument.arg: argument for argument in function.args.args}
+    annotation = parameters[model.id].annotation
+    # An optional body (``ConfirmRequest | None``) is sent as the empty model when left out.
+    if isinstance(annotation, ast.BinOp) and ast.unparse(annotation.right) == "None":
+        annotation = annotation.left
+    assert isinstance(annotation, ast.Name), where
+    assert annotation.id == _named(schema), where
 
 
 def recorded() -> set[Operation]:
@@ -125,6 +184,19 @@ def test_every_operation_has_a_method() -> None:
     """A method of a resource sends each operation, but those at an address from a webhook."""
     assert description() >= BY_URL
     assert resources() == description() - BY_URL
+
+
+def test_every_body_is_the_described_one() -> None:
+    """A method sends the body its operation takes, as the model the description names."""
+    bodies = request_bodies()
+    for function, call, operation in sends():
+        taken = bodies.get(operation, {})
+        sent = {keyword.arg: keyword.value for keyword in call.keywords}
+        assert {_BODIES[media] for media in taken} == sent.keys() & set(_BODIES.values()), (
+            function.name
+        )
+        if "json" in sent:
+            _check_json(function, sent["json"], taken["application/json"])
 
 
 def test_every_operation_is_recorded_or_listed() -> None:

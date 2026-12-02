@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "GET",
   "operation": "/mailboxes/{id}/mails",
-  "path": "/mailboxes/01a23104-54a8-7c83-bcb4-88d554f1e526/mails",
+  "path": "/mailboxes/01a23728-9fb1-742d-af85-6b0bde77c858/mails",
   "params": {
     "limit": 5
   },

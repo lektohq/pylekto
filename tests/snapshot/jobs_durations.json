@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "GET",
   "operation": "/jobs/durations",
   "path": "/jobs/durations",
@@ -12,100 +12,108 @@
       {
         "kind": "classifier.check",
         "count": 1,
-        "wait_median_ms": 390073.0,
-        "wait_p90_ms": 390073.0,
-        "run_median_ms": 17.6,
-        "run_p90_ms": 17.6
+        "wait_median_ms": 286.8,
+        "wait_p90_ms": 286.8,
+        "run_median_ms": 6.7,
+        "run_p90_ms": 6.7
       },
       {
         "kind": "classifier.train",
-        "count": 2,
-        "wait_median_ms": 54.6,
-        "wait_p90_ms": 77.2,
-        "run_median_ms": 585.9,
-        "run_p90_ms": 766.1
+        "count": 1,
+        "wait_median_ms": 2984.2,
+        "wait_p90_ms": 2984.2,
+        "run_median_ms": 402.9,
+        "run_p90_ms": 402.9
       },
       {
         "kind": "documents.bulk",
         "count": 1,
-        "wait_median_ms": 3254.9,
-        "wait_p90_ms": 3254.9,
-        "run_median_ms": 34.3,
-        "run_p90_ms": 34.3
-      },
-      {
-        "kind": "documents.remove_files",
-        "count": 1,
-        "wait_median_ms": 1622.2,
-        "wait_p90_ms": 1622.2,
+        "wait_median_ms": 17.8,
+        "wait_p90_ms": 17.8,
         "run_median_ms": 40.8,
         "run_p90_ms": 40.8
       },
       {
+        "kind": "documents.remove_files",
+        "count": 1,
+        "wait_median_ms": 25.5,
+        "wait_p90_ms": 25.5,
+        "run_median_ms": 86.2,
+        "run_p90_ms": 86.2
+      },
+      {
         "kind": "maintenance.cleanup",
         "count": 1,
-        "wait_median_ms": 68.6,
-        "wait_p90_ms": 68.6,
-        "run_median_ms": 14.3,
-        "run_p90_ms": 14.3
+        "wait_median_ms": 37.5,
+        "wait_p90_ms": 37.5,
+        "run_median_ms": 16.2,
+        "run_p90_ms": 16.2
       },
       {
         "kind": "pipeline.facts",
         "count": 97,
-        "wait_median_ms": 32808.4,
-        "wait_p90_ms": 58256.0,
-        "run_median_ms": 1212.6,
-        "run_p90_ms": 1404.7
+        "wait_median_ms": 25642.0,
+        "wait_p90_ms": 45095.8,
+        "run_median_ms": 928.8,
+        "run_p90_ms": 1140.0
       },
       {
         "kind": "pipeline.node",
         "count": 1325,
-        "wait_median_ms": 22782.3,
-        "wait_p90_ms": 155556.9,
-        "run_median_ms": 42.7,
-        "run_p90_ms": 1297.2
+        "wait_median_ms": 16969.5,
+        "wait_p90_ms": 121606.4,
+        "run_median_ms": 27.6,
+        "run_p90_ms": 917.7
+      },
+      {
+        "kind": "pipeline.rejudge",
+        "count": 70,
+        "wait_median_ms": 180.9,
+        "wait_p90_ms": 1902.9,
+        "run_median_ms": 13.8,
+        "run_p90_ms": 49.7
       },
       {
         "kind": "pipeline.relate",
         "count": 3,
-        "wait_median_ms": 1460.7,
-        "wait_p90_ms": 1489.5,
-        "run_median_ms": 15.8,
-        "run_p90_ms": 16.9
+        "wait_median_ms": 1839.4,
+        "wait_p90_ms": 1898.8,
+        "run_median_ms": 7.7,
+        "run_p90_ms": 11.6
       },
       {
         "kind": "search.index",
-        "count": 224,
-        "wait_median_ms": 54080.3,
-        "wait_p90_ms": 384523.9,
-        "run_median_ms": 77.3,
-        "run_p90_ms": 107.4
+        "count": 225,
+        "wait_median_ms": 40389.3,
+        "wait_p90_ms": 277422.1,
+        "run_median_ms": 62.8,
+        "run_p90_ms": 87.3
       },
       {
         "kind": "search.rebuild",
         "count": 1,
-        "wait_median_ms": 3415.4,
-        "wait_p90_ms": 3415.4,
-        "run_median_ms": 4075.7,
-        "run_p90_ms": 4075.7
+        "wait_median_ms": 126.7,
+        "wait_p90_ms": 126.7,
+        "run_median_ms": 2480.8,
+        "run_p90_ms": 2480.8
       },
       {
         "kind": "search.reconcile",
         "count": 2,
-        "wait_median_ms": 383012.5,
-        "wait_p90_ms": 383372.4,
-        "run_median_ms": 149.8,
-        "run_p90_ms": 314.3
+        "wait_median_ms": 110.0,
+        "wait_p90_ms": 173.8,
+        "run_median_ms": 46.3,
+        "run_p90_ms": 110.6
       },
       {
         "kind": "updates.check",
         "count": 1,
-        "wait_median_ms": 330202.2,
-        "wait_p90_ms": 330202.2,
-        "run_median_ms": 14.7,
-        "run_p90_ms": 14.7
+        "wait_median_ms": 253621.4,
+        "wait_p90_ms": 253621.4,
+        "run_median_ms": 5.8,
+        "run_p90_ms": 5.8
       }
     ],
-    "since": "2026-11-24T09:51:37.917238Z"
+    "since": "2026-11-25T14:28:59.440518Z"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "GET",
   "operation": "/jobs/summary",
   "path": "/jobs/summary",
@@ -23,7 +23,7 @@
         "due": 0,
         "planned": 0,
         "failed": 0,
-        "done": 2
+        "done": 1
       },
       {
         "kind": "documents.bulk",
@@ -66,6 +66,14 @@
         "done": 1325
       },
       {
+        "kind": "pipeline.rejudge",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 70
+      },
+      {
         "kind": "pipeline.relate",
         "running": 0,
         "due": 101,
@@ -95,7 +103,7 @@
         "due": 0,
         "planned": 0,
         "failed": 0,
-        "done": 224
+        "done": 225
       },
       {
         "kind": "search.rebuild",
@@ -122,8 +130,8 @@
         "done": 1
       }
     ],
-    "last_started_at": "2026-12-01T09:51:33.792270Z",
-    "now": "2026-12-01T09:51:37.878269Z",
-    "kept_since": "2026-11-24T09:51:37.878269Z"
+    "last_started_at": "2026-12-02T14:28:56.077526Z",
+    "now": "2026-12-02T14:28:59.415908Z",
+    "kept_since": "2026-11-25T14:28:59.415908Z"
   }
 }

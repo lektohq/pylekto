@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.18.0",
+  "lekto_version": "0.19.0",
   "method": "GET",
   "operation": "/jobs",
   "path": "/jobs",
@@ -12,11 +12,11 @@
   "body": {
     "items": [
       {
-        "id": "01a23104-5454-7ae6-90c0-fc0156334d59",
+        "id": "01a23728-9f6d-7f82-86f1-cd3f8caec88c",
         "kind": "rules.apply",
         "state": "due",
         "attempts": 0,
-        "run_at": "2026-12-01T09:51:37.044447Z",
+        "run_at": "2026-12-02T14:28:58.861788Z",
         "started_at": null,
         "finished_at": null,
         "document": null,
@@ -27,15 +27,15 @@
         "retry": null
       },
       {
-        "id": "01a23104-562f-7b4f-9529-92af2ae00092",
+        "id": "01a23728-a0a2-786a-b337-21dbad64d771",
         "kind": "pipeline.reparse",
         "state": "due",
         "attempts": 0,
-        "run_at": "2026-12-01T09:51:37.519239Z",
+        "run_at": "2026-12-02T14:28:59.170094Z",
         "started_at": null,
         "finished_at": null,
         "document": {
-          "id": "01a23104-288b-768f-ab02-61125063cc45",
+          "id": "01a23728-780c-7db6-b64e-876473a63348",
           "title": "Muster Review"
         },
         "document_hidden": false,
@@ -45,15 +45,15 @@
         "retry": null
       },
       {
-        "id": "01a23104-5630-7459-88a6-c0afff880d86",
+        "id": "01a23728-a0a3-7798-b339-e2324e0f958a",
         "kind": "pipeline.reparse",
         "state": "due",
         "attempts": 0,
-        "run_at": "2026-12-01T09:51:37.520747Z",
+        "run_at": "2026-12-02T14:28:59.171093Z",
         "started_at": null,
         "finished_at": null,
         "document": {
-          "id": "01a230fc-965d-713b-a230-924ab2ac8058",
+          "id": "01a23722-af3f-72a4-a54a-8a5724f30bd9",
           "title": "Jahresabrechnung Strom 2023/2024"
         },
         "document_hidden": false,
@@ -63,15 +63,15 @@
         "retry": null
       },
       {
-        "id": "01a23104-5631-7e4d-a9a0-44a71658e017",
+        "id": "01a23728-a0a3-7f3f-a291-6f2637ef7f91",
         "kind": "pipeline.reparse",
         "state": "due",
         "attempts": 0,
-        "run_at": "2026-12-01T09:51:37.521609Z",
+        "run_at": "2026-12-02T14:28:59.171667Z",
         "started_at": null,
         "finished_at": null,
         "document": {
-          "id": "01a230fc-9624-72e0-9f72-c2f8b06a7cef",
+          "id": "01a23722-af1a-7341-8a24-f05e693ba531",
           "title": "Bausparvertrag Jahresauszug 2024"
         },
         "document_hidden": false,
@@ -81,15 +81,15 @@
         "retry": null
       },
       {
-        "id": "01a23104-5632-7a07-970d-97c9486e979c",
+        "id": "01a23728-a0a4-7ce3-8da9-cb406b2af8ea",
         "kind": "pipeline.reparse",
         "state": "due",
         "attempts": 0,
-        "run_at": "2026-12-01T09:51:37.522553Z",
+        "run_at": "2026-12-02T14:28:59.172199Z",
         "started_at": null,
         "finished_at": null,
         "document": {
-          "id": "01a230fc-95eb-746b-91bf-d19cca302d6b",
+          "id": "01a23722-aef8-701d-b2d9-e88400e9b09d",
           "title": "Kontoauszug 11/2024"
         },
         "document_hidden": false,
