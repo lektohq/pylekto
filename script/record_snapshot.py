@@ -916,6 +916,8 @@ RECORDINGS: list[Recording] = [
     Recording("spaces_delete", "DELETE", "/spaces/{new_space}", "/spaces/{id}"),
     # Contacts.
     Recording("contacts_list", "GET", "/contacts", "/contacts", params={"document_counts": "true"}),
+    # Lekto does not check the document from_document_id names (here and below); the yellow one
+    # comes only later.
     Recording(
         "contacts_create",
         "POST",
