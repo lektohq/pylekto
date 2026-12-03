@@ -1,6 +1,7 @@
 """Tests of users, spaces, identifiers and the master data against the snapshot."""
 
 from collections.abc import Awaitable, Callable
+from datetime import date
 
 import pytest
 
@@ -139,11 +140,13 @@ async def test_remove_own_membership(api: Api, lekto: LektoClient) -> None:
     assert await lekto.spaces.remove_member(space, user) is None
 
 
-async def test_profile_needs_a_session_beyond_name_and_mail(api: Api, lekto: LektoClient) -> None:
-    """A token sets only the display name and the e-mail of a profile; more is forbidden."""
+async def test_profile_needs_a_session_beyond_name_mail_aliases(
+    api: Api, lekto: LektoClient
+) -> None:
+    """A token sets only the display name, the e-mail and the aliases; more is forbidden."""
     recorded = api.replay("users_update_profile_refused")
     with pytest.raises(LektoForbiddenError) as raised:
-        await lekto.users.update_profile(first(recorded), ProfilePatch(aliases=["Jane"]))
+        await lekto.users.update_profile(first(recorded), ProfilePatch(birth_date=date(1990, 5, 4)))
     assert raised.value.reason is not None
     assert raised.value.reason.code == "session_needed_profile"
 

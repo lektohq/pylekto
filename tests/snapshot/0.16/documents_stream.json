@@ -1,0 +1,1004 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/documents/stream",
+  "path": "/documents/stream",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "lanes": [
+      {
+        "kind": "series",
+        "documents": [
+          {
+            "id": "01a23c74-2f0c-7b54-b376-2b1bc5ca1c60",
+            "title": "Cloudberry invoice August 2025",
+            "document_date": "2025-08-01",
+            "created_at": "2026-12-03T15:09:36.902105Z",
+            "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2f24-7401-9d1b-af84a77f3740",
+            "title": "Cloudberry invoice November 2025",
+            "document_date": "2025-11-01",
+            "created_at": "2026-12-03T15:09:36.926896Z",
+            "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2f3c-7b52-84b1-2f34677ceacc",
+            "title": "Cloudberry invoice March 2026",
+            "document_date": "2026-03-01",
+            "created_at": "2026-12-03T15:09:36.954177Z",
+            "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2f65-7b48-8bbf-6e1c65ccc922",
+            "title": "Cloudberry invoice June 2026",
+            "document_date": "2026-06-01",
+            "created_at": "2026-12-03T15:09:36.974262Z",
+            "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2f85-7575-9751-09228665128c",
+            "title": "Cloudberry invoice September 2026",
+            "document_date": "2026-09-01",
+            "created_at": "2026-12-03T15:09:37.024407Z",
+            "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          }
+        ],
+        "contact_id": "01a23c74-2259-75a5-8dbc-b609a04af18c",
+        "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+        "number": "CBH88412",
+        "target": null,
+        "expected": {
+          "next_date": "2026-12-01",
+          "next_period": null,
+          "state": "soon",
+          "cadence": "quarterly",
+          "spread_days": 2
+        },
+        "parent": null,
+        "joins": null,
+        "folded": false
+      },
+      {
+        "kind": "series",
+        "documents": [
+          {
+            "id": "01a23c74-25d3-7551-8e7e-01b4fc61a611",
+            "title": "Kontoauszug 8/2025",
+            "document_date": "2025-08-31",
+            "created_at": "2026-12-03T15:09:34.546706Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-25eb-730d-b99c-d9915f80c2f0",
+            "title": "Kontoauszug 11/2025",
+            "document_date": "2025-11-30",
+            "created_at": "2026-12-03T15:09:34.570776Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-25ff-7bee-beb2-e99527f764b7",
+            "title": "Kontoauszug 2/2026",
+            "document_date": "2026-02-28",
+            "created_at": "2026-12-03T15:09:34.590576Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2611-757a-9855-dc68b8c3bfa3",
+            "title": "Kontoauszug 5/2026",
+            "document_date": "2026-05-31",
+            "created_at": "2026-12-03T15:09:34.607854Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2622-71ea-a80c-8d0ce816ff4c",
+            "title": "Kontoauszug 8/2026",
+            "document_date": "2026-08-31",
+            "created_at": "2026-12-03T15:09:34.625637Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          }
+        ],
+        "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+        "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+        "number": "SWM1234567802",
+        "target": null,
+        "expected": {
+          "next_date": "2026-11-30",
+          "next_period": null,
+          "state": "overdue",
+          "cadence": "quarterly",
+          "spread_days": 2
+        },
+        "parent": null,
+        "joins": null,
+        "folded": false
+      },
+      {
+        "kind": "series",
+        "documents": [
+          {
+            "id": "01a23c74-236a-7827-a9bb-3e8136a00ed0",
+            "title": "Gehaltsabrechnung Februar 2024",
+            "document_date": "2024-02-25",
+            "created_at": "2026-12-03T15:09:33.929177Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2fd3-747f-9431-a83e7d4f9995",
+            "title": "Gehaltsabrechnung März 2024",
+            "document_date": "2024-03-25",
+            "created_at": "2026-12-03T15:09:37.078207Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-3023-7a45-b551-5a92ba3852ac",
+            "title": "Gehaltsabrechnung September 2024",
+            "document_date": "2024-09-25",
+            "created_at": "2026-12-03T15:09:37.182762Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2388-73d3-9ef5-c792ff3ae2b5",
+            "title": "Gehaltsabrechnung Oktober 2024",
+            "document_date": "2024-10-25",
+            "created_at": "2026-12-03T15:09:33.958880Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2493-75c9-a3ec-dc49bf6588a0",
+            "title": "Gehaltsabrechnung März 2025",
+            "document_date": "2025-03-25",
+            "created_at": "2026-12-03T15:09:34.226303Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24a1-7e9a-8ad5-db28e173758c",
+            "title": "Gehaltsabrechnung Juni 2025",
+            "document_date": "2025-06-25",
+            "created_at": "2026-12-03T15:09:34.240045Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24b0-7f18-b7a1-a1ef9d035fc5",
+            "title": "Gehaltsabrechnung September 2025",
+            "document_date": "2025-09-25",
+            "created_at": "2026-12-03T15:09:34.255697Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24c1-7000-9da2-8b39359ea3cf",
+            "title": "Gehaltsabrechnung Dezember 2025",
+            "document_date": "2025-12-25",
+            "created_at": "2026-12-03T15:09:34.272212Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24cf-7cc4-b85a-74aa56174bb5",
+            "title": "Gehaltsabrechnung März 2026",
+            "document_date": "2026-03-25",
+            "created_at": "2026-12-03T15:09:34.286981Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24de-7fda-b07f-2e43b73b1317",
+            "title": "Gehaltsabrechnung Juli 2026",
+            "document_date": "2026-07-25",
+            "created_at": "2026-12-03T15:09:34.301028Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          }
+        ],
+        "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+        "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+        "number": null,
+        "target": null,
+        "expected": {
+          "next_date": "2026-10-25",
+          "next_period": null,
+          "state": "overdue",
+          "cadence": "quarterly",
+          "spread_days": 30
+        },
+        "parent": null,
+        "joins": null,
+        "folded": false
+      },
+      {
+        "kind": "series",
+        "documents": [
+          {
+            "id": "01a23c74-2843-72dd-8b4e-db91b5c6fc47",
+            "title": "Tankbeleg 22.03.2024",
+            "document_date": "2024-03-22",
+            "created_at": "2026-12-03T15:09:35.167901Z",
+            "contact_id": "01a23c74-22d1-7f05-b372-ec97bbfad071",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2d37-7867-ab20-d897f062821a",
+            "title": "Tankbeleg 24.05.2025",
+            "document_date": "2025-05-24",
+            "created_at": "2026-12-03T15:09:35.491122Z",
+            "contact_id": "01a23c74-22d1-7f05-b372-ec97bbfad071",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2e71-7770-b8c2-b60751b55b91",
+            "title": "Tankbeleg 18.03.2026",
+            "document_date": "2026-03-18",
+            "created_at": "2026-12-03T15:09:36.715253Z",
+            "contact_id": "01a23c74-22d1-7f05-b372-ec97bbfad071",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          }
+        ],
+        "contact_id": "01a23c74-22d1-7f05-b372-ec97bbfad071",
+        "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+        "number": null,
+        "target": null,
+        "expected": {
+          "next_date": "2027-03-18",
+          "next_period": null,
+          "state": "later",
+          "cadence": "yearly",
+          "spread_days": 67
+        },
+        "parent": null,
+        "joins": null,
+        "folded": false
+      },
+      {
+        "kind": "single",
+        "documents": [
+          {
+            "id": "01a23c74-2941-70d8-87f2-662c6e47e15a",
+            "title": "Versicherungsschein Privathaftpflichtversicherung",
+            "document_date": "2024-01-10",
+            "created_at": "2026-12-03T15:09:35.423181Z",
+            "contact_id": "01a23c74-228f-7d40-883f-e3dad93cf2b6",
+            "document_type_id": "01a23c74-2317-73f7-bee2-3a14b479b961",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2722-746e-91ba-3b9e8553ad14",
+            "title": "Telefonrechnung Februar 2024",
+            "document_date": "2024-02-05",
+            "created_at": "2026-12-03T15:09:34.879170Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2fa2-72d6-aa87-9ae690a1c1c1",
+            "title": "Kontoauszug 2/2024",
+            "document_date": "2024-02-29",
+            "created_at": "2026-12-03T15:09:37.046972Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-3073-7c6d-919a-7ea8f6f9f75d",
+            "title": "Jahresabrechnung Strom 2023/2024",
+            "document_date": "2024-03-18",
+            "created_at": "2026-12-03T15:09:37.262388Z",
+            "contact_id": "01a23c74-22c7-7918-860c-be6dc5d6d94e",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-273c-71f6-87ae-3f27b4eb3da1",
+            "title": "Telefonrechnung Juni 2024",
+            "document_date": "2024-06-05",
+            "created_at": "2026-12-03T15:09:34.905560Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-26bc-7153-8d0b-4a10d8985ecd",
+            "title": "Kontoauszug 6/2024",
+            "document_date": "2024-06-30",
+            "created_at": "2026-12-03T15:09:34.772175Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2860-7078-8c80-506431971ad9",
+            "title": "Kassenbon Frischmarkt 04.07.2024",
+            "document_date": "2024-07-04",
+            "created_at": "2026-12-03T15:09:35.194732Z",
+            "contact_id": "01a23c74-2278-7e65-8c7e-47553cecb9a1",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2540-77d7-a228-ee1b92edfcde",
+            "title": "Kassenbon Frischmarkt 09.07.2024",
+            "document_date": "2024-07-09",
+            "created_at": "2026-12-03T15:09:34.399153Z",
+            "contact_id": "01a23c74-2278-7e65-8c7e-47553cecb9a1",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2ffa-74fe-a37f-5facf54200c1",
+            "title": "Kontoauszug 7/2024",
+            "document_date": "2024-07-31",
+            "created_at": "2026-12-03T15:09:37.142051Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2765-76db-b27b-5add55edd577",
+            "title": "Telefonrechnung September 2024",
+            "document_date": "2024-09-05",
+            "created_at": "2026-12-03T15:09:34.935554Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2879-72d9-86fd-4cd3a67a3ee8",
+            "title": "Kfz-Versicherungsschein 2025",
+            "document_date": "2024-11-20",
+            "created_at": "2026-12-03T15:09:35.222998Z",
+            "contact_id": "01a23c74-22a3-7cbc-abcb-57c002c9d205",
+            "document_type_id": "01a23c74-2317-73f7-bee2-3a14b479b961",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-303a-781a-8a2d-fc585a08724c",
+            "title": "Kontoauszug 11/2024",
+            "document_date": "2024-11-30",
+            "created_at": "2026-12-03T15:09:37.208796Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-277c-7e34-b5d3-e808284f3d06",
+            "title": "Telefonrechnung Dezember 2024",
+            "document_date": "2024-12-05",
+            "created_at": "2026-12-03T15:09:34.968468Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-28a5-733a-8928-85b364ddb5c4",
+            "title": "Darlehen Jahresauszug 2024",
+            "document_date": "2025-01-12",
+            "created_at": "2026-12-03T15:09:35.245599Z",
+            "contact_id": "01a23c74-2236-7290-acbb-42a57e86f1bb",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2955-7c63-a058-e0996e623bfd",
+            "title": "Freistellungsauftrag Bestätigung",
+            "document_date": "2025-01-15",
+            "created_at": "2026-12-03T15:09:35.441863Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22f8-747b-8689-04b36cc022be",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-305a-7f36-8e23-4c13d5149d40",
+            "title": "Bausparvertrag Jahresauszug 2024",
+            "document_date": "2025-01-20",
+            "created_at": "2026-12-03T15:09:37.232983Z",
+            "contact_id": "01a23c74-2247-7b59-851f-84d59e2fc41a",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-25b5-7ef1-9f57-22d528ecd9ba",
+            "title": "Kontoauszug 1/2025",
+            "document_date": "2025-01-31",
+            "created_at": "2026-12-03T15:09:34.516220Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-296d-7c39-87d2-81c7e3b64a9c",
+            "title": "Arbeitszeugnis Erika",
+            "document_date": "2025-02-28",
+            "created_at": "2026-12-03T15:09:35.464847Z",
+            "contact_id": "01a23c74-2250-7276-ab6c-4953802d4267",
+            "document_type_id": "01a23c74-2322-7e3b-87b2-b7d0864885c2",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2811-7947-9b9e-99f08e87dda2",
+            "title": "Jahresabrechnung Strom 2024/2025",
+            "document_date": "2025-03-20",
+            "created_at": "2026-12-03T15:09:35.119627Z",
+            "contact_id": "01a23c74-22c7-7918-860c-be6dc5d6d94e",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2631-7edb-8a04-51b149b388c5",
+            "title": "Kontoauszug Erika Q1/2025",
+            "document_date": "2025-03-31",
+            "created_at": "2026-12-03T15:09:34.640772Z",
+            "contact_id": "01a23c74-225e-7207-a666-3ca871bda42b",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2792-78ef-b067-4adbe78e7adb",
+            "title": "Telefonrechnung April 2025",
+            "document_date": "2025-04-05",
+            "created_at": "2026-12-03T15:09:34.993088Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23ff-7339-b76a-814f032ca340",
+            "title": "Bezügemitteilung Erika April 2025",
+            "document_date": "2025-04-20",
+            "created_at": "2026-12-03T15:09:34.078493Z",
+            "contact_id": "01a23c74-22c2-738a-b849-2b20476c66dd",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-25c4-7971-ac57-c6fb2d76829e",
+            "title": "Kontoauszug 4/2025",
+            "document_date": "2025-04-30",
+            "created_at": "2026-12-03T15:09:34.531720Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-239c-73ab-a646-209fa98086a2",
+            "title": "Werkstattrechnung Inspektion 2025",
+            "document_date": "2025-05-16",
+            "created_at": "2026-12-03T15:09:33.979433Z",
+            "contact_id": "01a23c74-223c-7c59-8589-7015ae377ad7",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-254f-708f-a6b5-ca5e66501405",
+            "title": "Betriebskostenabrechnung 2024",
+            "document_date": "2025-06-10",
+            "created_at": "2026-12-03T15:09:34.414631Z",
+            "contact_id": "01a23c74-229e-77a7-9773-e92bb8fc09b0",
+            "document_type_id": "01a23c74-22f0-7ccf-99d6-c5502de6f49a",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-28ce-706f-b679-7fa709d62b98",
+            "title": "Renteninformation 2025 Max",
+            "document_date": "2025-07-01",
+            "created_at": "2026-12-03T15:09:35.298696Z",
+            "contact_id": "01a23c74-22b8-7e7b-b3ba-93d8592c88af",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-27a8-70d2-8991-7b45068ac1bc",
+            "title": "Telefonrechnung Juli 2025",
+            "document_date": "2025-07-05",
+            "created_at": "2026-12-03T15:09:35.013097Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2d8e-742e-89f8-e56353dbbf4c",
+            "title": "Einkommensteuerbescheid 2024",
+            "document_date": "2025-07-18",
+            "created_at": "2026-12-03T15:09:36.463370Z",
+            "contact_id": "01a23c74-2273-79ee-bb54-f99f24c3d594",
+            "document_type_id": "01a23c74-22f5-75b6-a74d-65aefd7a35e6",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2eaf-7b4f-aae5-abc530759e4b",
+            "title": "Versicherungsschein Hausratversicherung",
+            "document_date": "2025-07-28",
+            "created_at": "2026-12-03T15:09:36.772163Z",
+            "contact_id": "01a23c74-228f-7d40-883f-e3dad93cf2b6",
+            "document_type_id": "01a23c74-2317-73f7-bee2-3a14b479b961",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-282c-7b1e-b865-6033fcfc3752",
+            "title": "Rechnung Umzug am 31.07.2025",
+            "document_date": "2025-08-04",
+            "created_at": "2026-12-03T15:09:35.143763Z",
+            "contact_id": "01a23c74-22db-7691-b15f-df4704cf564b",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2e14-72c5-8d67-c16504d12f44",
+            "title": "Telefonrechnung August 2025",
+            "document_date": "2025-08-05",
+            "created_at": "2026-12-03T15:09:36.657840Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2561-7858-a941-bf1aa9f4a7ef",
+            "title": "Kassenbon Drogerie 06.08.2025",
+            "document_date": "2025-08-06",
+            "created_at": "2026-12-03T15:09:34.432261Z",
+            "contact_id": "01a23c74-2263-7be7-a96b-5450003945d5",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-26e9-7776-a210-c2c070861f48",
+            "title": "Schlussrechnung Strom 2025",
+            "document_date": "2025-08-14",
+            "created_at": "2026-12-03T15:09:34.798843Z",
+            "contact_id": "01a23c74-22c7-7918-860c-be6dc5d6d94e",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2ef4-73d0-84bb-0bc1e4d21b31",
+            "title": "Kassenbon Baumarkt 27.08.2025",
+            "document_date": "2025-08-27",
+            "created_at": "2026-12-03T15:09:36.880169Z",
+            "contact_id": "01a23c74-2241-7232-88d5-a2c62dfe8534",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23ad-7bc7-95e0-82a64b1d5f31",
+            "title": "SEPA-Mandat TSV Musterstadt 1890",
+            "document_date": "2025-09-01",
+            "created_at": "2026-12-03T15:09:33.995966Z",
+            "contact_id": "01a23c74-22cc-7011-b6cc-f09454065a12",
+            "document_type_id": "01a23c74-231a-7382-af07-47acb252e197",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2571-7166-9f38-a57f3935525b",
+            "title": "Elternbrief Klassenfahrt ins Schullandheim",
+            "document_date": "2025-09-15",
+            "created_at": "2026-12-03T15:09:34.448459Z",
+            "contact_id": "01a23c74-228a-747c-9154-8c4bcda66d27",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-240f-76a5-95f7-c53279b8ec4d",
+            "title": "Bezügemitteilung Erika September 2025",
+            "document_date": "2025-09-20",
+            "created_at": "2026-12-03T15:09:34.093770Z",
+            "contact_id": "01a23c74-22c2-738a-b849-2b20476c66dd",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23bc-7e62-846f-0d5d67190676",
+            "title": "Rechnung Elektroinstallation Küche und Flur",
+            "document_date": "2025-09-30",
+            "created_at": "2026-12-03T15:09:34.010850Z",
+            "contact_id": "01a23c74-2268-7bef-9c90-7ee840ad787f",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2465-78da-972a-4e04d061caa0",
+            "title": "Kassenbon Frischmarkt 02.10.2025",
+            "document_date": "2025-10-02",
+            "created_at": "2026-12-03T15:09:34.180068Z",
+            "contact_id": "01a23c74-2278-7e65-8c7e-47553cecb9a1",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2522-7c54-a42f-cb7edc6f8d51",
+            "title": "Werbung Gewinnspiel",
+            "document_date": "2025-10-14",
+            "created_at": "2026-12-03T15:09:34.368745Z",
+            "contact_id": "01a23c74-2284-77b7-9657-a08798198ce5",
+            "document_type_id": "01a23c74-231d-7368-971d-65514328b652",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-265f-7656-815a-dd9a657bdd6e",
+            "title": "Kreditkarte Oktober 2025",
+            "document_date": "2025-10-31",
+            "created_at": "2026-12-03T15:09:34.686905Z",
+            "contact_id": "01a23c74-2294-7598-852d-900b69ac0472",
+            "document_type_id": "01a23c74-2301-7c3f-ad40-01bbfbc94ccc",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2dc0-741b-a731-9fe64f4f0505",
+            "title": "Zahlungserinnerung Rechnung RE-2025-0412",
+            "document_date": "2025-11-03",
+            "created_at": "2026-12-03T15:09:36.550314Z",
+            "contact_id": "01a23c74-2268-7bef-9c90-7ee840ad787f",
+            "document_type_id": "01a23c74-2309-7e5e-81ca-f997ab075804",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-27c2-7a23-8a57-79306a878a2b",
+            "title": "Telefonrechnung November 2025",
+            "document_date": "2025-11-05",
+            "created_at": "2026-12-03T15:09:35.038169Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23ee-70ae-a84a-8a0c6f01c8a6",
+            "title": "Beitragsrechnung 2026",
+            "document_date": "2025-11-25",
+            "created_at": "2026-12-03T15:09:34.061471Z",
+            "contact_id": "01a23c74-22a3-7cbc-abcb-57c002c9d205",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2916-73fe-bd69-24ffb2c53629",
+            "title": "Telefonrechnung Dezember 2025",
+            "document_date": "2025-12-05",
+            "created_at": "2026-12-03T15:09:35.358524Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2dd9-7088-94c5-c7b15cc8ab07",
+            "title": "Kassenbon Café 22.12.2025",
+            "document_date": "2025-12-22",
+            "created_at": "2026-12-03T15:09:36.599763Z",
+            "contact_id": "01a23c74-2255-78bf-8bb3-aac45d4c3202",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2581-7b09-b576-3a8744175e1b",
+            "title": "SF-Einstufung 2026",
+            "document_date": "2026-01-05",
+            "created_at": "2026-12-03T15:09:34.464703Z",
+            "contact_id": "01a23c74-22a3-7cbc-abcb-57c002c9d205",
+            "document_type_id": "01a23c74-2317-73f7-bee2-3a14b479b961",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23dc-703e-8fec-adb9dbe8f49c",
+            "title": "VHS Spanisch A2",
+            "document_date": "2026-01-10",
+            "created_at": "2026-12-03T15:09:34.043226Z",
+            "contact_id": "01a23c74-22e1-702e-92aa-b8b71f8003c5",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24ff-7460-99e8-10c45516ef4c",
+            "title": "Heil- und Kostenplan Zahn 36",
+            "document_date": "2026-01-12",
+            "created_at": "2026-12-03T15:09:34.334442Z",
+            "contact_id": "01a23c74-22eb-7486-b76a-e495e81ae002",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2420-7926-9bb6-ec5b163b4f66",
+            "title": "Bezügemitteilung Erika Januar 2026",
+            "document_date": "2026-01-20",
+            "created_at": "2026-12-03T15:09:34.111250Z",
+            "contact_id": "01a23c74-22c2-738a-b849-2b20476c66dd",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2474-7dfa-9b5d-077eb4759733",
+            "title": "Hundesteuer 2026",
+            "document_date": "2026-01-20",
+            "created_at": "2026-12-03T15:09:34.195418Z",
+            "contact_id": "01a23c74-22c2-738a-b849-2b20476c66dd",
+            "document_type_id": "01a23c74-22f5-75b6-a74d-65aefd7a35e6",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-26fa-746a-9400-1497de582c4b",
+            "title": "Spendenbescheinigung 2025",
+            "document_date": "2026-01-22",
+            "created_at": "2026-12-03T15:09:34.840960Z",
+            "contact_id": "01a23c74-22d6-7b18-a852-6371e7395edf",
+            "document_type_id": "01a23c74-2312-79d3-9ce6-331df1582899",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-24ed-70d3-8596-7a31a91d5b19",
+            "title": "Entgeltaufstellung 2025",
+            "document_date": "2026-01-28",
+            "created_at": "2026-12-03T15:09:34.316008Z",
+            "contact_id": "01a23c74-22bd-7805-98e2-e2f3a01e0ee9",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-266e-74f4-b180-05a39c473b8a",
+            "title": "Kreditkarte Januar 2026",
+            "document_date": "2026-01-31",
+            "created_at": "2026-12-03T15:09:34.701758Z",
+            "contact_id": "01a23c74-2294-7598-852d-900b69ac0472",
+            "document_type_id": "01a23c74-2301-7c3f-ad40-01bbfbc94ccc",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-26a0-79b4-a111-5eaad871730f",
+            "title": "Lohnsteuerbescheinigung 2025 Max",
+            "document_date": "2026-02-15",
+            "created_at": "2026-12-03T15:09:34.750273Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2307-7671-be8f-1b61dd63ccaf",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2e2c-7a7b-95d0-562f7590bf54",
+            "title": "Standmitteilung Rentenversicherung 2025",
+            "document_date": "2026-02-15",
+            "created_at": "2026-12-03T15:09:36.679889Z",
+            "contact_id": "01a23c74-22e6-7ae4-9cb6-1f987aaaaefa",
+            "document_type_id": "01a23c74-2317-73f7-bee2-3a14b479b961",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-27d9-7127-ac41-954d7ed538d0",
+            "title": "Telefonrechnung März 2026",
+            "document_date": "2026-03-05",
+            "created_at": "2026-12-03T15:09:35.063504Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-23cc-7df5-b345-252e767ee169",
+            "title": "Anhörungsbogen Geschwindigkeit",
+            "document_date": "2026-03-10",
+            "created_at": "2026-12-03T15:09:34.026839Z",
+            "contact_id": "01a23c74-22a8-74e0-b43e-83eee20e8fa3",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-267e-7615-b4b2-be7c51cd8a19",
+            "title": "Kreditkarte April 2026",
+            "document_date": "2026-04-30",
+            "created_at": "2026-12-03T15:09:34.716945Z",
+            "contact_id": "01a23c74-2294-7598-852d-900b69ac0472",
+            "document_type_id": "01a23c74-2301-7c3f-ad40-01bbfbc94ccc",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2442-7b0b-8867-cc4a887155d9",
+            "title": "Bahnbuchung Musterstadt Hbf – Sonnental",
+            "document_date": "2026-05-10",
+            "created_at": "2026-12-03T15:09:34.145410Z",
+            "contact_id": "01a23c74-22b2-7e29-9381-c0b2fcaea0c7",
+            "document_type_id": "01a23c74-2315-7012-be33-709faceb3016",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2531-7365-9cdf-1048c88db41c",
+            "title": "Werkstattrechnung Inspektion 2026",
+            "document_date": "2026-05-12",
+            "created_at": "2026-12-03T15:09:34.383954Z",
+            "contact_id": "01a23c74-223c-7c59-8589-7015ae377ad7",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2df7-7a1e-ad70-286dadbf945c",
+            "title": "HU-Bericht 2026",
+            "document_date": "2026-05-12",
+            "created_at": "2026-12-03T15:09:36.627981Z",
+            "contact_id": "01a23c74-22ad-7e83-88f4-8eb2abb1077e",
+            "document_type_id": "01a23c74-22f8-747b-8689-04b36cc022be",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-292c-78b2-9309-bb2985ed7fc1",
+            "title": "Finanzamt Unterlagen 2025",
+            "document_date": "2026-06-02",
+            "created_at": "2026-12-03T15:09:35.402457Z",
+            "contact_id": "01a23c74-2273-79ee-bb54-f99f24c3d594",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2ec3-71d9-b9b1-4f83b08e56c3",
+            "title": "Zeitnachweis Mai 2026",
+            "document_date": "2026-06-02",
+            "created_at": "2026-12-03T15:09:36.833588Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2320-72e2-b891-d105141fccc2",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2641-748a-bddb-0f8ce96ccb4a",
+            "title": "Kontoauszug Erika Q2/2026",
+            "document_date": "2026-06-30",
+            "created_at": "2026-12-03T15:09:34.656618Z",
+            "contact_id": "01a23c74-225e-7207-a666-3ca871bda42b",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-27f7-785f-81a7-14bcac8f1e64",
+            "title": "Telefonrechnung Juli 2026",
+            "document_date": "2026-07-05",
+            "created_at": "2026-12-03T15:09:35.087862Z",
+            "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2593-7ef6-80d3-e3cbbe7cbf36",
+            "title": "Ablesekarte Stromzähler",
+            "document_date": "2026-07-10",
+            "created_at": "2026-12-03T15:09:34.481943Z",
+            "contact_id": "01a23c74-22c7-7918-860c-be6dc5d6d94e",
+            "document_type_id": "01a23c74-230c-7567-8561-bff956bc7527",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2431-703a-886f-518c1a24cda1",
+            "title": "Bezügemitteilung Erika Juli 2026",
+            "document_date": "2026-07-20",
+            "created_at": "2026-12-03T15:09:34.128597Z",
+            "contact_id": "01a23c74-22c2-738a-b849-2b20476c66dd",
+            "document_type_id": "01a23c74-2304-77c3-b0a7-5adb34318de0",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2484-7e50-b488-4381bd4da024",
+            "title": "Kassenbon Frischmarkt 08.08.2026",
+            "document_date": "2026-08-08",
+            "created_at": "2026-12-03T15:09:34.211368Z",
+            "contact_id": "01a23c74-2278-7e65-8c7e-47553cecb9a1",
+            "document_type_id": "01a23c74-22fb-7434-a903-113592310b30",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-270d-74d1-96c8-81a745740bd6",
+            "title": "Einkommensteuerbescheid 2025",
+            "document_date": "2026-08-12",
+            "created_at": "2026-12-03T15:09:34.859046Z",
+            "contact_id": "01a23c74-2273-79ee-bb54-f99f24c3d594",
+            "document_type_id": "01a23c74-22f5-75b6-a74d-65aefd7a35e6",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-25a3-7522-b444-6fc0e904c824",
+            "title": "Hotel invoice Bristol",
+            "document_date": "2026-08-14",
+            "created_at": "2026-12-03T15:09:34.498558Z",
+            "contact_id": "01a23c74-2299-7839-974d-c13c1824b81c",
+            "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-268f-77bb-ba5b-e337b631333e",
+            "title": "Kreditkarte August 2026",
+            "document_date": "2026-08-31",
+            "created_at": "2026-12-03T15:09:34.733793Z",
+            "contact_id": "01a23c74-2294-7598-852d-900b69ac0472",
+            "document_type_id": "01a23c74-2301-7c3f-ad40-01bbfbc94ccc",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2651-7e70-811b-52f0b7a9dbb2",
+            "title": "Kontoauszug Erika Q3/2026",
+            "document_date": "2026-09-30",
+            "created_at": "2026-12-03T15:09:34.672957Z",
+            "contact_id": "01a23c74-225e-7207-a666-3ca871bda42b",
+            "document_type_id": "01a23c74-22fe-75ef-8b53-897faba374ef",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2ed6-78ff-b69c-defcee160227",
+            "title": "Zeitnachweis September 2026",
+            "document_date": "2026-10-02",
+            "created_at": "2026-12-03T15:09:36.851873Z",
+            "contact_id": "01a23c74-224c-700d-aabd-ffc352d32072",
+            "document_type_id": "01a23c74-2320-72e2-b891-d105141fccc2",
+            "lane": "green"
+          },
+          {
+            "id": "01a23c74-2453-7d7c-b78f-0aab5c4b9014",
+            "title": "Dokument 2025-01-25 073257",
+            "document_date": null,
+            "created_at": "2026-12-03T15:09:34.162219Z",
+            "contact_id": null,
+            "document_type_id": null,
+            "lane": "red"
+          },
+          {
+            "id": "01a23c74-2510-7ee3-898f-c472493cef99",
+            "title": "IMG-20241229-WA0050",
+            "document_date": null,
+            "created_at": "2026-12-03T15:09:34.351283Z",
+            "contact_id": null,
+            "document_type_id": null,
+            "lane": "red"
+          },
+          {
+            "id": "01a23c74-28eb-791f-903b-beb586145fa5",
+            "title": "SCN_20251102_161136",
+            "document_date": null,
+            "created_at": "2026-12-03T15:09:35.337286Z",
+            "contact_id": null,
+            "document_type_id": null,
+            "lane": "red"
+          }
+        ],
+        "contact_id": null,
+        "document_type_id": null,
+        "number": null,
+        "target": null,
+        "expected": null,
+        "parent": null,
+        "joins": null,
+        "folded": false
+      }
+    ],
+    "truncated": false
+  }
+}

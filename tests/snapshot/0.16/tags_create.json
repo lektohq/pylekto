@@ -1,0 +1,32 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "POST",
+  "operation": "/tags",
+  "path": "/tags",
+  "params": {},
+  "json": {
+    "name": "Muster Tag",
+    "scope": "document"
+  },
+  "data": {},
+  "status": 201,
+  "body": {
+    "id": "01a23c78-4518-7d7c-9739-c0c3a413c254",
+    "name": "Muster Tag",
+    "created_at": "2026-12-03T15:14:04.696578Z",
+    "document_count": null,
+    "scope": "document",
+    "parent_id": null,
+    "path": [
+      "Muster Tag"
+    ],
+    "assignment": "auto",
+    "shown": true,
+    "icon": null,
+    "color": null,
+    "closed_at": null,
+    "closed": false,
+    "contact_count": null,
+    "document_type_count": null
+  }
+}

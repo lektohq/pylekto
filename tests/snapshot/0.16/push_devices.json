@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/push/devices",
+  "path": "/push/devices",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": [
+    {
+      "id": "01a23c78-5a11-738a-9032-880cc7a380c1",
+      "name": "Muster Phone",
+      "locale": "en",
+      "endpoint": "https://web.push.apple.com/QGuQyavXutnMH9Byyn6xHn",
+      "created_at": "2026-12-03T15:14:10.065676Z",
+      "last_success_at": null
+    }
+  ]
+}

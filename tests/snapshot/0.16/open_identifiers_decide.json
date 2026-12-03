@@ -1,0 +1,27 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "POST",
+  "operation": "/identifiers/open/decisions",
+  "path": "/identifiers/open/decisions",
+  "params": {},
+  "json": {
+    "decisions": [
+      {
+        "kind": "contract_number",
+        "value": "FNV778812",
+        "action": "confirm",
+        "contact_id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0"
+      }
+    ]
+  },
+  "data": {},
+  "status": 200,
+  "body": [
+    {
+      "kind": "contract_number",
+      "value": "FNV778812",
+      "done": true,
+      "reason": null
+    }
+  ]
+}

@@ -40,9 +40,9 @@ from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
     import builtins
-    from collections.abc import AsyncIterator, Mapping, Sequence
+    from collections.abc import AsyncIterator, Sequence
 
-    from pylekto.models import IdentifierKind
+    from pylekto.models import IdentifierKind, ImportedMetadataIn
     from pylekto.types import DocumentFilter, EditPart, Id, ListedFilter
 
 _CHANGED: Answer[DocumentChanged | DocumentOutOfReach] = Answer(
@@ -192,7 +192,7 @@ class DocumentsResource(Resource):
         space_id: Id | None = None,
         channel: Literal["migration"] | None = None,
         uploaded_by: Id | None = None,
-        metadata: Mapping[str, Any] | None = None,
+        metadata: ImportedMetadataIn | None = None,
     ) -> DocumentAccepted:
         """Upload a file; Lekto processes it in the background.
 
@@ -205,8 +205,8 @@ class DocumentsResource(Resource):
             space_id: The space it goes to; default: the uploader's personal space.
             channel: ``migration`` for imports from another system (admins only).
             uploaded_by: The user named as uploader (admins only).
-            metadata: With ``channel="migration"``: the metadata the document comes with, as
-                Lekto's ``ImportedMetadataIn`` (admins only).
+            metadata: With ``channel="migration"``: the metadata the document comes with
+                (admins only).
 
         Example::
 
@@ -219,7 +219,7 @@ class DocumentsResource(Resource):
             "space_id": space_id,
             "channel": channel,
             "uploaded_by": uploaded_by,
-            "metadata": None if metadata is None else json.dumps(metadata),
+            "metadata": None if metadata is None else json.dumps(body(metadata)),
         }
         parts = [file_part(file, filename)]
         parts += [(name, (None, str(value))) for name, value in fields.items() if value is not None]

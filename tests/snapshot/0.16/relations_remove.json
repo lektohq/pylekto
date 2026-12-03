@@ -1,0 +1,16 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "DELETE",
+  "operation": "/documents/{id}/relations/{other_id}",
+  "path": "/documents/01a23c74-23dc-703e-8fec-adb9dbe8f49c/relations/01a23c74-236a-7827-a9bb-3e8136a00ed0",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "refers_to": [],
+    "referred_by": [],
+    "suggested": [],
+    "editable": true
+  }
+}

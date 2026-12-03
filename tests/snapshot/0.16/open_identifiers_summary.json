@@ -1,0 +1,14 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/identifiers/open/summary",
+  "path": "/identifiers/open/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "learned": 6,
+    "suggested": 14
+  }
+}

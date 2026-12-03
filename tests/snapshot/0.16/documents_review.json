@@ -1,0 +1,200 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/documents/{id}/review",
+  "path": "/documents/01a23c74-23dc-703e-8fec-adb9dbe8f49c/review",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "document": {
+      "id": "01a23c74-23dc-703e-8fec-adb9dbe8f49c",
+      "title": "VHS Spanisch A2",
+      "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
+      "media_type": "application/pdf",
+      "channel": "migration",
+      "sha256": "21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da",
+      "uploaded_by": "01a23c73-d937-74e7-9934-401fbf5ef958",
+      "space_id": "01a23c73-d93b-7bd3-96a6-41a6f6c6fc74",
+      "access": "edit",
+      "contact_id": "01a23c74-22e1-702e-92aa-b8b71f8003c5",
+      "document_type_id": "01a23c74-230f-76a5-9b7e-cbc35bf584d9",
+      "topic_id": null,
+      "tag_ids": [],
+      "document_date": "2026-01-10",
+      "fields": {
+        "01a23c74-232c-7f6a-88d8-24da2b7fa2e6": {
+          "amount": "132.00",
+          "currency": "EUR"
+        },
+        "01a23c74-233f-78b2-a74c-ef7ad2943112": "VHS-2026-01877"
+      },
+      "lane": "green",
+      "first_lane": "green",
+      "page_count": 1,
+      "confirmed_at": "2026-12-03T15:12:29.311137Z",
+      "space_confirmed_at": "2026-12-03T15:12:29.311137Z",
+      "processing": {
+        "status": "completed",
+        "run": 1,
+        "nodes": [
+          {
+            "node": "receive",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:09:34.043226Z",
+            "finished_at": "2026-12-03T15:09:34.043226Z",
+            "deadline": null
+          },
+          {
+            "node": "separate",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:09:35.950445Z",
+            "finished_at": "2026-12-03T15:09:35.958552Z",
+            "deadline": null
+          },
+          {
+            "node": "ocr",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:09:48.883807Z",
+            "finished_at": "2026-12-03T15:09:50.194505Z",
+            "deadline": null
+          },
+          {
+            "node": "pages",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:09:48.935364Z",
+            "finished_at": "2026-12-03T15:09:49.474307Z",
+            "deadline": null
+          },
+          {
+            "node": "parse",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:11:21.930447Z",
+            "finished_at": "2026-12-03T15:11:22.365751Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_llm",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:19.094334Z",
+            "finished_at": "2026-12-03T15:12:19.102723Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_classifier",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:19.129760Z",
+            "finished_at": "2026-12-03T15:12:19.137827Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_neighbours",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:19.074578Z",
+            "finished_at": "2026-12-03T15:12:19.079339Z",
+            "deadline": null
+          },
+          {
+            "node": "signal_facts",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:19.162676Z",
+            "finished_at": "2026-12-03T15:12:19.180906Z",
+            "deadline": null
+          },
+          {
+            "node": "judge",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:29.303550Z",
+            "finished_at": "2026-12-03T15:12:29.311137Z",
+            "deadline": null
+          },
+          {
+            "node": "fields",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:32.667325Z",
+            "finished_at": "2026-12-03T15:12:32.675195Z",
+            "deadline": null
+          },
+          {
+            "node": "relate",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:34.684149Z",
+            "finished_at": "2026-12-03T15:12:34.686691Z",
+            "deadline": null
+          },
+          {
+            "node": "apply_rules",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:36.503905Z",
+            "finished_at": "2026-12-03T15:12:36.515994Z",
+            "deadline": null
+          },
+          {
+            "node": "file",
+            "status": "done",
+            "outcome": "ok",
+            "started_at": "2026-12-03T15:12:38.593875Z",
+            "finished_at": "2026-12-03T15:12:38.598110Z",
+            "deadline": null
+          }
+        ],
+        "vision": false
+      },
+      "created_at": "2026-12-03T15:09:34.043226Z",
+      "updated_at": "2026-12-03T15:12:38.598110Z"
+    },
+    "open": [],
+    "nodes": [
+      {
+        "node": "judge",
+        "run": 1,
+        "outcome": "ok",
+        "reason": "taken over from the source system",
+        "reasons": [
+          {
+            "code": "taken_over",
+            "params": {},
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        ],
+        "model_version": "imported",
+        "truncated": null,
+        "fields": []
+      },
+      {
+        "node": "fields",
+        "run": 1,
+        "outcome": "ok",
+        "reason": "taken over from the source system",
+        "reasons": [
+          {
+            "code": "taken_over",
+            "params": {},
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        ],
+        "model_version": "imported",
+        "truncated": null,
+        "fields": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 202,
+  "body": {
+    "id": "01a23c77-fd55-727a-884d-e31d444b75bd",
+    "status_url": "/api/v1/documents/01a23c77-fd55-727a-884d-e31d444b75bd"
+  }
+}

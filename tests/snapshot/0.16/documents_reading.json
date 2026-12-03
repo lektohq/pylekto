@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/documents/{id}/reading",
+  "path": "/documents/01a23c74-23dc-703e-8fec-adb9dbe8f49c/reading",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "vision": false,
+    "pages": [],
+    "advice": null
+  }
+}

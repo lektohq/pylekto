@@ -33,7 +33,7 @@ from .conftest import DOCUMENT_ID, Api, me
 
 
 class OldThing(BaseModel):
-    """A model as the API 0.16 answers it (generated, it would be ``ThingV0_16``)."""
+    """A model as the API 0.17 answers it (generated, it would be ``ThingV0_17``)."""
 
     id: str
 
@@ -52,22 +52,22 @@ type Plain = int
 def variants(monkeypatch: pytest.MonkeyPatch) -> None:
     """Register the variant of ``Thing`` wherever pylekto looks it up.
 
-    And what the made-up APIs 0.16 and 0.17 add to the requests of the API pylekto speaks: an
+    And what the made-up APIs 0.17 and 0.18 add to the requests of the API pylekto speaks: an
     operation (``GET /version``), a query value of ``GET /events`` and a body field.
     """
-    registry = {Thing: (("0.16", OldThing),)}
+    registry = {Thing: (("0.17", OldThing),)}
     for module in (_versions, _http, webhooks):
         monkeypatch.setattr(module, "VARIANTS", registry)
-    monkeypatch.setattr(_versions, "OPERATIONS", {"GET /version": "0.16"})
-    sent = {"GET /events": {"?document_id": "0.16"}, "PATCH /contacts/{}": {"tag": "0.17"}}
+    monkeypatch.setattr(_versions, "OPERATIONS", {"GET /version": "0.17"})
+    sent = {"GET /events": {"?document_id": "0.17"}, "PATCH /contacts/{}": {"tag": "0.18"}}
     monkeypatch.setattr(_versions, "SENT", sent)
-    apis = {**APIS, "0.16": "0.20.0", "0.17": "0.21.0"}
+    apis = {**APIS, "0.17": "0.21.0", "0.18": "0.22.0"}
     monkeypatch.setattr(_versions, "APIS", apis)
 
 
 @pytest.mark.parametrize(
     ("api", "chosen"),
-    [("0.15", OldThing), ("0.16", OldThing), ("0.17", Thing), (None, Thing), ("x", Thing)],
+    [("0.16", OldThing), ("0.17", OldThing), ("0.18", Thing), (None, Thing), ("x", Thing)],
 )
 def test_the_api_chooses_the_shape(api: str | None, chosen: type[BaseModel]) -> None:
     """Up to the last API of a variant it is that; a newer, none or an unreadable: the newest."""
@@ -85,23 +85,23 @@ def test_versions_are_read_as_numbers() -> None:
 
 def test_the_any_alias_is_put_in_place_wherever_it_stands() -> None:
     """In a list, a union, a mapping; other types and aliases stay as they are."""
-    assert in_api(list[ThingAny], "0.16") == list[OldThing]
-    assert in_api(ThingAny | None, "0.16") == OldThing | None
-    assert in_api(dict[str, ThingAny], "0.17") == dict[str, Thing]
-    assert in_api(list[Plain], "0.16") == list[Plain]
-    assert in_api(Plain, "0.16") is Plain
-    assert in_api(int, "0.16") is int
+    assert in_api(list[ThingAny], "0.17") == list[OldThing]
+    assert in_api(ThingAny | None, "0.17") == OldThing | None
+    assert in_api(dict[str, ThingAny], "0.18") == dict[str, Thing]
+    assert in_api(list[Plain], "0.17") == list[Plain]
+    assert in_api(Plain, "0.17") is Plain
+    assert in_api(int, "0.17") is int
 
 
 def test_an_answer_is_read_in_the_apis_shape() -> None:
-    """Lekto 0.16 sends no ``version``; the newest Lekto must."""
+    """Lekto 0.17 sends no ``version``; the newest Lekto must."""
     answer: Answer[list[ThingAny]] = Answer(list[ThingAny])
-    old = read_as(b'[{"id": "a"}]', answer, "0.16")
+    old = read_as(b'[{"id": "a"}]', answer, "0.17")
     assert [type(item) for item in old] == [OldThing]
-    new = read_as(b'[{"id": "a", "version": 2}]', answer, "0.17")
+    new = read_as(b'[{"id": "a", "version": 2}]', answer, "0.18")
     assert [type(item) for item in new] == [Thing]
     with pytest.raises(ValidationError, match="version"):
-        read_as(b'[{"id": "a"}]', answer, "0.17")
+        read_as(b'[{"id": "a"}]', answer, "0.18")
 
 
 def test_a_model_with_variants_is_read_through_its_union() -> None:
@@ -109,7 +109,7 @@ def test_a_model_with_variants_is_read_through_its_union() -> None:
     response = httpx2.Response(200, json={"id": "a", "version": 1})
     with pytest.raises(TypeError, match=r"read Answer\(ThingAny\)"):
         _http.parse(response, Thing)
-    assert _http.parse_as(response, Answer(ThingAny), "0.17") == Thing(id="a", version=1)
+    assert _http.parse_as(response, Answer(ThingAny), "0.18") == Thing(id="a", version=1)
     with pytest.raises(TypeError, match="read ThingAny"):
         webhooks._read(b"{}", Thing)
 
@@ -150,10 +150,10 @@ def test_a_request_is_named_by_its_operation() -> None:
 @pytest.mark.parametrize(
     ("api", "lekto", "message"),
     [
-        ("0.15", "0.19.2", r"^GET /version needs Lekto 0\.20\.0 or newer; this is Lekto 0\.19\.2$"),
-        ("0.15", None, r"^GET /version needs Lekto 0\.20\.0 or newer$"),
-        ("0.16", "0.20.0", None),
-        ("0.18", "0.22.0", None),  # newer than pylekto knows: Lekto decides
+        ("0.16", "0.20.2", r"^GET /version needs Lekto 0\.21\.0 or newer; this is Lekto 0\.20\.2$"),
+        ("0.16", None, r"^GET /version needs Lekto 0\.21\.0 or newer$"),
+        ("0.17", "0.21.0", None),
+        ("0.19", "0.23.0", None),  # newer than pylekto knows: Lekto decides
         (None, None, None),  # before connecting, or a Lekto that names no version
     ],
 )
@@ -171,12 +171,12 @@ def test_an_operation_an_older_lekto_lacks_is_refused(
 def test_values_an_older_lekto_does_not_read_are_refused() -> None:
     """All named, with the Lekto that reads them all; what every API reads passes."""
     contact = t"/contacts/{DOCUMENT_ID}"
-    refuse_unless_taken("PATCH", contact, {"name"}, "0.15", None)
-    refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.17", None)
+    refuse_unless_taken("PATCH", contact, {"name"}, "0.16", None)
+    refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.18", None)
     with pytest.raises(
-        LektoUnsupportedError, match=r"^PATCH /contacts/\{\} with tag needs Lekto 0\.21"
+        LektoUnsupportedError, match=r"^PATCH /contacts/\{\} with tag needs Lekto 0\.22"
     ):
-        refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.16", None)
+        refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.17", None)
 
 
 async def test_the_client_refuses_before_sending(api: Api, lekto: LektoClient) -> None:

@@ -11,6 +11,7 @@ from uuid import UUID
 
 from pylekto.models import (
     Channel,
+    DecidedVia,
     DeliveryOutcome,
     IdentifierKind,
     InboxTab,
@@ -49,6 +50,12 @@ class DocumentFilter(TypedDict, total=False):
     lane: Sequence[LaneFilter]
     field_id: Id
     """Documents that have a value for this field."""
+    field_from: date
+    """With ``field_id`` of a date or period field: its value lies on or after this day (a
+    period: ends on or after it)."""
+    field_to: date
+    """With ``field_id`` of a date or period field: its value lies on or before this day (a
+    period: starts on or before it)."""
     contact_group_id: Sequence[Id]
     document_type_group_id: Sequence[Id]
     topic_id: Sequence[Id]
@@ -171,6 +178,8 @@ class AutomationFilter(TypedDict, total=False):
     """The time to look back on."""
     tz: str
     """The IANA time zone the days and months begin in."""
+    via: DecidedVia
+    """Only the decisions made in Lekto itself (``session``) or over an API token (``token``)."""
 
 
 class DocumentCounts(TypedDict, total=False):

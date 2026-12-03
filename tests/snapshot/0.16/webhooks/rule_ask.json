@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.19.1",
+  "secret": "whsec_MV48f88gn/Tt1fIrVJKE8ohHFAogmZODeJY0GKXgfOY=",
+  "path": "/hook",
+  "headers": {
+    "Host": "hook20:8080",
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Connection": "keep-alive",
+    "User-Agent": "Lekto/0.19.1",
+    "lekto-task-id": "01a23c79-20f6-7cfc-bb23-f489d6e0572c",
+    "lekto-callback": "http://127.0.0.1:18000/api/v1/external/tasks/01a23c79-20f6-7cfc-bb23-f489d6e0572c/result",
+    "lekto-task-token": "lkt_2KxWbB3RQJQpdcuGRsFDXNjIpbJNJ9yIIUHAxxyd5JM",
+    "lekto-deadline": "2026-12-03T15:20:00Z",
+    "Content-Type": "application/json",
+    "webhook-id": "01a23c79-20f6-7cfc-bb23-f489d6e0572c",
+    "webhook-timestamp": "1796310901",
+    "webhook-signature": "v1,rPVwmoYbPV8gRS0X7MEU9cWVuO4Mu95Y8h1hJWllwC0=",
+    "Content-Length": "902"
+  },
+  "body": "{\"id\":\"01a23c79-20f6-7cfc-bb23-f489d6e0572c\",\"type\":\"rule.ask\",\"occurred_at\":\"2026-12-03T15:15:00Z\",\"document_id\":\"01a23c79-14a0-7c6a-bf70-997295995d63\",\"rule\":{\"id\":\"01a23c79-1488-77df-be76-ce338647034a\",\"name\":\"Muster Question\"},\"task\":{\"id\":\"01a23c79-20f6-7cfc-bb23-f489d6e0572c\",\"callback\":\"http://127.0.0.1:18000/api/v1/external/tasks/01a23c79-20f6-7cfc-bb23-f489d6e0572c/result\",\"token\":\"lkt_2KxWbB3RQJQpdcuGRsFDXNjIpbJNJ9yIIUHAxxyd5JM\",\"deadline\":\"2026-12-03T15:20:00Z\"},\"document\":{\"id\":\"01a23c79-14a0-7c6a-bf70-997295995d63\",\"title\":\"question\",\"original_filename\":\"question.pdf\",\"contact\":null,\"document_type\":null,\"topic\":null,\"tags\":[],\"document_date\":null,\"added\":\"2026-12-03\",\"space\":{\"id\":\"01a23c73-d93b-7bd3-96a6-41a6f6c6fc74\",\"name\":\"admin\"},\"lane\":null,\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18000/ui/documents/01a23c79-14a0-7c6a-bf70-997295995d63\"},\"steps\":{}}"
+}

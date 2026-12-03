@@ -361,6 +361,20 @@ The topics it enables (tags of scope `topic`): its documents carry one of them a
 """
 
 
+type Version = Annotated[int, Field(ge=1, title="Version")]
+"""
+The contact's `version` as read: if it changed since (someone else, a confirmation that taught it an alias, a logo fetched), nothing changes (409, reason `contact_changed_meanwhile`), and the parts given do not replace what changed meanwhile. Left out: no check.
+"""
+
+
+type DecidedVia = Annotated[Literal["session", "token"] | Unknown, Field(title="DecidedVia")]
+"""
+How the verdicts statistics count were made: in Lekto itself, with a session, or over an
+API token (an agent through MCP, a script), to tell the automation against a person from it
+against an agent (Tobi, 02.12.2026, `.knowledge/closed/mcp-token-filter.md`).
+"""
+
+
 type Decider = Annotated[
     Literal["rule", "other", "fallback", "nothing"] | Unknown, Field(title="Decider")
 ]
@@ -1275,6 +1289,20 @@ class ListedField(BaseModel):
     """
 
 
+class ListedNumber(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Annotated[str, Field(title="Kind")]
+    """
+    One of `holder_kinds`' numbers: `iban`.
+    """
+    value: Annotated[str, Field(title="Value")]
+    """
+    As Lekto read it, without spaces.
+    """
+
+
 class ListedSpace(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1820,6 +1848,16 @@ class OidcInfo(BaseModel):
     display_name: Annotated[str | None, Field(examples=["Single sign-on"], title="Display Name")]
 
 
+class OidcLinkBegin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    password: Annotated[SecretStr, Field(max_length=1024, min_length=1, title="Password")]
+    """
+    The caller's password: a session alone links no account of the provider.
+    """
+
+
 type OpenAction = Annotated[Literal["confirm", "reject"] | Unknown, Field(title="OpenAction")]
 
 
@@ -2037,9 +2075,12 @@ type ProgressStatus = Annotated[
 class ProposeContext(BaseModel):
     """
     `signal_llm`'s request (`external.propose`): the context to propose the document's
-    metadata from. No prompt: the consumer makes its own. Lekto checks the answer as a
-    language model's: its structure at once (422), its values against the text and the other
-    signals; a contact turns green only with a second signal or hard evidence.
+    metadata from, and to read its facts (the numbers and references it shows, with their
+    roles) and whose its IBANs are. No prompt: the consumer makes its own. Lekto checks the
+    answer as a language model's: its structure at once (422), its values against the text and
+    the other signals; a contact turns green only with a second signal or hard evidence. An
+    answer without `facts` and `holders` is taken too: the document then keeps no facts of the
+    model.
     """
 
     model_config = ConfigDict(
@@ -2065,6 +2106,22 @@ class ProposeContext(BaseModel):
     spaces: Annotated[list[ListedSpace], Field(title="Spaces")]
     """
     Empty with fewer than two spaces to choose.
+    """
+    fact_kinds: Annotated[dict[str, str], Field(title="Fact Kinds")]
+    """
+    The kinds of `facts`, with what they mean.
+    """
+    fact_roles: Annotated[dict[str, str], Field(title="Fact Roles")]
+    """
+    The roles of `facts`, with what they mean.
+    """
+    numbers: Annotated[list[ListedNumber], Field(title="Numbers")]
+    """
+    The numbers `holders` tells the holder of: the IBANs Lekto read in the text.
+    """
+    holder_kinds: Annotated[dict[str, str], Field(title="Holder Kinds")]
+    """
+    The holders `holders` names, with what they mean.
     """
     answer_schema: Annotated[dict[str, Any], Field(title="Answer Schema")]
     """
@@ -2222,6 +2279,7 @@ type ReasonCode = Annotated[
         "link_not_in_text",
         "text_not_in_text",
         "value_read_unsure",
+        "label_apart",
         "page_poorly_read",
         "page_poorly_read_content",
         "surroundings_poorly_read",
@@ -2340,6 +2398,7 @@ type ReasonCode = Annotated[
         "in_use",
         "name_taken",
         "topic_carried",
+        "contact_changed_meanwhile",
         "choices_in_use",
         "values_outside_scope",
         "title_pattern_uses_field",
@@ -2376,9 +2435,11 @@ type ReasonCode = Annotated[
         "display_name_taken",
         "username_of_other",
         "lenses_limit",
+        "rules_limit",
         "webhooks_limit",
         "model_call_taken",
         "model_call_admins",
+        "model_call_without_public_url",
         "open_fields",
         "duplicate_of",
         "new_version",
@@ -2461,6 +2522,8 @@ type ReasonCode = Annotated[
         "task_run_over",
         "task_run_stopped",
         "rule_asks_on_arrival",
+        "rule_asks_without_public_url",
+        "task_no_public_url",
         "skip_changed_meanwhile",
         "skip_not_available",
         "bulk_too_many",
@@ -2505,6 +2568,7 @@ type ReasonCode = Annotated[
         "display_name_is_alias",
         "too_many_groups",
         "too_many_topics",
+        "too_many_streams",
         "identifier_topic_not_enabled",
         "alias_is_name",
         "contact_too_many_aliases",
@@ -2569,6 +2633,7 @@ type ReasonCode = Annotated[
         "colour_invalid",
         "card_field_unknown",
         "due_field_not_date",
+        "field_filter_not_dated",
         "sort_field_invalid",
         "pattern_invalid",
         "pattern_too_large",
@@ -3095,6 +3160,10 @@ class SignalsOut(BaseModel):
     channels: Annotated[list[Channel], Field(title="Channels")]
     period: Period
     since: Annotated[AwareDatetime | None, Field(title="Since")]
+    via: DecidedVia | None
+    """
+    The decisions counted: those made in Lekto itself (`session`), over an API token (`token`), or null: all.
+    """
     signals: Annotated[list[SignalHitsOut], Field(title="Signals")]
     """
     Per field and signal that named a value for it. The date has no candidates of the signals: the language model's are its verdicts (taken over or accepted a hit, corrected a miss).
@@ -3685,7 +3754,7 @@ class WebhookOut(BaseModel):
     """
     model_call: WebhookModelCallOut | None
     """
-    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). null: none.
+    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). Its consumer answers at Lekto's public URL: without one, an active webhook serves none (422). null: none.
     """
     disabled_reason: Annotated[str | None, Field(title="Disabled Reason")]
     """
@@ -3775,7 +3844,7 @@ class WebhookPatch(BaseModel):
     """
     model_call: WebhookModelCallIn | None = None
     """
-    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). null: none. Left out: it stays.
+    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). Its consumer answers at Lekto's public URL: without one, an active webhook serves none (422). null: none. Left out: it stays.
     """
 
 
@@ -3835,6 +3904,57 @@ class TaskAnswer(BaseModel):
     reason: Annotated[str | None, Field(title="Reason")] = None
     """
     With `status: error`: why; shown as plain text, cut to 300 characters.
+    """
+
+
+class ImportedReviewIn(BaseModel):
+    """
+    Why a person should look at a document taken over from another system.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    reason: Annotated[str, Field(max_length=500, min_length=1, title="Reason")]
+    field: Annotated[str | None, Field(title="Field")] = None
+    """
+    The field the reason is about (`contact`, `document_type`, `topic`, `tags`, `document_date`, `title` or `field:<id>`); it is open in the inbox and, without a value, needs a decision. Null: the document as a whole.
+    """
+    code: ReasonCode | None = None
+    """
+    A reason the migration gives of its own: its code (`paperless_*_review`, see `x-reasons`), with `reason` as its English text; clients translate it. None for a reason a person wrote.
+    """
+    params: Annotated[dict[str, Any] | None, Field(title="Params")] = None
+    """
+    The code's parameters (`name`: the Paperless object).
+    """
+
+
+class ImportedMetadataIn(BaseModel):
+    """
+    The metadata a document taken over from another system comes with (form field
+    `metadata` of `POST /documents`, as JSON).
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    title: Annotated[Title | None, Field(title="Title")] = None
+    contact_id: Annotated[UUID | None, Field(title="Contact Id")] = None
+    document_type_id: Annotated[UUID | None, Field(title="Document Type Id")] = None
+    tag_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Tag Ids")] = None
+    document_date: Annotated[date_aliased | None, Field(title="Document Date")] = None
+    fields: Annotated[dict[str, Any] | None, Field(title="Fields")] = None
+    """
+    Values by field id, as in `PATCH /documents/{id}`.
+    """
+    created_at: Annotated[AwareDatetime | None, Field(title="Created At")] = None
+    """
+    When the document came in at the source system, with a time zone; not in the future. It becomes the document's `created_at`.
+    """
+    review: Annotated[list[ImportedReviewIn] | None, Field(max_length=50, title="Review")] = None
+    """
+    Reasons to have a person look at the document: it waits in the inbox (yellow) with the values applied, and is filed once confirmed.
     """
 
 
@@ -5056,6 +5176,14 @@ class LensFilterBody(BaseModel):
     tag_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Tag Ids")] = None
     space_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Space Ids")] = None
     field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    field_from: Annotated[date_aliased | None, Field(title="Field From")] = None
+    """
+    With `field_id` of a date or period field, as `field_from` of the list.
+    """
+    field_to: Annotated[date_aliased | None, Field(title="Field To")] = None
+    """
+    With `field_id` of a date or period field, as `field_to` of the list.
+    """
     document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")] = None
     document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")] = None
     document_period: RelativePeriod | None = None
@@ -5081,6 +5209,8 @@ class LensFilterOut(BaseModel):
     tag_ids: Annotated[list[UUID], Field(title="Tag Ids")]
     space_ids: Annotated[list[UUID], Field(title="Space Ids")]
     field_id: Annotated[UUID | None, Field(title="Field Id")]
+    field_from: Annotated[date_aliased | None, Field(title="Field From")]
+    field_to: Annotated[date_aliased | None, Field(title="Field To")]
     document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")]
     document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")]
     document_period: RelativePeriod | None
@@ -6076,7 +6206,7 @@ class WebhookCreate(BaseModel):
     """
     model_call: WebhookModelCallIn | None = None
     """
-    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). null: none.
+    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). Its consumer answers at Lekto's public URL: without one, an active webhook serves none (422). null: none.
     """
 
 
@@ -6109,7 +6239,7 @@ class WebhookCreated(BaseModel):
     """
     model_call: WebhookModelCallOut | None
     """
-    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). null: none.
+    The request to the language model the webhook takes over, for every document: `propose` (the proposal of `signal_llm`) or `extract` (the values of the fields the proposal did not give, in `fields`). Lekto sends it as a task with a fixed contract (`external.propose`, `external.extract` under `webhooks`), whatever `body` says. Only an admin gives it to an admin's webhook; of the active webhooks at most one serves each kind (409). Its consumer answers at Lekto's public URL: without one, an active webhook serves none (422). null: none.
     """
     disabled_reason: Annotated[str | None, Field(title="Disabled Reason")]
     """
@@ -6175,6 +6305,10 @@ class AutomationOut(BaseModel):
     """
     From when the period counts; null: all time.
     """
+    via: DecidedVia | None
+    """
+    The decisions counted: those made in Lekto itself (`session`), over an API token (`token`), or null: all.
+    """
     lanes: LanesOut
     """
     The documents by the lane their first run stopped in.
@@ -6185,7 +6319,7 @@ class AutomationOut(BaseModel):
     """
     decided: Annotated[int, Field(title="Decided")]
     """
-    Of them, those a person decided a field of.
+    Of them, those a person decided a field of (as `via` counts decisions).
     """
     untouched: Annotated[int, Field(title="Untouched")]
     """
@@ -6321,6 +6455,10 @@ class ContactOut(BaseModel):
     """
     The domains whose website had no logo that fits; they are tried again only when an admin asks (`POST /contacts/{id}/logo/fetch`), another domain at once.
     """
+    version: Annotated[int, Field(title="Version")]
+    """
+    Goes up with every change of the contact; `PATCH` takes it as `version` to change only the contact as read.
+    """
 
 
 type Identifiers = Annotated[list[IdentifierIn], Field(max_length=100, title="Identifiers")]
@@ -6341,7 +6479,8 @@ class ContactPatch(BaseModel):
     """
     Fields left out stay; `aliases` replaces all aliases, `identifiers` those entered by
     hand and `rejected_identifiers` the rejected ones. A value another contact learned or
-    rejected moves here; one another contact entered by hand is a conflict (409).
+    rejected moves here; one another contact entered by hand is a conflict (409). With
+    `version`, only the contact as read changes.
     """
 
     model_config = ConfigDict(
@@ -6355,6 +6494,10 @@ class ContactPatch(BaseModel):
     ] = None
     group_ids: Annotated[GroupIds | None, Field(title="Group Ids")] = None
     topic_ids: Annotated[TopicIds | None, Field(title="Topic Ids")] = None
+    version: Annotated[Version | None, Field(title="Version")] = None
+    """
+    The contact's `version` as read: if it changed since (someone else, a confirmation that taught it an alias, a logo fetched), nothing changes (409, reason `contact_changed_meanwhile`), and the parts given do not replace what changed meanwhile. Left out: no check.
+    """
 
 
 class DocumentChanged(BaseModel):
