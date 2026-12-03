@@ -41,7 +41,8 @@ in a container: ``--receiver http://<its name>:8080/hook --receiver-log <that fi
 run and rename its file. ``events_listen`` may catch ``classifier.trained`` of the training just
 before it; record it again on its own then.
 
-Each recording becomes ``tests/snapshot/<name>.json``: the request (method, path, query, body)
+Each recording becomes ``tests/snapshot/<API>/<name>.json``, in the folder of the newest API
+(those of the older APIs stay as they were recorded): the request (method, path, query, body)
 and the answer (status, body). The address of the instance is replaced by the one the tests use.
 Many recordings change the instance (they create, change or delete), so the order matters and
 the instance is a throwaway one. Uploads send a small PDF the script makes itself.
@@ -63,10 +64,11 @@ from typing import Any
 
 import httpx2
 
-from pylekto import LEKTO_VERSION
+from pylekto import API_VERSION, LEKTO_VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "tests" / "snapshot"
+# The recordings of the newest API; those of older ones stay as they were recorded.
+SNAPSHOT = ROOT / "tests" / "snapshot" / API_VERSION
 TESTS_URL = "https://lekto.example.com"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 # Secrets in answers are written as these made-up values (a webhook's signing secret).
@@ -1358,7 +1360,7 @@ def record_webhook_requests(recorder: Recorder, receiver: str, log: Path) -> Non
     to ``log`` as JSON lines: path, headers, body) gets ``document.filed``. A rule on arrival by
     the API asks it and then sends to it (a question runs on arrival only). The script uploads a
     PDF, answers the task at its callback and confirms the document, which then is filed. Each
-    request becomes ``tests/snapshot/webhooks/<kind>.json`` with the webhook's secret, which
+    request becomes ``tests/snapshot/<API>/webhooks/<kind>.json`` with the webhook's secret, which
     holds for nothing once the webhook is deleted at the end, with the rule and the document.
     """
     log.write_text("", encoding="utf-8")

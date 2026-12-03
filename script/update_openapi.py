@@ -10,12 +10,14 @@ the one its release draft names. A tag of a published release names its version 
 Writes ``apis/<API>.json`` (with the release's version as ``info.x-lekto-version``;
 ``info.version`` is the version of the API) beside those of the other APIs pylekto speaks, every
 one from ``OLDEST`` on (.knowledge/decisions/2026-12-03-client-compatibility.md): an older one
-leaves, the newest always stays. Then ``src/pylekto/_lekto.py`` and, through
-``generate_models.py``, the models.
+leaves with its recordings (``tests/snapshot/<API>/``), the newest always stays. Then
+``src/pylekto/_lekto.py`` and, through ``generate_models.py``, the models. A new API needs its
+recordings (``script/record_snapshot.py``) before the tests pass.
 """
 
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -25,6 +27,7 @@ from generate_models import generate
 
 ROOT = Path(__file__).resolve().parent.parent
 APIS = ROOT / "apis"
+SNAPSHOTS = ROOT / "tests" / "snapshot"
 # The first API pylekto speaks beside newer ones; up to 1.0, which drops the beta's.
 OLDEST = (0, 16)
 SOURCE = "https://raw.githubusercontent.com/lektohq/lekto/{ref}/web/openapi.json"
@@ -76,6 +79,7 @@ def update(ref: str, version: str) -> None:
     for old in releases():
         if old != newest and key(old) < OLDEST:
             (APIS / f"{old}.json").unlink()
+            shutil.rmtree(SNAPSHOTS / old, ignore_errors=True)
     apis = releases()
     (ROOT / "src/pylekto/_lekto.py").write_text(
         LEKTO_MODULE.format(version=apis[newest], api_version=newest, apis=json.dumps(apis)),

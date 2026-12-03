@@ -15,7 +15,9 @@ from pylekto._versions import operation, refuse_unless_taken
 from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "tests" / "snapshot"
+# The recordings of a Lekto of each API pylekto speaks; the tests replay those of the newest.
+SNAPSHOTS = ROOT / "tests" / "snapshot"
+SNAPSHOT = SNAPSHOTS / API_VERSION
 # Lekto's OpenAPI description, read once for every test that compares pylekto with it.
 DESCRIPTION: dict[str, Any] = json.loads(
     (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
@@ -83,9 +85,9 @@ class Snapshot:
         return TypeAdapter(IdentifierKind).validate_python(self.segment(index))
 
 
-def snapshot(name: str) -> Snapshot:
-    """Read the recording ``tests/snapshot/<name>.json``."""
-    recorded = json.loads((SNAPSHOT / f"{name}.json").read_text(encoding="utf-8"))
+def snapshot(name: str, api: str = API_VERSION) -> Snapshot:
+    """Read the recording ``tests/snapshot/<api>/<name>.json``, by default of the newest API."""
+    recorded = json.loads((SNAPSHOTS / api / f"{name}.json").read_text(encoding="utf-8"))
     return Snapshot(
         name=name,
         method=recorded["method"],
