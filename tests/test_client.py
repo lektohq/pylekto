@@ -1,5 +1,6 @@
 """Tests of LektoClient: connecting, the version, the token, closing."""
 
+import re
 import warnings
 
 import httpx2
@@ -7,6 +8,7 @@ import pytest
 
 from pylekto import (
     API_VERSION,
+    APIS,
     LEKTO_VERSION,
     ApiFit,
     LektoAuthenticationError,
@@ -44,11 +46,32 @@ async def test_another_api_warns(api: Api, lekto: LektoClient) -> None:
     """An API version that may not fit gives a warning that names both versions."""
     api.answer("GET", "/auth/me", json=me(lekto_version="0.99.0", api_version="0.98"))
     with pytest.warns(
-        LektoVersionWarning, match=rf"0\.99\.0 answers with the API 0\.98;.* {API_VERSION} "
+        LektoVersionWarning,
+        match=rf"^Lekto 0\.99\.0 speaks the API 0\.98, newer than .*{API_VERSION}.*update pylekto",
     ):
         answer = await lekto.connect()
     assert answer.api_version == "0.98"
     assert lekto.api_version == "0.98"
+
+
+async def test_an_older_api_warns_to_update_lekto(api: Api, lekto: LektoClient) -> None:
+    """An API older than every one pylekto speaks names the Lekto it needs."""
+    api.answer("GET", "/auth/me", json=me(lekto_version="0.1.0", api_version="0.1"))
+    oldest = min(APIS, key=lambda version: tuple(map(int, version.split("."))))
+    with pytest.warns(
+        LektoVersionWarning,
+        match=rf"^Lekto 0\.1\.0 answers with the API 0\.1; this pylekto needs Lekto "
+        rf"{re.escape(APIS[oldest])} or newer",
+    ):
+        await lekto.connect()
+
+
+async def test_connecting_reads_answers_in_lektos_api(api: Api, lekto: LektoClient) -> None:
+    """After connecting, the answers are read in the shapes of the API Lekto speaks."""
+    assert lekto._http.api is None
+    api.answer("GET", "/auth/me", json=me())
+    await lekto.connect()
+    assert lekto._http.api == API_VERSION
 
 
 async def test_the_warning_names_the_callers_line(api: Api, lekto: LektoClient) -> None:
@@ -114,29 +137,34 @@ async def test_an_answer_that_is_no_object_warns(
 @pytest.mark.parametrize(
     ("answered", "spoken", "fit"),
     [
-        ("0.2", "0.2", "fits"),
-        ("0.3", "0.2", "newer"),
-        ("0.1", "0.2", "older"),
-        ("1.0", "0.2", "newer"),
-        ("0.2", "1.0", "older"),
-        ("1.0", "1.0", "fits"),
-        ("1.3", "1.1", "fits"),
-        ("1.0", "1.1", "older"),
-        ("2.0", "1.0", "newer"),
-        ("2.0", "1.5", "newer"),
-        ("1.0", "2.0", "older"),
-        ("1.9", "2.0", "older"),
-        ("0.10", "0.9", "newer"),
-        ("1.0.1", "1.0", "unknown"),
-        ("v1.0", "1.0", "unknown"),
-        ("", "1.0", "unknown"),
-        ("\u0660.\u0662", "0.2", "unknown"),
-        ("9" * 5000 + ".1", "1.0", "unknown"),
-        (None, "1.0", "unknown"),
+        ("0.2", ["0.2"], "fits"),
+        ("0.3", ["0.2"], "newer"),
+        ("0.1", ["0.2"], "older"),
+        ("1.0", ["0.2"], "newer"),
+        ("0.2", ["1.0"], "older"),
+        ("1.0", ["1.0"], "fits"),
+        ("1.3", ["1.1"], "fits"),
+        ("1.0", ["1.1"], "older"),
+        ("2.0", ["1.0"], "newer"),
+        ("2.0", ["1.5"], "newer"),
+        ("1.0", ["2.0"], "older"),
+        ("1.9", ["2.0"], "older"),
+        ("0.10", ["0.9"], "newer"),
+        ("0.16", ["0.16", "0.17", "0.18"], "fits"),
+        ("0.17", ["0.16", "0.17", "0.18"], "fits"),
+        ("0.15", ["0.16", "0.17"], "older"),
+        ("0.19", ["0.16", "0.18"], "newer"),
+        ("1.0.1", ["1.0"], "unknown"),
+        ("v1.0", ["1.0"], "unknown"),
+        ("", ["1.0"], "unknown"),
+        ("\u0660.\u0662", ["0.2"], "unknown"),
+        ("9" * 5000 + ".1", ["1.0"], "unknown"),
+        (None, ["1.0"], "unknown"),
+        ("0.2", [], "unknown"),
     ],
 )
-def test_how_api_versions_fit(answered: str | None, spoken: str, fit: ApiFit) -> None:
-    """During the beta only the same MINOR fits; from 1.0 the same MAJOR, at least our MINOR."""
+def test_how_api_versions_fit(answered: str | None, spoken: list[str], fit: ApiFit) -> None:
+    """Each API pylekto speaks fits; from 1.0 also a newer MINOR of the same MAJOR."""
     assert _fit(answered, spoken) == fit
 
 

@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, parse, query
+from pylekto._versions import Answer
 from pylekto.models import MemberIn, SpaceCreate, SpaceOut, SpacePatch
 from pylekto.resources._base import Resource
 
@@ -13,7 +12,7 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_SPACES = TypeAdapter(list[SpaceOut])
+_SPACES = Answer(list[SpaceOut])
 
 
 class SpacesResource(Resource):

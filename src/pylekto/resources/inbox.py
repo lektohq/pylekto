@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import cursor_items, query
+from pylekto._versions import Answer
 from pylekto.models import ExpectedOut, InboxItemOut, InboxPage, InboxSeenOut, InboxSummaryOut
 from pylekto.resources._base import Resource
 
@@ -14,7 +13,7 @@ if TYPE_CHECKING:
 
     from pylekto.types import InboxFilter
 
-_EXPECTED = TypeAdapter(list[ExpectedOut])
+_EXPECTED = Answer(list[ExpectedOut])
 
 
 class InboxResource(Resource):

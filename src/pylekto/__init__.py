@@ -1,7 +1,7 @@
 """Async Python client for the Lekto DMS REST API."""
 
 from pylekto import webhooks
-from pylekto._lekto import API_VERSION, LEKTO_VERSION
+from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
 from pylekto._unknown import Unknown
 from pylekto.client import ApiFit, LektoClient, api_fit
 from pylekto.exceptions import (
@@ -22,6 +22,7 @@ from pylekto.exceptions import (
 )
 
 __all__ = [
+    "APIS",
     "API_VERSION",
     "LEKTO_VERSION",
     "ApiFit",

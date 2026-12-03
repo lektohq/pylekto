@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, query
+from pylekto._versions import Answer
 from pylekto.models import (
     ApplyPreviewOut,
     ApplyPreviewRequest,
@@ -27,8 +26,8 @@ if TYPE_CHECKING:
     from pylekto.models import RuleScope
     from pylekto.types import Id
 
-_RULES = TypeAdapter(list[RuleOut])
-_VERSIONS = TypeAdapter(list[RuleVersionOut])
+_RULES = Answer(list[RuleOut])
+_VERSIONS = Answer(list[RuleVersionOut])
 
 
 class RulesResource(Resource):

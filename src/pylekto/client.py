@@ -2,13 +2,13 @@
 
 import json
 import os
-import re
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
 
 from pylekto._http import Http, new_client, parse
-from pylekto._lekto import API_VERSION, LEKTO_VERSION
+from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
+from pylekto._versions import version_key
 from pylekto.exceptions import LektoResponseError, LektoVersionWarning
 from pylekto.models import Me
 from pylekto.resources import (
@@ -42,12 +42,10 @@ from pylekto.resources import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
     from types import TracebackType
 
     import httpx2
-
-# ASCII and bounded: int() refuses over 4300 digits, and \d also takes other scripts.
-_API_VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
 
 # The warning names the caller's line, also through ``async with`` (``__aenter__``).
 _PACKAGE = (str(Path(__file__).parent) + os.sep,)
@@ -143,9 +141,10 @@ class LektoClient:
     async def connect(self) -> Me:
         """Ask who calls and compare the version of Lekto's API with the one pylekto speaks.
 
-        A version of the API that does not fit (:func:`pylekto.api_fit`) gives a
-        :class:`pylekto.LektoVersionWarning`; so does a Lekto that names no version of its API
-        (before 0.16).
+        From then on the answers are read in the shapes of Lekto's API (:data:`pylekto.APIS`). A
+        version of the API pylekto does not speak (:func:`pylekto.api_fit`) gives a
+        :class:`pylekto.LektoVersionWarning` that says what to update; so does a Lekto that names
+        no version of its API (before 0.16).
 
         Example::
 
@@ -165,6 +164,7 @@ class LektoClient:
         _warn_unless_fit(me.api_version, me.lekto_version)
         self._lekto_version = me.lekto_version
         self._api_version = me.api_version
+        self._http.api = me.api_version
         return me
 
     async def close(self) -> None:
@@ -195,26 +195,40 @@ def _texts(response: httpx2.Response) -> dict[str, str]:
 
 
 def _warn_unless_fit(answered: str | None, lekto: str | None) -> None:
-    """Warn that Lekto's API may differ from pylekto's, naming both, unless it fits."""
-    if api_fit(answered) == "fits":
+    """Warn that pylekto may not speak Lekto's API, saying what to update, unless it fits."""
+    fit = api_fit(answered)
+    if fit == "fits":
         return
     who = f"Lekto {lekto}" if lekto else "Lekto"
-    api = f"the API {answered}" if answered else "no API version"
-    warnings.warn(
-        f"{who} answers with {api}; this pylekto speaks the API {API_VERSION} "
-        f"of Lekto {LEKTO_VERSION}",
-        LektoVersionWarning,
-        skip_file_prefixes=_PACKAGE,
-    )
+    oldest = min(APIS, key=_order)
+    if fit == "newer":
+        message = (
+            f"{who} speaks the API {answered}, newer than this pylekto knows (up to Lekto "
+            f"{LEKTO_VERSION}, the API {API_VERSION}): update pylekto; it reads the answers in "
+            "the newest shapes it knows"
+        )
+    else:
+        api = f"the API {answered}" if answered else "no API version"
+        message = (
+            f"{who} answers with {api}; this pylekto needs Lekto {APIS[oldest]} or newer "
+            f"(the APIs {oldest} to {API_VERSION})"
+        )
+    warnings.warn(message, LektoVersionWarning, skip_file_prefixes=_PACKAGE)
+
+
+def _order(api: str) -> tuple[int, int]:
+    """Order versions of the API pylekto speaks, which are all readable."""
+    return version_key(api) or (0, 0)
 
 
 def api_fit(api_version: str | None) -> ApiFit:
-    """Tell whether a version of Lekto's API fits :data:`pylekto.API_VERSION`, and if not, how.
+    """Tell whether pylekto speaks a version of Lekto's API, and if not, what to update.
 
-    During the beta (``0.x``) only the same MINOR fits; from ``1.0`` on the same MAJOR with at
-    least pylekto's MINOR. ``"newer"``: Lekto speaks a newer API, pylekto needs an update.
-    ``"older"``: Lekto speaks an older API, Lekto needs an update. ``"unknown"``: no version or
-    one pylekto cannot read, such as from a Lekto before 0.16.
+    pylekto speaks every API in :data:`pylekto.APIS`, from 0.16 on, each in its own shapes. From
+    ``1.0`` on it also speaks a newer API of the same MAJOR, which only adds. ``"newer"``: Lekto
+    speaks a newer API, pylekto needs an update. ``"older"``: Lekto speaks an older API, Lekto
+    needs an update. ``"unknown"``: no version or one pylekto cannot read, such as from a Lekto
+    before 0.16.
 
     Args:
         api_version: The version of Lekto's API, such as :attr:`LektoClient.api_version` or
@@ -229,25 +243,22 @@ def api_fit(api_version: str | None) -> ApiFit:
                 print("Update Lekto")
 
     """
-    return _fit(api_version, API_VERSION)
+    return _fit(api_version, APIS)
 
 
-def _fit(answered: str | None, spoken: str) -> ApiFit:
-    """Compare against ``spoken`` so the tests reach the rules from 1.0 on.
+def _fit(answered: str | None, spoken: Collection[str]) -> ApiFit:
+    """Compare against the APIs ``spoken``, so the tests reach the rules from 1.0 on.
 
     During the beta every change raises MINOR, breaking or not; from 1.0 on a breaking one raises
-    MAJOR (.knowledge/closed/api-version-fas.md).
+    MAJOR (.knowledge/closed/api-version-fas.md), so a newer MINOR of the same MAJOR only adds.
     """
-    server = _API_VERSION.fullmatch(answered or "")
-    ours = _API_VERSION.fullmatch(spoken)
-    if server is None or ours is None:
+    server = version_key(answered)
+    known = sorted(key for key in map(version_key, spoken) if key is not None)
+    if server is None or not known:
         return "unknown"
-    theirs = (int(server[1]), int(server[2]))
-    mine = (int(ours[1]), int(ours[2]))
-    if theirs[0] == 0 or mine[0] == 0:
-        fits = theirs == mine
-    else:
-        fits = theirs[0] == mine[0] and theirs[1] >= mine[1]
-    if fits:
+    oldest, newest = known[0], known[-1]
+    if server < oldest:
+        return "older"
+    if server <= newest or server[0] == newest[0] != 0:
         return "fits"
-    return "newer" if theirs > mine else "older"
+    return "newer"

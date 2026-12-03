@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body
+from pylekto._versions import Answer
 from pylekto.models import LensCreate, LensOrder, LensOut, LensPatch
 from pylekto.resources._base import Resource
 
@@ -13,7 +12,7 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_LENSES = TypeAdapter(list[LensOut])
+_LENSES = Answer(list[LensOut])
 
 
 class LensesResource(Resource):
