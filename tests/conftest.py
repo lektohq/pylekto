@@ -1,6 +1,7 @@
 """Fixtures: a LektoClient whose requests the test answers, and values made up for it."""
 
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,8 @@ from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "tests" / "snapshot"
+# The scripts import each other as a script run them, from their own folder.
+sys.path.insert(0, str(ROOT / "script"))
 # Lekto's OpenAPI description, read once for every test that compares pylekto with it.
 DESCRIPTION: dict[str, Any] = json.loads(
     (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
