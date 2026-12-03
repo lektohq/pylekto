@@ -155,3 +155,31 @@ def test_one_api_is_its_module_as_it_is() -> None:
     source, registry = generate_models.build(single)
     assert "V0_" not in source
     assert "= {}" in registry
+
+
+def test_what_an_older_api_lacks_of_the_requests_is_registered(tmp_path: Path) -> None:
+    """0.17 adds an operation, a body field and a query value; the operation names nothing."""
+
+    def add_tag(schema: dict[str, Any]) -> None:
+        schema["properties"]["tag"] = {"type": "string"}
+
+    old = description("0.16", OLD_SCHEMAS)
+    new = description("0.17", newer(ContactPatch=add_tag))
+    new["paths"]["/contacts"]["get"]["parameters"] = [{"name": "q", "in": "query"}]
+    merge = {
+        "post": {
+            "requestBody": {
+                "content": {
+                    "application/json": {
+                        "schema": {"type": "object", "properties": {"into": {"type": "string"}}}
+                    }
+                }
+            },
+            "responses": {},
+        }
+    }
+    new["paths"]["/contacts/{id}/merge"] = merge
+    _, registry = generate_models.build({"0.16": old, "0.17": new})
+    module = loaded(registry, tmp_path / "apis.py")  # no variants: it imports no models
+    assert module.OPERATIONS == {"POST /contacts/{}/merge": "0.17"}
+    assert module.SENT == {"GET /contacts": {"?q": "0.17"}, "PATCH /contacts/{}": {"tag": "0.17"}}

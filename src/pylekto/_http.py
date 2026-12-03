@@ -24,7 +24,7 @@ from pydantic import BaseModel, SecretBytes, SecretStr, TypeAdapter, ValidationE
 
 from pylekto._apis import VARIANTS
 from pylekto._sse import text_lines
-from pylekto._versions import Answer, read_as
+from pylekto._versions import Answer, read_as, refuse_unless_taken
 from pylekto.exceptions import (
     LektoApiError,
     LektoAuthenticationError,
@@ -102,9 +102,16 @@ class Http:
         # The version of the API Lekto speaks, once connecting read it: answers are read in its
         # shapes (``_versions``); before, and for a Lekto that names none, in the newest.
         self.api: str | None = None
+        # The version of that Lekto, for the message of a request it does not take yet.
+        self.lekto: str | None = None
 
     async def request(self, method: str, path: Path, **send: Unpack[Send]) -> httpx2.Response:
-        """Send a request below ``/api/v1``; an error status raises, unless it is in ``accept``."""
+        """Send a request below ``/api/v1``; an error status raises, unless it is in ``accept``.
+
+        A request the Lekto connected to does not take yet raises :class:`LektoUnsupportedError`
+        before it is sent.
+        """
+        refuse_unless_taken(method, path, _sent(send), self.api, self.lekto)
         url = self._api + address(path)
         return await exchange(self._client, method, url, self._headers, **send)
 
@@ -139,6 +146,7 @@ class Http:
         without a byte it raises :class:`LektoTimeoutError`. An answer that is no event stream,
         such as the page of a proxy, raises :class:`LektoResponseError`.
         """
+        refuse_unless_taken("GET", path, _sent({"params": params or {}}), self.api, self.lekto)
         target = address(path)
         try:
             async with self._client.stream(
@@ -154,6 +162,16 @@ class Http:
                     yield line
         except httpx2.RequestError as error:
             raise _request_error(error, "GET", target) from error
+
+
+def _sent(send: Send) -> set[str]:
+    """Return what a request carries, as ``_apis.SENT`` names it: ``?name``, body fields."""
+    names = {f"?{name}" for name in send.get("params", {})}
+    content = send.get("json")
+    if isinstance(content, dict):
+        names |= set(content)
+    names |= {name for name, _ in send.get("files", ())}
+    return names
 
 
 async def exchange(

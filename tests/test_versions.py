@@ -8,9 +8,28 @@ import httpx2
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from pylekto import _apis, _http, _versions, webhooks
-from pylekto._versions import Answer, in_api, read_as, variant, version_key
+from pylekto import (
+    LEKTO_VERSION,
+    LektoClient,
+    LektoUnsupportedError,
+    _apis,
+    _http,
+    _versions,
+    webhooks,
+)
+from pylekto._lekto import APIS
+from pylekto._versions import (
+    Answer,
+    in_api,
+    operation,
+    read_as,
+    refuse_unless_taken,
+    variant,
+    version_key,
+)
 from pylekto.resources._base import Resource
+
+from .conftest import DOCUMENT_ID, Api, me
 
 
 class OldThing(BaseModel):
@@ -31,10 +50,19 @@ type Plain = int
 
 @pytest.fixture(autouse=True)
 def variants(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Register the variant of ``Thing`` wherever pylekto looks it up."""
+    """Register the variant of ``Thing`` wherever pylekto looks it up.
+
+    And what the made-up APIs 0.16 and 0.17 add to the requests of the API pylekto speaks: an
+    operation (``GET /version``), a query value of ``GET /events`` and a body field.
+    """
     registry = {Thing: (("0.16", OldThing),)}
     for module in (_versions, _http, webhooks):
         monkeypatch.setattr(module, "VARIANTS", registry)
+    monkeypatch.setattr(_versions, "OPERATIONS", {"GET /version": "0.16"})
+    sent = {"GET /events": {"?document_id": "0.16"}, "PATCH /contacts/{}": {"tag": "0.17"}}
+    monkeypatch.setattr(_versions, "SENT", sent)
+    apis = {**APIS, "0.16": "0.20.0", "0.17": "0.21.0"}
+    monkeypatch.setattr(_versions, "APIS", apis)
 
 
 @pytest.mark.parametrize(
@@ -110,3 +138,53 @@ def test_methods_return_a_models_union_where_it_has_variants() -> None:
             if named:
                 wrong.append(f"{resource.__name__}.{name}: {sorted(m.__name__ for m in named)}")
     assert wrong == []
+
+
+def test_a_request_is_named_by_its_operation() -> None:
+    """Each value of the path as ``{}``, as the generator names the operations of the API."""
+    contact_id = "c"
+    assert operation("patch", t"/contacts/{contact_id}/merge") == "PATCH /contacts/{}/merge"
+    assert operation("GET", "/version") == "GET /version"
+
+
+@pytest.mark.parametrize(
+    ("api", "lekto", "message"),
+    [
+        ("0.15", "0.19.2", r"^GET /version needs Lekto 0\.20\.0 or newer; this is Lekto 0\.19\.2$"),
+        ("0.15", None, r"^GET /version needs Lekto 0\.20\.0 or newer$"),
+        ("0.16", "0.20.0", None),
+        ("0.18", "0.22.0", None),  # newer than pylekto knows: Lekto decides
+        (None, None, None),  # before connecting, or a Lekto that names no version
+    ],
+)
+def test_an_operation_an_older_lekto_lacks_is_refused(
+    api: str | None, lekto: str | None, message: str | None
+) -> None:
+    """Refused before sending, with the Lekto version that has it."""
+    if message is None:
+        refuse_unless_taken("GET", "/version", set(), api, lekto)
+    else:
+        with pytest.raises(LektoUnsupportedError, match=message):
+            refuse_unless_taken("GET", "/version", set(), api, lekto)
+
+
+def test_values_an_older_lekto_does_not_read_are_refused() -> None:
+    """All named, with the Lekto that reads them all; what every API reads passes."""
+    contact = t"/contacts/{DOCUMENT_ID}"
+    refuse_unless_taken("PATCH", contact, {"name"}, "0.15", None)
+    refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.17", None)
+    with pytest.raises(
+        LektoUnsupportedError, match=r"^PATCH /contacts/\{\} with tag needs Lekto 0\.21"
+    ):
+        refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.16", None)
+
+
+async def test_the_client_refuses_before_sending(api: Api, lekto: LektoClient) -> None:
+    """A connected client sends nothing an older Lekto lacks; the message names both versions."""
+    api.answer("GET", "/auth/me", json=me())
+    await lekto.connect()
+    with pytest.raises(LektoUnsupportedError, match=rf"this is Lekto {LEKTO_VERSION}$"):
+        await lekto.version.get()
+    with pytest.raises(LektoUnsupportedError, match=r"^GET /events with \?document_id needs"):
+        await anext(lekto.events.listen(document_id=DOCUMENT_ID))
+    assert [request.url.path for request in api.requests] == ["/api/v1/auth/me"]

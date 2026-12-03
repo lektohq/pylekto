@@ -165,6 +165,7 @@ class LektoClient:
         self._lekto_version = me.lekto_version
         self._api_version = me.api_version
         self._http.api = me.api_version
+        self._http.lekto = me.lekto_version
         return me
 
     async def close(self) -> None:

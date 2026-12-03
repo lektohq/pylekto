@@ -1,7 +1,6 @@
 """Fixtures: a LektoClient whose requests the test answers, and values made up for it."""
 
 import json
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -9,14 +8,14 @@ from typing import Any
 import httpx2
 import pytest
 from pydantic import BaseModel, TypeAdapter
+from variants import taken
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient
+from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http
+from pylekto._versions import operation, refuse_unless_taken
 from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "tests" / "snapshot"
-# The scripts import each other as a script run them, from their own folder.
-sys.path.insert(0, str(ROOT / "script"))
 # Lekto's OpenAPI description, read once for every test that compares pylekto with it.
 DESCRIPTION: dict[str, Any] = json.loads(
     (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
@@ -163,6 +162,27 @@ class Api:
             stream=answer.stream,
             headers=answer.headers,
         )
+
+
+# What the newest API takes: each operation with what a client may send to it.
+TAKEN = taken(DESCRIPTION)
+
+
+@pytest.fixture(autouse=True)
+def requests_lekto_takes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail a request the newest API lacks, as the check before sending names it.
+
+    So the names pylekto gives its requests (``PATCH /contacts/{}``) are the generator's
+    (``variants.taken``), and no method sends a query value or field Lekto does not read.
+    """
+
+    def checked(method: str, path: _http.Path, sent: set[str], *versions: str | None) -> None:
+        name = operation(method, path)
+        assert name in TAKEN, f"the API has no {name}"
+        assert sent <= TAKEN[name], f"{name} takes no {sorted(sent - TAKEN[name])}"
+        refuse_unless_taken(method, path, sent, *versions)
+
+    monkeypatch.setattr(_http, "refuse_unless_taken", checked)
 
 
 @pytest.fixture

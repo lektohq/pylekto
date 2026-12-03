@@ -362,3 +362,71 @@ def variants(
     if len(modules) == 1:
         return next(iter(modules.values())), {}
     return _Merger(modules, descriptions).merge()
+
+
+# --- since when -----------------------------------------------------------------------------
+
+
+def operation_key(method: str, path: str) -> str:
+    """Return an operation as pylekto names it: ``PATCH /contacts/{}``.
+
+    Without the API's path and the names of its values: the description says ``{id}``, pylekto
+    ``{contact_id}``.
+    """
+    return f"{method.upper()} {re.sub(r'\{[^}]*\}', '{}', path.removeprefix('/api/v1'))}"
+
+
+def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
+    """Return the operations of an API (by :func:`operation_key`), each with what it takes.
+
+    What a client may send to it: its query parameters (``?name``) and the fields at the top of
+    its body (JSON, or the form fields of a multipart one).
+    """
+    schemas = description.get("components", {}).get("schemas", {})
+    found: dict[str, set[str]] = {}
+    for path, item in description.get("paths", {}).items():
+        for method, operation in item.items():
+            if method not in _METHODS:
+                continue
+            sent = found.setdefault(operation_key(method, path), set())
+            sent |= {
+                f"?{parameter['name']}"
+                for parameter in operation.get("parameters", [])
+                if isinstance(parameter, dict) and parameter.get("in") == "query"
+            }
+            for kind in ("application/json", "multipart/form-data"):
+                schema = operation.get("requestBody", {}).get("content", {}).get(kind, {})
+                schema = schema.get("schema", {})
+                reference = schema.get("$ref", "")
+                if reference.startswith(SCHEMAS):
+                    schema = schemas.get(reference.removeprefix(SCHEMAS), {})
+                sent |= set(schema.get("properties", {}))
+    return found
+
+
+def since(
+    descriptions: Mapping[str, Mapping[str, Any]],
+) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """Return what the oldest API pylekto speaks lacks, with the first API that has it.
+
+    The operations (``PATCH /contacts/{}``) and, per operation, what a client sends to it: a
+    query parameter (``?via``) or a field of its body (``version``). An operation new itself
+    names nothing it is sent.
+    """
+    apis = sorted(descriptions, key=key)
+    first_operation: dict[str, str] = {}
+    first_sent: dict[str, dict[str, str]] = {}
+    for api in apis:
+        for name, takes in taken(descriptions[api]).items():
+            first_operation.setdefault(name, api)
+            for item in takes:
+                first_sent.setdefault(name, {}).setdefault(item, api)
+    oldest = apis[0]
+    operations = {name: api for name, api in sorted(first_operation.items()) if api != oldest}
+    sent = {
+        name: dict(sorted(later.items()))
+        for name, values in sorted(first_sent.items())
+        if (later := {item: api for item, api in values.items() if api != oldest})
+        and name not in operations
+    }
+    return operations, sent

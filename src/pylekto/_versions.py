@@ -7,6 +7,10 @@ reads it as ``<Model>Any`` (``ContactOut | ContactOutV0_15``) through an :class:
 puts the variant for the API in its place; a Lekto newer than pylekto knows, or one that names no
 version, answers in the newest shape. What Lekto sends to a webhook names no version: it is read
 as the union, whose best fit is the newest shape the body has.
+
+The other way round, :func:`refuse_unless_taken` stops a request an older Lekto would not
+understand before it is sent: an operation it lacks, or a query value or body field it does not
+read yet (``_apis.OPERATIONS``, ``_apis.SENT``), with the Lekto version that has it.
 """
 
 import operator
@@ -14,11 +18,17 @@ import re
 import types
 import typing
 from functools import cache, reduce
-from typing import Any, overload
+from string.templatelib import Template
+from typing import TYPE_CHECKING, Any, overload
 
 from pydantic import BaseModel, TypeAdapter
 
-from pylekto._apis import VARIANTS
+from pylekto._apis import OPERATIONS, SENT, VARIANTS
+from pylekto._lekto import APIS
+from pylekto.exceptions import LektoUnsupportedError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # ASCII and bounded: int() refuses over 4300 digits, and \d also takes other scripts.
 _VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
@@ -92,3 +102,45 @@ def read_as[T](content: bytes | str, answer: Answer[T], api: str | None) -> T:
         return answer.adapter.validate_json(content)
     # Read in the API's shape, then as the union, which keeps the variant as it is.
     return answer.adapter.validate_python(adapted(spoken).validate_json(content))
+
+
+def operation(method: str, path: str | Template) -> str:
+    """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``."""
+    if isinstance(path, Template):
+        path = "".join(part if isinstance(part, str) else "{}" for part in path)
+    return f"{method.upper()} {path}"
+
+
+def refuse_unless_taken(
+    method: str,
+    path: str | Template,
+    sent: Iterable[str],
+    api: str | None,
+    lekto: str | None,
+) -> None:
+    """Raise :class:`LektoUnsupportedError` if a Lekto speaking ``api`` lacks the request.
+
+    ``sent`` names what the request carries: query values as ``?name``, body fields by name. A
+    Lekto newer than pylekto knows, or one that names no version, is not checked.
+    """
+    speaks = version_key(api)
+    if speaks is None:
+        return
+    name = operation(method, path)
+    first = OPERATIONS.get(name)
+    if first is not None and speaks < (version_key(first) or speaks):
+        _refuse(name, first, lekto)
+    later = SENT.get(name, {})
+    missing = sorted(item for item in sent if speaks < (version_key(later.get(item)) or speaks))
+    if missing:
+        needed = max(
+            (later[item] for item in missing), key=lambda item: version_key(item) or (0, 0)
+        )
+        _refuse(f"{name} with {', '.join(missing)}", needed, lekto)
+
+
+def _refuse(what: str, first: str, lekto: str | None) -> None:
+    """Raise: ``what`` needs the Lekto of the API ``first``."""
+    this = f"; this is Lekto {lekto}" if lekto else ""
+    message = f"{what} needs Lekto {APIS.get(first, first)} or newer{this}"
+    raise LektoUnsupportedError(message)
