@@ -1,6 +1,7 @@
 """The version of pylekto's next release: the API it speaks and one more release for that API.
 
-pylekto X.Y.Z speaks Lekto's API X.Y (`API_VERSION` of `src/pylekto/_lekto.py`); Z is one past
+pylekto X.Y.Z speaks Lekto's APIs up to X.Y (`API_VERSION` of `src/pylekto/_lekto.py`, the
+newest of `APIS`; .knowledge/decisions/2026-12-03-client-compatibility.md); Z is one past
 the highest tag vX.Y.*, so numbers PyPI already holds (0.3.0, 0.4.0) are skipped
 (.knowledge/decisions/2026-11-21-pylekto-version.md).
 

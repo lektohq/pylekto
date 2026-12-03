@@ -9,15 +9,15 @@ decided in `.knowledge/decisions/2026-11-18-pylekto-architecture.md`, the order 
 
 | Path | Content |
 | --- | --- |
-| `src/pylekto/` | The package (typed: `py.typed`): `client.py` (`LektoClient`), `_http.py` (requests, problem details as exceptions, pages), `exceptions.py`, `resources/` (one module per area of the API) |
+| `src/pylekto/` | The package (typed: `py.typed`): `client.py` (`LektoClient`), `_http.py` (requests, problem details as exceptions, pages), `_versions.py` (answers in the shapes of the API Lekto speaks, the check before sending), `exceptions.py`, `resources/` (one module per area of the API) |
 | `src/pylekto/webhooks.py` | Receiving webhooks: `verify` (Standard Webhooks), `read_*` for each body and for the task in the headers (`read_task`), `answer`, `download` |
-| `src/pylekto/models.py` | The models, generated from `openapi.json` by `script/generate_models.py` (datamodel-codegen, settings in `pyproject.toml`); never edited by hand |
-| `openapi.json`, `src/pylekto/_lekto.py` | Lekto's OpenAPI description of the release `LEKTO_VERSION`, that version and the version of its API (`API_VERSION`, `info.version`), which is also the MAJOR.MINOR of pylekto's own version |
-| `tests/` | pytest; `tests/ruff.toml` adjusts the rules for tests; `tests/snapshot/` the recorded answers of a Lekto instance, one JSON file per request |
-| `script/` | `setup` (once: dependencies, Git hooks), `bootstrap` (every start of the devcontainer: dependencies), `generate_models.py` (the models), `update_openapi.py` (the description of another Lekto release), `record_snapshot.py` (the snapshot) |
+| `src/pylekto/models.py`, `src/pylekto/_apis.py` | The models of the newest API with the variants of the older ones, and their registry (`VARIANTS`) with what the older APIs lack of the requests (`OPERATIONS`, `SENT`); generated from `apis/` by `script/generate_models.py` (datamodel-codegen per API, settings in `pyproject.toml`; `script/variants.py` merges them); never edited by hand |
+| `apis/<API>.json`, `src/pylekto/_lekto.py` | Lekto's OpenAPI description of each API pylekto speaks, with the Lekto release that brought it (`info.x-lekto-version`); `APIS` (each API with its release), the newest (`API_VERSION`, whose MAJOR.MINOR is pylekto's own) and its release (`LEKTO_VERSION`) |
+| `tests/` | pytest; `tests/ruff.toml` adjusts the rules for tests; `tests/snapshot/<API>/` the recorded answers of a Lekto of each API, one JSON file per request |
+| `script/` | `setup` (once: dependencies, Git hooks), `bootstrap` (every start of the devcontainer: dependencies), `generate_models.py` and `variants.py` (the models), `update_openapi.py` (the description of another Lekto release), `record_snapshot.py` (the snapshot) |
 | `.devcontainer/`, `Dockerfile.dev` | Devcontainer: Python 3.14, uv, gh, Claude Code; the virtual environment lives in `/home/vscode/.local/dev-venv` |
 | `.github/` | Workflows (`ci.yml`, `release.yml`, `site.yml` (rebuilds lekto.dev on a release), Release Drafter, labels, stale, lock), labels, templates, `scripts/` (the version of the next release, the test of the action pins) |
-| `.knowledge/` | The knowledge in German as small notes with frontmatter: `open/` what is open, `closed/` what is answered; read `INDEX.md` first, `INDEX-archive.md` holds what is done and the history, `README.md` the rules. A checkout of the private repository `lektohq/lekto-knowledge`, shared with lekto and ignored by this one (see "Working style") |
+| `.knowledge/` | The knowledge in German as small notes with frontmatter: `open/` what is open, `closed/` what is answered; read `INDEX.md` first, `INDEX-archive.md` holds what is done and the history, `README.md` the rules. A link to the private repository `lektohq/lekto-knowledge`, checked out next to this one (`../lekto-knowledge`), shared with lekto and lekto-homeassistant and ignored by this one (see "Working style") |
 
 ## Commands
 
@@ -30,15 +30,18 @@ uv run typos
 uv run yamllint .
 uv run prek run --all-files      # every hook at once, as before each commit
 python3 -m unittest discover -s .github/scripts   # the next version, the pins of the actions
-uv run python script/generate_models.py   # the models from openapi.json again
+uv run python script/generate_models.py   # the models from apis/ again
 uv run python script/update_openapi.py main 0.17.4   # Lekto's main as its next release: description, version, models
 uv run python script/update_openapi.py v0.16.0   # a published Lekto release
 ```
 
 Run all checks before every commit; `script/setup` installs them as a Git hook (`prek install`).
 
-pylekto X.Y.Z speaks Lekto's API X.Y (`API_VERSION`); Z counts its releases for that API
-(`.knowledge/decisions/2026-11-21-pylekto-version.md`). A pylekto of a new API comes before the
+pylekto speaks every API of Lekto from 0.16 on, up to 1.0, which drops those of the beta
+(`.knowledge/decisions/2026-12-03-client-compatibility.md`). pylekto X.Y.Z speaks the APIs up to
+X.Y (`API_VERSION`, the newest); Z counts its releases for that API
+(`.knowledge/decisions/2026-11-21-pylekto-version.md`). `update_openapi.py` adds an API beside
+the others and drops one older than `OLDEST` (with its recordings), the newest always stays. A pylekto of a new API comes before the
 Lekto release that brings it (`.knowledge/decisions/2026-11-24-pylekto-before-lekto.md`), so that
 release's migration client speaks its own API: take the description from Lekto's `main` with the
 version its release draft names (`update_openapi.py main 0.17.4`), record the snapshot from an
@@ -72,7 +75,7 @@ tag.
   choice the description names (`IdentifierKind`, `TagScope`, `JobState`) is a type alias in
   `models.py`, written once, for requests and answers alike. Form fields always go as parts of a
   multipart body (`(None, text)`): Lekto reads them nowhere else.
-- What Lekto sends to a webhook is recorded as it came (`tests/snapshot/webhooks/`, with the secret
+- What Lekto sends to a webhook is recorded as it came (`tests/snapshot/<API>/webhooks/`, with the secret
   of a webhook deleted at the end): `record_snapshot.py --receiver <url Lekto reaches>
   --receiver-log <file a receiving server writes>`; the tests verify Lekto's real signatures.
 - Streams (`GET /events`) are read line by line (`Http.lines`) with a read timeout of 30 s
@@ -84,16 +87,28 @@ tag.
   shows that the stream flows, because a proxy may answer 200 and hold the stream back. An
   answer that is no 200 of the type `text/event-stream` (a proxy's page) is no stream:
   `LektoResponseError`, as the HTML standard has a client fail such a connection.
-- `models.py` is generated; a test fails if it differs from what `script/generate_models.py`
-  writes from `openapi.json`. Ruff and typos leave it out; mypy checks it.
+- `models.py` and `_apis.py` are generated; a test fails if they differ from what
+  `script/generate_models.py` writes from `apis/`. Ruff and typos leave `models.py` out; mypy
+  checks it.
+- Older APIs (`.knowledge/decisions/2026-12-03-client-compatibility.md`): a model an older API
+  answers otherwise gets a variant named for the last API that answers so (`ContactOutV0_16`),
+  generated from that API's description: Lekto decides what is required, never pylekto. Where the
+  newer shape only adds fields it inherits from the variant; after a break it stands alone. The
+  generator checks each variant against the class datamodel-codegen writes for its API. A method
+  that answers such a model returns `<Model>Any` (the union) through `_versions.Answer`
+  (`call_as`), which reads it in the shape of the API the client connected to (`Http.api`); a test
+  fails on a method that names the newest alone. Requests have one shape: one an older Lekto
+  does not take (an operation, a query value, a body field; `_apis.OPERATIONS`, `_apis.SENT`)
+  raises `LektoUnsupportedError` before sending. A test fails on a request the newest API lacks.
 - Every choice (an `enum` of strings, in the models) is `Literal[...] | Unknown`:
   a value a newer Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`)
   instead of failing, and goes back to Lekto as a filter. A plain `str` is no `Unknown`, so type
   checkers keep requests to the known values. Unions with a discriminator stay closed.
-- Connecting compares the version of Lekto's API (`api_version` of `GET /auth/me`) with
-  `API_VERSION` and warns (`LektoVersionWarning`) when it may not fit: during the beta (`0.x`)
-  every other MINOR, from `1.0` on another MAJOR or a smaller MINOR of the server; a Lekto
-  without an API version as well. Lekto's own version is not compared. The rule is public as
+- Connecting compares the version of Lekto's API (`api_version` of `GET /auth/me`) with `APIS`
+  and warns (`LektoVersionWarning`) when it may not fit, in Lekto versions: one older than the
+  oldest (update Lekto), one newer than the newest (update pylekto; read as the newest), from
+  `1.0` on not a newer MINOR of the same MAJOR; a Lekto without an API version as well. Lekto's
+  own version is not compared. The rule is public as
   `api_fit(api_version)`: `"fits"`, `"newer"`, `"older"` or `"unknown"` (no or an unreadable
   version), so callers such as Home Assistant need not catch the warning.
 - Ruff (`select = ["ALL"]`) and mypy (`strict`) report nothing on new or changed code.
@@ -102,19 +117,21 @@ tag.
 - Dependencies state lower bounds only (`httpx2>=2.14`); `uv.lock` pins the development
   environment. The library must install beside Home Assistant, which pins its own versions. New
   dependencies need agreement first.
-- Tests run against a snapshot of the API, never against a live instance: `tests/snapshot/<name>.json`
-  holds a request and Lekto's answer. `script/record_snapshot.py` records them from a throwaway
-  Lekto of the release `LEKTO_VERSION` (an image built from Lekto's `main` with that version,
-  before the release) filled with the synthetic documents of
+- Tests run against a snapshot of the API, never against a live instance:
+  `tests/snapshot/<API>/<name>.json` holds a request and Lekto's answer; the tests replay those of
+  the newest API, the older ones stay as they were recorded. `script/record_snapshot.py` records
+  the newest's from a throwaway Lekto of the release `LEKTO_VERSION` (an image built from Lekto's
+  `main` with that version, before the release) filled with the synthetic documents of
   `lekto/examples/documents` (its docstring says how); a new area adds its `Recording`s there.
   In a test, `api.replay(name)` answers the request as Lekto did; `tests/test_snapshot.py` checks
-  every recording against the model the OpenAPI description names for its answer.
+  every recording of every API against the model its description names for its answer, in the
+  variant for that API.
   `tests/test_description.py` fails when an operation a token may use has no method, or neither a
   recording nor an entry in its `UNRECORDED` with the reason (a new Lekto release adds one), or
   when a method sends another body than its operation takes (another model, or other fields).
 - This repository will be public: every value in code, tests, fixtures, commits and pull requests
   is made up. No real names, companies, IBANs, addresses, numbers, hosts or tokens. The one
-  exception: the webhook recordings (`tests/snapshot/webhooks/`) keep the signing secret and task
+  exception: the webhook recordings (`tests/snapshot/<API>/webhooks/`) keep the signing secret and task
   tokens of a deleted webhook on a throwaway instance, and its address `127.0.0.1`, because the
   signature covers the body and the tests verify Lekto's own.
 - Comments explain *why* (constraints, surprises, workarounds), never *what*; one short line or
@@ -151,9 +168,10 @@ Code, comments, commit messages and documentation (README, docstrings) are Engli
   and the `process/` notes it touches, named with each rule here; propose a plan, wait for
   approval.
 - Decisions, plans, open points, working rules and history live only in the private repository
-  `lektohq/lekto-knowledge`, checked out at `.knowledge/` (after a fresh clone:
-  `git clone https://github.com/lektohq/lekto-knowledge.git .knowledge`). lekto has its own checkout
-  of it: `git pull` before working, and commit and push every change straight to its `main`
+  `lektohq/lekto-knowledge`, checked out next to this one and linked as `.knowledge` (lekto's
+  devcontainer clones and links it; by hand: clone it to `../lekto-knowledge` and
+  `ln -s ../lekto-knowledge .knowledge`): `git pull` before working, and commit and push every
+  change straight to its `main`
   (`uv run tools/index.py` checks the notes and writes the indexes;
   `.knowledge/process/knowledge-notes.md`); nothing stays only local, and none of it goes into this
   repository. What is open is the list of `.knowledge/open/`; an answered note moves to
