@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Literal, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, offset_items, query
+from pylekto._versions import Answer
 from pylekto.models import (
     AutomationOut,
     ClassifierModelOut,
@@ -34,8 +33,8 @@ if TYPE_CHECKING:
     from pylekto.models import IdentifierKind
     from pylekto.types import AutomationFilter, Id, JobFilter
 
-_DEVICES = TypeAdapter(list[PushDeviceOut])
-_MODELS = TypeAdapter(list[ClassifierModelOut])
+_DEVICES = Answer(list[PushDeviceOut])
+_MODELS = Answer(list[ClassifierModelOut])
 
 
 class PushResource(Resource):

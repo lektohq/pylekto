@@ -8,14 +8,20 @@ from typing import Any
 import httpx2
 import pytest
 from pydantic import BaseModel, TypeAdapter
+from variants import taken
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient
+from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http
+from pylekto._versions import operation, refuse_unless_taken
 from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "tests" / "snapshot"
+# The recordings of a Lekto of each API pylekto speaks; the tests replay those of the newest.
+SNAPSHOTS = ROOT / "tests" / "snapshot"
+SNAPSHOT = SNAPSHOTS / API_VERSION
 # Lekto's OpenAPI description, read once for every test that compares pylekto with it.
-DESCRIPTION: dict[str, Any] = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
+DESCRIPTION: dict[str, Any] = json.loads(
+    (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
+)
 API = "/api/v1"
 URL = "https://lekto.example.com"
 TOKEN = "lekto_0123456789abcdef"
@@ -79,9 +85,9 @@ class Snapshot:
         return TypeAdapter(IdentifierKind).validate_python(self.segment(index))
 
 
-def snapshot(name: str) -> Snapshot:
-    """Read the recording ``tests/snapshot/<name>.json``."""
-    recorded = json.loads((SNAPSHOT / f"{name}.json").read_text(encoding="utf-8"))
+def snapshot(name: str, api: str = API_VERSION) -> Snapshot:
+    """Read the recording ``tests/snapshot/<api>/<name>.json``, by default of the newest API."""
+    recorded = json.loads((SNAPSHOTS / api / f"{name}.json").read_text(encoding="utf-8"))
     return Snapshot(
         name=name,
         method=recorded["method"],
@@ -158,6 +164,27 @@ class Api:
             stream=answer.stream,
             headers=answer.headers,
         )
+
+
+# What the newest API takes: each operation with what a client may send to it.
+TAKEN = taken(DESCRIPTION)
+
+
+@pytest.fixture(autouse=True)
+def requests_lekto_takes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail a request the newest API lacks, as the check before sending names it.
+
+    So the names pylekto gives its requests (``PATCH /contacts/{}``) are the generator's
+    (``variants.taken``), and no method sends a query value or field Lekto does not read.
+    """
+
+    def checked(method: str, path: _http.Path, sent: set[str], *versions: str | None) -> None:
+        name = operation(method, path)
+        assert name in TAKEN, f"the API has no {name}"
+        assert sent <= TAKEN[name], f"{name} takes no {sorted(sent - TAKEN[name])}"
+        refuse_unless_taken(method, path, sent, *versions)
+
+    monkeypatch.setattr(_http, "refuse_unless_taken", checked)
 
 
 @pytest.fixture

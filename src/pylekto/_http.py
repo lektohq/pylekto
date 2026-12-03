@@ -22,7 +22,9 @@ from uuid import UUID
 import httpx2
 from pydantic import BaseModel, SecretBytes, SecretStr, TypeAdapter, ValidationError
 
+from pylekto._apis import VARIANTS
 from pylekto._sse import text_lines
+from pylekto._versions import Answer, read_as, refuse_unless_taken
 from pylekto.exceptions import (
     LektoApiError,
     LektoAuthenticationError,
@@ -97,9 +99,19 @@ class Http:
         self._api = url.rstrip("/") + API_PATH
         self._headers = {"Authorization": f"Bearer {token}"}
         self._client = client
+        # The version of the API Lekto speaks, once connecting read it: answers are read in its
+        # shapes (``_versions``); before, and for a Lekto that names none, in the newest.
+        self.api: str | None = None
+        # The version of that Lekto, for the message of a request it does not take yet.
+        self.lekto: str | None = None
 
     async def request(self, method: str, path: Path, **send: Unpack[Send]) -> httpx2.Response:
-        """Send a request below ``/api/v1``; an error status raises, unless it is in ``accept``."""
+        """Send a request below ``/api/v1``; an error status raises, unless it is in ``accept``.
+
+        A request the Lekto connected to does not take yet raises :class:`LektoUnsupportedError`
+        before it is sent.
+        """
+        refuse_unless_taken(method, path, _sent(send), self.api, self.lekto)
         url = self._api + address(path)
         return await exchange(self._client, method, url, self._headers, **send)
 
@@ -114,10 +126,10 @@ class Http:
         return parse(await self.request(method, path, **send), model)
 
     async def call_as[T](
-        self, method: str, path: Path, answer: TypeAdapter[T], **send: Unpack[Send]
+        self, method: str, path: Path, answer: Answer[T], **send: Unpack[Send]
     ) -> T:
         """Send a request and read its JSON answer as a type that is no model: a list, a union."""
-        return parse_as(await self.request(method, path, **send), answer)
+        return parse_as(await self.request(method, path, **send), answer, self.api)
 
     async def call_empty(self, method: str, path: Path, **send: Unpack[Send]) -> None:
         """Send a request whose answer has no body (204, or 202 without one)."""
@@ -134,6 +146,7 @@ class Http:
         without a byte it raises :class:`LektoTimeoutError`. An answer that is no event stream,
         such as the page of a proxy, raises :class:`LektoResponseError`.
         """
+        refuse_unless_taken("GET", path, _sent({"params": params or {}}), self.api, self.lekto)
         target = address(path)
         try:
             async with self._client.stream(
@@ -149,6 +162,16 @@ class Http:
                     yield line
         except httpx2.RequestError as error:
             raise _request_error(error, "GET", target) from error
+
+
+def _sent(send: Send) -> set[str]:
+    """Return what a request carries, as ``_apis.SENT`` names it: ``?name``, body fields."""
+    names = {f"?{name}" for name in send.get("params", {})}
+    content = send.get("json")
+    if isinstance(content, dict):
+        names |= set(content)
+    names |= {name for name, _ in send.get("files", ())}
+    return names
 
 
 async def exchange(
@@ -283,17 +306,27 @@ def _reveal(value: object) -> object:
 
 
 def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
-    """Read a JSON answer as a model; one that does not fit raises :class:`LektoResponseError`."""
+    """Read a JSON answer as a model; one that does not fit raises :class:`LektoResponseError`.
+
+    A model an older API answers in another shape is read as ``<Model>Any`` through
+    ``call_as`` with an ``Answer`` instead; read as itself it raises :class:`TypeError`.
+    """
+    if model in VARIANTS:
+        message = f"older APIs answer {model.__name__} otherwise: read Answer({model.__name__}Any)"
+        raise TypeError(message)
     try:
         return model.model_validate_json(response.content)
     except ValidationError as error:
         raise _unfit(response, f"is no {model.__name__}") from error
 
 
-def parse_as[T](response: httpx2.Response, answer: TypeAdapter[T]) -> T:
-    """Read a JSON answer as a type; one that does not fit raises :class:`LektoResponseError`."""
+def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = None) -> T:
+    """Read a JSON answer as a type, in the shapes of the API ``api`` (an ``Answer``).
+
+    One that does not fit raises :class:`LektoResponseError`.
+    """
     try:
-        return answer.validate_json(response.content)
+        return read_as(response.content, answer, api)
     except ValidationError as error:
         raise _unfit(response, "does not fit") from error
 

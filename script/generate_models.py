@@ -2,20 +2,25 @@
 
     uv run python script/generate_models.py [--check]
 
-datamodel-codegen writes ``src/pylekto/models.py`` from ``openapi.json`` with the settings in
+datamodel-codegen writes ``src/pylekto/models.py`` from ``apis/`` with the settings in
 ``pyproject.toml``. Before, every enum of strings in a copy of the description also admits
 :class:`pylekto.Unknown` (``Literal[...] | Unknown``): a newer Lekto may send a value this
 pylekto does not know (.knowledge/closed/pylekto-tolerant-enums-fas.md). ``--check`` changes
 nothing and fails if ``models.py`` differs.
 """
 
+import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from datamodel_code_generator.__main__ import Exit, main
+
+from variants import key, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
@@ -43,15 +48,184 @@ def _keyword(key: str, value: object) -> object:
     return value if key in EXAMPLES else opened(value)
 
 
+def apis() -> dict[str, dict[str, Any]]:
+    """Return the descriptions of the APIs pylekto speaks (``apis/<API>.json``), oldest first."""
+    found = {
+        path.stem: json.loads(path.read_text(encoding="utf-8"))
+        for path in (ROOT / "apis").glob("*.json")
+    }
+    return dict(sorted(found.items(), key=lambda item: key(item[0])))
+
+
+def newest() -> Path:
+    """Return the description of the newest API pylekto speaks (``apis/<API>.json``)."""
+    return ROOT / "apis" / f"{list(apis())[-1]}.json"
+
+
+def module(description: dict[str, Any], directory: Path) -> str:
+    """Return the module datamodel-codegen writes for ``description``, every choice opened."""
+    source = directory / "openapi.json"
+    output = directory / "models.py"
+    source.write_text(json.dumps(opened(description)), encoding="utf-8")
+    # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
+    os.chdir(ROOT)
+    if main(["--input", str(source), "--output", str(output)]) != Exit.OK:
+        message = "datamodel-codegen failed"
+        raise SystemExit(message)
+    return output.read_text(encoding="utf-8")
+
+
+def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
+    """Return ``models.py`` and ``_apis.py`` for the APIs ``descriptions`` (by version).
+
+    The newest API's models, the variants of the older ones beside them with an alias
+    ``<Model>Any`` for each model that has some, and the registry of the variants and of what an
+    older API lacks of the requests (``variants.since``). Checks that
+    each variant reads as the class datamodel-codegen wrote for its API.
+    """
+    # Inside the repository: datamodel-codegen's ruff formats with the settings of pyproject.toml.
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".generate-") as directory:
+        modules = {}
+        for api, description in descriptions.items():
+            place = Path(directory) / api
+            place.mkdir()
+            modules[api] = module(description, place)
+        source, registry = variants(modules, descriptions)
+        aliases = [
+            f"type {name}Any = {' | '.join([name, *(variant for _, variant in reversed(found))])}"
+            for name, found in sorted(registry.items())
+        ]
+        if aliases:
+            source = source.rstrip("\n") + "\n\n\n" + "\n".join(aliases) + "\n"
+        merged = loaded(source, Path(directory) / "merged.py")
+        for name, found in registry.items():
+            for api, variant in found:
+                raw = loaded(modules[api], Path(directory) / api / "models.py")
+                expected = getattr(raw, name).model_json_schema()
+                actual = getattr(merged, variant).model_json_schema()
+                if _comparable(actual) != _comparable(expected):
+                    message = f"{variant} does not read as {name} of the API {api}"
+                    raise SystemExit(message)
+    return source, registry_module(registry, *since(descriptions))
+
+
+def _comparable(schema: Any) -> Any:
+    """Return a JSON schema as a variant must keep it.
+
+    Titles and the order of required fields aside, and the names of the models it holds without
+    their suffix: a variant holds the variants of the API it is for.
+    """
+    if isinstance(schema, dict):
+        return {
+            _unsuffixed(item_key): (
+                sorted(item)
+                if item_key == "required"
+                else _unsuffixed(item)
+                if item_key == "$ref"
+                else _comparable(item)
+            )
+            for item_key, item in schema.items()
+            if item_key != "title"
+        }
+    if isinstance(schema, list):
+        return [_comparable(item) for item in schema]
+    return schema
+
+
+def _unsuffixed(name: str) -> str:
+    """Return a name (of a model, or a reference to it) without the suffix of a variant."""
+    return SUFFIX.sub("", name)
+
+
+SUFFIX = re.compile(r"V[0-9]+_[0-9]+$")
+
+
+def loaded(source: str, path: Path) -> Any:
+    """Return ``source`` imported as a module from ``path``."""
+    path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(f"_generated_{path.parent.name}", path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise SystemExit(message)
+    loaded_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loaded_module)
+    return loaded_module
+
+
+def registry_module(
+    registry: dict[str, list[tuple[str, str]]],
+    operations: dict[str, str],
+    sent: dict[str, dict[str, str]],
+) -> str:
+    """Return the source of ``_apis.py``, as ruff formats it.
+
+    Each newest model with its variants; the operations an older API lacks and, per operation,
+    what it lacks of what a client sends, each with the first API that has it.
+    """
+    entries = "".join(
+        f"    models.{name}: (\n"
+        + "".join(f'        ("{api}", models.{variant}),\n' for api, variant in found)
+        + "    ),\n"
+        for name, found in sorted(registry.items())
+    )
+    imports = "from pylekto import models\n\n" if entries else ""
+    return (
+        REGISTRY_HEADER
+        + imports
+        + "if TYPE_CHECKING:\n    from pydantic import BaseModel\n\n"
+        + "VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {"
+        + ("\n" + entries if entries else "")
+        + "}\n"
+        + "\n# The operations an older API lacks: the first API that has each.\n"
+        + "OPERATIONS: dict[str, str] = "
+        + _mapping(operations, "")
+        + "\n# Per operation, what an older API lacks of the query (``?name``) and the body.\n"
+        + "SENT: dict[str, dict[str, str]] = "
+        + _mapping(sent, "")
+    )
+
+
+def _mapping(values: dict[str, Any], indent: str) -> str:
+    """Return a dict of texts (or of such dicts) as ruff formats it, one entry to a line."""
+    if not values:
+        return "{}\n"
+    inner = indent + "    "
+    lines = "".join(
+        f'{inner}"{name}": '
+        + (_mapping(value, inner).rstrip("\n") if isinstance(value, dict) else f'"{value}"')
+        + ",\n"
+        for name, value in values.items()
+    )
+    return "{\n" + lines + indent + "}\n"
+
+
+REGISTRY_HEADER = '''# Generated by script/generate_models.py from apis/; do not edit.
+"""What the older APIs pylekto speaks answer and take otherwise than the newest.
+
+For each newest model, its variants as (the last API that answers in that shape, its class),
+oldest first; the requests an older API does not take yet, with the first API that does.
+"""
+
+from typing import TYPE_CHECKING
+
+'''
+
+
 def generate(*, check: bool = False) -> bool:
-    """Write ``models.py`` (or with ``check`` compare it); return whether that succeeded."""
-    description = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory() as directory:
-        source = Path(directory) / "openapi.json"
-        source.write_text(json.dumps(opened(description)), encoding="utf-8")
-        # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
-        os.chdir(ROOT)
-        return main(["--input", str(source), *(["--check"] if check else [])]) == Exit.OK
+    """Write ``models.py`` and ``_apis.py`` (or with ``check`` compare them); say if that worked."""
+    models_source, registry_source = build(apis())
+    targets = {
+        ROOT / "src" / "pylekto" / "models.py": models_source,
+        ROOT / "src" / "pylekto" / "_apis.py": registry_source,
+    }
+    if check:
+        return all(
+            path.exists() and path.read_text(encoding="utf-8") == text
+            for path, text in targets.items()
+        )
+    for path, text in targets.items():
+        path.write_text(text, encoding="utf-8")
+    return True
 
 
 if __name__ == "__main__":

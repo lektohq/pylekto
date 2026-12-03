@@ -3,9 +3,8 @@
 import json
 from typing import TYPE_CHECKING, Any, Literal, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import Part, Upload, body, cursor_items, file_part, query
+from pylekto._versions import Answer
 from pylekto.models import (
     BulkOperationOut,
     BulkRequest,
@@ -46,11 +45,15 @@ if TYPE_CHECKING:
     from pylekto.models import IdentifierKind
     from pylekto.types import DocumentFilter, EditPart, Id, ListedFilter
 
-_CHANGED = TypeAdapter(DocumentChanged | DocumentOutOfReach)
-_CONFIRMED = TypeAdapter(DocumentDetails | DocumentOutOfReach)
-_LOG = TypeAdapter(list[LogEntry])
-_EXCHANGES = TypeAdapter(list[RunExchangeOut])
-_STRUCTURE = TypeAdapter(dict[str, Any])
+_CHANGED: Answer[DocumentChanged | DocumentOutOfReach] = Answer(
+    DocumentChanged | DocumentOutOfReach
+)
+_CONFIRMED: Answer[DocumentDetails | DocumentOutOfReach] = Answer(
+    DocumentDetails | DocumentOutOfReach
+)
+_LOG = Answer(list[LogEntry])
+_EXCHANGES = Answer(list[RunExchangeOut])
+_STRUCTURE = Answer(dict[str, Any])
 
 
 class DocumentsResource(Resource):

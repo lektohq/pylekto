@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, offset_items, query
+from pylekto._versions import Answer
 from pylekto.models import (
     DeliveryOut,
     DeliveryPageOut,
@@ -22,7 +21,7 @@ if TYPE_CHECKING:
 
     from pylekto.types import DeliveryFilter, Id
 
-_WEBHOOKS = TypeAdapter(list[WebhookOut])
+_WEBHOOKS = Answer(list[WebhookOut])
 
 
 class WebhooksResource(Resource):

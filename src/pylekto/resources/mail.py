@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, offset_items, query
+from pylekto._versions import Answer
 from pylekto.models import (
     ConnectionTestBody,
     ConnectionTestOut,
@@ -28,9 +27,9 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id, MailFilter
 
-_MAILBOXES = TypeAdapter(list[MailboxOut])
-_MAIL_RULES = TypeAdapter(list[MailRuleOut])
-_DRY_RUN = TypeAdapter(list[DryRunMailOut])
+_MAILBOXES = Answer(list[MailboxOut])
+_MAIL_RULES = Answer(list[MailRuleOut])
+_DRY_RUN = Answer(list[DryRunMailOut])
 
 
 class MailboxesResource(Resource):

@@ -1,0 +1,185 @@
+"""The variants of the models for older APIs, generated from made-up descriptions of two APIs."""
+
+import importlib.util
+import sys
+from copy import deepcopy
+from typing import TYPE_CHECKING, Any
+
+import generate_models
+import pytest
+from pydantic import ValidationError
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from types import ModuleType
+
+CONTACT_ID = "0199a3c4-0000-7000-8000-000000000010"
+
+
+def ref(name: str) -> dict[str, str]:
+    """Return a reference to the component ``name``."""
+    return {"$ref": f"#/components/schemas/{name}"}
+
+
+def answer(schema: dict[str, Any]) -> dict[str, Any]:
+    """Return the responses of an operation that answers ``schema``."""
+    return {"200": {"description": "OK", "content": {"application/json": {"schema": schema}}}}
+
+
+def description(api: str, schemas: dict[str, Any]) -> dict[str, Any]:
+    """Return an API with a contact, a page of them and a change of one."""
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "Lekto", "version": api, "x-lekto-version": f"0.{api}.0"},
+        "paths": {
+            "/contacts": {"get": {"responses": answer(ref("ContactPage"))}},
+            "/contacts/{id}": {
+                "patch": {
+                    "requestBody": {
+                        "content": {"application/json": {"schema": ref("ContactPatch")}},
+                    },
+                    "responses": answer(ref("ContactOut")),
+                },
+            },
+        },
+        "components": {"schemas": schemas},
+    }
+
+
+OLD_SCHEMAS: dict[str, Any] = {
+    "ContactOut": {
+        "type": "object",
+        "properties": {"id": {"type": "string", "format": "uuid"}, "name": {"type": "string"}},
+        "required": ["id", "name"],
+    },
+    "ContactPage": {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": ref("ContactOut")}},
+        "required": ["items"],
+    },
+    "ContactPatch": {"type": "object", "properties": {"name": {"type": "string"}}},
+}
+
+
+def newer(**changes: Any) -> dict[str, Any]:
+    """Return the schemas of the newer API: the older ones with ``changes`` per component."""
+    schemas = deepcopy(OLD_SCHEMAS)
+    for name, change in changes.items():
+        change(schemas[name])
+    return schemas
+
+
+def add_version(schema: dict[str, Any]) -> None:
+    """Give a schema a required ``version``."""
+    schema["properties"]["version"] = {"type": "integer"}
+    schema["required"] = [*schema.get("required", []), "version"]
+
+
+def loaded(source: str, path: Path) -> ModuleType:
+    """Return the generated ``source`` imported as a module."""
+    path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[path.stem] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def built(tmp_path: Path, schemas: dict[str, Any]) -> tuple[ModuleType, str]:
+    """Return the merged models of API 0.16 and a newer 0.17, and the registry's source."""
+    apis = {"0.16": description("0.16", OLD_SCHEMAS), "0.17": description("0.17", schemas)}
+    source, registry = generate_models.build(apis)
+    return loaded(source, tmp_path / f"merged_{id(schemas)}.py"), registry
+
+
+def test_an_added_field_makes_a_variant_the_newest_inherits_from(tmp_path: Path) -> None:
+    """``ContactOut`` gains a required ``version``: Lekto 0.16 answers without it."""
+    models, registry = built(tmp_path, newer(ContactOut=add_version))
+    old = {"id": CONTACT_ID, "name": "Muster GmbH"}
+    variant = models.ContactOutV0_16.model_validate(old)
+    newest = models.ContactOut.model_validate({**old, "version": 2})
+    assert issubclass(models.ContactOut, models.ContactOutV0_16)
+    assert isinstance(newest, models.ContactOutV0_16)
+    assert not isinstance(variant, models.ContactOut)
+    with pytest.raises(ValidationError, match="version"):
+        models.ContactOut.model_validate(old)  # Lekto decides what is required, not pylekto
+    assert list(models.ContactOut.__annotations__) == ["version"]
+    # The page that holds contacts holds the older ones in the older API.
+    page = models.ContactPageV0_16.model_validate({"items": [old]})
+    assert isinstance(page.items[0], models.ContactOutV0_16)
+    assert '("0.16", models.ContactOutV0_16)' in registry
+    assert '("0.16", models.ContactPageV0_16)' in registry
+
+
+def test_a_changed_type_makes_a_variant_of_its_own(tmp_path: Path) -> None:
+    """A break: the newest form does not inherit from the older one."""
+
+    def retype(schema: dict[str, Any]) -> None:
+        schema["properties"]["name"] = {"type": "integer"}
+
+    models, _ = built(tmp_path, newer(ContactOut=retype))
+    assert not issubclass(models.ContactOut, models.ContactOutV0_16)
+    assert models.ContactOutV0_16.model_validate({"id": CONTACT_ID, "name": "x"}).name == "x"
+    assert models.ContactOut.model_validate({"id": CONTACT_ID, "name": 3}).name == 3
+
+
+def test_a_request_alone_gets_no_variant(tmp_path: Path) -> None:
+    """A model only sent has one form; the check before sending covers older APIs."""
+
+    def add_tag(schema: dict[str, Any]) -> None:
+        schema["properties"]["tag"] = {"type": "string"}
+
+    models, registry = built(tmp_path, newer(ContactPatch=add_tag))
+    assert not hasattr(models, "ContactPatchV0_16")
+    assert "VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {}" in (
+        registry
+    )
+
+
+def test_texts_alone_make_no_variant(tmp_path: Path) -> None:
+    """A new description or example is no other shape."""
+
+    def describe(schema: dict[str, Any]) -> None:
+        schema["properties"]["name"]["description"] = "The contact's name."
+        schema["properties"]["name"]["examples"] = ["Muster GmbH"]
+
+    models, _ = built(tmp_path, newer(ContactOut=describe))
+    assert not hasattr(models, "ContactOutV0_16")
+
+
+def test_one_api_is_its_module_as_it_is() -> None:
+    """With a single API nothing is merged and nothing registered."""
+    single = {"0.16": description("0.16", OLD_SCHEMAS)}
+    source, registry = generate_models.build(single)
+    assert "V0_" not in source
+    assert "= {}" in registry
+
+
+def test_what_an_older_api_lacks_of_the_requests_is_registered(tmp_path: Path) -> None:
+    """0.17 adds an operation, a body field and a query value; the operation names nothing."""
+
+    def add_tag(schema: dict[str, Any]) -> None:
+        schema["properties"]["tag"] = {"type": "string"}
+
+    old = description("0.16", OLD_SCHEMAS)
+    new = description("0.17", newer(ContactPatch=add_tag))
+    new["paths"]["/contacts"]["get"]["parameters"] = [{"name": "q", "in": "query"}]
+    merge = {
+        "post": {
+            "requestBody": {
+                "content": {
+                    "application/json": {
+                        "schema": {"type": "object", "properties": {"into": {"type": "string"}}}
+                    }
+                }
+            },
+            "responses": {},
+        }
+    }
+    new["paths"]["/contacts/{id}/merge"] = merge
+    _, registry = generate_models.build({"0.16": old, "0.17": new})
+    module = loaded(registry, tmp_path / "apis.py")  # no variants: it imports no models
+    assert module.OPERATIONS == {"POST /contacts/{}/merge": "0.17"}
+    assert module.SENT == {"GET /contacts": {"?q": "0.17"}, "PATCH /contacts/{}": {"tag": "0.17"}}

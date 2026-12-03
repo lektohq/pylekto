@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body
+from pylekto._versions import Answer
 from pylekto.models import (
     AccountOut,
     ProfileOut,
@@ -21,8 +20,8 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_USERS = TypeAdapter(list[UserOut])
-_USER = TypeAdapter(AccountOut | UserOut)
+_USERS = Answer(list[UserOut])
+_USER: Answer[AccountOut | UserOut] = Answer(AccountOut | UserOut)
 
 
 class UsersResource(Resource):

@@ -1,0 +1,432 @@
+"""The models of the older APIs pylekto speaks, as variants beside the newest.
+
+pylekto speaks every API of Lekto from 0.16 on (.knowledge/decisions/2026-12-03-client-
+compatibility.md). datamodel-codegen writes a module for each; this module merges them into one:
+the newest API's module as it is, and before each model that an older API answers in another
+shape, that shape as a class of its own, named for the last API that answers it so
+(``ContactOutV0_15``). Lekto, not pylekto, decides which fields are required: a variant is the
+older class as generated, not the newest with optional fields.
+
+- **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
+  differs: their schema without texts, examples and enumerations (pylekto reads values it does not
+  know as ``Unknown``), with the shapes of the models they name. A model that holds a changed one
+  changes with it.
+- **Inheritance:** where a newer shape only adds fields and keeps the others as they were, its
+  class inherits from the older one and declares the new fields alone
+  (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
+- **Names an older class uses** (its aliases, the classes it names) are the newest module's where
+  they read the same there; else they come along with the same suffix.
+- ``variants()`` also returns the registry: for each newest class, its variants with the last API
+  each answers.
+"""
+
+import ast
+import json
+import re
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+SCHEMAS = "#/components/schemas/"
+_ASIDE = frozenset(
+    {"description", "summary", "example", "examples", "title", "enum", "default", "deprecated"}
+)
+_METHODS = frozenset({"get", "put", "post", "delete", "patch"})
+
+
+def key(api: str) -> tuple[int, int]:
+    """Order versions of the API: ``0.9`` before ``0.16``."""
+    major, minor = api.split(".")
+    return int(major), int(minor)
+
+
+def suffix(api: str) -> str:
+    """Return the suffix of a variant answered up to ``api``: ``0.15`` is ``V0_15``."""
+    return "V" + api.replace(".", "_")
+
+
+# --- shapes ---------------------------------------------------------------------------------------
+
+
+def _outline(value: Any, *, names: bool = False) -> Any:
+    """Return ``value`` without what only explains it, and enumerations; property names stay."""
+    if isinstance(value, dict):
+        return {
+            item_key: _outline(item, names=item_key == "properties" and not names)
+            for item_key, item in value.items()
+            if names or item_key not in _ASIDE
+        }
+    if isinstance(value, list):
+        return [_outline(item) for item in value]
+    return value
+
+
+def _refs(value: Any) -> set[str]:
+    """Return the components ``value`` names."""
+    if isinstance(value, dict):
+        found: set[str] = set()
+        for item_key, item in value.items():
+            if item_key == "$ref" and isinstance(item, str) and item.startswith(SCHEMAS):
+                found.add(item.removeprefix(SCHEMAS))
+            else:
+                found |= _refs(item)
+        return found
+    if isinstance(value, list):
+        return set().union(*(_refs(item) for item in value))
+    return set()
+
+
+def shapes(description: Mapping[str, Any]) -> dict[str, str]:
+    """Return each component's shape: its outline with the shapes of what it names, as text."""
+    schemas = description.get("components", {}).get("schemas", {})
+    done: dict[str, str] = {}
+
+    def shape(name: str, seen: frozenset[str]) -> str:
+        if name in done:
+            return done[name]
+        if name in seen or name not in schemas:
+            return name
+        inner = {ref: shape(ref, seen | {name}) for ref in sorted(_refs(schemas[name]))}
+        text = json.dumps([_outline(schemas[name]), inner], sort_keys=True)
+        done[name] = text
+        return text
+
+    for name in schemas:
+        shape(name, frozenset())
+    return done
+
+
+def read_models(description: Mapping[str, Any]) -> set[str]:
+    """Return the components a client reads: answers and what Lekto sends to webhooks."""
+    schemas = description.get("components", {}).get("schemas", {})
+    roots: set[str] = set()
+    for item in description.get("paths", {}).values():
+        for method, operation in item.items():
+            if method in _METHODS:
+                roots |= _refs(operation.get("responses", {}))
+    for item in description.get("webhooks", {}).values():
+        for method, operation in item.items():
+            if method in _METHODS:
+                roots |= _refs(operation.get("requestBody", {}))
+    found: set[str] = set()
+    todo = list(roots)
+    while todo:
+        name = todo.pop()
+        if name in found:
+            continue
+        found.add(name)
+        todo += _refs(schemas.get(name, {})) - found
+    return found
+
+
+# --- the source of the generated modules --------------------------------------------------------
+
+
+@dataclass
+class Module:
+    """A generated module: its source and the top-level definitions in it, by name."""
+
+    source: str
+    lines: list[str] = field(init=False)
+    defined: dict[str, ast.stmt] = field(init=False)
+
+    def __post_init__(self) -> None:
+        """Index the top-level classes and type aliases."""
+        self.lines = self.source.splitlines()
+        self.defined = {}
+        for node in ast.parse(self.source).body:
+            if isinstance(node, ast.ClassDef):
+                self.defined[node.name] = node
+            elif isinstance(node, ast.TypeAlias) and isinstance(node.name, ast.Name):
+                self.defined[node.name.id] = node
+
+    def text(self, name: str) -> str:
+        """Return the source of the definition ``name``."""
+        node = self.defined[name]
+        return "\n".join(self.lines[node.lineno - 1 : node.end_lineno])
+
+    def uses(self, name: str) -> set[str]:
+        """Return the top-level names the definition ``name`` uses."""
+        return {
+            node.id
+            for node in ast.walk(self.defined[name])
+            if isinstance(node, ast.Name) and node.id in self.defined and node.id != name
+        }
+
+
+def _renamed(text: str, names: Mapping[str, str]) -> str:
+    """Return ``text`` with every whole name of ``names`` replaced."""
+    if not names:
+        return text
+    pattern = re.compile(r"\b(" + "|".join(map(re.escape, sorted(names, key=len))) + r")\b")
+    return pattern.sub(lambda match: names[match.group(1)], text)
+
+
+def _fields(cls: ast.ClassDef, lines: list[str]) -> dict[str, str]:
+    """Return a class's fields by name: each its source with the docstring after it."""
+    found: dict[str, str] = {}
+    body = cls.body
+    for index, node in enumerate(body):
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            end = node.end_lineno or node.lineno
+            following = body[index + 1] if index + 1 < len(body) else None
+            if (
+                isinstance(following, ast.Expr)
+                and isinstance(following.value, ast.Constant)
+                and isinstance(following.value.value, str)
+            ):
+                end = following.end_lineno or end
+            found[node.target.id] = "\n".join(lines[node.lineno - 1 : end])
+    return found
+
+
+def _annotation(field_source: str) -> str:
+    """Return the first line of a field (its name and type), what an override must keep."""
+    return field_source.splitlines()[0]
+
+
+# --- merging --------------------------------------------------------------------------------------
+
+
+@dataclass
+class _Form:
+    """One shape of a model over a run of APIs: the last API answering it, and its source."""
+
+    last: str
+    text: str
+    fields: dict[str, str]
+
+
+class _Merger:
+    """Merges the modules of the APIs (each by its version) into one; see :func:`variants`."""
+
+    def __init__(
+        self, modules: Mapping[str, str], descriptions: Mapping[str, Mapping[str, Any]]
+    ) -> None:
+        self.apis = sorted(modules, key=key)
+        self.newest_api = self.apis[-1]
+        self.parsed = {api: Module(modules[api]) for api in self.apis}
+        self.newest = self.parsed[self.newest_api]
+        self.shaped = {api: shapes(descriptions[api]) for api in self.apis}
+        self.read = set().union(*(read_models(descriptions[api]) for api in self.apis))
+        self.runs = self._runs()
+        # The class each changed model has in an older API: the variant of its run.
+        self.in_api = {
+            (name, api): name + suffix(group[-1])
+            for name, groups in self.runs.items()
+            for group in groups[:-1]
+            for api in group
+        }
+        self.copied: dict[str, str] = {}
+
+    def _runs(self) -> dict[str, list[list[str]]]:
+        """Return each read model of the newest API with its runs of equal shape, if several."""
+        runs: dict[str, list[list[str]]] = {}
+        for name in sorted(self.read & set(self.shaped[self.newest_api])):
+            if not isinstance(self.newest.defined.get(name), ast.ClassDef):
+                continue
+            groups: list[list[str]] = []
+            for api in self.apis:
+                if name not in self.shaped[api] or name not in self.parsed[api].defined:
+                    groups = []  # an API without the model: its runs start after it
+                elif groups and self.shaped[api][name] == self.shaped[groups[-1][-1]][name]:
+                    groups[-1].append(api)
+                else:
+                    groups.append([api])
+            if len(groups) > 1:
+                runs[name] = groups
+        return runs
+
+    def bring(self, api: str, name: str) -> str:
+        """Return the name that ``name`` of ``api``'s module has in the merged one."""
+        if (name, api) in self.in_api:
+            return self.in_api[name, api]
+        module = self.parsed[api]
+        if name in self.newest.defined and self.newest.text(name) == module.text(name):
+            return name
+        new_name = name + suffix(api)
+        if new_name not in self.copied:
+            self.copied[new_name] = ""  # taken before its uses, which may lead back to it
+            renames = self.renames(api, module.uses(name)) | {name: new_name}
+            self.copied[new_name] = _renamed(module.text(name), renames)
+        return new_name
+
+    def renames(self, api: str, used: Iterable[str]) -> dict[str, str]:
+        """Return the names ``used`` in ``api``'s module with the names they get when merged."""
+        return {used_name: self.bring(api, used_name) for used_name in used}
+
+    def forms(self, name: str) -> list[_Form]:
+        """Return the forms of a changed model, oldest first, the newest last."""
+        found: list[_Form] = []
+        for group in self.runs[name][:-1]:
+            api = group[-1]
+            module = self.parsed[api]
+            renames = self.renames(api, module.uses(name)) | {name: name + suffix(api)}
+            own = {
+                field_name: _renamed(source, renames)
+                for field_name, source in _fields(_class(module, name), module.lines).items()
+            }
+            found.append(_Form(api, _renamed(module.text(name), renames), own))
+        newest = _Form(
+            self.newest_api,
+            self.newest.text(name),
+            _fields(_class(self.newest, name), self.newest.lines),
+        )
+        return [*found, newest]
+
+    def merge(self) -> tuple[str, dict[str, list[tuple[str, str]]]]:
+        """Return the merged source and the registry of the variants."""
+        texts: dict[str, list[str]] = {}
+        registry: dict[str, list[tuple[str, str]]] = {}
+        for name in self.runs:
+            chain = self.forms(name)
+            texts[name] = _chained(name, chain)
+            registry[name] = [(form.last, name + suffix(form.last)) for form in chain[:-1]]
+        return self._assembled(texts), registry
+
+    def _assembled(self, texts: Mapping[str, list[str]]) -> str:
+        """Return the newest module with each changed class replaced by its forms.
+
+        The forms stand oldest first; the names copied from older modules stand before the first
+        definition.
+        """
+        replace: dict[int, tuple[int, list[str]]] = {}
+        for name, blocks in texts.items():
+            node = self.newest.defined[name]
+            replace[node.lineno - 1] = (
+                node.end_lineno or node.lineno,
+                "\n\n\n".join(blocks).splitlines(),
+            )
+        first = min(node.lineno for node in self.newest.defined.values()) - 1
+        out: list[str] = []
+        index = 0
+        lines = self.newest.lines
+        while index < len(lines):
+            if index == first and self.copied:
+                out += [*"\n\n\n".join(self.copied.values()).splitlines(), "", ""]
+            if index in replace:
+                end, block = replace[index]
+                out += block
+                index = end
+                continue
+            out.append(lines[index])
+            index += 1
+        return "\n".join(out) + "\n"
+
+
+def _class(module: Module, name: str) -> ast.ClassDef:
+    """Return the class ``name`` of ``module``."""
+    node = module.defined[name]
+    if not isinstance(node, ast.ClassDef):
+        message = f"{name} is no class"
+        raise TypeError(message)
+    return node
+
+
+def _chained(name: str, chain: list[_Form]) -> list[str]:
+    """Return the classes of a model's forms, oldest first.
+
+    Each inherits from the one before where it keeps every field of it as it was and only adds.
+    """
+    blocks: list[str] = []
+    for index, form in enumerate(chain):
+        class_name = name if index == len(chain) - 1 else name + suffix(form.last)
+        before = chain[index - 1] if index else None
+        if before is None or not all(
+            field_name in form.fields
+            and _annotation(form.fields[field_name]) == _annotation(source)
+            for field_name, source in before.fields.items()
+        ):
+            blocks.append(form.text)
+            continue
+        added = [
+            source
+            for field_name, source in form.fields.items()
+            if field_name not in before.fields or source != before.fields[field_name]
+        ]
+        body = "\n".join(added) if added else "    pass"
+        blocks.append(f"class {class_name}({name + suffix(before.last)}):\n{body}")
+    return blocks
+
+
+def variants(
+    modules: Mapping[str, str], descriptions: Mapping[str, Mapping[str, Any]]
+) -> tuple[str, dict[str, list[tuple[str, str]]]]:
+    """Merge the modules of the APIs (each by its version) into the source of one.
+
+    Returns that source and the registry: each newest class with its variants, as
+    ``(last API, class name)``, oldest first. With one API, its module as it is.
+    """
+    if len(modules) == 1:
+        return next(iter(modules.values())), {}
+    return _Merger(modules, descriptions).merge()
+
+
+# --- since when -----------------------------------------------------------------------------
+
+
+def operation_key(method: str, path: str) -> str:
+    """Return an operation as pylekto names it: ``PATCH /contacts/{}``.
+
+    Without the API's path and the names of its values: the description says ``{id}``, pylekto
+    ``{contact_id}``.
+    """
+    return f"{method.upper()} {re.sub(r'\{[^}]*\}', '{}', path.removeprefix('/api/v1'))}"
+
+
+def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
+    """Return the operations of an API (by :func:`operation_key`), each with what it takes.
+
+    What a client may send to it: its query parameters (``?name``) and the fields at the top of
+    its body (JSON, or the form fields of a multipart one).
+    """
+    schemas = description.get("components", {}).get("schemas", {})
+    found: dict[str, set[str]] = {}
+    for path, item in description.get("paths", {}).items():
+        for method, operation in item.items():
+            if method not in _METHODS:
+                continue
+            sent = found.setdefault(operation_key(method, path), set())
+            sent |= {
+                f"?{parameter['name']}"
+                for parameter in operation.get("parameters", [])
+                if isinstance(parameter, dict) and parameter.get("in") == "query"
+            }
+            for kind in ("application/json", "multipart/form-data"):
+                schema = operation.get("requestBody", {}).get("content", {}).get(kind, {})
+                schema = schema.get("schema", {})
+                reference = schema.get("$ref", "")
+                if reference.startswith(SCHEMAS):
+                    schema = schemas.get(reference.removeprefix(SCHEMAS), {})
+                sent |= set(schema.get("properties", {}))
+    return found
+
+
+def since(
+    descriptions: Mapping[str, Mapping[str, Any]],
+) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """Return what the oldest API pylekto speaks lacks, with the first API that has it.
+
+    The operations (``PATCH /contacts/{}``) and, per operation, what a client sends to it: a
+    query parameter (``?via``) or a field of its body (``version``). An operation new itself
+    names nothing it is sent.
+    """
+    apis = sorted(descriptions, key=key)
+    first_operation: dict[str, str] = {}
+    first_sent: dict[str, dict[str, str]] = {}
+    for api in apis:
+        for name, takes in taken(descriptions[api]).items():
+            first_operation.setdefault(name, api)
+            for item in takes:
+                first_sent.setdefault(name, {}).setdefault(item, api)
+    oldest = apis[0]
+    operations = {name: api for name, api in sorted(first_operation.items()) if api != oldest}
+    sent = {
+        name: dict(sorted(later.items()))
+        for name, values in sorted(first_sent.items())
+        if (later := {item: api for item, api in values.items() if api != oldest})
+        and name not in operations
+    }
+    return operations, sent

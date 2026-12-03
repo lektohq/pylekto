@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import Upload, body, file_part, query
+from pylekto._versions import Answer
 from pylekto.models import (
     ContactCreate,
     ContactOut,
@@ -30,10 +29,10 @@ if TYPE_CHECKING:
     from pylekto.models import TagScope
     from pylekto.types import DocumentCounts, Id
 
-_CONTACTS = TypeAdapter(list[ContactOut])
-_DOCUMENT_TYPES = TypeAdapter(list[DocumentTypeOut])
-_TAGS = TypeAdapter(list[TagOut])
-_FIELDS = TypeAdapter(list[FieldOut])
+_CONTACTS = Answer(list[ContactOut])
+_DOCUMENT_TYPES = Answer(list[DocumentTypeOut])
+_TAGS = Answer(list[TagOut])
+_FIELDS = Answer(list[FieldOut])
 
 
 class ContactsResource(Resource):

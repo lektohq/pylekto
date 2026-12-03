@@ -53,15 +53,25 @@ asyncio.run(main())
   Lekto sends and this pylekto does not know arrives as `pylekto.Unknown` (a `str`) instead of
   failing; `case Unknown():` matches it. The choices themselves (`IdentifierKind`, `JobState`, …)
   are type aliases in `pylekto.models`.
-- **One version of the API.** pylekto speaks the API `pylekto.API_VERSION` of Lekto
-  `pylekto.LEKTO_VERSION`; its models are generated from that release's OpenAPI description.
-  From 0.2.0 on, pylekto's version names that API: pylekto `X.Y.Z` speaks the API `X.Y`, so
-  `pylekto==0.3.*` stays with the API 0.3. Withdrawn: 0.3.0 (API 0.2) and 0.4.0 (API 0.3, again
-  as 0.3.1).
-  Connecting to a Lekto whose API may differ warns (`LektoVersionWarning`): during the beta
-  (`0.x`) every other MINOR, from `1.0` on another MAJOR or a smaller MINOR.
-  `pylekto.api_fit(lekto.api_version)` returns the same rule as `"fits"`, `"newer"` (update
-  pylekto), `"older"` (update Lekto) or `"unknown"` (no or an unreadable version).
+- **Every API from 0.16 on.** pylekto speaks each version of Lekto's API from 0.16 on (until
+  1.0, which drops those of the beta): `pylekto.APIS` names each with the Lekto release that
+  brought it, `pylekto.API_VERSION` the newest, from `pylekto.LEKTO_VERSION`. Its version names
+  that newest API: pylekto `X.Y.Z` speaks the APIs up to `X.Y`. Withdrawn: 0.3.0 (API 0.2) and
+  0.4.0 (API 0.3, again as 0.3.1).
+  `connect()` reads the API of the Lekto it reaches; from then on pylekto reads each answer in
+  that API's shape. Where an older API answers a model otherwise, the model has a variant for
+  it (`ContactOutV0_16`, named for the last API that answers so) and a method returns the union
+  (`ContactOutAny`, `ContactOut | ContactOutV0_16`): `isinstance` tells which. A variant is what
+  that Lekto sends; a field it lacks is no optional field of the newest model. Where a newer API
+  only adds fields, the newest model inherits from the variant, so code written for the older
+  shape keeps working. A request the connected Lekto does not take yet (an operation, a query
+  value or a field it lacks) raises `LektoUnsupportedError` before it is sent, naming the Lekto
+  version that takes it.
+  Connecting to a Lekto pylekto does not know warns (`LektoVersionWarning`): one older than
+  pylekto speaks (update Lekto), or a newer one (update pylekto; until then it is read as the
+  newest API pylekto knows). From 1.0 on, a newer MINOR of the same MAJOR only adds and fits. `pylekto.api_fit(lekto.api_version)` returns the same rule as
+  `"fits"`, `"newer"` (update pylekto), `"older"` (update Lekto) or `"unknown"` (no or an
+  unreadable version).
 
 ### Receiving webhooks
 

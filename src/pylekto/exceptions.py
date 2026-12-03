@@ -124,6 +124,14 @@ class LektoServerError(LektoApiError):
     """5xx: Lekto, or a proxy in front of it, failed."""
 
 
+class LektoUnsupportedError(LektoError):
+    """The Lekto connected to is too old for a request: it lacks the operation or a value sent.
+
+    Raised before sending, from what pylekto knows of the APIs it speaks; the message names the
+    Lekto version that has it.
+    """
+
+
 class WebhookVerificationError(LektoError):
     """A request to a webhook is not signed with its secret, or too old: do not trust it."""
 

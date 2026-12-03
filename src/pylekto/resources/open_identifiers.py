@@ -2,9 +2,8 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pydantic import TypeAdapter
-
 from pylekto._http import body, query, total_items
+from pylekto._versions import Answer
 from pylekto.models import (
     OpenCountsOut,
     OpenDecisionsIn,
@@ -22,7 +21,7 @@ if TYPE_CHECKING:
     from pylekto.models import IdentifierKind
     from pylekto.types import OpenIdentifierFilter
 
-_OUTCOMES = TypeAdapter(list[OutcomeOut])
+_OUTCOMES = Answer(list[OutcomeOut])
 
 
 class OpenIdentifiersResource(Resource):

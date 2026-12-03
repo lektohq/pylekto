@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ValidationError
 
+from pylekto._apis import VARIANTS
 from pylekto._http import body, exchange, http_client
 from pylekto.exceptions import LektoResponseError, WebhookVerificationError
 from pylekto.models import (
@@ -124,7 +125,14 @@ def _key(secret: str) -> bytes:
 
 
 def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
-    """Read a webhook's body as a model; one that does not fit raises LektoResponseError."""
+    """Read a webhook's body as a model; one that does not fit raises LektoResponseError.
+
+    A body an older Lekto sends in another shape is read as ``<Model>Any``; read as the model
+    alone it raises :class:`TypeError`.
+    """
+    if model in VARIANTS:
+        message = f"older APIs send {model.__name__} otherwise: read {model.__name__}Any"
+        raise TypeError(message)
     try:
         return model.model_validate_json(content)
     except ValidationError as error:
