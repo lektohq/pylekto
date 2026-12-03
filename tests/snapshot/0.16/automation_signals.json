@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/automation/signals",
+  "path": "/automation/signals",
+  "params": {
+    "period": "all",
+    "tz": "Europe/Berlin"
+  },
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "channels": [
+      "api",
+      "mail",
+      "web"
+    ],
+    "period": "all",
+    "since": null,
+    "via": null,
+    "signals": []
+  }
+}

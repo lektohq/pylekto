@@ -1,0 +1,13 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/users/{id}/removal",
+  "path": "/users/01a23c78-446d-74eb-91ff-25fbeccb13d2/removal",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "blocking_spaces": []
+  }
+}

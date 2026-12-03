@@ -1,0 +1,188 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/identifiers/open/{kind}/{ref}",
+  "path": "/identifiers/open/contract_number/AdrNnFLoTgJnZV9ayrjylZykgyd6s_gWqzE",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "identifier": {
+      "kind": "contract_number",
+      "value": "FNV778812",
+      "ref": "AdrNnFLoTgJnZV9ayrjylZykgyd6s_gWqzE",
+      "written": "FN-V-778812",
+      "source": "learned",
+      "contacts": [
+        {
+          "id": "01a23c74-226c-7fdf-bdd5-b10ee82960f0",
+          "name": "FernNetz Telekommunikation GmbH"
+        }
+      ],
+      "person": null,
+      "documents": 9,
+      "last": "2026-07-05",
+      "recommendation": {
+        "action": "confirm",
+        "reason": {
+          "code": "recommend_confirm",
+          "params": {
+            "count": 9,
+            "name": "FernNetz Telekommunikation GmbH"
+          },
+          "subject": null,
+          "rule": null,
+          "field": null
+        }
+      }
+    },
+    "places": [
+      {
+        "document_id": "01a23c74-27f7-785f-81a7-14bcac8f1e64",
+        "title": "Telefonrechnung Juli 2026",
+        "date": "2026-07-05",
+        "role": "target",
+        "excerpt": {
+          "before": "…FN2607645026 Vertragsnummer ",
+          "match": "FN-V-778812",
+          "after": " Herrn Datum 05.07.2026 Max Mustermann…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8191,
+                    "y": 0.1972,
+                    "width": 0.0857,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "document_id": "01a23c74-27d9-7127-ac41-954d7ed538d0",
+        "title": "Telefonrechnung März 2026",
+        "date": "2026-03-05",
+        "role": "target",
+        "excerpt": {
+          "before": "…FN2603700390 Vertragsnummer ",
+          "match": "FN-V-778812",
+          "after": " Herrn Datum 05.03.2026 Max Mustermann…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8191,
+                    "y": 0.1972,
+                    "width": 0.0857,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "document_id": "01a23c74-27c2-7a23-8a57-79306a878a2b",
+        "title": "Telefonrechnung November 2025",
+        "date": "2025-11-05",
+        "role": "target",
+        "excerpt": {
+          "before": "…FN2511634793 Vertragsnummer ",
+          "match": "FN-V-778812",
+          "after": " Herrn Datum 05.11.2025 Max…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8191,
+                    "y": 0.1972,
+                    "width": 0.0857,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "document_id": "01a23c74-27a8-70d2-8991-7b45068ac1bc",
+        "title": "Telefonrechnung Juli 2025",
+        "date": "2025-07-05",
+        "role": "target",
+        "excerpt": {
+          "before": "…FN2507845518 Vertragsnummer ",
+          "match": "FN-V-778812",
+          "after": " Herrn Datum 05.07.2025 Max Mustermann…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8191,
+                    "y": 0.1972,
+                    "width": 0.0857,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "document_id": "01a23c74-2792-78ef-b067-4adbe78e7adb",
+        "title": "Telefonrechnung April 2025",
+        "date": "2025-04-05",
+        "role": "target",
+        "excerpt": {
+          "before": "…FN2504397004 Vertragsnummer ",
+          "match": "FN-V-778812",
+          "after": " Herrn Datum 05.04.2025 Max…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8191,
+                    "y": 0.1972,
+                    "width": 0.0857,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

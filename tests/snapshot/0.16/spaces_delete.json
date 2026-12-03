@@ -1,0 +1,11 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "DELETE",
+  "operation": "/spaces/{id}",
+  "path": "/spaces/01a23c78-4489-789e-a08b-e77378f70cca",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 204,
+  "body": null
+}

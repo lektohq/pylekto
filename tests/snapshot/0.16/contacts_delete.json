@@ -1,0 +1,11 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "DELETE",
+  "operation": "/contacts/{id}",
+  "path": "/contacts/01a23c78-44a3-71fd-a068-27d3934d6f60",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 204,
+  "body": null
+}

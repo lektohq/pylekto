@@ -3,6 +3,6 @@
 script/update_openapi.py writes this file.
 """
 
-LEKTO_VERSION = "0.19.0"
-API_VERSION = "0.15"
-APIS = {"0.15": "0.19.0"}
+LEKTO_VERSION = "0.19.1"
+API_VERSION = "0.16"
+APIS = {"0.16": "0.19.1"}

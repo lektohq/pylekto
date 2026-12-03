@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "POST",
+  "operation": "/documents/{id}/vision",
+  "path": "/documents/01a23c74-23dc-703e-8fec-adb9dbe8f49c/vision",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 409,
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "no vision language model is configured",
+    "reason": {
+      "code": "no_vision_model",
+      "params": {}
+    }
+  }
+}

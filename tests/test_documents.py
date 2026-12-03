@@ -14,6 +14,7 @@ from pylekto.models import (
     ConfirmRequest,
     DocumentPatch,
     FactDecisionIn,
+    ImportedMetadataIn,
     ReprocessRequest,
 )
 
@@ -160,7 +161,7 @@ def form(api: Api) -> bytes:
 
 
 async def test_upload(api: Api, lekto: LektoClient) -> None:
-    """An upload sends the file and the form fields as parts of a multipart body."""
+    """An upload sends the file and form fields as multipart parts; metadata as set JSON."""
     recorded = api.replay("documents_upload")
     space = "0199a3c4-0000-7000-8000-0000000000aa"
     answer = await lekto.documents.upload(
@@ -168,7 +169,7 @@ async def test_upload(api: Api, lekto: LektoClient) -> None:
         "documents_upload.pdf",
         space_id=space,
         channel="migration",
-        metadata={"title": "Muster Versicherung"},
+        metadata=ImportedMetadataIn(title="Muster Versicherung", document_date=date(2026, 3, 3)),
     )
     assert str(answer.id) == recorded.body["id"]
     sent = form(api)
@@ -176,7 +177,8 @@ async def test_upload(api: Api, lekto: LektoClient) -> None:
     assert b"%PDF-1.4 made up" in sent
     assert b'name="space_id"\r\n\r\n' + space.encode() in sent
     assert b'name="channel"\r\n\r\nmigration' in sent
-    assert b'name="metadata"\r\n\r\n{"title": "Muster Versicherung"}' in sent
+    metadata = b'{"title": "Muster Versicherung", "document_date": "2026-03-03"}'
+    assert b'name="metadata"\r\n\r\n' + metadata in sent
     assert b'name="uploaded_by"' not in sent
 
 

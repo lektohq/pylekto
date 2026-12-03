@@ -1,0 +1,33 @@
+{
+  "lekto_version": "0.19.1",
+  "method": "GET",
+  "operation": "/search/status",
+  "path": "/search/status",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "documents": 100,
+    "index": {
+      "documents": 100,
+      "embedded": 0,
+      "vectors": 0,
+      "indexing": false,
+      "size_bytes": 5566464
+    },
+    "running": 0,
+    "queued": 0,
+    "remaining_ms": 0.0,
+    "embedded_jobs": null,
+    "plain_jobs": {
+      "count": 102,
+      "median_ms": 39.9,
+      "p90_ms": 82.7
+    },
+    "per_section_ms": null,
+    "model": null,
+    "dimensions": null,
+    "since": "2026-11-26T15:13:46.150239Z"
+  }
+}
