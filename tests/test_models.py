@@ -1,11 +1,13 @@
 """Tests that the models are the ones generated from the OpenAPI description in the repository."""
 
+import json
 import runpy
 
 import pytest
 from pydantic import BaseModel
 
 from pylekto import API_VERSION, LEKTO_VERSION, models
+from pylekto._lekto import APIS
 
 from .conftest import DESCRIPTION, ROOT
 
@@ -13,7 +15,7 @@ GENERATOR = runpy.run_path(str(ROOT / "script" / "generate_models.py"))
 
 
 def test_models_match_the_description(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``src/pylekto/models.py`` is what ``script/generate_models.py`` writes from ``openapi.json``.
+    """``src/pylekto/models.py`` is what ``script/generate_models.py`` writes from ``apis/``.
 
     If this fails, run ``uv run python script/generate_models.py`` and commit the result.
     """
@@ -31,8 +33,18 @@ def test_choices_are_opened_but_not_examples() -> None:
 
 
 def test_versions_are_the_descriptions() -> None:
-    """``LEKTO_VERSION`` names the Lekto release of ``openapi.json``, ``API_VERSION`` its API."""
-    assert DESCRIPTION["info"]["x-lekto-version"] == LEKTO_VERSION
+    """``APIS`` names each description in ``apis/`` with its Lekto release.
+
+    ``API_VERSION`` is the newest, ``LEKTO_VERSION`` its release.
+    """
+    found = {}
+    for path in (ROOT / "apis").glob("*.json"):
+        info = json.loads(path.read_text(encoding="utf-8"))["info"]
+        assert info["version"] == path.stem
+        found[path.stem] = info["x-lekto-version"]
+    assert found == APIS
+    assert max(APIS, key=lambda api: tuple(map(int, api.split(".")))) == API_VERSION
+    assert APIS[API_VERSION] == LEKTO_VERSION
     assert DESCRIPTION["info"]["version"] == API_VERSION
 
 

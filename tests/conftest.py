@@ -15,7 +15,9 @@ from pylekto.models import IdentifierKind
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "tests" / "snapshot"
 # Lekto's OpenAPI description, read once for every test that compares pylekto with it.
-DESCRIPTION: dict[str, Any] = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
+DESCRIPTION: dict[str, Any] = json.loads(
+    (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
+)
 API = "/api/v1"
 URL = "https://lekto.example.com"
 TOKEN = "lekto_0123456789abcdef"

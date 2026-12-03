@@ -1,4 +1,4 @@
-"""Fetch the OpenAPI description of a Lekto release and generate the models from it.
+"""Add the OpenAPI description of a Lekto release to the APIs pylekto speaks; generate the models.
 
     uv run python script/update_openapi.py v0.16.0
     uv run python script/update_openapi.py main 0.17.4
@@ -7,9 +7,11 @@ pylekto is released before the Lekto release whose API it speaks, so the descrip
 comes from Lekto's ``main`` (or one of its commits), with the version of the release it will be:
 the one its release draft names. A tag of a published release names its version itself.
 
-Writes ``openapi.json`` (with the release's version as ``info.x-lekto-version``; ``info.version``
-is the version of the API), ``src/pylekto/_lekto.py`` and, through ``generate_models.py``,
-``src/pylekto/models.py``.
+Writes ``apis/<API>.json`` (with the release's version as ``info.x-lekto-version``;
+``info.version`` is the version of the API) beside those of the other APIs pylekto speaks, every
+one from ``OLDEST`` on (.knowledge/decisions/2026-12-03-client-compatibility.md): an older one
+leaves, the newest always stays. Then ``src/pylekto/_lekto.py`` and, through
+``generate_models.py``, the models.
 """
 
 import json
@@ -22,17 +24,37 @@ import httpx2
 from generate_models import generate
 
 ROOT = Path(__file__).resolve().parent.parent
+APIS = ROOT / "apis"
+# The first API pylekto speaks beside newer ones; up to 1.0, which drops the beta's.
+OLDEST = (0, 16)
 SOURCE = "https://raw.githubusercontent.com/lektohq/lekto/{ref}/web/openapi.json"
 _TAG = re.compile(r"v(?P<version>\d+\.\d+\.\d+)")
 LEKTO_MODULE = (
-    '"""The Lekto release whose API pylekto speaks, and the version of that API.\n'
+    '"""The versions of Lekto\'s API that pylekto speaks, and the Lekto release that brought '
+    "each.\n"
     "\n"
     "script/update_openapi.py writes this file.\n"
     '"""\n'
     "\n"
     'LEKTO_VERSION = "{version}"\n'
     'API_VERSION = "{api_version}"\n'
+    "APIS = {apis}\n"
 )
+
+
+def key(api: str) -> tuple[int, int]:
+    """Order versions of the API: ``0.9`` before ``0.16``."""
+    major, minor = api.split(".")
+    return int(major), int(minor)
+
+
+def releases() -> dict[str, str]:
+    """Return the APIs in ``apis/``, oldest first, each with the Lekto release that brought it."""
+    found = {}
+    for path in APIS.glob("*.json"):
+        info = json.loads(path.read_text(encoding="utf-8"))["info"]
+        found[path.stem] = info["x-lekto-version"]
+    return dict(sorted(found.items(), key=lambda item: key(item[0])))
 
 
 def update(ref: str, version: str) -> None:
@@ -45,11 +67,18 @@ def update(ref: str, version: str) -> None:
     description = response.json()
     # The file of a release carries the version of the repository (0.0.0.dev0), not its own.
     description["info"]["x-lekto-version"] = version
-    (ROOT / "openapi.json").write_text(
+    api = description["info"]["version"]
+    APIS.mkdir(exist_ok=True)
+    (APIS / f"{api}.json").write_text(
         json.dumps(description, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+    newest = max(releases(), key=key)
+    for old in releases():
+        if old != newest and key(old) < OLDEST:
+            (APIS / f"{old}.json").unlink()
+    apis = releases()
     (ROOT / "src/pylekto/_lekto.py").write_text(
-        LEKTO_MODULE.format(version=version, api_version=description["info"]["version"]),
+        LEKTO_MODULE.format(version=apis[newest], api_version=newest, apis=json.dumps(apis)),
         encoding="utf-8",
     )
     if not generate():

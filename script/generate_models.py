@@ -2,7 +2,7 @@
 
     uv run python script/generate_models.py [--check]
 
-datamodel-codegen writes ``src/pylekto/models.py`` from ``openapi.json`` with the settings in
+datamodel-codegen writes ``src/pylekto/models.py`` from ``apis/`` with the settings in
 ``pyproject.toml``. Before, every enum of strings in a copy of the description also admits
 :class:`pylekto.Unknown` (``Literal[...] | Unknown``): a newer Lekto may send a value this
 pylekto does not know (.knowledge/closed/pylekto-tolerant-enums-fas.md). ``--check`` changes
@@ -43,9 +43,15 @@ def _keyword(key: str, value: object) -> object:
     return value if key in EXAMPLES else opened(value)
 
 
+def newest() -> Path:
+    """Return the description of the newest API pylekto speaks (``apis/<API>.json``)."""
+    paths = (ROOT / "apis").glob("*.json")
+    return max(paths, key=lambda path: tuple(int(part) for part in path.stem.split(".")))
+
+
 def generate(*, check: bool = False) -> bool:
     """Write ``models.py`` (or with ``check`` compare it); return whether that succeeded."""
-    description = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
+    description = json.loads(newest().read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as directory:
         source = Path(directory) / "openapi.json"
         source.write_text(json.dumps(opened(description)), encoding="utf-8")
