@@ -4,11 +4,12 @@ At the end, what the check before sending does not see between the APIs pylekto 
 """
 
 import importlib.util
+import json
 import re
 import sys
 import time
 from copy import deepcopy
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import generate_models
 import pytest
@@ -1010,66 +1011,132 @@ UNCHECKED: dict[tuple[str, str], str] = {
 }
 
 
+class Place(NamedTuple):
+    """A place of a request: the place that holds it, its shapes and the values of its choice.
+
+    A shape is a schema's own keywords as JSON, its texts and the schemas below it aside, or
+    ``required`` where what holds it requires it. Nothing holds the body and the values of the
+    query and the path.
+    """
+
+    holder: str | None
+    shapes: set[str]
+    values: set[object]
+
+
+# Not a place's own shape; a discriminator says again what its members' values say.
+_NO_SHAPE = frozenset(
+    {
+        *("$ref", "properties", "anyOf", "oneOf", "allOf", "contentSchema"),
+        *("enum", "const", "required", "discriminator"),
+    }
+)
+_MARKS = (("items", "[]"), ("additionalProperties", "{}"), ("propertyNames", "{key}"))
+
+
 def _below(
     schema: dict[str, Any],
     schemas: dict[str, Any],
     path: str,
-    sent: dict[str, set[object]],
+    sent: dict[str, Place],
     seen: frozenset[str] = frozenset(),
+    *,
+    holder: str | None = None,
+    required: bool = False,
 ) -> None:
-    """Note in ``sent`` each path a client may send from ``path`` down, with its choice's values.
+    """Note in ``sent`` each place a client may send from ``path`` down, with what it takes there.
 
-    A field inside a field as ``changes.topic_id``, an item of a list as ``review[]``.
+    A field inside a field as ``changes.topic_id``, an item of a list as ``review[]``, a value of
+    a dict as ``labels{}``, its key as ``labels{key}``; the JSON in a form field in its place.
     """
+    place = sent.setdefault(path, Place(holder, set(), set()))
+    if required:
+        place.shapes.add("required")
     reference = schema.get("$ref", "")
     if reference.startswith(variants.SCHEMAS) and reference not in seen:
         component = schemas.get(reference.removeprefix(variants.SCHEMAS), {})
         _below(component, schemas, path, sent, seen | {reference})
-    values = sent.setdefault(path, set())
-    values |= set(schema.get("enum", [])) | ({schema["const"]} if "const" in schema else set())
+    below = {word: mark for word, mark in _MARKS if isinstance(schema.get(word), dict)}
+    own = {
+        word: value
+        for word, value in schema.items()
+        if word not in variants.ASIDE | _NO_SHAPE | below.keys()
+    }
+    if own:
+        place.shapes.add(json.dumps(own, sort_keys=True))
+    place.values.update(schema.get("enum", []), [schema["const"]] if "const" in schema else [])
+    needed = schema.get("required", [])
     for name, inner in schema.get("properties", {}).items():
-        _below(inner, schemas, f"{path}.{name}" if path else name, sent, seen)
+        inside = f"{path}.{name}" if path else name
+        _below(inner, schemas, inside, sent, seen, holder=path, required=name in needed)
     for member in [*schema.get("anyOf", []), *schema.get("oneOf", []), *schema.get("allOf", [])]:
         _below(member, schemas, path, sent, seen)
-    for word, mark in (("items", "[]"), ("additionalProperties", "{}"), ("contentSchema", "")):
-        if isinstance(schema.get(word), dict):
-            _below(schema[word], schemas, path + mark, sent, seen)
+    if "contentSchema" in schema:
+        _below(schema["contentSchema"], schemas, path, sent, seen)
+    for word, mark in below.items():
+        _below(schema[word], schemas, path + mark, sent, seen, holder=path)
 
 
-def _requests(description: dict[str, Any]) -> dict[str, dict[str, set[object]]]:
-    """Return each operation with what a client may send to it, by path."""
+def _requests(description: dict[str, Any]) -> dict[str, dict[str, Place]]:
+    """Return each operation with the places a client may send to it, by path.
+
+    The values of the query (``?tab``) and of the path (``{kind}``), the body (``""``) and what
+    lies below them.
+    """
     schemas = description.get("components", {}).get("schemas", {})
-    found: dict[str, dict[str, set[object]]] = {}
+    found: dict[str, dict[str, Place]] = {}
     for path, item in description.get("paths", {}).items():
         for method, operation in item.items():
             if method not in variants._METHODS:
                 continue
-            sent: dict[str, set[object]] = {}
+            sent: dict[str, Place] = {}
             for parameter in operation.get("parameters", []):
-                if parameter.get("in") == "query":
-                    _below(parameter.get("schema", {}), schemas, f"?{parameter['name']}", sent)
-            for media in operation.get("requestBody", {}).get("content", {}).values():
-                _below(media.get("schema", {}), schemas, "", sent)
+                where = {"query": f"?{parameter['name']}", "path": f"{{{parameter['name']}}}"}
+                if parameter.get("in") in where:
+                    schema, needed = parameter.get("schema", {}), parameter.get("required", False)
+                    _below(schema, schemas, where[parameter["in"]], sent, required=needed)
+            body = operation.get("requestBody", {})
+            for media in body.get("content", {}).values():
+                needed = body.get("required", False)
+                _below(media.get("schema", {}), schemas, "", sent, required=needed)
             found[variants.operation_key(method, path)] = sent
     return found
 
 
-def unchecked(older: dict[str, Any], newer: dict[str, Any]) -> set[str]:
-    """Return what ``newer`` takes and ``older`` does not, below what the check before sending sees.
+def _changed(path: str, was: Place, now: Place | None) -> str:
+    """Return how a place changed: its shapes before and now, ``required`` first."""
+    shapes = ["gone" if place is None else " ".join(sorted(place.shapes)) for place in (was, now)]
+    return f"{path or 'the body'} was {shapes[0] or 'anything'} and is {shapes[1] or 'anything'}"
 
-    A field inside a field ``older`` has (``changes.topic_id``), and the values a choice of
-    ``older`` lacks (``action.kind: archive``, ``?tab: done``). New operations, query values and
-    fields at the top of a body are the check's (``_apis.OPERATIONS``, ``_apis.SENT``).
+
+def unchecked(older: dict[str, Any], newer: dict[str, Any]) -> set[str]:
+    """Return what ``newer`` takes and ``older`` does not, beyond the check before sending.
+
+    The check sees new operations and the names of new query values and fields at the top of a
+    body (``_apis.OPERATIONS``, ``_apis.SENT``). Listed is the rest, at the top too: a field
+    inside a field ``older`` has (``changes.topic_id``), the values a choice of ``older`` lacks
+    (``action.kind: archive``, ``?tab: done``, ``{kind}: archive``), and every place in another
+    shape (a type, a format, a bound, a field ``older`` requires that ``newer`` may leave out).
     """
     before, after = _requests(older), _requests(newer)
     found: set[str] = set()
     for name in before.keys() & after.keys():
-        for path, values in after[name].items():
-            known = before[name].get(path)
-            if known is None and "." in path and path.rsplit(".", 1)[0] in before[name]:
+        old, new = before[name], after[name]
+        for path in new.keys() - old.keys():
+            holder = new[path].holder
+            if holder and holder in old:
                 found.add(f"{name} {path}")
-            elif known and values - known:
-                found.add(f"{name} {path}: {', '.join(sorted(map(str, values - known)))}")
+        for path in old.keys() - new.keys():
+            holder = old[path].holder
+            if "required" in old[path].shapes and (holder is None or holder in new):
+                found.add(f"{name} {_changed(path, old[path], None)}")
+        for path in old.keys() & new.keys():
+            was, now = old[path], new[path]
+            if was.values and (now.values - was.values or not now.values):
+                added = ", ".join(sorted(map(str, now.values - was.values))) or "any value"
+                found.add(f"{name} {path}: {added}")
+            if was.shapes != now.shapes:
+                found.add(f"{name} {_changed(path, was, now)}")
     return found
 
 
@@ -1118,3 +1185,131 @@ def test_a_field_inside_a_field_and_a_value_of_a_choice_are_unchecked() -> None:
         "POST /documents/{}/confirm action.kind: archive",
         "GET /inbox ?tab: done",
     }
+
+
+TEXT = {"type": "string"}
+NUMBER = {"type": "integer"}
+CONFIRM = "POST /documents/{}/confirm/{}"
+
+
+def loose(**properties: Any) -> dict[str, Any]:
+    """Return an object whose ``properties`` may all be left out."""
+    return {"type": "object", "properties": properties}
+
+
+def confirming_as(
+    changes: dict[str, Any],
+    top: dict[str, Any] | None = None,
+    *kinds: str,
+    needs_body: bool = False,
+) -> dict[str, Any]:
+    """Return an API that confirms a document as one of ``kinds`` (in the path), with changes.
+
+    The body is ``top`` with a field ``changes`` beside its own.
+    """
+    body = deepcopy(top or loose())
+    body["properties"]["changes"] = ref("Changes")
+    kind = {"type": "string", "enum": list(kinds or ["confirm"])}
+    content = {"application/json": {"schema": body}}
+    operation = {
+        "parameters": [{"name": "kind", "in": "path", "required": True, "schema": kind}],
+        "requestBody": {"content": content, "required": needs_body},
+    }
+    return {
+        "paths": {"/documents/{id}/confirm/{kind}": {"post": operation}},
+        "components": {"schemas": {"Changes": changes}},
+    }
+
+
+@pytest.mark.parametrize(
+    ("older", "newer", "listed"),
+    [
+        (
+            confirming_as(loose(rank=TEXT)),
+            confirming_as(loose(rank=NUMBER)),
+            'changes.rank was {"type": "string"} and is {"type": "integer"}',
+        ),
+        (
+            confirming_as(strict(reason=TEXT)),
+            confirming_as(loose(reason=TEXT)),
+            'changes.reason was required {"type": "string"} and is {"type": "string"}',
+        ),
+        (
+            confirming_as(strict(title=TEXT, reason=TEXT)),
+            confirming_as(strict(title=TEXT)),
+            'changes.reason was required {"type": "string"} and is gone',
+        ),
+        (
+            confirming_as(loose(title={**TEXT, "maxLength": 200})),
+            confirming_as(loose(title={**TEXT, "maxLength": 500})),
+            (
+                'changes.title was {"maxLength": 200, "type": "string"}'
+                ' and is {"maxLength": 500, "type": "string"}'
+            ),
+        ),
+        (
+            confirming_as(loose(kind={**TEXT, "enum": ["invoice"]})),
+            confirming_as(loose(kind=TEXT)),
+            "changes.kind: any value",
+        ),
+        (
+            confirming_as(loose(fields={"type": "object", "propertyNames": {"enum": ["due"]}})),
+            confirming_as(
+                loose(fields={"type": "object", "propertyNames": {"enum": ["due", "paid"]}})
+            ),
+            "changes.fields{key}: paid",
+        ),
+        (
+            confirming_as(loose(), None, "confirm"),
+            confirming_as(loose(), None, "confirm", "archive"),
+            "{kind}: archive",
+        ),
+        (
+            confirming_as(loose(), loose(rank=TEXT)),
+            confirming_as(loose(), loose(rank=NUMBER)),
+            'rank was {"type": "string"} and is {"type": "integer"}',
+        ),
+        (
+            confirming_as(loose(), strict(reason=TEXT)),
+            confirming_as(loose(), loose(reason=TEXT)),
+            'reason was required {"type": "string"} and is {"type": "string"}',
+        ),
+        (
+            confirming_as(loose(), needs_body=True),
+            confirming_as(loose()),
+            'the body was required {"type": "object"} and is {"type": "object"}',
+        ),
+        (
+            confirming_as(loose(title=TEXT, note=TEXT)),
+            confirming_as(loose(title=TEXT)),
+            None,
+        ),
+        (
+            confirming_as(loose(title=TEXT)),
+            confirming_as(loose(title={**TEXT, "description": "What the document is called."})),
+            None,
+        ),
+    ],
+    ids=[
+        "another type inside",
+        "no longer required inside",
+        "dropped though required inside",
+        "a wider bound",
+        "a choice of any value",
+        "a key of a dict",
+        "a value in the path",
+        "another type at the top",
+        "no longer required at the top",
+        "a body that may be left out",
+        "an optional field dropped",
+        "another text",
+    ],
+)
+def test_every_other_shape_beyond_the_names_is_unchecked(
+    older: dict[str, Any], newer: dict[str, Any], listed: str | None
+) -> None:
+    """Where 0.17 takes what 0.16 does not, it is listed: in the path and at the top as well.
+
+    What 0.16 takes too (an optional field left out, other words) is no difference.
+    """
+    assert unchecked(older, newer) == ({f"{CONFIRM} {listed}"} if listed else set())

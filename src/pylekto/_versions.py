@@ -11,9 +11,9 @@ as the union, whose best fit is the newest shape the body has.
 The other way round, :func:`refuse_unless_taken` stops a request an older Lekto would not
 understand before it is sent: an operation it lacks, or the name of a query value or a field at
 the top of the body it does not read yet (``_apis.OPERATIONS``, ``_apis.SENT``), with the Lekto
-version that has it. Nothing deeper: a field inside a field, or a value of a choice in the body or
-the query, goes out, and the older Lekto answers 422; a test lists each such difference between
-the APIs pylekto speaks.
+version that has it. Nothing else: a field inside a field, a value of a choice (in the body, the
+query or the path), another type, bound or requirement, also at the top, goes out, and the older
+Lekto answers 422; a test lists each such difference between the APIs pylekto speaks.
 """
 
 import operator
