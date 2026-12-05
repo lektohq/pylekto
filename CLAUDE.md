@@ -102,8 +102,11 @@ tag.
   that answers such a model returns `<Model>Any` (the union) through `_versions.Answer`
   (`call_as`), which reads it in the shape of the API the client connected to (`Http.api`); a test
   fails on a method that names the newest alone. Requests have one shape: one an older Lekto
-  does not take (an operation, a query value, a body field; `_apis.OPERATIONS`, `_apis.SENT`)
-  raises `LektoUnsupportedError` before sending. A test fails on a request the newest API lacks.
+  does not take (an operation, the name of a query value, a field at the top of a body;
+  `_apis.OPERATIONS`, `_apis.SENT`) raises `LektoUnsupportedError` before sending; anything deeper
+  (a field inside a field, a value of a choice) ends as Lekto's 422, and a test lists each such
+  difference with its reason (`UNCHECKED` in `tests/test_variants.py`). A test fails on a request
+  the newest API lacks.
 - Every choice (an `enum` of strings, in the models) is `Literal[...] | Unknown`:
   a value a newer Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`)
   instead of failing, and goes back to Lekto as a filter. A plain `str` is no `Unknown`, so type

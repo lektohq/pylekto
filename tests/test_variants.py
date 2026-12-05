@@ -1,4 +1,7 @@
-"""The variants of the models for older APIs, generated from made-up descriptions of two APIs."""
+"""The variants of the models for older APIs, generated from made-up descriptions of two APIs.
+
+At the end, what the check before sending does not see between the APIs pylekto speaks.
+"""
 
 import importlib.util
 import re
@@ -11,6 +14,8 @@ import generate_models
 import pytest
 import variants
 from pydantic import ValidationError
+
+from pylekto import LektoUnsupportedError, _versions
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -780,6 +785,31 @@ def test_a_form_field_an_older_api_lacks_is_registered(tmp_path: Path) -> None:
     assert module.SENT == {"POST /documents": {"note": "0.17"}}
 
 
+def test_a_field_of_a_body_that_may_be_left_out_is_registered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deleting a user takes a body or none; 0.17 adds a field, which Lekto 0.16 is not sent."""
+
+    def deleting(api: str, *fields: str) -> dict[str, Any]:
+        properties = {name: {"type": "string"} for name in fields}
+        removal = {"type": "object", "properties": properties, "additionalProperties": False}
+        found = description(api, {**OLD_SCHEMAS, "UserRemovalIn": removal})
+        schema = {"anyOf": [ref("UserRemovalIn"), {"type": "null"}]}
+        body = {"content": {"application/json": {"schema": schema}}}
+        found["paths"]["/users/{id}"] = {"delete": {"requestBody": body, "responses": {}}}
+        return found
+
+    apis = {"0.16": deleting("0.16", "spaces"), "0.17": deleting("0.17", "spaces", "note")}
+    _, registry = generate_models.build(apis)
+    module = loaded(registry, tmp_path / "apis_optional.py")
+    assert module.SENT == {"DELETE /users/{}": {"note": "0.17"}}
+    monkeypatch.setattr(_versions, "SENT", module.SENT)
+    user_id = "u1"
+    _versions.refuse_unless_taken("DELETE", t"/users/{user_id}", {"spaces"}, "0.16", None)
+    with pytest.raises(LektoUnsupportedError, match=r"^DELETE /users/\{\} with note needs Lekto"):
+        _versions.refuse_unless_taken("DELETE", t"/users/{user_id}", {"note"}, "0.16", None)
+
+
 def test_a_variant_that_does_not_read_as_its_api_stops_the_run(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -867,3 +897,127 @@ def test_a_field_no_longer_required_makes_a_variant(tmp_path: Path) -> None:
     assert models.ContactOut.model_validate({"id": CONTACT_ID}).name is None
     with pytest.raises(ValidationError, match="name"):
         models.ContactOutV0_16.model_validate({"id": CONTACT_ID})
+
+
+# What a client may send that an API takes and the API before it does not, below what the check
+# before sending sees: an older Lekto answers it with 422.
+UNCHECKED: dict[tuple[str, str], str] = {
+    (
+        "0.17",
+        (
+            "POST /documents metadata.review[].code: page_images_refused, vision_disputed, "
+            "vision_failed, vision_omitted, vision_read_no_text, vision_read_poor, "
+            "vision_read_primary"
+        ),
+    ): "ReasonCode gains the reasons of the vision model (Lekto 0.20); Lekto 0.19 answers 422",
+}
+
+
+def _below(
+    schema: dict[str, Any],
+    schemas: dict[str, Any],
+    path: str,
+    sent: dict[str, set[object]],
+    seen: frozenset[str] = frozenset(),
+) -> None:
+    """Note in ``sent`` each path a client may send from ``path`` down, with its choice's values.
+
+    A field inside a field as ``changes.topic_id``, an item of a list as ``review[]``.
+    """
+    reference = schema.get("$ref", "")
+    if reference.startswith(variants.SCHEMAS) and reference not in seen:
+        component = schemas.get(reference.removeprefix(variants.SCHEMAS), {})
+        _below(component, schemas, path, sent, seen | {reference})
+    values = sent.setdefault(path, set())
+    values |= set(schema.get("enum", [])) | ({schema["const"]} if "const" in schema else set())
+    for name, inner in schema.get("properties", {}).items():
+        _below(inner, schemas, f"{path}.{name}" if path else name, sent, seen)
+    for member in [*schema.get("anyOf", []), *schema.get("oneOf", []), *schema.get("allOf", [])]:
+        _below(member, schemas, path, sent, seen)
+    for word, mark in (("items", "[]"), ("additionalProperties", "{}"), ("contentSchema", "")):
+        if isinstance(schema.get(word), dict):
+            _below(schema[word], schemas, path + mark, sent, seen)
+
+
+def _requests(description: dict[str, Any]) -> dict[str, dict[str, set[object]]]:
+    """Return each operation with what a client may send to it, by path."""
+    schemas = description.get("components", {}).get("schemas", {})
+    found: dict[str, dict[str, set[object]]] = {}
+    for path, item in description.get("paths", {}).items():
+        for method, operation in item.items():
+            if method not in variants._METHODS:
+                continue
+            sent: dict[str, set[object]] = {}
+            for parameter in operation.get("parameters", []):
+                if parameter.get("in") == "query":
+                    _below(parameter.get("schema", {}), schemas, f"?{parameter['name']}", sent)
+            for media in operation.get("requestBody", {}).get("content", {}).values():
+                _below(media.get("schema", {}), schemas, "", sent)
+            found[variants.operation_key(method, path)] = sent
+    return found
+
+
+def unchecked(older: dict[str, Any], newer: dict[str, Any]) -> set[str]:
+    """Return what ``newer`` takes and ``older`` does not, below what the check before sending sees.
+
+    A field inside a field ``older`` has (``changes.topic_id``), and the values a choice of
+    ``older`` lacks (``action.kind: archive``, ``?tab: done``). New operations, query values and
+    fields at the top of a body are the check's (``_apis.OPERATIONS``, ``_apis.SENT``).
+    """
+    before, after = _requests(older), _requests(newer)
+    found: set[str] = set()
+    for name in before.keys() & after.keys():
+        for path, values in after[name].items():
+            known = before[name].get(path)
+            if known is None and "." in path and path.rsplit(".", 1)[0] in before[name]:
+                found.add(f"{name} {path}")
+            elif known and values - known:
+                found.add(f"{name} {path}: {', '.join(sorted(map(str, values - known)))}")
+    return found
+
+
+def test_what_the_check_before_sending_does_not_see_is_listed() -> None:
+    """Each such difference between two APIs pylekto speaks stands in ``UNCHECKED``, with why.
+
+    pylekto sends it to an older Lekto, which answers 422 instead of a ``LektoUnsupportedError``
+    (.knowledge/decisions/2026-12-03-client-compatibility.md).
+    """
+    apis = generate_models.apis()
+    found = {
+        (newer, item)
+        for older, newer in zip(apis, list(apis)[1:], strict=False)
+        for item in unchecked(apis[older], apis[newer])
+    }
+    assert sorted(found - UNCHECKED.keys()) == []
+    assert sorted(UNCHECKED.keys() - found) == []
+
+
+def test_a_field_inside_a_field_and_a_value_of_a_choice_are_unchecked() -> None:
+    """0.17 adds a field inside the changes, a kind of action and a tab of the inbox."""
+
+    def confirming(*, topic: bool, kinds: list[str], tabs: list[str]) -> dict[str, Any]:
+        changes = {"title": {"type": "string"}} | (
+            {"topic_id": {"type": "string"}} if topic else {}
+        )
+        action = {"type": "object", "properties": {"kind": {"type": "string", "enum": kinds}}}
+        confirm = {
+            "type": "object",
+            "properties": {"changes": {"$ref": "#/components/schemas/Changes"}, "action": action},
+        }
+        tab = {"name": "tab", "in": "query", "schema": {"type": "string", "enum": tabs}}
+        body = {"content": {"application/json": {"schema": confirm}}}
+        return {
+            "paths": {
+                "/inbox": {"get": {"parameters": [tab]}},
+                "/documents/{id}/confirm": {"post": {"requestBody": body}},
+            },
+            "components": {"schemas": {"Changes": {"type": "object", "properties": changes}}},
+        }
+
+    older = confirming(topic=False, kinds=["confirm"], tabs=["review"])
+    newer = confirming(topic=True, kinds=["confirm", "archive"], tabs=["review", "done"])
+    assert unchecked(older, newer) == {
+        "POST /documents/{}/confirm changes.topic_id",
+        "POST /documents/{}/confirm action.kind: archive",
+        "GET /inbox ?tab: done",
+    }

@@ -658,7 +658,7 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
     """Return the operations of an API (by :func:`operation_key`), each with what it takes.
 
     What a client may send to it: its query parameters (``?name``) and the fields at the top of
-    its body (JSON, or the form fields of a multipart one).
+    its body (JSON, also one that may be left out, or the form fields of a multipart one).
     """
     schemas = description.get("components", {}).get("schemas", {})
     found: dict[str, set[str]] = {}
@@ -675,11 +675,18 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
             for kind in ("application/json", "multipart/form-data"):
                 schema = operation.get("requestBody", {}).get("content", {}).get(kind, {})
                 schema = schema.get("schema", {})
-                reference = schema.get("$ref", "")
-                if reference.startswith(SCHEMAS):
-                    schema = schemas.get(reference.removeprefix(SCHEMAS), {})
-                sent |= set(schema.get("properties", {}))
+                for member in schema.get("anyOf", [schema]):
+                    sent |= set(_resolved(member, schemas).get("properties", {}))
     return found
+
+
+def _resolved(schema: Mapping[str, Any], schemas: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return the component ``schema`` refers to, or ``schema``: a body names its model so."""
+    reference = schema.get("$ref", "")
+    if reference.startswith(SCHEMAS):
+        found: Mapping[str, Any] = schemas.get(reference.removeprefix(SCHEMAS), {})
+        return found
+    return schema
 
 
 def since(
