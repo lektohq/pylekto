@@ -145,8 +145,10 @@ class Api:
         return recorded
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        """Answer a request as told; an unexpected one fails the test."""
+        """Answer a request as told; an unexpected one, or one without the token, fails the test."""
         self.requests.append(request)
+        if request.headers.get("Authorization") != f"Bearer {TOKEN}":
+            pytest.fail(f"request without the token: {request.method} {request.url}")
         fitting = [
             answer
             for answer in self.answers.get((request.method, request.url.path), [])
