@@ -17,7 +17,7 @@ from http import HTTPStatus
 from math import isfinite
 from string.templatelib import Template
 from typing import IO, Any, ClassVar, Protocol, TypedDict, Unpack
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, urlunsplit
 from uuid import UUID
 
 import httpx2
@@ -195,7 +195,11 @@ async def exchange(
     headers: Mapping[str, str],
     **send: Unpack[Send],
 ) -> httpx2.Response:
-    """Send a request to Lekto; a failed connection or an error status raises a LektoError."""
+    """Send a request to Lekto; a failed connection, redirect or error status raises a LektoError.
+
+    A redirect is never followed (the token would go to another host) and is no answer:
+    :class:`LektoResponseError`.
+    """
     try:
         response = await client.request(
             method,
@@ -209,9 +213,24 @@ async def exchange(
         raise _no_url(error) from error
     except httpx2.RequestError as error:
         raise _request_error(error, method, httpx2.URL(url).path) from error
-    if response.is_error and response.status_code not in send.get("accept", ()):
+    if response.status_code in send.get("accept", ()):
+        return response
+    if HTTPStatus.MULTIPLE_CHOICES <= response.status_code < HTTPStatus.BAD_REQUEST:
+        raise _redirect_error(response, method, httpx2.URL(url).path)
+    if response.is_error:
         raise api_error(response)
     return response
+
+
+def _redirect_error(response: httpx2.Response, method: str, path: str) -> LektoResponseError:
+    """Return the exception for a redirect, naming its target without query, fragment or login."""
+    try:
+        parts = urlsplit(response.headers.get("Location", ""))
+    except ValueError:
+        parts = urlsplit("")
+    shown = urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, "", ""))
+    where = f" to {shown}" if shown else ""
+    return LektoResponseError(f"Lekto's answer to {method} {path} is a redirect{where}")
 
 
 def _is_event_stream(response: httpx2.Response) -> bool:

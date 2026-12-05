@@ -58,7 +58,8 @@ tag.
 ## Rules
 
 - The client sends requests and reads the answers, nothing else: no repetitions, no waiting, no
-  caching. Errors raise a subclass of `LektoError`; whether to try again is the caller's logic.
+  caching. Errors raise a subclass of `LektoError`; a redirect is followed by no one and is a
+  `LektoResponseError` (its target without query); whether to try again is the caller's logic.
 - Only API tokens: no sign-in with a password, no session. Endpoints that need a session stay out.
 - Every area of the API is a class in `resources/` with explicit methods (`get`, `list`, `create`,
   …) that take and return the generated models under their OpenAPI names. A list that comes in

@@ -44,6 +44,18 @@ async def test_connect_to_an_answer_of_deeply_nested_json(api: Api, lekto: Lekto
         await lekto.connect()
 
 
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+async def test_connecting_through_a_redirect_names_no_old_lekto(
+    api: Api, lekto: LektoClient, status: int
+) -> None:
+    """A redirect says where the address leads, not that Lekto is too old: no warning."""
+    api.answer("GET", "/auth/me", status, headers={"Location": "https://elsewhere.example.com/"})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(LektoResponseError, match=r"is a redirect to https://elsewhere"):
+            await lekto.connect()
+
+
 async def test_an_api_version_that_is_no_text_is_no_version(api: Api, lekto: LektoClient) -> None:
     """A number where the version should stand is no version: a warning, then the response error."""
     api.answer("GET", "/auth/me", json=me(api_version=0.18))

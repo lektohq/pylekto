@@ -252,6 +252,53 @@ async def test_redirects_in_a_circle(api: Api) -> None:
     assert isinstance(raised.value.__cause__, httpx2.TooManyRedirects)
 
 
+REDIRECTS = [301, 302, 307, 308]
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_call_raises(api: Api, lekto: LektoClient, status: int) -> None:
+    """A redirect is not followed and no answer to read."""
+    api.answer("GET", "/auth/me", status, headers={"Location": "https://elsewhere.example.com/x"})
+    with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me is a redirect to https"):
+        await lekto.auth.me()
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_call_without_a_body_raises(
+    api: Api, lekto: LektoClient, status: int
+) -> None:
+    """A delete that was redirected did not happen."""
+    api.answer("DELETE", f"/documents/{DOCUMENT_ID}", status, headers={"Location": "/login"})
+    with pytest.raises(LektoResponseError, match=r"DELETE .* is a redirect to /login$"):
+        await lekto.documents.delete(DOCUMENT_ID)
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_download_is_no_file(api: Api, lekto: LektoClient, status: int) -> None:
+    """The body of a redirect is not the file."""
+    api.answer("GET", f"/documents/{DOCUMENT_ID}/original", status, content=b"Moved")
+    with pytest.raises(LektoResponseError, match=r"original is a redirect$"):
+        await lekto.documents.original(DOCUMENT_ID)
+
+
+async def test_a_redirect_names_its_target_without_query_fragment_or_login(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The target may carry credentials in its query, fragment or login: none is named."""
+    target = "https://jane:secret@elsewhere.example.com/login?token=12345#frag"
+    api.answer("GET", "/auth/me", 302, headers={"Location": target})
+    with pytest.raises(LektoResponseError) as raised:
+        await lekto.auth.me()
+    assert str(raised.value).endswith("is a redirect to https://elsewhere.example.com/login")
+
+
+async def test_a_redirect_without_a_readable_target(api: Api, lekto: LektoClient) -> None:
+    """A missing or unreadable ``Location`` leaves the target out."""
+    api.answer("GET", "/auth/me", 302, headers={"Location": "http://exa[mple.com/"})
+    with pytest.raises(LektoResponseError, match=r"is a redirect$"):
+        await lekto.auth.me()
+
+
 @pytest.mark.parametrize(
     ("value", "sent"),
     [

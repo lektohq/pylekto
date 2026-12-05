@@ -43,6 +43,7 @@ asyncio.run(main())
   requests with it and leaves it open.
 - **Errors raise.** Each subclass of `LektoError` says what went wrong; a refusal carries Lekto's
   problem details with a reason code. pylekto repeats nothing: whether to try again is up to you.
+  A redirect is not followed (the token would go to another host) and raises `LektoResponseError`.
   An id that is no part of an address (empty, `.`, `..`, with a slash) raises `ValueError` before
   anything is sent, and so does an empty list as a filter (Lekto would see no filter and take
   every document): leave the filter out. A filter the method does not take (a typo, `ids` for a

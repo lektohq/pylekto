@@ -343,6 +343,31 @@ async def test_answer_refused(status: int, error: type[Exception]) -> None:
             await webhooks.answer(TASK, TaskAnswer(status="error", reason="no"), client=client)
 
 
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+async def test_a_redirect_is_no_delivered_answer(status: int) -> None:
+    """Lekto never saw an answer that was redirected: it raises."""
+
+    def proxy(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(status, headers={"Location": "https://elsewhere.example.com/"})
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(proxy)) as client:
+        with pytest.raises(LektoResponseError, match=r"is a redirect to https://elsewhere"):
+            await webhooks.answer(TASK, TaskAnswer(status="ok"), client=client)
+
+
+@pytest.mark.parametrize("status", [301, 302, 307, 308])
+async def test_a_redirect_is_no_file(status: int) -> None:
+    """The body of a redirect is not the file."""
+
+    def proxy(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(status, headers={"Location": "/login"}, text="Moved")
+
+    link = "https://lekto.example.com/api/v1/external/tasks/1/files/content.json?signature=x"
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(proxy)) as client:
+        with pytest.raises(LektoResponseError, match=r"is a redirect to /login$"):
+            await webhooks.download(link, client=client)
+
+
 async def test_download_uses_the_client_given() -> None:
     """A client passed in sends the request and stays open."""
     sent: list[httpx2.Request] = []

@@ -144,6 +144,7 @@ class LektoClient:
         version of the API pylekto does not speak (:func:`pylekto.api_fit`) gives a
         :class:`pylekto.LektoVersionWarning` that says what to update; so does a Lekto that names
         no version of its API (before 0.16).
+        An address that redirects raises :class:`pylekto.LektoResponseError`, with no warning.
 
         Example::
 
