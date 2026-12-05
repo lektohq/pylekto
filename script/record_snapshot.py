@@ -1743,8 +1743,7 @@ def _record_model_call(recorder: Recorder, receiver: str, log: Path) -> None:
     try:
         document = recorder.upload("proposal.pdf", pdf(f"Muster Vorschlag {time.time_ns()}"))
         request = _wait_for(log, "external.propose")
-        schema = json.loads(request["body"])["answer_schema"]
-        result = {"status": "ok", "producer": "pylekto snapshot", "answer": nulls(schema)}
+        result = answer_model_call(request)
         sys.stdout.write(f"{_answer_task(recorder, _task(request), result)} model call answered\n")
         recorder.settle(document)
         recorder.found["model_document"] = document
@@ -1790,6 +1789,15 @@ def _answer_tasks(recorder: Recorder, log: Path, answered: set[str]) -> None:
         status = _answer_task(recorder, task, result)
         answered.add(task["id"])
         sys.stdout.write(f"{status} task answered\n")
+
+
+def answer_model_call(request: dict[str, Any]) -> dict[str, Any]:
+    """Return the result of a model call that found nothing: ``ok`` and an answer of nulls.
+
+    The answer takes the schema of the request's signed body, so Lekto accepts it.
+    """
+    schema = json.loads(request["body"])["answer_schema"]
+    return {"status": "ok", "producer": "pylekto snapshot", "answer": nulls(schema)}
 
 
 def nulls(schema: dict[str, Any]) -> Any:

@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 URL = "http://127.0.0.1:18000"
+SECOND = "http://127.0.0.1:18001"
 # httpx2's own client, which a test of the script's main replaces by one on a made-up Lekto.
 CLIENT = httpx2.Client
 DOCUMENT = "/documents/0199a3c4-0000-7000-8000-000000000020"
@@ -225,20 +226,34 @@ def test_a_stream_whose_trigger_fails_is_closed() -> None:
     assert lekto.held.open == 0
 
 
-def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> list[httpx2.Request]:
-    """Run the script with ``arguments`` against a Lekto of the release; return what it sent."""
-    sent: list[httpx2.Request] = []
+def run(
+    monkeypatch: pytest.MonkeyPatch,
+    *arguments: str,
+    sent: list[httpx2.Request] | None = None,
+    second: str = LEKTO_VERSION,
+    second_token: bool = True,
+) -> list[httpx2.Request]:
+    """Run the script with ``arguments`` against a Lekto of the release; return what it sent.
+
+    The instance at ``SECOND`` runs the release ``second``, its token is set only with
+    ``second_token``; ``sent`` collects the requests also of a run that stops.
+    """
+    sent = [] if sent is None else sent
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         sent.append(request)
-        return httpx2.Response(200, json={"lekto_version": LEKTO_VERSION})
+        version = second if str(request.url).startswith(SECOND) else LEKTO_VERSION
+        return httpx2.Response(200, json={"lekto_version": version})
 
     def client(**options: Any) -> httpx2.Client:
         return CLIENT(**options, transport=httpx2.MockTransport(handle))
 
     monkeypatch.setattr(httpx2, "Client", client)
     monkeypatch.setenv("PYLEKTO_SNAPSHOT_TOKEN", "made-up-token")
-    monkeypatch.setenv("PYLEKTO_SNAPSHOT_SECOND_TOKEN", "made-up-second-token")
+    if second_token:
+        monkeypatch.setenv("PYLEKTO_SNAPSHOT_SECOND_TOKEN", "made-up-second-token")
+    else:
+        monkeypatch.delenv("PYLEKTO_SNAPSHOT_SECOND_TOKEN", raising=False)
     monkeypatch.setattr("sys.argv", ["record_snapshot.py", *arguments, "auth_me"])
     record_snapshot.main()
     return sent
@@ -305,14 +320,23 @@ def answered(lekto: Answers) -> record_snapshot.Recorder:
 
 
 def test_a_recording_holds_the_headers_a_client_reads(tmp_path: Path) -> None:
-    """``Retry-After`` and the type of the answer are kept; headers pylekto never reads are not."""
+    """``Retry-After``, ``Location`` and the type of the answer are kept; others are not."""
     problem = {"title": "Too Many Requests", "status": 429}
-    headers = {"Retry-After": "30", "Content-Type": "application/problem+json", "Server": "x"}
+    headers = {
+        "Retry-After": "30",
+        "Content-Type": "application/problem+json",
+        "Location": "/api/v1/events",
+        "Server": "x",
+    }
     lekto = Answers(429, headers, problem)
     recording = record_snapshot.Recording("events_refused", "GET", "/events", "/events", status=429)
     assert answered(lekto).record(recording) == 429
     written = json.loads((tmp_path / "events_refused.json").read_text())
-    assert written["headers"] == {"Content-Type": "application/problem+json", "Retry-After": "30"}
+    assert written["headers"] == {
+        "Content-Type": "application/problem+json",
+        "Location": "/api/v1/events",
+        "Retry-After": "30",
+    }
     assert written["body"] == problem
 
 
@@ -504,13 +528,12 @@ def test_a_recording_of_the_second_instance_is_sent_there(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """``--second`` takes the recordings of the second instance; without it they are skipped."""
-    second = "http://127.0.0.1:18001"
-    sent = run(monkeypatch, "--url", URL, "--second", second, "pipeline_get_vision")
+    sent = run(monkeypatch, "--url", URL, "--second", SECOND, "pipeline_get_vision")
     assert [str(request.url) for request in sent] == [
         f"{URL}/api/v1/auth/me",
-        f"{second}/api/v1/auth/me",
+        f"{SECOND}/api/v1/auth/me",
         f"{URL}/api/v1/auth/me",
-        f"{second}/api/v1/pipeline",
+        f"{SECOND}/api/v1/pipeline",
     ]
     assert sent[-1].headers["Authorization"] == "Bearer made-up-second-token"
     assert (tmp_path / "pipeline_get_vision.json").exists()
@@ -518,6 +541,42 @@ def test_a_recording_of_the_second_instance_is_sent_there(
     sent = run(monkeypatch, "--url", URL, "pipeline_get_vision")
     assert [request.url.path for request in sent] == ["/api/v1/auth/me"] * 2
     assert not (tmp_path / "pipeline_get_vision.json").exists()
+
+
+def test_a_second_instance_of_another_release_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The second instance runs the snapshot's release too: else nothing is recorded."""
+    sent: list[httpx2.Request] = []
+    with pytest.raises(SystemExit, match=f"{SECOND} runs Lekto 0.19.0, the snapshot is of"):
+        run(monkeypatch, "--url", URL, "--second", SECOND, sent=sent, second="0.19.0")
+    assert [str(request.url) for request in sent] == [
+        f"{URL}/api/v1/auth/me",
+        f"{SECOND}/api/v1/auth/me",
+    ]
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_second_instance_without_its_token_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Without ``PYLEKTO_SNAPSHOT_SECOND_TOKEN`` nothing goes to the second instance."""
+    sent: list[httpx2.Request] = []
+    with pytest.raises(SystemExit, match="PYLEKTO_SNAPSHOT_SECOND_TOKEN is not set"):
+        run(monkeypatch, "--url", URL, "--second", SECOND, sent=sent, second_token=False)
+    assert [str(request.url) for request in sent] == [f"{URL}/api/v1/auth/me"]
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_model_call_is_answered_as_its_schema_takes_it() -> None:
+    """The recorded request of a model call gets ``ok`` and each property its schema requires."""
+    request = json.loads((SNAPSHOT / "webhooks" / "external_propose.json").read_text())
+    schema = json.loads(request["body"])["answer_schema"]
+    result = record_snapshot.answer_model_call(request)
+    assert result["status"] == "ok"
+    assert set(result["answer"]) == set(schema["properties"]) >= set(schema["required"])
+    assert result["answer"]["sender"] == {"value": None, "evidence": None}
+    assert result["answer"]["tags"] == []
 
 
 def test_an_answer_of_nulls_takes_what_the_schema_allows() -> None:
