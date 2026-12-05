@@ -82,7 +82,8 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
     The newest API's models, the variants of the older ones beside them with an alias
     ``<Model>Any`` for each model that has some, and the registry of the variants and of what an
     older API lacks of the requests (``variants.since``). Checks that
-    each variant reads as the class datamodel-codegen wrote for its API.
+    each variant reads as the class datamodel-codegen wrote for its API, and each newest class
+    with variants as the newest API's.
     """
     # Inside the repository: datamodel-codegen's ruff formats with the settings of pyproject.toml.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".generate-") as directory:
@@ -99,10 +100,13 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
         if aliases:
             source = source.rstrip("\n") + "\n\n\n" + "\n".join(aliases) + "\n"
         merged = loaded(source, Path(directory) / "merged.py")
+        newest = max(descriptions, key=key)
+        raw: dict[str, Any] = {}
         for name, found in registry.items():
-            for api, variant in found:
-                raw = loaded(modules[api], Path(directory) / api / "models.py")
-                expected = getattr(raw, name).model_json_schema()
+            for api, variant in [*found, (newest, name)]:
+                if api not in raw:
+                    raw[api] = loaded(modules[api], Path(directory) / api / "models.py")
+                expected = getattr(raw[api], name).model_json_schema()
                 actual = getattr(merged, variant).model_json_schema()
                 if _comparable(actual) != _comparable(expected):
                     message = f"{variant} does not read as {name} of the API {api}"

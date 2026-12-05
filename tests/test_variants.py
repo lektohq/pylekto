@@ -464,11 +464,11 @@ def test_a_wrapped_field_of_another_type_is_a_break(tmp_path: Path) -> None:
 
 
 def test_the_newest_form_that_inherits_keeps_its_config_and_docstring(tmp_path: Path) -> None:
-    """The newest form adds a field and forbids others: it says so, with its own docstring."""
-    old = {"RuleOut": {**strict(id={"type": "string"}), "description": "A rule."}}
+    """The newest form adds a field and forbids others as before: it says so, with its docstring."""
+    forbidding = {"additionalProperties": False, "description": "A rule."}
+    old = {"RuleOut": {**strict(id={"type": "string"}), **forbidding}}
     new = deepcopy(old)
     add_version(new["RuleOut"])
-    new["RuleOut"]["additionalProperties"] = False
     new["RuleOut"]["description"] = "A rule with its version."
     models, _, _ = reading(tmp_path, old, new, "RuleOut")
     assert issubclass(models.RuleOut, models.RuleOutV0_16)
@@ -476,6 +476,72 @@ def test_the_newest_form_that_inherits_keeps_its_config_and_docstring(tmp_path: 
     assert " ".join(models.RuleOut.__doc__.split()) == "A rule with its version."
     with pytest.raises(ValidationError, match="extra_forbidden"):
         models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"})
+
+
+FORBIDDING_RULE: dict[str, Any] = {
+    "RuleOut": {**strict(id={"type": "string"}), "additionalProperties": False}
+}
+
+
+def test_a_newest_form_that_no_longer_forbids_other_fields_stands_alone(tmp_path: Path) -> None:
+    """0.16 forbids other fields, 0.17 adds one and forbids no more: it reads what 0.17 adds."""
+    new = {"RuleOut": strict(id={"type": "string"}, version={"type": "integer"})}
+    models, _, registry = reading(tmp_path, FORBIDDING_RULE, new, "RuleOut")
+    assert '    models.RuleOut: (("0.16", models.RuleOutV0_16),),\n' in registry
+    assert not issubclass(models.RuleOut, models.RuleOutV0_16)
+    assert models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"}).version == 2
+
+
+def test_a_form_that_only_stops_forbidding_other_fields_stands_alone(tmp_path: Path) -> None:
+    """Only the configuration changes: the newest form does not take the older one's."""
+    models, _, _ = reading(
+        tmp_path, FORBIDDING_RULE, {"RuleOut": strict(id={"type": "string"})}, "RuleOut"
+    )
+    assert models.RuleOut.model_validate({"id": "r1", "name": "Muster"}).id == "r1"
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        models.RuleOutV0_16.model_validate({"id": "r1", "name": "Muster"})
+
+
+@pytest.mark.parametrize("forbids", [False, True])
+def test_a_form_without_fields_keeps_its_config_and_docstring(
+    tmp_path: Path, *, forbids: bool
+) -> None:
+    """The newest form has no fields and forbids others, whether the older one did or not.
+
+    An empty ``required`` is all else that changes: datamodel-codegen writes both alike.
+    """
+    old: dict[str, dict[str, Any]] = {
+        "EmptyOut": {"type": "object", "properties": {}, "description": "Nothing yet."}
+    }
+    if forbids:
+        old["EmptyOut"]["additionalProperties"] = False
+    new = {
+        "EmptyOut": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
+            "description": "Nothing at all.",
+        }
+    }
+    models, _, registry = reading(tmp_path, old, new, "EmptyOut")
+    assert '    models.EmptyOut: (("0.16", models.EmptyOutV0_16),),\n' in registry
+    assert models.EmptyOut.model_config.get("extra") == "forbid"
+    assert " ".join(models.EmptyOut.__doc__.split()) == "Nothing at all."
+
+
+def test_a_newest_class_that_does_not_read_as_its_api_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The self-check of the newest class: one that inherits the older form's configuration."""
+    monkeypatch.setattr(variants, "_config", lambda _source: None)
+    new = {"RuleOut": strict(id={"type": "string"}, version={"type": "integer"})}
+    apis = {
+        "0.16": answering("0.16", FORBIDDING_RULE, "RuleOut"),
+        "0.17": answering("0.17", new, "RuleOut"),
+    }
+    with pytest.raises(SystemExit, match=r"^RuleOut does not read as RuleOut of the API 0\.17$"):
+        generate_models.build(apis)
 
 
 def test_a_variant_names_what_only_its_own_api_imports(tmp_path: Path) -> None:

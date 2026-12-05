@@ -11,9 +11,9 @@ older class as generated, not the newest with optional fields.
   differs: their schema without texts, examples and enumerations (pylekto reads values it does not
   know as ``Unknown``), with the shapes of the models they name. A model that holds a changed one
   changes with it.
-- **Inheritance:** where a newer shape only adds fields and keeps the others as they were, its
-  class inherits from the older one and declares the new fields alone
-  (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
+- **Inheritance:** where a newer shape only adds fields and keeps the others and its
+  configuration as they were, its class inherits from the older one and declares the new fields
+  alone (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
 - **Names an older class uses** (its aliases, the classes it names) are the newest module's where
   they have the same shape there, texts aside, and so does every name they use, all the way
   down; else they come along with the same suffix, before the first variant that uses them.
@@ -324,13 +324,28 @@ def _signature(field_source: str) -> str:
 
 
 def _head(class_source: str) -> list[str]:
-    """Return the lines of a class before its fields: its docstring and its ``model_config``."""
+    """Return the lines of a class before its fields: its docstring and its ``model_config``.
+
+    All of its body where it has no fields.
+    """
     match ast.parse(class_source).body:
-        case [ast.ClassDef(body=[first, *rest]), *_]:
-            ends = [node.lineno for node in (first, *rest) if isinstance(node, ast.AnnAssign)]
-            return class_source.splitlines()[first.lineno - 1 : min(ends, default=first.lineno) - 1]
+        case [ast.ClassDef(body=[first, *_] as body), *_]:
+            ends = [node.lineno - 1 for node in body if isinstance(node, ast.AnnAssign)]
+            return class_source.splitlines()[
+                first.lineno - 1 : min(ends, default=body[-1].end_lineno)
+            ]
     message = f"no class: {class_source}"
     raise ValueError(message)
+
+
+def _config(class_source: str) -> str | None:
+    """Return the ``model_config`` of a class as syntax, None for none: a subclass inherits it."""
+    for node in ast.walk(ast.parse(class_source)):
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "model_config" for target in node.targets
+        ):
+            return ast.dump(node.value)
+    return None
 
 
 # --- merging --------------------------------------------------------------------------------------
@@ -559,16 +574,21 @@ def _class(module: Module, name: str) -> ast.ClassDef:
 def _chained(name: str, chain: list[_Form]) -> list[str]:
     """Return the classes of a model's forms, oldest first.
 
-    Each inherits from the one before where it keeps the type and default of every field of it
-    and only adds; with its own docstring and ``model_config``.
+    Each inherits from the one before where it keeps its ``model_config`` and the type and
+    default of every field of it, and only adds; with its own docstring.
     """
     blocks: list[str] = []
     for index, form in enumerate(chain):
         class_name = name if index == len(chain) - 1 else name + suffix(form.last)
         before = chain[index - 1] if index else None
-        if before is None or not all(
-            field_name in form.fields and _signature(form.fields[field_name]) == _signature(source)
-            for field_name, source in before.fields.items()
+        if (
+            before is None
+            or _config(before.text) != _config(form.text)
+            or not all(
+                field_name in form.fields
+                and _signature(form.fields[field_name]) == _signature(source)
+                for field_name, source in before.fields.items()
+            )
         ):
             blocks.append(form.text)
             continue
