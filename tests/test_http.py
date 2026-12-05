@@ -25,9 +25,9 @@ from pylekto import (
     Unknown,
 )
 from pylekto._http import _reveal, body, cursor_items, offset_items
-from pylekto.models import DocumentPatch, MailboxPatch, Problem
+from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate
 
-from .conftest import DOCUMENT_ID, TOKEN, URL, Api
+from .conftest import DOCUMENT_ID, TOKEN, URL, Api, snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -360,3 +360,12 @@ def test_body_sends_secrets_and_only_what_was_set() -> None:
     patch = DocumentPatch(contact_id=None, document_date=date(2026, 10, 1))
     assert body(patch) == {"contact_id": None, "document_date": "2026-10-01"}
     assert _reveal([SecretBytes(b"made up")]) == [b"made up"]
+
+
+def test_body_sends_a_field_by_its_alias() -> None:
+    """A condition with ``not`` goes as ``not``, the name Lekto reads, not as ``not_``."""
+    rule = snapshot("rules_create").json
+    rule["conditions"] = rule["conditions"] | {"not": True}
+    sent = body(RuleCreate.model_validate(rule))
+    assert sent["conditions"]["not"] is True
+    assert "not_" not in sent["conditions"]

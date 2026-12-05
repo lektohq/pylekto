@@ -351,6 +351,11 @@ async def test_listen_to_an_event_with_a_separator_in_its_data(
     assert [event.model_extra for event in events] == [{"query": f"first{separator}second"}]
 
 
+async def test_a_stream_may_start_with_data() -> None:
+    """Data keeps its trailing space; the first event, with no name, is a message with no id."""
+    assert await read(["data: a ", ""]) == [ServerSentEvent("message", "a ", None)]
+
+
 async def test_events_are_read_as_the_standard_says() -> None:
     """Comments are skipped, data lines joined, the id kept, an event without data dropped."""
     events = await read(

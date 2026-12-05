@@ -18,6 +18,7 @@ from pylekto import (
     LektoVersionWarning,
     api_fit,
 )
+from pylekto._http import TIMEOUT
 from pylekto.client import _fit
 
 from .conftest import TOKEN, URL, Api, me
@@ -164,6 +165,7 @@ async def test_an_answer_that_is_no_object_warns(
         ("1.0", ["0.2"], "newer"),
         ("0.2", ["1.0"], "older"),
         ("1.0", ["1.0"], "fits"),
+        ("1.1", ["1.0"], "fits"),
         ("1.3", ["1.1"], "fits"),
         ("1.0", ["1.1"], "older"),
         ("2.0", ["1.0"], "newer"),
@@ -224,6 +226,15 @@ async def test_own_client_is_closed() -> None:
     lekto = LektoClient(URL, TOKEN)
     await lekto.close()
     assert lekto._client.is_closed
+
+
+async def test_own_client_has_the_timeout() -> None:
+    """The client pylekto makes itself waits for the time pylekto sets, not forever."""
+    lekto = LektoClient(URL, TOKEN)
+    try:
+        assert lekto._client.timeout == TIMEOUT
+    finally:
+        await lekto.close()
 
 
 async def test_failed_connect_closes_own_client(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:

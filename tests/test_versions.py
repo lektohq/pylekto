@@ -225,6 +225,16 @@ def test_what_several_values_need_is_the_newest_of_them() -> None:
         refuse_unless_taken("PATCH", contact, {"note", "tag"}, "0.17", None)
 
 
+def test_the_newest_missing_value_is_found_by_version_not_by_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """0.9 sorts after 0.16 as text; the Lekto named is still that of 0.16."""
+    monkeypatch.setattr(_versions, "SENT", {"PATCH /contacts/{}": {"a": "0.9", "b": "0.16"}})
+    monkeypatch.setattr(_versions, "APIS", {"0.9": "0.13.0", "0.16": "0.19.1"})
+    with pytest.raises(LektoUnsupportedError, match=r"with a, b needs Lekto 0\.19\.1 or newer"):
+        refuse_unless_taken("PATCH", t"/contacts/{DOCUMENT_ID}", {"a", "b"}, "0.8", None)
+
+
 async def test_a_form_field_an_older_lekto_does_not_read_is_refused(
     api: Api, lekto: LektoClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

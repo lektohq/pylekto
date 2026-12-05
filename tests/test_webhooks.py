@@ -121,6 +121,26 @@ def test_a_request_too_old_or_from_the_future_fails() -> None:
     )
 
 
+def test_a_request_signed_exactly_at_the_tolerance_passes() -> None:
+    """The limit itself passes; a second beyond it fails, either way."""
+    request = recorded("rule_send")
+    limit = timedelta(minutes=5)
+    for shift in (limit, -limit):
+        webhooks.verify(
+            request["headers"],
+            request["body"].encode(),
+            request["secret"],
+            now=sent_at(request) + shift,
+        )
+        with pytest.raises(WebhookVerificationError, match="too far"):
+            webhooks.verify(
+                request["headers"],
+                request["body"].encode(),
+                request["secret"],
+                now=sent_at(request) + shift + timedelta(seconds=1 if shift > timedelta() else -1),
+            )
+
+
 def test_secrets_while_one_replaces_another() -> None:
     """With several secrets, one that signed the request passes; another secret alone fails."""
     request = recorded("document_filed")
@@ -255,6 +275,14 @@ def test_task_from_the_headers() -> None:
     assert webhooks.read_task(recorded("rule_send")["headers"]) is None
 
 
+@pytest.mark.parametrize("missing", ["lekto-task-id", "lekto-callback", "lekto-task-token"])
+def test_task_with_a_header_missing(missing: str) -> None:
+    """A request that lacks any one of the task's headers names no task."""
+    headers = {name.lower(): value for name, value in recorded("rule_ask")["headers"].items()}
+    del headers[missing]
+    assert webhooks.read_task(headers) is None
+
+
 @pytest.mark.parametrize("deadline", ["soon", "2026-11-24T10:32:44", "2026-11-24"])
 def test_task_with_a_deadline_that_is_no_time(deadline: str) -> None:
     """A deadline pylekto cannot read, or one without a zone, is no answer of its models."""
@@ -291,6 +319,7 @@ async def test_answer() -> None:
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         result = TaskAnswer(status="ok", producer="Muster Flow", answer={"paid": True})
         await webhooks.answer(TASK, result, client=client)
+    assert sent[0].method == "POST"
     assert str(sent[0].url) == TASK.callback
     assert sent[0].headers["Authorization"] == "Bearer lkt_made-up-token"
     assert json.loads(sent[0].content) == {
@@ -312,6 +341,21 @@ async def test_answer_refused(status: int, error: type[Exception]) -> None:
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         with pytest.raises(error):
             await webhooks.answer(TASK, TaskAnswer(status="error", reason="no"), client=client)
+
+
+async def test_download_uses_the_client_given() -> None:
+    """A client passed in sends the request and stays open."""
+    sent: list[httpx2.Request] = []
+
+    def lekto(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(200, content=b"RIFF made up WEBP")
+
+    link = "https://lekto.example.com/api/v1/external/tasks/1/files/pages/1.webp?signature=x"
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
+        assert await webhooks.download(link, client=client) == b"RIFF made up WEBP"
+        assert not client.is_closed
+    assert [str(request.url) for request in sent] == [link]
 
 
 async def test_a_callback_that_is_no_url() -> None:
