@@ -20,14 +20,9 @@ from pylekto.models import (
     TemplatePreviewIn,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
+from .conftest import Api, Snapshot, assert_sent, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
-
-
-def first(recorded: Snapshot) -> str:
-    """Return the id in the path of a recording (``/<area>/<id>/…``)."""
-    return recorded.segment(2)
 
 
 ANSWERS: dict[str, Call] = {
@@ -46,59 +41,44 @@ ANSWERS: dict[str, Call] = {
     "expected_list": lambda lekto, _: lekto.expected.list(tz="Europe/Berlin"),
     "lenses_create": lambda lekto, r: lekto.lenses.create(LensCreate.model_validate(r.json)),
     "lenses_list": lambda lekto, _: lekto.lenses.list(),
-    "lenses_get": lambda lekto, r: lekto.lenses.get(first(r)),
+    "lenses_get": lambda lekto, r: lekto.lenses.get(r.segment(2)),
     "lenses_update": lambda lekto, r: lekto.lenses.update(
-        first(r), LensPatch.model_validate(r.json)
+        r.segment(2), LensPatch.model_validate(r.json)
     ),
     "lenses_order": lambda lekto, r: lekto.lenses.order(LensOrder.model_validate(r.json)),
     "rules_create": lambda lekto, r: lekto.rules.create(RuleCreate.model_validate(r.json)),
     "rules_list": lambda lekto, _: lekto.rules.list(include_disabled=True),
-    "rules_get": lambda lekto, r: lekto.rules.get(first(r)),
+    "rules_get": lambda lekto, r: lekto.rules.get(r.segment(2)),
     "rules_replace": lambda lekto, r: lekto.rules.replace(
-        first(r), RuleChange.model_validate(r.json)
+        r.segment(2), RuleChange.model_validate(r.json)
     ),
-    "rules_versions": lambda lekto, r: lekto.rules.versions(first(r)),
-    "rules_version": lambda lekto, r: lekto.rules.version(first(r), int(r.segment(4))),
-    "rules_preview_apply": lambda lekto, r: lekto.rules.preview_apply(
-        first(r), ApplyPreviewRequest.model_validate(r.json)
+    "rules_versions": lambda lekto, r: lekto.rules.versions(r.segment(2)),
+    "rules_version": lambda lekto, r: lekto.rules.version(r.segment(2), int(r.segment(4))),
+    "rules_preview_apply": lambda lekto, r: lekto.rules.preview_apply_page(
+        r.segment(2), ApplyPreviewRequest.model_validate(r.json)
     ),
-    "rules_hits": lambda lekto, r: lekto.rules.hits(first(r), r.segment(5)),
+    "rules_hits": lambda lekto, r: lekto.rules.hits(r.segment(2), r.segment(5)),
     "rules_apply": lambda lekto, r: lekto.rules.apply(
-        first(r), ApplyRequest.model_validate(r.json)
+        r.segment(2), ApplyRequest.model_validate(r.json)
     ),
-    "rules_application": lambda lekto, r: lekto.rules.application(first(r)),
-    "rules_update": lambda lekto, r: lekto.rules.update(first(r), RulePatch.model_validate(r.json)),
+    "rules_application": lambda lekto, r: lekto.rules.application(r.segment(2)),
+    "rules_update": lambda lekto, r: lekto.rules.update(
+        r.segment(2), RulePatch.model_validate(r.json)
+    ),
     "templates_preview": lambda lekto, r: lekto.rules.preview_template(
         TemplatePreviewIn.model_validate(r.json)
     ),
 }
 
 EMPTY: dict[str, Call] = {
-    "lenses_delete": lambda lekto, r: lekto.lenses.delete(first(r)),
-    "rules_delete": lambda lekto, r: lekto.rules.delete(first(r)),
+    "lenses_delete": lambda lekto, r: lekto.lenses.delete(r.segment(2)),
+    "rules_delete": lambda lekto, r: lekto.rules.delete(r.segment(2)),
 }
-
-
-@pytest.mark.parametrize("name", sorted(ANSWERS))
-async def test_answer(api: Api, lekto: LektoClient, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer."""
-    recorded = api.replay(name)
-    answer = await ANSWERS[name](lekto, recorded)
-    assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded.body)
-
-
-@pytest.mark.parametrize("name", sorted(EMPTY))
-async def test_empty_answer(api: Api, lekto: LektoClient, name: str) -> None:
-    """The method sends the recorded request; Lekto answers without a body."""
-    recorded = api.replay(name)
-    assert await EMPTY[name](lekto, recorded) is None
-    assert_sent(api, recorded)
 
 
 async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:
     """``inbox.list`` yields the entries of every page of a tab."""
-    recorded = api.replay("inbox_page")
+    recorded = snapshot("inbox_page")
     api.answer(
         "GET",
         "/inbox",
@@ -151,8 +131,9 @@ async def test_inbox_list_goes_by_group(api: Api, lekto: LektoClient) -> None:
 
 async def test_a_yellow_document_stands_under_each_question(api: Api, lekto: LektoClient) -> None:
     """A yellow document with two open questions stands in its tab once under each of them."""
-    api.replay("inbox_page_review")
+    recorded = api.replay("inbox_page_review")
     page = await lekto.inbox.page(tab="review", limit=5)
+    assert_sent(api, recorded)
     entries = [item for item in page.items if item.document.title == "Muster Review"]
     assert [item.group for item in entries] == ["contact", "document_type"]
     assert len({item.document.id for item in entries}) == 1
@@ -162,8 +143,9 @@ async def test_a_yellow_document_stands_under_each_question(api: Api, lekto: Lek
 
 async def test_the_summary_counts_each_question(api: Api, lekto: LektoClient) -> None:
     """The summary counts the groups of what is open, a yellow document once per question."""
-    api.replay("inbox_summary")
+    recorded = api.replay("inbox_summary")
     summary = await lekto.inbox.summary()
+    assert_sent(api, recorded)
     assert summary.groups["intervene"] == summary.intervene
     assert summary.groups["contact"] >= 1
     assert summary.groups["document_type"] >= 1
@@ -175,8 +157,9 @@ async def test_the_summary_counts_each_question(api: Api, lekto: LektoClient) ->
 
 async def test_done_stands_without_a_group(api: Api, lekto: LektoClient) -> None:
     """What left the inbox stands under done without a group, with how it left."""
-    api.replay("inbox_page_done")
+    recorded = api.replay("inbox_page_done")
     page = await lekto.inbox.page(tab="done", limit=1)
+    assert_sent(api, recorded)
     assert [item.group for item in page.items] == [None]
     assert page.items[0].done is not None
     assert page.next_cursor is not None

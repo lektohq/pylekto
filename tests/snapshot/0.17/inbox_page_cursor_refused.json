@@ -4,11 +4,15 @@
   "operation": "/inbox",
   "path": "/inbox",
   "params": {
-    "cursor": "AaJFjgMmdFqYZrjAkpPJ2w"
+    "cursor": "AaJHdcCuf7qSAs9gSYQ_GQ"
   },
   "json": null,
   "data": {},
+  "files": [],
   "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Unprocessable Content",

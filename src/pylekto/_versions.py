@@ -9,8 +9,11 @@ version, answers in the newest shape. What Lekto sends to a webhook names no ver
 as the union, whose best fit is the newest shape the body has.
 
 The other way round, :func:`refuse_unless_taken` stops a request an older Lekto would not
-understand before it is sent: an operation it lacks, or a query value or body field it does not
-read yet (``_apis.OPERATIONS``, ``_apis.SENT``), with the Lekto version that has it.
+understand before it is sent: an operation it lacks, or the name of a query value or a field at
+the top of the body it does not read yet (``_apis.OPERATIONS``, ``_apis.SENT``), with the Lekto
+version that has it. Nothing else: a field inside a field, a value of a choice (in the body, the
+query or the path), another type, bound or requirement, also at the top, goes out, and the older
+Lekto answers 422; a test lists each such difference between the APIs pylekto speaks.
 """
 
 import operator
@@ -32,6 +35,9 @@ if TYPE_CHECKING:
 
 # ASCII and bounded: int() refuses over 4300 digits, and \d also takes other scripts.
 _VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
+# Where Lekto's REST API lives: its description's paths start with it, pylekto's lie below it.
+API_PATH = "/api/v1"
+_VALUE = re.compile(r"\{[^}]*\}")
 
 
 def version_key(api: str | None) -> tuple[int, int] | None:
@@ -100,15 +106,26 @@ def read_as[T](content: bytes | str, answer: Answer[T], api: str | None) -> T:
     spoken = in_api(answer.answer, api)
     if spoken == answer.answer:
         return answer.adapter.validate_json(content)
-    # Read in the API's shape, then as the union, which keeps the variant as it is.
-    return answer.adapter.validate_python(adapted(spoken).validate_json(content))
+    read: T = adapted(spoken).validate_json(content)
+    return read
 
 
 def operation(method: str, path: str | Template) -> str:
-    """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``."""
+    """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``.
+
+    The generator names the description's operations here too: one name for both sides.
+    """
+    return f"{method.upper()} {operation_path(path)}"
+
+
+def operation_path(path: str | Template) -> str:
+    """Return a path as ``_apis`` names it: below ``API_PATH``, each value as ``{}``.
+
+    pylekto's (a template where it holds values) or the description's (``/api/v1/contacts/{id}``).
+    """
     if isinstance(path, Template):
         path = "".join(part if isinstance(part, str) else "{}" for part in path)
-    return f"{method.upper()} {path}"
+    return _VALUE.sub("{}", path.removeprefix(API_PATH))
 
 
 def refuse_unless_taken(

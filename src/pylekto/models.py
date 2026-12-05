@@ -1639,11 +1639,11 @@ class ModelCallDocument(BaseModel):
     """
     The text read from the document, in full; pages apart by form feeds.
     """
-    structure: Annotated[str, Field(title="Structure")]
+    structure: Annotated[str, Field(repr=False, title="Structure")]
     """
     Signed link to `content.json`: the pages, lines and words of the text with their boxes. Valid until the deadline.
     """
-    page_images: Annotated[list[str], Field(title="Page Images")]
+    page_images: Annotated[list[str], Field(repr=False, title="Page Images")]
     """
     Signed links to the page images (WebP), page 1 first. Valid until the deadline.
     """
@@ -1663,7 +1663,7 @@ class ModelCallTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(title="Token")]
+    token: Annotated[str, Field(repr=False, title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -3009,7 +3009,7 @@ class SentTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(title="Token")]
+    token: Annotated[str, Field(repr=False, title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -3502,10 +3502,14 @@ class TotpSetupOut(BaseModel):
     Shown once. Confirm with a code to turn TOTP on.
     """
 
-    secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], title="Secret")]
+    secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], repr=False, title="Secret")]
     otpauth_uri: Annotated[
         str,
-        Field(examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"], title="Otpauth Uri"),
+        Field(
+            examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"],
+            repr=False,
+            title="Otpauth Uri",
+        ),
     ]
 
 
@@ -5564,6 +5568,12 @@ class ModelCallOutV0_16(BaseModel):
 
 
 class ModelCallOut(ModelCallOutV0_16):
+    """
+    One request to the language model and its answer. A call of the signal or the fields node
+    (since `propose-6`, `extract-6`) sent `system`, `document`, `task` and, after an unfit
+    answer, `retry`, each a message in this order; a call of one message has it in `user`.
+    """
+
     images: Annotated[list[SentImageOut], Field(title="Images")]
     """
     The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without.
@@ -6172,7 +6182,7 @@ class TokenCreated(BaseModel):
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     expires_at: Annotated[AwareDatetime | None, Field(title="Expires At")]
     last_used_at: Annotated[AwareDatetime | None, Field(title="Last Used At")]
-    token: Annotated[str, Field(examples=["lekto_<token shown once>"], title="Token")]
+    token: Annotated[str, Field(examples=["lekto_<token shown once>"], repr=False, title="Token")]
     """
     The token itself; shown only now.
     """
@@ -6314,7 +6324,9 @@ class WebhookCreated(BaseModel):
     """
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
-    secret: Annotated[str | None, Field(examples=["whsec_<secret shown once>"], title="Secret")]
+    secret: Annotated[
+        str | None, Field(examples=["whsec_<secret shown once>"], repr=False, title="Secret")
+    ]
     """
     The signing secret (`whsec_…`); shown only now. Receivers verify the `webhook-signature` header with it. null for a webhook created without one.
     """
@@ -7242,20 +7254,8 @@ class OpenNodeOut(BaseModel):
     """
 
 
-class GraphNodeOutV0_16(BaseModel):
-    node: Node
-    requires: Annotated[list[Node], Field(title="Requires")]
-    """
-    The nodes whose results this node needs.
-    """
-    waits_for: Annotated[list[Node] | None, Field(title="Waits For")] = []
-    """
-    Nodes this node also waits for without needing their results; processing again from one of them leaves this node alone.
-    """
-
-
 class PipelineOutV0_16(BaseModel):
-    nodes: Annotated[list[GraphNodeOutV0_16], Field(title="Nodes")]
+    nodes: Annotated[list[GraphNodeOut], Field(title="Nodes")]
     """
     In graph order: every node after its needs.
     """

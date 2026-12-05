@@ -1,11 +1,12 @@
 """Tests of the event stream and the reading of server-sent events."""
 
+import time
 from contextlib import aclosing
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
-from pydantic import ValidationError
 
 from pylekto import (
     LektoAuthenticationError,
@@ -15,9 +16,16 @@ from pylekto import (
     LektoResponseError,
     LektoTimeoutError,
 )
-from pylekto._sse import ServerSentEvent, server_sent_events, text_lines
+from pylekto._http import STREAM_LIMIT
+from pylekto._sse import (
+    EventTooLongError,
+    LineTooLongError,
+    ServerSentEvent,
+    server_sent_events,
+    text_lines,
+)
 
-from .conftest import Api, assert_sent
+from .conftest import DOCUMENT_ID, Api, assert_sent, told
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterable
@@ -38,6 +46,42 @@ class FallsSilent(httpx2.AsyncByteStream):
         yield self.sent
         message = "no byte within the read timeout"
         raise httpx2.ReadTimeout(message)
+
+
+class Endless(httpx2.AsyncByteStream):
+    """A stream of chunks that holds back the end of its line, and counts what was read."""
+
+    def __init__(self, size: int, *, end: bytes = b"") -> None:
+        """Hold the size of the line in bytes and what ends it, if anything."""
+        self.size = size
+        self.end = end
+        self.read = 0
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield the line as 4 KiB chunks, then its end; without an end, never stop."""
+        sent = 0
+        while sent < self.size:
+            chunk = b"x" * min(4096, self.size - sent)
+            sent += len(chunk)
+            self.read += len(chunk)
+            yield chunk
+        yield self.end
+        while not self.end:
+            self.read += 4096
+            yield b"x" * 4096
+
+
+class Chunks(httpx2.AsyncByteStream):
+    """A stream that arrives in the chunks it is given, as the network may cut it."""
+
+    def __init__(self, chunks: list[bytes]) -> None:
+        """Hold the chunks."""
+        self.chunks = chunks
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield the chunks one by one."""
+        for chunk in self.chunks:
+            yield chunk
 
 
 class Closes(httpx2.AsyncByteStream):
@@ -99,6 +143,7 @@ async def test_listen_calls_back_once_the_stream_flows(api: Api, lekto: LektoCli
     assert seen == ["connected", "document.updated"]
     assert recorded.text is not None
     assert len(recorded.text.splitlines()) > 1
+    assert_sent(api, recorded)
 
 
 @pytest.mark.parametrize(
@@ -191,6 +236,7 @@ async def test_listen_to_an_event_stream_named_otherwise(
     events = [event async for event in lekto.events.listen()]
 
     assert [event.type for event in events] == ["document.updated"]
+    assert_sent(api, recorded)
 
 
 async def test_listen_can_be_closed_early(api: Api, lekto: LektoClient) -> None:
@@ -206,6 +252,7 @@ async def test_listen_can_be_closed_early(api: Api, lekto: LektoClient) -> None:
 
     assert first.type == "document.updated"
     assert stream.closed
+    assert_sent(api, recorded)
 
 
 async def test_listen_refused(api: Api, lekto: LektoClient) -> None:
@@ -232,6 +279,15 @@ async def test_listen_fails(
     assert type(raised.value) is error
 
 
+async def test_listen_to_an_address_that_is_no_url(api: Api) -> None:
+    """A stream at an address httpx2 cannot parse raises a connection error."""
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(api)) as http:
+        lekto = LektoClient("https://[::1", "lekto_made_up", client=http)
+        with pytest.raises(LektoConnectionError, match=r"address is no URL") as raised:
+            [event async for event in lekto.events.listen()]
+    assert isinstance(raised.value.__cause__, httpx2.InvalidURL)
+
+
 async def test_listen_to_a_connection_that_falls_silent(api: Api, lekto: LektoClient) -> None:
     """A stream waits 30 s for a byte, twice the 15 s after which Lekto sends a comment."""
     api.answer("GET", "/events", stream=FallsSilent(), headers=STREAM)
@@ -251,6 +307,170 @@ async def test_listen_to_a_stream_that_cannot_be_decoded(api: Api, lekto: LektoC
     assert isinstance(raised.value.__cause__, httpx2.DecodingError)
 
 
+BAKERY = (
+    '{"type": "search.meaning_ready", "id": "0199a3c4-0000-7000-8000-000000000009", '
+    '"occurred_at": "2026-11-19T08:00:00Z", "query": "Muster Bäckerei"}'
+)
+
+
+@pytest.mark.parametrize(
+    ("prefix", "content_type"),
+    [
+        (b"\xef\xbb\xbf", "text/event-stream"),
+        (b"", "text/event-stream; charset=iso-8859-1"),
+        (b"", "text/event-stream; charset=utf-16"),
+    ],
+    ids=["a BOM", "latin-1", "utf-16"],
+)
+async def test_listen_decodes_the_stream_as_utf_8(
+    api: Api, lekto: LektoClient, prefix: bytes, content_type: str
+) -> None:
+    """A stream is UTF-8 whatever its type says, with one leading BOM stripped."""
+    content = prefix + f"data: {BAKERY}\n\n".encode()
+    api.answer("GET", "/events", content=content, headers={"Content-Type": content_type})
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_ends_a_line_that_never_ends(api: Api, lekto: LektoClient) -> None:
+    """A line that grows past the limit raises a response error without reading much more."""
+    stream = Endless(0)
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than 1048576 characters") as raised:
+        [event async for event in lekto.events.listen()]
+    assert "GET /events" in str(raised.value)
+    assert "x" * 10 not in str(raised.value)
+    assert STREAM_LIMIT < stream.read <= STREAM_LIMIT + 4096
+
+
+async def test_listen_takes_a_line_of_exactly_the_limit(api: Api, lekto: LektoClient) -> None:
+    """The limit counts the characters of a line: one of exactly that many goes through."""
+    stream = Endless(STREAM_LIMIT, end=b"\n\n")
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    assert [event async for event in lekto.events.listen()] == []
+    assert stream.read == STREAM_LIMIT
+
+
+@pytest.mark.parametrize("over", [1, 100])
+async def test_a_line_just_over_the_limit_that_ends_in_its_chunk(over: int) -> None:
+    """A line that passes the limit in the chunk that ends it is too long, not read through."""
+    chunks = ["x" * STREAM_LIMIT, "x" * over + "\n"]
+    with pytest.raises(LineTooLongError):
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LIMIT)]
+
+
+async def test_a_line_one_over_the_limit_in_one_chunk() -> None:
+    """One character over the limit is too long, also when the line comes whole."""
+    chunks = ["x" * (STREAM_LIMIT + 1) + "\n"]
+    with pytest.raises(LineTooLongError):
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LIMIT)]
+
+
+async def test_listen_refuses_a_line_one_over_the_limit(api: Api, lekto: LektoClient) -> None:
+    """One character over the limit ends the stream through ``listen`` as a response error."""
+    content = b"x" * (STREAM_LIMIT + 1) + b"\n\n"
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than"):
+        [event async for event in lekto.events.listen()]
+
+
+async def test_listen_counts_characters_not_bytes(api: Api, lekto: LektoClient) -> None:
+    """A two-byte character is one character: the line stays below the limit."""
+    content = "ä".encode() * STREAM_LIMIT + b"\n\n"
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    assert [event async for event in lekto.events.listen()] == []
+
+
+class ManyDataLines(httpx2.AsyncByteStream):
+    """One event whose short data lines never end it; fails the test past eight limits."""
+
+    line = b"data: " + b"x" * 1000 + b"\n"
+
+    def __init__(self) -> None:
+        """Count what was read."""
+        self.read = 0
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield data lines without the blank line that would end the event."""
+        while True:
+            if self.read > 8 * STREAM_LIMIT:
+                pytest.fail(f"read {self.read} bytes into one event, no limit stopped it")
+            self.read += len(self.line)
+            yield self.line
+
+
+async def test_listen_ends_an_event_of_many_short_lines(api: Api, lekto: LektoClient) -> None:
+    """The data of one event count together: the limit stops it while it is collected."""
+    stream = ManyDataLines()
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than 1048576 characters") as raised:
+        [event async for event in lekto.events.listen()]
+    assert "GET /events" in str(raised.value)
+    assert "xxxxxxxxxx" not in str(raised.value)
+    assert STREAM_LIMIT < stream.read <= STREAM_LIMIT + 16384
+
+
+async def test_listen_takes_the_data_of_exactly_the_limit(api: Api, lekto: LektoClient) -> None:
+    """Data of two lines that together (with the line break) are the limit go through."""
+    half = STREAM_LIMIT // 2
+    opening = BAKERY[:-1] + " " * (half - len(BAKERY) + 1)
+    closing = " " * (STREAM_LIMIT - half - 2) + "}"
+    content = f"data: {opening}\ndata: {closing}\n\n".encode()
+    assert len(opening) + 1 + len(closing) == STREAM_LIMIT
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_refuses_the_data_one_over_the_limit(api: Api, lekto: LektoClient) -> None:
+    """One character more in the data of two lines ends the stream as a response error."""
+    half = STREAM_LIMIT // 2
+    content = f"data: {'x' * half}\ndata: {'x' * (STREAM_LIMIT - half)}\n\n".encode()
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than"):
+        [event async for event in lekto.events.listen()]
+
+
+async def test_the_data_of_an_event_count_their_line_breaks() -> None:
+    """Empty data lines are no free memory: each one adds the break that joins it."""
+    empty = ["data"] * (STREAM_LIMIT + 2)
+    with pytest.raises(EventTooLongError):
+        [event async for event in server_sent_events(lines(empty), limit=STREAM_LIMIT)]
+
+
+def cut(content: bytes, *places: int) -> list[bytes]:
+    """Cut the content at the places, as the network may."""
+    edges = [0, *places, len(content)]
+    return [content[start:end] for start, end in pairwise(edges)]
+
+
+async def test_listen_decodes_a_character_split_between_chunks(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The two bytes of a character that arrive in two chunks make one character."""
+    content = f"data: {BAKERY}\n\n".encode()
+    middle = content.index("ä".encode()) + 1
+    api.answer("GET", "/events", stream=Chunks(cut(content, middle)), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_strips_a_bom_split_between_chunks(api: Api, lekto: LektoClient) -> None:
+    """A BOM that arrives in three chunks is stripped as one."""
+    content = b"\xef\xbb\xbf" + f"data: {BAKERY}\n\n".encode()
+    api.answer("GET", "/events", stream=Chunks(cut(content, 1, 2)), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_replaces_a_byte_that_is_no_utf_8(api: Api, lekto: LektoClient) -> None:
+    """A page in latin-1 (a proxy's) reads with U+FFFD in place of its bytes, no decoding error."""
+    content = f"data: {BAKERY}\n\n".encode().replace("ä".encode(), b"\xe4")
+    api.answer("GET", "/events", stream=Chunks([content]), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster B\ufffdckerei"}]
+
+
 @pytest.mark.parametrize(
     "data",
     ["{broken", '{"type": "document.received", "occurred_at": "2026-11-19T08:00:00Z"}'],
@@ -265,8 +485,23 @@ async def test_listen_to_an_event_that_is_no_event_message(
         LektoResponseError, match=r"event document.received on GET /events"
     ) as raised:
         [event async for event in lekto.events.listen()]
-    assert isinstance(raised.value.__cause__, ValidationError)
+    assert "ValidationError" not in told(raised.value)
     assert stream.closed
+
+
+async def test_an_event_that_does_not_fit_shows_none_of_its_data(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The cause names what is missing, not the query pydantic shows from the event's data."""
+    query = "Rechnung Muster Bäckerei 12345"
+    data = f'{{"type": "search.meaning_ready", "id": "{DOCUMENT_ID}", "query": "{query}"}}'
+    stream = f": ready\n\nevent: search.meaning_ready\ndata: {data}\n\n"
+    api.answer("GET", "/events", content=stream.encode(), headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"is no EventMessage$") as raised:
+        [event async for event in lekto.events.listen()]
+    assert query[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert str(raised.value.__cause__) == "occurred_at: missing"
 
 
 @pytest.mark.parametrize(
@@ -287,6 +522,18 @@ async def test_lines_end_as_the_standard_says(chunks: list[str], expected: list[
     assert [line async for line in text_lines(lines(chunks))] == expected
 
 
+async def test_a_long_line_is_read_in_linear_time() -> None:
+    """A line of 4 MiB in 4 KiB chunks was copied with each chunk: some 15 s, now milliseconds."""
+    line = "x" * 4 * 1024 * 1024
+    chunks = [line[start : start + 4096] for start in range(0, len(line), 4096)]
+    started = time.perf_counter()
+    read = [text async for text in text_lines(lines([*chunks, "\n"]))]
+    took = time.perf_counter() - started
+    assert read == [line]
+    # Timing is the only way to see the cost: the result is the same either way.
+    assert took < 2
+
+
 @pytest.mark.parametrize("separator", ["\u2028", "\u2029", "\x85"])
 async def test_listen_to_an_event_with_a_separator_in_its_data(
     api: Api, lekto: LektoClient, separator: str
@@ -304,8 +551,13 @@ async def test_listen_to_an_event_with_a_separator_in_its_data(
     assert [event.model_extra for event in events] == [{"query": f"first{separator}second"}]
 
 
+async def test_a_stream_may_start_with_data() -> None:
+    """Data keeps its trailing space; the first event, with no name, is a message."""
+    assert await read(["data: a ", ""]) == [ServerSentEvent("message", "a ")]
+
+
 async def test_events_are_read_as_the_standard_says() -> None:
-    """Comments are skipped, data lines joined, the id kept, an event without data dropped."""
+    """Comments are skipped, data lines joined, an event without data dropped."""
     events = await read(
         [
             ": ready",
@@ -313,21 +565,30 @@ async def test_events_are_read_as_the_standard_says() -> None:
             "event: one",
             "data: first",
             "data:second",
-            "id: 1",
             "",
             "event: empty",
             "",
-            "data: third\r",
+            "data: third",
             "",
-            "id: bad\0id",
-            "retry: 1000",
             "data: fourth",
+            "",
+            "data:  fifth",
             "",
             "data: never ended",
         ]
     )
     assert events == [
-        ServerSentEvent("one", "first\nsecond", "1"),
-        ServerSentEvent("message", "third", "1"),
-        ServerSentEvent("message", "fourth", "1"),
+        ServerSentEvent("one", "first\nsecond"),
+        ServerSentEvent("message", "third"),
+        ServerSentEvent("message", "fourth"),
+        ServerSentEvent("message", " fifth"),
     ]
+
+
+async def test_the_fields_id_and_retry_are_passed_over() -> None:
+    """Lekto sends an ``id``, but nothing resumes a stream with it: it is skipped like ``retry``."""
+    plain = await read(["event: one", "data: first", ""])
+    assert plain == [ServerSentEvent("one", "first")]
+    assert (
+        await read(["id: 7", "event: one", "retry: 3", "id: bad\0id", "data: first", ""]) == plain
+    )

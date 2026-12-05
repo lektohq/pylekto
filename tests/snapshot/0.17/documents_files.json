@@ -2,14 +2,18 @@
   "lekto_version": "0.20.0",
   "method": "GET",
   "operation": "/documents/{id}/files",
-  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a/files",
+  "path": "/documents/01a2476c-65c7-7370-9512-fd39853d8dd3/files",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
-    "added": "2026-12-05T09:28:48.379465Z",
-    "modified": "2026-12-05T09:31:33.297480Z",
+    "added": "2026-12-05T18:16:56.003320Z",
+    "modified": "2026-12-05T18:23:23.201080Z",
     "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
     "media_type": "application/pdf",
     "page_count": 1,
@@ -50,7 +54,7 @@
     },
     "archive": {
       "size": 14843,
-      "sha256": "b60aa1fe744d959cb1904347b417f59d9318b9eab41e297051cc931c7e77296f",
+      "sha256": "6fd294e1fdd3fe8c8f18322576b93f5417d1d7cfabfa70c3b7cec7f7149262ff",
       "metadata": {
         "format": "PDF",
         "pdf_version": "1.7",
@@ -73,7 +77,7 @@
           {
             "source": "info",
             "key": "ModDate",
-            "value": "D:20261205092904+00'00"
+            "value": "D:20261205181725+00'00"
           },
           {
             "source": "info",
@@ -88,7 +92,7 @@
           {
             "source": "xmp",
             "key": "xmp:ModifyDate",
-            "value": "2026-12-05T09:29:04+00:00"
+            "value": "2026-12-05T18:17:25+00:00"
           },
           {
             "source": "xmp",
@@ -98,7 +102,7 @@
           {
             "source": "xmp",
             "key": "xmp:MetadataDate",
-            "value": "2026-12-05T09:29:04.468710+00:00"
+            "value": "2026-12-05T18:17:25.049228+00:00"
           },
           {
             "source": "xmp",
@@ -108,7 +112,7 @@
           {
             "source": "xmp",
             "key": "xmpMM:DocumentID",
-            "value": "uuid:dcb28e55-28aa-11fd-0000-3d38a3c7f152"
+            "value": "uuid:ab5eb192-28f4-11fd-0000-3d38a3c7f152"
           },
           {
             "source": "xmp",
@@ -145,8 +149,8 @@
         "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
         "media_type": "application/pdf",
         "kind": "received",
-        "created_at": "2026-12-05T09:28:48.379465Z",
-        "created_by": "01a24588-a772-7390-9ead-9836b028cfca",
+        "created_at": "2026-12-05T18:16:56.003320Z",
+        "created_by": "01a2476b-e4b3-7550-90fe-380babb0fe31",
         "detail": {},
         "origin": null
       }

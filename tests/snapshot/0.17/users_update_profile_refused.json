@@ -2,13 +2,17 @@
   "lekto_version": "0.20.0",
   "method": "PATCH",
   "operation": "/users/{id}/profile",
-  "path": "/users/01a2458e-023b-7f95-8ce3-869b82c39a06/profile",
+  "path": "/users/01a24775-bbac-790b-aef8-bb36fe235f9f/profile",
   "params": {},
   "json": {
     "birth_date": "1990-05-04"
   },
   "data": {},
+  "files": [],
   "status": 403,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Forbidden",

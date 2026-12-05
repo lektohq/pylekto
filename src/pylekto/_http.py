@@ -1,6 +1,8 @@
 """Requests to Lekto's REST API: the token, problem details as exceptions, pages of items."""
 
+import codecs
 import json
+import re
 from collections.abc import (
     AsyncGenerator,
     AsyncIterator,
@@ -15,16 +17,16 @@ from datetime import date
 from http import HTTPStatus
 from math import isfinite
 from string.templatelib import Template
-from typing import IO, Any, Protocol, TypedDict, Unpack
-from urllib.parse import quote
+from typing import IO, Any, ClassVar, Protocol, TypedDict, Unpack
+from urllib.parse import quote, urlsplit, urlunsplit
 from uuid import UUID
 
 import httpx2
 from pydantic import BaseModel, SecretBytes, SecretStr, TypeAdapter, ValidationError
 
 from pylekto._apis import VARIANTS
-from pylekto._sse import text_lines
-from pylekto._versions import Answer, read_as, refuse_unless_taken
+from pylekto._sse import LineTooLongError, text_lines
+from pylekto._versions import API_PATH, Answer, read_as, refuse_unless_taken
 from pylekto.exceptions import (
     LektoApiError,
     LektoAuthenticationError,
@@ -40,7 +42,6 @@ from pylekto.exceptions import (
 )
 from pylekto.models import Problem
 
-API_PATH = "/api/v1"
 # Only for the clients pylekto makes itself; a client passed in keeps its own settings.
 TIMEOUT = httpx2.Timeout(30.0, connect=10.0)
 # Also on a client passed in: twice the 15 s after which Lekto sends a comment (": ping").
@@ -49,7 +50,11 @@ STREAM = httpx2.Timeout(None, connect=10.0, read=30.0)
 _JSON: TypeAdapter[Any] = TypeAdapter(Any)
 # Lekto recognises a file by its content, not by the type a client names.
 FILE_TYPE = "application/octet-stream"
+# The longest open line, and the most data of one event, in decoded characters (>= 1 byte each).
+STREAM_LIMIT = 1024 * 1024
 EVENT_STREAM = "text/event-stream"
+
+_TOKEN = re.compile(r"[!-~]+")
 
 # A path below ``/api/v1``: a template (``t"/documents/{document_id}"``) wherever it holds values.
 type Path = str | Template
@@ -144,7 +149,8 @@ class Http:
 
         Lekto may send no event for long but keeps the stream alive with comments: after 30 s
         without a byte it raises :class:`LektoTimeoutError`. An answer that is no event stream,
-        such as the page of a proxy, raises :class:`LektoResponseError`.
+        such as the page of a proxy, raises :class:`LektoResponseError`; so does a line that grows
+        past :data:`STREAM_LIMIT` characters.
         """
         refuse_unless_taken("GET", path, _sent({"params": params or {}}), self.api, self.lekto)
         target = address(path)
@@ -158,10 +164,28 @@ class Http:
                 if not _is_event_stream(response):
                     text = f"Lekto's answer to GET {target} is no event stream"
                     raise LektoResponseError(text)
-                async for line in text_lines(response.aiter_text()):
+                async for line in text_lines(_utf_8(response.aiter_bytes()), limit=STREAM_LIMIT):
                     yield line
+        except LineTooLongError as error:
+            text = (
+                f"A line of Lekto's answer to GET {target} is longer than {STREAM_LIMIT} characters"
+            )
+            raise LektoResponseError(text) from error
+        except httpx2.InvalidURL as error:
+            raise _no_url(error) from error
         except httpx2.RequestError as error:
             raise _request_error(error, "GET", target) from error
+
+
+async def _utf_8(chunks: AsyncIterator[bytes]) -> AsyncIterator[str]:
+    """Decode a stream as the HTML standard says: UTF-8, one leading BOM stripped.
+
+    httpx2 would follow the ``charset`` of the header, which a proxy may change.
+    """
+    decoder = codecs.getincrementaldecoder("utf-8-sig")(errors="replace")
+    async for chunk in chunks:
+        yield decoder.decode(chunk)
+    yield decoder.decode(b"", final=True)
 
 
 def _sent(send: Send) -> set[str]:
@@ -181,7 +205,11 @@ async def exchange(
     headers: Mapping[str, str],
     **send: Unpack[Send],
 ) -> httpx2.Response:
-    """Send a request to Lekto; a failed connection or an error status raises a LektoError."""
+    """Send a request to Lekto; a failed connection, redirect or error status raises a LektoError.
+
+    A redirect is never followed (the token would go to another host) and is no answer:
+    :class:`LektoResponseError`.
+    """
     try:
         response = await client.request(
             method,
@@ -191,17 +219,39 @@ async def exchange(
             files=send.get("files"),
             headers=headers,
         )
+    except httpx2.InvalidURL as error:
+        raise _no_url(error) from error
     except httpx2.RequestError as error:
         raise _request_error(error, method, httpx2.URL(url).path) from error
-    if response.is_error and response.status_code not in send.get("accept", ()):
+    if response.status_code in send.get("accept", ()):
+        return response
+    if HTTPStatus.MULTIPLE_CHOICES <= response.status_code < HTTPStatus.BAD_REQUEST:
+        raise _redirect_error(response, method, httpx2.URL(url).path)
+    if response.is_error:
         raise api_error(response)
     return response
+
+
+def _redirect_error(response: httpx2.Response, method: str, path: str) -> LektoResponseError:
+    """Return the exception for a redirect, naming its target without query, fragment or login."""
+    try:
+        parts = urlsplit(response.headers.get("Location", ""))
+    except ValueError:
+        parts = urlsplit("")
+    shown = urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, "", ""))
+    where = f" to {shown}" if shown else ""
+    return LektoResponseError(f"Lekto's answer to {method} {path} is a redirect{where}")
 
 
 def _is_event_stream(response: httpx2.Response) -> bool:
     """Tell a stream as the HTML standard does: a 200 of the type ``text/event-stream``."""
     media_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
     return response.status_code == HTTPStatus.OK and media_type == EVENT_STREAM
+
+
+def _no_url(error: httpx2.InvalidURL) -> LektoConnectionError:
+    """Return the exception for an address httpx2 cannot parse; it may carry credentials."""
+    return LektoConnectionError(f"Lekto's address is no URL: {type(error).__name__}")
 
 
 def _request_error(error: httpx2.RequestError, method: str, path: str) -> LektoConnectionError:
@@ -260,13 +310,40 @@ def _segment(value: object) -> str:
     return quote(text, safe="")
 
 
+class _Typed(Protocol):
+    """What a ``TypedDict`` class knows of its keys, inherited ones included."""
+
+    __required_keys__: ClassVar[frozenset[str]]
+    __optional_keys__: ClassVar[frozenset[str]]
+
+
+def refuse_unknown(filters: Mapping[str, object], kind: type[_Typed]) -> None:
+    """Raise ``TypeError`` for a filter ``kind`` does not name, before it is sent.
+
+    Only the type checker reads ``**filters: Unpack[...]``, and Lekto ignores a query value it does
+    not know, so a typo or a filter of another operation would silently take every document.
+    """
+    known = kind.__required_keys__ | kind.__optional_keys__
+    for name in filters:
+        if name not in known:
+            message = f"{kind.__name__} has no filter {name!r}"
+            raise TypeError(message)
+
+
 def query(**values: object) -> dict[str, str | list[str]]:
-    """Turn query values into what Lekto reads: ids, dates and flags as text; None is left out."""
+    """Turn query values into what Lekto reads: ids, dates and flags as text; None is left out.
+
+    An empty list raises ``ValueError``: it would send no value, and Lekto, which then sees no
+    filter, takes every document.
+    """
     params: dict[str, str | list[str]] = {}
     for name, value in values.items():
         if value is None:
             continue
         if isinstance(value, Sequence) and not isinstance(value, str):
+            if not value:
+                message = f"an empty list is no filter: leave {name} out"
+                raise ValueError(message)
             params[name] = [_text(item) for item in value]
         else:
             params[name] = _text(value)
@@ -308,6 +385,9 @@ def _reveal(value: object) -> object:
 def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
     """Read a JSON answer as a model; one that does not fit raises :class:`LektoResponseError`.
 
+    An error status the request accepted whose body does not fit raises the API's error for it
+    (:func:`api_error`) instead.
+
     A model an older API answers in another shape is read as ``<Model>Any`` through
     ``call_as`` with an ``Answer`` instead; read as itself it raises :class:`TypeError`.
     """
@@ -317,22 +397,44 @@ def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
     try:
         return model.model_validate_json(response.content)
     except ValidationError as error:
-        raise _unfit(response, f"is no {model.__name__}") from error
+        cause = without_input(error)
+    raise _unfit(response, f"is no {model.__name__}") from cause
 
 
 def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = None) -> T:
     """Read a JSON answer as a type, in the shapes of the API ``api`` (an ``Answer``).
 
-    One that does not fit raises :class:`LektoResponseError`.
+    One that does not fit raises :class:`LektoResponseError`; an accepted error status whose body
+    does not fit raises the API's error for it (:func:`api_error`) instead.
     """
     try:
         return read_as(response.content, answer, api)
     except ValidationError as error:
-        raise _unfit(response, "does not fit") from error
+        cause = without_input(error)
+    raise _unfit(response, "does not fit") from cause
 
 
-def _unfit(response: httpx2.Response, how: str) -> LektoResponseError:
-    """Return the exception for an answer the models do not describe."""
+def without_input(error: ValidationError) -> ValueError:
+    """Return where and how a value does not fit its model, without the value, as a cause.
+
+    pydantic's error quotes what Lekto sent (a secret, a title), some kinds in their message too
+    (``union_tag_invalid``, ``uuid_parsing``). Raise the exception it causes outside the
+    ``except``, which would keep the error as its context.
+    """
+    found = (
+        f"{'.'.join(str(part) for part in detail['loc']) or 'the whole'}: {detail['type']}"
+        for detail in error.errors(include_url=False, include_context=False, include_input=False)
+    )
+    return ValueError("; ".join(found))
+
+
+def _unfit(response: httpx2.Response, how: str) -> LektoApiError | LektoResponseError:
+    """Return the exception for an answer the models do not describe.
+
+    An error status a request accepts has a body that fits no model when a proxy answered it.
+    """
+    if response.is_error:
+        return api_error(response)
     request = response.request
     return LektoResponseError(f"Lekto's answer to {request.method} {request.url.path} {how}")
 
@@ -355,15 +457,22 @@ def _problem(response: httpx2.Response) -> Problem:
     except ValidationError:
         pass
     title = response.reason_phrase or "Error"
-    detail = None
-    try:
-        body = json.loads(response.content)
-    except ValueError:
-        body = None
-    if isinstance(body, dict):
-        title = body["title"] if isinstance(body.get("title"), str) else title
-        detail = body["detail"] if isinstance(body.get("detail"), str) else None
+    body = json_object(response.content)
+    title = body["title"] if isinstance(body.get("title"), str) else title
+    detail = body["detail"] if isinstance(body.get("detail"), str) else None
     return Problem(title=title, status=response.status_code, detail=detail)
+
+
+def json_object(content: bytes) -> dict[str, Any]:
+    """Return the JSON object in a body; an empty one for anything else.
+
+    JSON nested deeper than Python's limit raises :class:`RecursionError`, no ``ValueError``.
+    """
+    try:
+        body = json.loads(content)
+    except ValueError, RecursionError:
+        return {}
+    return body if isinstance(body, dict) else {}
 
 
 def _retry_after(header: str | None) -> float | None:
@@ -420,15 +529,26 @@ class TotalPage[T](Protocol):
 async def cursor_items[T](
     fetch: Callable[[str | None], Awaitable[CursorPage[T]]],
 ) -> AsyncIterator[T]:
-    """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first)."""
-    async for page in _pages(None, fetch, lambda _, page: page.next_cursor):
+    """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first).
+
+    A cursor that comes back, not only one that stays, would repeat pages for ever: it raises.
+    """
+    seen: set[str | None] = set()
+
+    def unseen(before: str | None, after: str | None) -> bool:
+        seen.add(before)
+        return after not in seen
+
+    async for page in _pages(None, fetch, lambda _, page: page.next_cursor, unseen):
         for item in page.items:
             yield item
 
 
 async def offset_items[T](fetch: Callable[[int], Awaitable[OffsetPage[T]]]) -> AsyncIterator[T]:
     """Every item of a list, page after page; ``fetch`` gets the offset (0 for the first)."""
-    async for page in _pages(0, fetch, lambda _, page: page.next_offset):
+    async for page in _pages(
+        0, fetch, lambda _, page: page.next_offset, lambda before, after: after > before
+    ):
         for item in page.items:
             yield item
 
@@ -450,9 +570,15 @@ def _offset_below_total(offset: int, page: TotalPage[Any]) -> int | None:
 
 
 async def _pages[P, G](
-    start: P, fetch: Callable[[P], Awaitable[G]], following: Callable[[P, G], P | None]
+    start: P,
+    fetch: Callable[[P], Awaitable[G]],
+    following: Callable[[P, G], P | None],
+    advances: Callable[[P, P], bool] | None = None,
 ) -> AsyncIterator[G]:
-    """Yield page after page from ``start``; ``following`` names the next position, or None."""
+    """Yield page after page from ``start``; ``following`` names the next position, or None.
+
+    A next position that ``advances`` does not accept would repeat a page for ever: it raises.
+    """
     position = start
     while True:
         page = await fetch(position)
@@ -460,4 +586,14 @@ async def _pages[P, G](
         after = following(position, page)
         if after is None:
             return
+        if advances is not None and not advances(position, after):
+            message = "Lekto's list does not move on: its next position is not past this one"
+            raise LektoResponseError(message)
         position = after
+
+
+def refuse_token(token: str, name: str) -> None:
+    """Refuse a token no header carries; its text stays out of the error and its cause."""
+    if not _TOKEN.fullmatch(token):
+        message = f"{name} is empty or holds a character other than visible ASCII"
+        raise ValueError(message)

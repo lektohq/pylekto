@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import body, offset_items, query
+from pylekto._http import body, offset_items, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
     ConnectionTestBody,
@@ -20,12 +20,13 @@ from pylekto.models import (
     MailSummaryOut,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import MailFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator
 
-    from pylekto.types import Id, MailFilter
+    from pylekto.types import Id
 
 _MAILBOXES = Answer(list[MailboxOut])
 _MAIL_RULES = Answer(list[MailRuleOut])
@@ -149,6 +150,7 @@ class MailboxesResource(Resource):
                 print(mail.subject)
 
         """
+        refuse_unknown(filters, MailFilter)
 
         async def fetch(offset: int) -> MailPageOut:
             return await self.mails_page(mailbox_id, offset=offset, limit=page_size, **filters)
@@ -177,6 +179,8 @@ class MailboxesResource(Resource):
             print(page.total)
 
         """
+        refuse_unknown(filters, MailFilter)
+
         params = query(offset=offset, limit=limit, **filters)
         return await self._http.get(t"/mailboxes/{mailbox_id}/mails", MailPageOut, params=params)
 

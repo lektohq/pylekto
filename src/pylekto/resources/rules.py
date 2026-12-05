@@ -2,9 +2,11 @@
 
 from typing import TYPE_CHECKING
 
-from pylekto._http import body, query
+from pylekto._http import body, cursor_items, query
 from pylekto._versions import Answer
+from pylekto.exceptions import LektoResponseError
 from pylekto.models import (
+    ApplyPreviewItemOut,
     ApplyPreviewOut,
     ApplyPreviewRequest,
     ApplyRequest,
@@ -22,6 +24,7 @@ from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
     import builtins
+    from collections.abc import AsyncIterator
 
     from pylekto.models import RuleScope
     from pylekto.types import Id
@@ -46,7 +49,8 @@ class RulesResource(Resource):
         Args:
             scope: Only global rules, or only those of spaces.
             space_id: Only the rules of this space.
-            include_disabled: Also the disabled rules.
+            include_disabled: Whether the disabled rules are listed too; Lekto's default is that
+                they are.
             all_users: The rules of every space (admins).
 
         Example::
@@ -157,8 +161,49 @@ class RulesResource(Resource):
         """
         return await self._http.get(t"/rules/{rule_id}/versions/{number}", RuleVersionOut)
 
-    async def preview_apply(self, rule_id: Id, request: ApplyPreviewRequest) -> ApplyPreviewOut:
-        """Show what applying a rule to the existing documents would change.
+    def preview_apply(
+        self, rule_id: Id, *, page_size: int | None = None
+    ) -> AsyncIterator[ApplyPreviewItemOut]:
+        """Iterate over every document a rule would change, page after page.
+
+        It yields the items only. The version and the totals stand on the page
+        (:meth:`preview_apply_page`), and the version :meth:`apply` needs comes from there. If
+        the rule changes while its pages are read, a page names another version than the first
+        and the iterator raises :class:`~pylekto.LektoResponseError`.
+
+        Args:
+            rule_id: The rule.
+            page_size: How many documents each request looks at; Lekto's default if omitted.
+
+        Example::
+
+            async for item in lekto.rules.preview_apply(rule_id):
+                print(item.title, item.changes)
+
+        """
+        versions: set[int] = set()
+
+        async def fetch(cursor: str | None) -> ApplyPreviewOut:
+            values = {"cursor": cursor, "limit": page_size}
+            request = ApplyPreviewRequest.model_validate(
+                {key: value for key, value in values.items() if value is not None}
+            )
+            page = await self.preview_apply_page(rule_id, request)
+            if versions and page.version not in versions:
+                text = (
+                    f"The rule changed while its preview was read: version {min(versions)} "
+                    f"on the first page, version {page.version} on a later one"
+                )
+                raise LektoResponseError(text)
+            versions.add(page.version)
+            return page
+
+        return cursor_items(fetch)
+
+    async def preview_apply_page(
+        self, rule_id: Id, request: ApplyPreviewRequest
+    ) -> ApplyPreviewOut:
+        """Show one page of what applying a rule to the existing documents would change.
 
         Args:
             rule_id: The rule.
@@ -166,7 +211,10 @@ class RulesResource(Resource):
 
         Example::
 
-            preview = await lekto.rules.preview_apply(rule_id, ApplyPreviewRequest(limit=50))
+            page = await lekto.rules.preview_apply_page(rule_id, ApplyPreviewRequest(limit=50))
+            more = await lekto.rules.preview_apply_page(
+                rule_id, ApplyPreviewRequest(cursor=page.next_cursor, limit=50)
+            )
 
         """
         return await self._http.call(

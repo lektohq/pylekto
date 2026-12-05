@@ -1,27 +1,30 @@
 """Fixtures: a LektoClient whose requests the test answers, and values made up for it."""
 
 import json
+import traceback
 from dataclasses import dataclass, field
+from email.parser import BytesParser
+from email.policy import HTTP
+from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
 from pydantic import BaseModel, TypeAdapter
 from variants import taken
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http
-from pylekto._versions import operation, refuse_unless_taken
+from pylekto import API_VERSION, APIS, LEKTO_VERSION, LektoClient, _http, models
+from pylekto._versions import operation, refuse_unless_taken, variant
 from pylekto.models import IdentifierKind
 
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
 ROOT = Path(__file__).resolve().parent.parent
-# The recordings of a Lekto of each API pylekto speaks; the tests replay those of the newest.
+# The recordings of a Lekto of each API pylekto speaks; most tests replay those of the newest.
 SNAPSHOTS = ROOT / "tests" / "snapshot"
 SNAPSHOT = SNAPSHOTS / API_VERSION
-# Lekto's OpenAPI description, read once for every test that compares pylekto with it.
-DESCRIPTION: dict[str, Any] = json.loads(
-    (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
-)
 API = "/api/v1"
 URL = "https://lekto.example.com"
 TOKEN = "lekto_0123456789abcdef"
@@ -40,6 +43,25 @@ READ_RIGHTS = [
     "push:read",
     "system:read",
 ]
+
+
+@cache
+def description(api: str) -> dict[str, Any]:
+    """Return Lekto's OpenAPI description of ``api``, read once."""
+    found: dict[str, Any] = json.loads((ROOT / "apis" / f"{api}.json").read_text("utf-8"))
+    return found
+
+
+# The description of the newest API, for every test that compares pylekto with it.
+DESCRIPTION = description(API_VERSION)
+
+
+def answer_schema(api: str, method: str, operation: str, status: int) -> dict[str, Any]:
+    """Return the schema the description of ``api`` names for an answer."""
+    paths = description(api)["paths"]
+    answer = paths[API + operation][method.lower()]["responses"][str(status)]
+    schema: dict[str, Any] = answer["content"]["application/json"]["schema"]
+    return schema
 
 
 def me(**changes: Any) -> dict[str, Any]:
@@ -75,6 +97,10 @@ class Snapshot:
     status: int
     body: Any
     text: str | None
+    # The answer's headers a client reads and the files of a multipart body; recordings of
+    # before have neither (None).
+    headers: dict[str, str] | None = None
+    files: list[dict[str, str]] | None = None
 
     def segment(self, index: int) -> str:
         """Return a segment of the path: 1 is the first after ``/``."""
@@ -99,6 +125,8 @@ def snapshot(name: str, api: str = API_VERSION) -> Snapshot:
         status=recorded["status"],
         body=recorded["body"],
         text=recorded.get("text"),
+        headers=recorded.get("headers"),
+        files=recorded.get("files"),
     )
 
 
@@ -122,6 +150,8 @@ class Api:
         """Start without answers."""
         self.answers: dict[tuple[str, str], list[Answer]] = {}
         self.requests: list[httpx2.Request] = []
+        self.replayed: set[str] = set()
+        self.compared: set[str] = set()
 
     def answer(self, method: str, path: str, status: int = 200, **answer: Any) -> None:
         """Answer ``method`` on ``path`` (below ``/api/v1``) with ``status`` and ``answer``.
@@ -131,22 +161,31 @@ class Api:
         """
         self.answers.setdefault((method, API + path), []).append(Answer(status, **answer))
 
-    def replay(self, name: str) -> Snapshot:
-        """Answer the request of the recording ``name`` as Lekto did; return the recording."""
-        recorded = snapshot(name)
+    def replay(self, name: str, api: str = API_VERSION) -> Snapshot:
+        """Answer the request of the recording ``name`` as a Lekto of ``api`` did; return it.
+
+        With the headers it recorded; the test must compare its request (:func:`assert_sent`).
+        """
+        recorded = snapshot(name, api)
+        self.replayed.add(name)
         if recorded.text is not None:
-            headers = {"Content-Type": "text/event-stream"}
+            headers = recorded.headers or {"Content-Type": "text/event-stream"}
             content = recorded.text.encode()
             self.answer(
                 recorded.method, recorded.path, recorded.status, content=content, headers=headers
             )
         else:
-            self.answer(recorded.method, recorded.path, recorded.status, json=recorded.body)
+            headers = recorded.headers or {}
+            self.answer(
+                recorded.method, recorded.path, recorded.status, json=recorded.body, headers=headers
+            )
         return recorded
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        """Answer a request as told; an unexpected one fails the test."""
+        """Answer a request as told; an unexpected one, or one without the token, fails the test."""
         self.requests.append(request)
+        if request.headers.get("Authorization") != f"Bearer {TOKEN}":
+            pytest.fail(f"request without the token: {request.method} {request.url}")
         fitting = [
             answer
             for answer in self.answers.get((request.method, request.url.path), [])
@@ -188,9 +227,12 @@ def requests_lekto_takes(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def api() -> Api:
-    """Return the fake API of the test."""
-    return Api()
+def api() -> Iterator[Api]:
+    """Return the fake API of the test; fail it if it replayed a recording it did not compare."""
+    found = Api()
+    yield found
+    if unchecked := sorted(found.replayed - found.compared):
+        pytest.fail(f"replayed without comparing the request: {unchecked}")
 
 
 @pytest.fixture
@@ -205,9 +247,29 @@ def lekto(http: httpx2.AsyncClient) -> LektoClient:
     return LektoClient(URL, TOKEN, client=http)
 
 
-def assert_sent(api: Api, recorded: Snapshot) -> None:
-    """Assert that the last request is the one of the recording: method, path, query, body."""
-    request = api.requests[-1]
+@pytest.fixture(params=list(APIS))
+def speaks(request: pytest.FixtureRequest) -> str:
+    """Return each API pylekto speaks, one run of the test for each."""
+    version: str = request.param
+    return version
+
+
+@pytest.fixture
+async def connected(api: Api, lekto: LektoClient, speaks: str) -> LektoClient:
+    """Return the LektoClient on the fake API, connected to a Lekto of the API ``speaks``."""
+    api.answer("GET", "/auth/me", json=me(api_version=speaks, lekto_version=APIS[speaks]))
+    await lekto.connect()
+    return lekto
+
+
+def assert_sent(api: Api, recorded: Snapshot, request: httpx2.Request | None = None) -> None:
+    """Assert that a request, the last by default, is the one of the recording.
+
+    Method, path, query, JSON body and, where the recording holds them, the fields of a
+    multipart body (text fields with their value, files with name, file name and type).
+    """
+    api.compared.add(recorded.name)
+    request = api.requests[-1] if request is None else request
     assert request.method == recorded.method
     assert request.url.path == API + recorded.path
     sent = {key: request.url.params.get_list(key) for key in request.url.params}
@@ -218,6 +280,46 @@ def assert_sent(api: Api, recorded: Snapshot) -> None:
     assert sent == expected
     if recorded.json is not None:
         assert json.loads(request.content) == recorded.json
+    if recorded.files is not None:
+        assert form_fields(request) == (recorded.data, recorded.files)
+
+
+def form_fields(request: httpx2.Request) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Return the text fields and the files a multipart body sends; none for another body."""
+    kind = request.headers.get("Content-Type", "")
+    if not kind.startswith("multipart/form-data"):
+        return {}, []
+    head = f"Content-Type: {kind}\r\n\r\n".encode()
+    message = BytesParser(policy=HTTP).parsebytes(head + request.content)
+    data: dict[str, str] = {}
+    files: list[dict[str, str]] = []
+    for part in message.iter_parts():
+        name = str(part.get_param("name", header="content-disposition"))
+        filename = part.get_filename()
+        if filename is None:
+            payload = part.get_payload(decode=True)
+            assert isinstance(payload, bytes)
+            data[name] = payload.decode()
+        else:
+            kind = part.get_content_type()
+            files.append({"name": name, "filename": filename, "content_type": kind})
+    return data, files
+
+
+def told(error: BaseException) -> str:
+    """Return what an exception shows: its traceback, and each chained exception's text and args.
+
+    A context it suppresses (``from None``) counts too: a debugger still shows it.
+    """
+    parts = ["".join(traceback.format_exception(error))]
+    pending = [error]
+    while pending:
+        current = pending.pop()
+        parts += [type(current).__name__, str(current), repr(current.args)]
+        pending += [
+            linked for linked in (current.__cause__, current.__context__) if linked is not None
+        ]
+    return "\n".join(parts)
 
 
 def plain(answer: object) -> object:
@@ -229,12 +331,33 @@ def plain(answer: object) -> object:
     return TypeAdapter(type(answer)).dump_python(answer, mode="json")
 
 
-def expected(answer: object, body: object) -> object:
-    """Return the recorded body read the way the answer was, as JSON values."""
-    if isinstance(answer, BaseModel):
-        return plain(type(answer).model_validate(body))
-    if isinstance(answer, list) and answer and isinstance(answer[0], BaseModel):
-        model = type(answer[0])
-        assert isinstance(body, list)
-        return [plain(model.model_validate(item)) for item in body]
-    return body
+def described(schema: dict[str, Any], api: str) -> set[type[BaseModel]]:
+    """Return the classes in which a Lekto of ``api`` answers a schema of its description."""
+    if "$ref" in schema:
+        return {variant(getattr(models, schema["$ref"].rsplit("/", 1)[-1]), api)}
+    return set().union(*(described(option, api) for option in schema.get("anyOf", [])))
+
+
+def read(schema: dict[str, Any], answer: object, body: object, api: str) -> object:
+    """Return ``body`` read as the class of ``answer``, which must be one ``schema`` names."""
+    classes = described(schema, api)
+    if not classes:
+        return body
+    assert isinstance(answer, BaseModel)
+    assert type(answer) in classes, f"{type(answer)} is none of {classes}"
+    return plain(type(answer).model_validate(body))
+
+
+def expected(answer: object, recorded: Snapshot, api: str = API_VERSION) -> object:
+    """Return the recorded body read as the description of ``api`` names it, as JSON values.
+
+    The answer must be of the class the description names (in its variant for ``api``): a
+    method that reads another model, which may take the same body, fails.
+    """
+    schema = answer_schema(api, recorded.method, recorded.operation, recorded.status)
+    if schema.get("type") != "array":
+        return read(schema, answer, recorded.body, api)
+    assert isinstance(answer, list)
+    assert isinstance(recorded.body, list)
+    items = zip(answer, recorded.body, strict=True)
+    return [read(schema["items"], item, body, api) for item, body in items]

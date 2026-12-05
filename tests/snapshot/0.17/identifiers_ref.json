@@ -9,10 +9,14 @@
     "value": "T208811"
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "kind": "customer_number",
     "value": "T208811",
-    "ref": "ATeHpuQsplPi9muFUISn1Q49j9ThEQ65"
+    "ref": "AUmnvz9TA8_lcBmGv8Dpm0veU5zUVNZn"
   }
 }

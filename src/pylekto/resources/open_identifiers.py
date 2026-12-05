@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import body, query, total_items
+from pylekto._http import body, query, refuse_unknown, total_items
 from pylekto._versions import Answer
 from pylekto.models import (
     OpenCountsOut,
@@ -13,13 +13,13 @@ from pylekto.models import (
     OutcomeOut,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import OpenIdentifierFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator
 
     from pylekto.models import IdentifierKind
-    from pylekto.types import OpenIdentifierFilter
 
 _OUTCOMES = Answer(list[OutcomeOut])
 
@@ -45,6 +45,7 @@ class OpenIdentifiersResource(Resource):
                 print(item.value, item.documents)
 
         """
+        refuse_unknown(filters, OpenIdentifierFilter)
 
         async def fetch(offset: int) -> OpenPageOut:
             return await self.page(offset=offset, limit=page_size, **filters)
@@ -71,10 +72,35 @@ class OpenIdentifiersResource(Resource):
             print(page.total, [item.value for item in page.items])
 
         """
+        refuse_unknown(filters, OpenIdentifierFilter)
+
         params = query(offset=offset, limit=limit, **filters)
         return await self._http.get("/identifiers/open", OpenPageOut, params=params)
 
-    async def search(
+    def search(
+        self, words: str, *, page_size: int | None = None, **filters: Unpack[OpenIdentifierFilter]
+    ) -> AsyncIterator[OpenIdentifierOut]:
+        """Iterate over every open identifier found by words, page after page.
+
+        Args:
+            words: What to look for in the value, the holder or the documents.
+            page_size: How many identifiers each request fetches.
+            **filters: Which identifiers (:class:`pylekto.types.OpenIdentifierFilter`).
+
+        Example::
+
+            async for item in lekto.open_identifiers.search("Muster"):
+                print(item.value, item.documents)
+
+        """
+        refuse_unknown(filters, OpenIdentifierFilter)
+
+        async def fetch(offset: int) -> OpenPageOut:
+            return await self.search_page(words, offset=offset, limit=page_size, **filters)
+
+        return total_items(fetch)
+
+    async def search_page(
         self,
         words: str,
         *,
@@ -82,7 +108,7 @@ class OpenIdentifiersResource(Resource):
         limit: int | None = None,
         **filters: Unpack[OpenIdentifierFilter],
     ) -> OpenPageOut:
-        """Find open identifiers by words (in the body, never in the address).
+        """Find open identifiers by words (in the body, never in the address), one page.
 
         Args:
             words: What to look for in the value, the holder or the documents.
@@ -92,9 +118,12 @@ class OpenIdentifiersResource(Resource):
 
         Example::
 
-            page = await lekto.open_identifiers.search("Muster")
+            page = await lekto.open_identifiers.search_page("Muster", limit=20)
+            print(page.total, [item.value for item in page.items])
 
         """
+        refuse_unknown(filters, OpenIdentifierFilter)
+
         params = query(offset=offset, limit=limit, **filters)
         return await self._http.call(
             "POST", "/identifiers/open/search", OpenPageOut, params=params, json={"q": words}

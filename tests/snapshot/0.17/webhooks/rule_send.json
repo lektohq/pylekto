@@ -1,18 +1,18 @@
 {
   "lekto_version": "0.20.0",
-  "secret": "whsec_d47q5BRBFML/xb6SsHLfMJtFxSJD2KsGzrtIATSCW8c=",
+  "secret": "whsec_vF3kChsVaq+5f5RXC+RXeXgJkoEaxd1htOwS7Nz4RnE=",
   "path": "/hook",
   "headers": {
-    "Host": "hook20:8080",
+    "Host": "rs-hook:8080",
     "Accept": "*/*",
     "Accept-Encoding": "gzip, deflate, br, zstd",
     "Connection": "keep-alive",
     "User-Agent": "Lekto/0.20.0",
     "Content-Type": "application/json",
-    "webhook-id": "01a24592-7d56-7615-8d51-9cdf74ceb809",
-    "webhook-timestamp": "1796463558",
-    "webhook-signature": "v1,3ncarcIU9cRGDWnvk/kiKsEqA0g+3kUQeb0hi9LORd8=",
+    "webhook-id": "01a24778-2126-7b63-850e-3803a836fc82",
+    "webhook-timestamp": "1796495384",
+    "webhook-signature": "v1,pWzsdQdPW1mGZohg0AlpatYrTPfSfGZij3Ip7rWkYD0=",
     "Content-Length": "797"
   },
-  "body": "{\"id\":\"01a24592-7d56-7615-8d51-9cdf74ceb809\",\"type\":\"rule.send\",\"occurred_at\":\"2026-12-05T09:39:17Z\",\"document_id\":\"01a24592-665b-7298-81f9-4ce3460cf6bb\",\"rule\":{\"id\":\"01a24592-6643-7f19-af24-be4ec818d04a\",\"name\":\"Muster Question\"},\"document\":{\"id\":\"01a24592-665b-7298-81f9-4ce3460cf6bb\",\"title\":\"Muster Frage\",\"original_filename\":\"question.pdf\",\"contact\":{\"id\":\"01a24588-e132-7a3e-97a5-b8326e465c4b\",\"name\":\"Volkshochschule Musterstadt\"},\"document_type\":{\"id\":\"01a24588-e15a-79fe-a3af-1a906177bfb9\",\"name\":\"Rechnung\"},\"topic\":null,\"tags\":[],\"document_date\":\"2026-10-01\",\"added\":\"2026-12-05\",\"space\":{\"id\":\"01a24588-a775-72d1-91ac-55691d9088d7\",\"name\":\"admin\"},\"lane\":\"green\",\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18000/ui/documents/01a24592-665b-7298-81f9-4ce3460cf6bb\"}}"
+  "body": "{\"id\":\"01a24778-2126-7b63-850e-3803a836fc82\",\"type\":\"rule.send\",\"occurred_at\":\"2026-12-05T18:29:44Z\",\"document_id\":\"01a24777-e827-79b7-ad98-e78edb0f1df3\",\"rule\":{\"id\":\"01a24777-e7fc-7da3-8722-0e32a44ce468\",\"name\":\"Muster Question\"},\"document\":{\"id\":\"01a24777-e827-79b7-ad98-e78edb0f1df3\",\"title\":\"Muster Frage\",\"original_filename\":\"question.pdf\",\"contact\":{\"id\":\"01a2476c-5f0c-713c-9aeb-53f61971caf1\",\"name\":\"Volkshochschule Musterstadt\"},\"document_type\":{\"id\":\"01a2476c-6090-7f1e-8666-67743d1bb68c\",\"name\":\"Rechnung\"},\"topic\":null,\"tags\":[],\"document_date\":\"2026-10-01\",\"added\":\"2026-12-05\",\"space\":{\"id\":\"01a2476b-e4bb-7e29-88d1-f2fdbc7f2d68\",\"name\":\"admin\"},\"lane\":\"green\",\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18021/ui/documents/01a24777-e827-79b7-ad98-e78edb0f1df3\"}}"
 }

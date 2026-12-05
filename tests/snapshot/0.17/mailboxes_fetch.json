@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/mailboxes/{id}/fetch",
-  "path": "/mailboxes/01a2458e-1b14-7f27-b569-6fd87c24a801/fetch",
+  "path": "/mailboxes/01a24775-eca1-7fa1-b5e1-1de38abccde7/fetch",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Unprocessable Content",

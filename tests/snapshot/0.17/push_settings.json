@@ -6,9 +6,13 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "enabled": true,
-    "public_key": "BJ2bWbGbQDSNqsxFzQTlwN0RPKKXIzuKUtjIF511D5aU4qp0cxoSRzDoj1AUNifo-PDKIqD9HWrNeO5nbhrK9Sw"
+    "public_key": "BPvCbtDnkCRpXcorA_77Q5tZj6HoTY9rmreqi4dgYNg8BOrBNRCWUuhZ1aY4ImvSh4Dsl8OTtL7ySejtRkRvZVI"
   }
 }

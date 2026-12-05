@@ -21,7 +21,7 @@ class RelationsResource(Resource):
         Example::
 
             relations = await lekto.relations.get(document_id)
-            print([related.title for related in relations.refers_to])
+            print([related.document.title for related in relations.refers_to])
 
         """
         return await self._http.get(t"/documents/{document_id}/relations", RelationsOut)

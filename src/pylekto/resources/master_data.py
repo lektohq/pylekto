@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import Upload, body, file_part, query
+from pylekto._http import Upload, body, file_part, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
     ContactCreate,
@@ -22,12 +22,13 @@ from pylekto.models import (
     TagPatch,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import DocumentCounts
 
 if TYPE_CHECKING:
     import builtins
 
     from pylekto.models import TagScope
-    from pylekto.types import DocumentCounts, Id
+    from pylekto.types import Id
 
 _CONTACTS = Answer(list[ContactOut])
 _DOCUMENT_TYPES = Answer(list[DocumentTypeOut])
@@ -50,6 +51,8 @@ class ContactsResource(Resource):
                 print(contact.name, contact.document_count)
 
         """
+        refuse_unknown(counts, DocumentCounts)
+
         params = query(**counts)
         return await self._http.call_as("GET", "/contacts", _CONTACTS, params=params)
 
@@ -225,6 +228,8 @@ class DocumentTypesResource(Resource):
             names = [kind.name for kind in await lekto.document_types.list()]
 
         """
+        refuse_unknown(counts, DocumentCounts)
+
         params = query(**counts)
         return await self._http.call_as("GET", "/document-types", _DOCUMENT_TYPES, params=params)
 
@@ -329,6 +334,8 @@ class TagsResource(Resource):
             topics = await lekto.tags.list(scope="topic")
 
         """
+        refuse_unknown(counts, DocumentCounts)
+
         params = query(scope=scope, **counts)
         return await self._http.call_as("GET", "/tags", _TAGS, params=params)
 
@@ -405,6 +412,8 @@ class FieldsResource(Resource):
                 print(field.name, field.data_type)
 
         """
+        refuse_unknown(counts, DocumentCounts)
+
         params = query(**counts)
         return await self._http.call_as("GET", "/fields", _FIELDS, params=params)
 
@@ -416,7 +425,7 @@ class FieldsResource(Resource):
 
         Example::
 
-            amount = await lekto.fields.create(FieldCreate(name="Amount", data_type="money"))
+            amount = await lekto.fields.create(FieldCreate(name="Amount", data_type="amount"))
 
         """
         return await self._http.call("POST", "/fields", FieldOut, json=body(field))

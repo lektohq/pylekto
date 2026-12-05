@@ -3,6 +3,8 @@
 import copy
 from dataclasses import dataclass
 from datetime import date
+from http import HTTPStatus
+from typing import TYPE_CHECKING
 
 import httpx2
 import pytest
@@ -23,10 +25,31 @@ from pylekto import (
     LektoValidationError,
     Unknown,
 )
-from pylekto._http import _reveal, body, cursor_items, offset_items
-from pylekto.models import DocumentPatch, MailboxPatch, Problem
+from pylekto._http import (
+    _ERRORS,
+    _reveal,
+    api_error,
+    body,
+    cursor_items,
+    offset_items,
+    parse,
+)
+from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate, WebhookCreated
 
-from .conftest import DOCUMENT_ID, TOKEN, URL, Api
+from .conftest import (
+    DOCUMENT_ID,
+    SNAPSHOT,
+    TOKEN,
+    URL,
+    Api,
+    Snapshot,
+    assert_sent,
+    snapshot,
+    told,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
 
 
 @pytest.mark.parametrize(
@@ -122,6 +145,104 @@ async def test_error_with_other_json_keeps_its_text(api: Api, lekto: LektoClient
     assert raised.value.reason is None
 
 
+async def test_an_error_page_of_deeply_nested_json_is_a_server_error(
+    api: Api, lekto: LektoClient
+) -> None:
+    """JSON nested deeper than Python reads gives the status alone, as any page without details."""
+    api.answer("GET", "/auth/me", 502, content=b"[" * 100_000 + b"]" * 100_000)
+    with pytest.raises(LektoServerError) as raised:
+        await lekto.auth.me()
+    assert str(raised.value) == "502 Bad Gateway"
+
+
+async def _first_event(lekto: LektoClient) -> object:
+    """Return the first event of a stream; Lekto refuses an eleventh before any comes."""
+    return await anext(lekto.events.listen())
+
+
+# Lekto's own error answers, each with the request that brought it and the error it raises.
+REFUSED: dict[
+    str, tuple[Callable[[LektoClient, Snapshot], Awaitable[object]], type[LektoApiError]]
+] = {
+    "auth_me_unauthorized": (lambda lekto, _: lekto.auth.me(), LektoAuthenticationError),
+    "documents_get_missing": (
+        lambda lekto, recorded: lekto.documents.get(recorded.segment(2)),
+        LektoNotFoundError,
+    ),
+    "documents_page_refused": (
+        lambda lekto, recorded: lekto.documents.page(limit=recorded.params["limit"]),
+        LektoValidationError,
+    ),
+    "documents_upload_duplicate": (
+        lambda lekto, _: lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf"),
+        LektoConflictError,
+    ),
+    "documents_upload_too_large": (
+        lambda lekto, _: lekto.documents.upload(
+            b"%PDF-1.4 made up", "documents_upload_too_large.pdf"
+        ),
+        LektoApiError,
+    ),
+    "events_listen_refused": (lambda lekto, _: _first_event(lekto), LektoRateLimitError),
+}
+
+
+@pytest.mark.parametrize("name", sorted(REFUSED))
+async def test_lekto_refuses(api: Api, lekto: LektoClient, name: str) -> None:
+    """Each error answer Lekto gave raises its own error, with its status and problem details."""
+    recorded = api.replay(name)
+    call, error = REFUSED[name]
+    with pytest.raises(LektoApiError) as raised:
+        await call(lekto, recorded)
+    assert_sent(api, recorded)
+    assert type(raised.value) is error
+    assert raised.value.status == recorded.status
+    assert raised.value.problem.detail == recorded.body["detail"]
+
+
+async def test_a_refused_value_is_named(api: Api, lekto: LektoClient) -> None:
+    """Lekto names each value it refused, with the reason and its parameters."""
+    recorded = api.replay("documents_page_refused")
+    with pytest.raises(LektoValidationError) as raised:
+        await lekto.documents.page(limit=recorded.params["limit"])
+    assert_sent(api, recorded)
+    assert [error.field for error in raised.value.errors] == ["limit"]
+    assert raised.value.errors[0].reason is not None
+    assert raised.value.errors[0].reason.code == "input_too_large"
+
+
+async def test_a_duplicate_names_the_document_it_collides_with(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The same file again names the document Lekto took first."""
+    recorded = api.replay("documents_upload_duplicate")
+    with pytest.raises(LektoConflictError) as raised:
+        await lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf")
+    assert_sent(api, recorded)
+    first = snapshot("documents_upload").body["id"]
+    assert str(raised.value.existing_document_id) == first
+
+
+async def test_too_many_streams_say_how_long_to_wait(api: Api, lekto: LektoClient) -> None:
+    """An eleventh stream is refused with the seconds Lekto's ``Retry-After`` names."""
+    recorded = api.replay("events_listen_refused")
+    with pytest.raises(LektoRateLimitError) as raised:
+        await _first_event(lekto)
+    assert_sent(api, recorded)
+    assert recorded.headers is not None
+    assert raised.value.retry_after == float(recorded.headers["Retry-After"])
+
+
+def test_every_error_is_recorded() -> None:
+    """Each error of a status has an answer Lekto gave in the snapshot of the newest API."""
+    raised = {
+        type(api_error(httpx2.Response(found.status, json=found.body, headers=found.headers)))
+        for found in (snapshot(path.stem) for path in SNAPSHOT.glob("*.json"))
+        if found.status >= HTTPStatus.BAD_REQUEST
+    }
+    assert {*_ERRORS.values(), LektoRateLimitError} <= raised
+
+
 @pytest.mark.parametrize(
     ("header", "seconds"),
     [
@@ -148,15 +269,18 @@ async def test_rate_limit_says_how_long_to_wait(
 
 
 @pytest.mark.parametrize(
-    "error",
+    "make",
     [
-        LektoApiError(Problem(title="Refused", status=400, detail="No")),
-        LektoConflictError(Problem(title="Conflict", status=409)),
-        LektoRateLimitError(Problem(title="Too Many Requests", status=429), 7.0),
+        lambda: LektoApiError(Problem(title="Refused", status=400, detail="No")),
+        lambda: LektoConflictError(Problem(title="Conflict", status=409)),
+        lambda: LektoRateLimitError(Problem(title="Too Many Requests", status=429), 7.0),
     ],
+    ids=["api", "conflict", "rate limit"],
 )
-def test_an_error_survives_a_copy(error: LektoApiError) -> None:
+def test_an_error_survives_a_copy(make: Callable[[], LektoApiError]) -> None:
     """A refusal copies (pickling goes the same way) with its problem details and its notes."""
+    # Built in the test: a note on an error of the parameters would stay for the next run.
+    error = make()
     error.add_note("made up")
     for other in (copy.copy(error), copy.deepcopy(error)):
         assert other.__notes__ == ["made up"]
@@ -184,6 +308,33 @@ async def test_transport_failure(
     assert raised.value.__cause__ is failure
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://lekto.example.com:8O80",
+        "https://[::1",
+        "https://lekto.example.com/\x00",
+        "https://" + "a" * 70000 + ".example.com",
+    ],
+)
+async def test_an_address_that_is_no_url(url: str) -> None:
+    """An address httpx2 cannot parse raises a connection error that does not repeat it."""
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(lambda _: httpx2.Response(200)))
+    lekto = LektoClient(url, TOKEN, client=http)
+    with pytest.raises(LektoConnectionError, match=r"address is no URL") as raised:
+        await lekto.connect()
+    assert type(raised.value) is LektoConnectionError
+    assert isinstance(raised.value.__cause__, httpx2.InvalidURL)
+    assert url not in str(raised.value)
+
+
+async def test_connection_that_is_refused_says_so(api: Api, lekto: LektoClient) -> None:
+    """A connection that fails is "not reachable", with the kind of failure and no address."""
+    api.answer("GET", "/auth/me", error=httpx2.ConnectError("refused"))
+    with pytest.raises(LektoConnectionError, match=r"^Lekto is not reachable: ConnectError$"):
+        await lekto.auth.me()
+
+
 async def test_answer_that_cannot_be_decoded(api: Api, lekto: LektoClient) -> None:
     """A body that does not match its ``Content-Encoding`` raises a connection error."""
     api.answer("GET", "/auth/me", content=b"no gzip", headers={"Content-Encoding": "gzip"})
@@ -206,6 +357,53 @@ async def test_redirects_in_a_circle(api: Api) -> None:
             await lekto.auth.me()
     assert type(raised.value) is LektoConnectionError
     assert isinstance(raised.value.__cause__, httpx2.TooManyRedirects)
+
+
+REDIRECTS = [301, 302, 307, 308]
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_call_raises(api: Api, lekto: LektoClient, status: int) -> None:
+    """A redirect is not followed and no answer to read."""
+    api.answer("GET", "/auth/me", status, headers={"Location": "https://elsewhere.example.com/x"})
+    with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me is a redirect to https"):
+        await lekto.auth.me()
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_call_without_a_body_raises(
+    api: Api, lekto: LektoClient, status: int
+) -> None:
+    """A delete that was redirected did not happen."""
+    api.answer("DELETE", f"/documents/{DOCUMENT_ID}", status, headers={"Location": "/login"})
+    with pytest.raises(LektoResponseError, match=r"DELETE .* is a redirect to /login$"):
+        await lekto.documents.delete(DOCUMENT_ID)
+
+
+@pytest.mark.parametrize("status", REDIRECTS)
+async def test_a_redirected_download_is_no_file(api: Api, lekto: LektoClient, status: int) -> None:
+    """The body of a redirect is not the file."""
+    api.answer("GET", f"/documents/{DOCUMENT_ID}/original", status, content=b"Moved")
+    with pytest.raises(LektoResponseError, match=r"original is a redirect$"):
+        await lekto.documents.original(DOCUMENT_ID)
+
+
+async def test_a_redirect_names_its_target_without_query_fragment_or_login(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The target may carry credentials in its query, fragment or login: none is named."""
+    target = "https://jane:secret@elsewhere.example.com/login?token=12345#frag"
+    api.answer("GET", "/auth/me", 302, headers={"Location": target})
+    with pytest.raises(LektoResponseError) as raised:
+        await lekto.auth.me()
+    assert str(raised.value).endswith("is a redirect to https://elsewhere.example.com/login")
+
+
+async def test_a_redirect_without_a_readable_target(api: Api, lekto: LektoClient) -> None:
+    """A missing or unreadable ``Location`` leaves the target out."""
+    api.answer("GET", "/auth/me", 302, headers={"Location": "http://exa[mple.com/"})
+    with pytest.raises(LektoResponseError, match=r"is a redirect$"):
+        await lekto.auth.me()
 
 
 @pytest.mark.parametrize(
@@ -239,6 +437,56 @@ async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -
     api.answer("GET", "/auth/me", json={"user": None})
     with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me is no Me"):
         await lekto.auth.me()
+
+
+def test_an_answer_that_does_not_fit_shows_no_secret() -> None:
+    """The cause names the field and the error, not the end of the signing secret pydantic shows.
+
+    pydantic quotes the object a field is missing from, cut to its start and end, where Lekto
+    writes ``secret``.
+    """
+    secret = "whsec_TWFkZSB1cCBmb3IgYSByZXZpZXchIDEyMzQ1"
+    recorded = snapshot("webhooks_create").body
+    answer = {key: value for key, value in recorded.items() if key != "name"} | {"secret": secret}
+    request = httpx2.Request("POST", f"{URL}/api/v1/webhooks")
+    response = httpx2.Response(201, json=answer, request=request)
+    with pytest.raises(
+        LektoResponseError, match=r"^Lekto's answer to POST /api/v1/webhooks is no WebhookCreated$"
+    ) as raised:
+        parse(response, WebhookCreated)
+    assert secret[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert str(raised.value.__cause__) == "name: missing"
+
+
+async def test_an_answer_in_the_shape_of_an_api_shows_no_title(
+    api: Api, lekto: LektoClient
+) -> None:
+    """An answer read through its union (``call_as``) names what does not fit, not the title."""
+    title = "Kündigung Muster Versicherung 12345"
+    document = snapshot("documents_get").body
+    answer = {key: value for key, value in document.items() if key not in {"lane", "title"}}
+    api.answer("POST", f"/documents/{DOCUMENT_ID}/confirm", json=answer | {"title": title})
+    with pytest.raises(LektoResponseError, match=r"/confirm does not fit$") as raised:
+        await lekto.documents.confirm(DOCUMENT_ID)
+    assert title[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert "DocumentDetails.lane: missing" in str(raised.value.__cause__)
+
+
+async def test_an_error_status_whose_body_does_not_fit_shows_none_of_it(
+    api: Api, lekto: LektoClient
+) -> None:
+    """An accepted error status with a body no model reads is the API's error, with no body."""
+    api.answer("GET", "/health", 503, json={"page": "Muster Proxy 12345"})
+    with pytest.raises(LektoServerError, match=r"^503 Service Unavailable$") as raised:
+        await lekto.health.get()
+    assert "Muster Proxy" not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+
+
+# A list that does not end is cut off after this many requests, so a test fails instead of hanging.
+FETCH_LIMIT = 20
 
 
 @dataclass
@@ -283,6 +531,58 @@ async def test_offset_items() -> None:
     assert asked == [0, 2]
 
 
+async def test_a_cursor_that_stays_ends_the_list() -> None:
+    """A page that names its own cursor as the next one would be asked for for ever."""
+    fetched: list[str | None] = []
+
+    async def fetch(cursor: str | None) -> CursorPage:
+        fetched.append(cursor)
+        if len(fetched) > FETCH_LIMIT:
+            pytest.fail(f"{len(fetched)} requests, cursors {fetched[:4]} ..., and still going")
+        return CursorPage([1, 2], "same")
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in cursor_items(fetch)]
+    assert fetched == [None, "same"]
+
+
+async def test_a_cursor_that_comes_back_ends_the_list() -> None:
+    """Pages that point at each other (a, b, a, ...) end the list as a cursor that stays does."""
+    fetched: list[str | None] = []
+
+    async def fetch(cursor: str | None) -> CursorPage:
+        fetched.append(cursor)
+        if len(fetched) > FETCH_LIMIT:
+            pytest.fail(f"{len(fetched)} requests, cursors {fetched[:6]} ..., and still going")
+        return CursorPage([1], "b" if cursor == "a" else "a")
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in cursor_items(fetch)]
+    assert fetched == [None, "a", "b"]
+
+
+@pytest.mark.parametrize(
+    ("following", "asked"),
+    [({0: 0}, [0]), ({0: 2, 2: 2}, [0, 2]), ({0: 2, 2: 1, 1: 2}, [0, 2])],
+    ids=["the same at once", "the same later", "back to an earlier one"],
+)
+async def test_an_offset_that_does_not_advance_ends_the_list(
+    following: dict[int, int], asked: list[int]
+) -> None:
+    """A ``next_offset`` no larger than the offset asked for ends the list as well."""
+    fetched: list[int] = []
+
+    async def fetch(offset: int) -> OffsetPage:
+        fetched.append(offset)
+        if len(fetched) > FETCH_LIMIT:
+            pytest.fail(f"{len(fetched)} requests, offsets {fetched[:4]} ..., and still going")
+        return OffsetPage([1], following[offset])
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in offset_items(fetch)]
+    assert fetched == asked
+
+
 def test_body_sends_secrets_and_only_what_was_set() -> None:
     """A body holds the values set, secrets as they are, ids and dates as JSON."""
     mailbox = MailboxPatch(password=SecretStr("made-up-password"), interval_minutes=60)
@@ -290,3 +590,12 @@ def test_body_sends_secrets_and_only_what_was_set() -> None:
     patch = DocumentPatch(contact_id=None, document_date=date(2026, 10, 1))
     assert body(patch) == {"contact_id": None, "document_date": "2026-10-01"}
     assert _reveal([SecretBytes(b"made up")]) == [b"made up"]
+
+
+def test_body_sends_a_field_by_its_alias() -> None:
+    """A condition with ``not`` goes as ``not``, the name Lekto reads, not as ``not_``."""
+    rule = snapshot("rules_create").json
+    rule["conditions"] = rule["conditions"] | {"not": True}
+    sent = body(RuleCreate.model_validate(rule))
+    assert sent["conditions"]["not"] is True
+    assert "not_" not in sent["conditions"]

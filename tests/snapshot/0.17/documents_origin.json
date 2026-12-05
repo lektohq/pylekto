@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "GET",
   "operation": "/documents/{id}/origin",
-  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a/origin",
+  "path": "/documents/01a2476c-65c7-7370-9512-fd39853d8dd3/origin",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "mail": null
   }

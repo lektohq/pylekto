@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import body, offset_items, query
+from pylekto._http import body, offset_items, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
     DeliveryOut,
@@ -14,12 +14,13 @@ from pylekto.models import (
     WebhookPatch,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import DeliveryFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator
 
-    from pylekto.types import DeliveryFilter, Id
+    from pylekto.types import Id
 
 _WEBHOOKS = Answer(list[WebhookOut])
 
@@ -139,7 +140,7 @@ class WebhooksResource(Resource):
         Example::
 
             delivery = await lekto.webhooks.test(webhook_id)
-            print(delivery.outcome, delivery.status)
+            print(delivery.outcome, delivery.status_code)
 
         """
         return await self._http.call("POST", t"/webhooks/{webhook_id}/test", DeliveryOut)
@@ -164,6 +165,7 @@ class WebhooksResource(Resource):
                 print(delivery.event_type)
 
         """
+        refuse_unknown(filters, DeliveryFilter)
 
         async def fetch(offset: int) -> DeliveryPageOut:
             return await self.deliveries_page(webhook_id, offset=offset, limit=page_size, **filters)
@@ -191,6 +193,8 @@ class WebhooksResource(Resource):
             page = await lekto.webhooks.deliveries_page(webhook_id, limit=20)
 
         """
+        refuse_unknown(filters, DeliveryFilter)
+
         params = query(offset=offset, limit=limit, **filters)
         return await self._http.get(
             t"/webhooks/{webhook_id}/deliveries", DeliveryPageOut, params=params

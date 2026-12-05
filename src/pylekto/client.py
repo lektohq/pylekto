@@ -1,12 +1,13 @@
 """The client of one Lekto instance."""
 
-import json
 import os
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
 
-from pylekto._http import Http, new_client, parse
+import httpx2
+
+from pylekto._http import Http, json_object, new_client, parse, refuse_token
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
 from pylekto._versions import version_key
 from pylekto.exceptions import LektoResponseError, LektoVersionWarning
@@ -45,8 +46,6 @@ if TYPE_CHECKING:
     from collections.abc import Collection
     from types import TracebackType
 
-    import httpx2
-
 # The warning names the caller's line, also through ``async with`` (``__aenter__``).
 _PACKAGE = (str(Path(__file__).parent) + os.sep,)
 
@@ -60,8 +59,11 @@ class LektoClient:
     :class:`pylekto.LektoError`, and whether to try again is up to the caller.
 
     Args:
-        url: The address of the instance, such as ``https://lekto.example.com``.
+        url: The address of the instance, such as ``https://lekto.example.com``; with a user or a
+            password it raises :class:`ValueError`.
         token: A personal API token (``lekto_…``); its rights decide what the client may do.
+            An empty one, or one with anything but visible ASCII characters (a blank, a line end,
+            an accent), raises :class:`ValueError`.
         client: An httpx2 client to send the requests with, such as one the application shares.
             pylekto never closes it. Without one, pylekto makes its own and closes it in
             :meth:`close`.
@@ -76,6 +78,8 @@ class LektoClient:
 
     def __init__(self, url: str, token: str, *, client: httpx2.AsyncClient | None = None) -> None:
         """Prepare the client; nothing is sent before the first request."""
+        _refuse_credentials(url)
+        refuse_token(token, "The token")
         self._own_client = client is None
         self._client = new_client() if client is None else client
         http = Http(url, token, self._client)
@@ -112,12 +116,20 @@ class LektoClient:
 
     @property
     def lekto_version(self) -> str | None:
-        """The version of the Lekto that answered :meth:`connect`; None before."""
+        """The version of the Lekto that answered :meth:`connect`; None before.
+
+        Also set when the answer was no :class:`~pylekto.models.Me` and connecting failed, if it
+        named the version as text.
+        """
         return self._lekto_version
 
     @property
     def api_version(self) -> str | None:
-        """The version of the API that Lekto speaks (see :func:`pylekto.api_fit`); None before."""
+        """The version of the API that Lekto speaks (see :func:`pylekto.api_fit`); None before.
+
+        Also set when the answer was no :class:`~pylekto.models.Me` and connecting failed, if it
+        named the version as text; answers are still read in the shapes of the newest API then.
+        """
         return self._api_version
 
     async def __aenter__(self) -> Self:
@@ -145,6 +157,7 @@ class LektoClient:
         version of the API pylekto does not speak (:func:`pylekto.api_fit`) gives a
         :class:`pylekto.LektoVersionWarning` that says what to update; so does a Lekto that names
         no version of its API (before 0.16).
+        An address that redirects raises :class:`pylekto.LektoResponseError`, with no warning.
 
         Example::
 
@@ -159,7 +172,9 @@ class LektoClient:
         except LektoResponseError:
             # A Lekto without an API version does not fit the model: warn from what it sent.
             sent = _texts(response)
-            _warn_unless_fit(sent.get("api_version"), sent.get("lekto_version"))
+            self._api_version = sent.get("api_version")
+            self._lekto_version = sent.get("lekto_version")
+            _warn_unless_fit(self._api_version, self._lekto_version)
             raise
         _warn_unless_fit(me.api_version, me.lekto_version)
         self._lekto_version = me.lekto_version
@@ -184,14 +199,25 @@ class LektoClient:
             await self._client.aclose()
 
 
+def _refuse_credentials(url: str) -> None:
+    """Raise for an address with a user or a password, before a client of ours is made.
+
+    httpx2 sends them as Basic authentication in place of the token; the message names none. It
+    reads the address here as it will when sending; one it cannot read stays for the request,
+    which raises a LektoConnectionError.
+    """
+    try:
+        userinfo = httpx2.URL(url).userinfo
+    except httpx2.InvalidURL:
+        return
+    if userinfo:
+        message = "The address of Lekto carries a user or a password; the token alone logs in"
+        raise ValueError(message)
+
+
 def _texts(response: httpx2.Response) -> dict[str, str]:
     """Return the text fields of a JSON answer; none of an answer that is no object."""
-    try:
-        body = json.loads(response.content)
-    except ValueError:
-        return {}
-    if not isinstance(body, dict):
-        return {}
+    body = json_object(response.content)
     return {name: value for name, value in body.items() if isinstance(value, str)}
 
 

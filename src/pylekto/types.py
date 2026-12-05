@@ -27,22 +27,22 @@ type Id = UUID | str
 
 
 class DocumentFilter(TypedDict, total=False):
-    """Which documents the stream, a search or a change of many documents takes.
+    """Which documents the stream or a search takes.
 
-    Every key narrows the documents; values in a list mean any of them. A list, its count and
-    its facets take a :class:`ListedFilter`, which adds to it.
+    Every key narrows the documents; values in a list mean any of them, and an empty list
+    is refused (``ValueError``: leave the key out for no filter). A change of many
+    documents takes a :class:`BulkFilter`, which adds ``ids``; a list, its count and its facets
+    a :class:`ListedFilter`, which adds ``in_inbox`` as well.
 
     Example::
 
-        async for document in lekto.documents.list(lane=["red"], document_type_id=[invoices]):
-            print(document.title)
+        stream = await lekto.documents.stream(lane=["red"], document_type_id=[invoices])
+        print([lane.kind for lane in stream.lanes])
 
     """
 
     all_users: bool
     """Every user's documents instead of the caller's reach (admins)."""
-    ids: Sequence[str]
-    """Documents by id: the whole id, or its end of at least 8 characters."""
     contact_id: Sequence[Id]
     document_type_id: Sequence[Id]
     tag_id: Sequence[Id]
@@ -65,8 +65,24 @@ class DocumentFilter(TypedDict, total=False):
     """Facts the document has, as ``kind:ref:role`` (``ref`` from ``identifiers.ref``)."""
 
 
-class ListedFilter(DocumentFilter, total=False):
-    """Which documents a list, its count or its facets take: a :class:`DocumentFilter` and more.
+class BulkFilter(DocumentFilter, total=False):
+    """Which documents a change of many documents takes: a :class:`DocumentFilter` and ``ids``.
+
+    The stream and the search do not take ``ids``. An empty ``ids`` is refused as well: Lekto
+    would change every document in reach.
+
+    Example::
+
+        operation = await lekto.documents.bulk(request, ids=["0b3c7a5e"], lane=["red"])
+
+    """
+
+    ids: Sequence[str]
+    """Documents by id: the whole id, or its end of at least 8 characters."""
+
+
+class ListedFilter(BulkFilter, total=False):
+    """Which documents a list, its count or its facets take: a :class:`BulkFilter` and more.
 
     The stream, the search and a change of many documents do not take ``in_inbox``.
 
@@ -120,6 +136,8 @@ class OpenIdentifierFilter(TypedDict, total=False):
 class JobFilter(TypedDict, total=False):
     """Which jobs a list takes.
 
+    An empty list raises ``ValueError``: leave the key out for no filter.
+
     Example::
 
         async for job in lekto.jobs.list(state=["failed"], kind="pipeline.node"):
@@ -136,6 +154,8 @@ class JobFilter(TypedDict, total=False):
 class MailFilter(TypedDict, total=False):
     """Which mails of a mailbox's log a list takes.
 
+    An empty list raises ``ValueError``: leave the key out for no filter.
+
     Example::
 
         page = await lekto.mailboxes.mails_page(mailbox_id, outcome=["failed"])
@@ -151,6 +171,8 @@ class MailFilter(TypedDict, total=False):
 class DeliveryFilter(TypedDict, total=False):
     """Which deliveries of a webhook's log a list takes.
 
+    An empty list raises ``ValueError``: leave the key out for no filter.
+
     Example::
 
         page = await lekto.webhooks.deliveries_page(webhook_id, outcome=["gave_up"])
@@ -165,6 +187,8 @@ class DeliveryFilter(TypedDict, total=False):
 
 class AutomationFilter(TypedDict, total=False):
     """Which documents a report of the automation looks at.
+
+    An empty list raises ``ValueError``: leave the key out for no filter.
 
     Example::
 

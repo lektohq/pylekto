@@ -12,7 +12,11 @@
     "password": "made-up-password"
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "ok": false,
     "folders": [],

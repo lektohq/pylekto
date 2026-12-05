@@ -2,10 +2,14 @@
   "lekto_version": "0.20.0",
   "method": "DELETE",
   "operation": "/contacts/{id}/logo",
-  "path": "/contacts/01a2458e-026f-78f3-a48a-fa34178e7549/logo",
+  "path": "/contacts/01a24775-bc84-7e42-86a6-1241f6cde76d/logo",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": null
 }

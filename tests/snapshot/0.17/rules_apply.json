@@ -2,20 +2,25 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/rules/{id}/apply",
-  "path": "/rules/01a2458e-17ba-7d78-aa9f-9dbaaeba5b40/apply",
+  "path": "/rules/01a24775-e2a9-7c72-94bb-910aec6813be/apply",
   "params": {},
   "json": {
     "version": 2,
     "document_ids": [
-      "01a24588-e1fc-7729-8899-839cfdaa3b4a"
+      "01a2476c-65c7-7370-9512-fd39853d8dd3"
     ],
     "accept_conflicts": []
   },
   "data": {},
+  "files": [],
   "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Location": "/api/v1/rule-applications/01a24775-ec52-7f6f-8f11-50912a453144"
+  },
   "body": {
-    "id": "01a2458e-1af9-7dbb-a1a3-2ab5ea944cf6",
-    "rule_id": "01a2458e-17ba-7d78-aa9f-9dbaaeba5b40",
+    "id": "01a24775-ec52-7f6f-8f11-50912a453144",
+    "rule_id": "01a24775-e2a9-7c72-94bb-910aec6813be",
     "version": 2,
     "status": "queued",
     "total": 1,
@@ -24,7 +29,7 @@
     "unchanged": 0,
     "skipped": [],
     "error": null,
-    "created_at": "2026-12-05T09:34:30.649858Z",
+    "created_at": "2026-12-05T18:27:20.274746Z",
     "finished_at": null
   }
 }

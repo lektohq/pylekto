@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import offset_items, query
+from pylekto._http import offset_items, query, refuse_unknown
 from pylekto.models import (
     DocumentSort,
     IndexCheckOut,
@@ -12,11 +12,12 @@ from pylekto.models import (
     SearchStatusOut,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import DocumentFilter
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
-    from pylekto.types import DocumentFilter, Id
+    from pylekto.types import Id
 
 
 class SearchResource(Resource):
@@ -46,6 +47,7 @@ class SearchResource(Resource):
                 print(hit.document.title)
 
         """
+        refuse_unknown(filters, DocumentFilter)
 
         async def fetch(offset: int) -> SearchResultPage:
             return await self.page(
@@ -85,6 +87,8 @@ class SearchResource(Resource):
             print(result.estimated_total, result.mode)
 
         """
+        refuse_unknown(filters, DocumentFilter)
+
         params = query(
             offset=offset, limit=limit, sort=sort, semantic_ratio=semantic_ratio, **filters
         )

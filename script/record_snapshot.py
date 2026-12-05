@@ -4,15 +4,22 @@ r"""Record the answers of a Lekto instance as the snapshot the tests replay.
 
 The token comes from the environment variable ``PYLEKTO_SNAPSHOT_TOKEN``: an admin's API token
 with the preset ``read_write`` (every right). Without names, every recording is made again, in
-their order.
+their order. A whole run needs the instance below with that token, the receiver of webhooks
+(``script/receiver.py``) and a second instance; without the last two, their recordings are
+skipped.
 
 Never point it at an instance with real documents: the snapshot is public. Use a throwaway Lekto
 of the release ``LEKTO_VERSION`` names, filled with the synthetic documents of Lekto's
-repository. Before that release, build its image from the commit of Lekto's ``main`` the
+repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``::1``) only;
+one at any other address needs ``--throwaway``, and is refused before the first request
+without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
 ``docker build --target runtime --build-arg LEKTO_VERSION=0.20.0 -t lekto:0.20.0 .``), and run it
 in place of ``ghcr.io/lektohq/lekto:0.20.0``::
 
+    # the push key, made before the instance starts: the value its first line sets
+    docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
+      ghcr.io/lektohq/lekto:0.20.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
@@ -21,9 +28,9 @@ in place of ``ghcr.io/lektohq/lekto:0.20.0``::
       -e LEKTO_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      ghcr.io/lektohq/lekto:0.20.0
-    # the push key: docker exec lekto-snapshot lekto-run lekto vapid-key (the value its first
-    # line sets); tasks need the public URL, the address the script answers them at
+      -e LEKTO_UPLOAD_MAX_SIZE=1MiB ghcr.io/lektohq/lekto:0.20.0
+    # tasks need the public URL, the address the script answers them at; an upload larger
+    # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
     python <lekto>/examples/mcp-eval/seed.py --url http://127.0.0.1:18000 --token ... \
       --documents 100
@@ -32,39 +39,66 @@ in place of ``ghcr.io/lektohq/lekto:0.20.0``::
     # (POST /api/v1/classifier/train) and wait again, else no recording holds a model or a
     # learned identifier
 
-For what Lekto sends to a webhook, a server on the same network writes every request it gets
-(path, headers and body as one JSON line) to a file the script reads, such as ``receiver.py``
-in a container: ``--receiver http://<its name>:8080/hook --receiver-log <that file>``.
+For what Lekto sends to a webhook, ``script/receiver.py`` runs in a container on the same
+network (its docstring says how) and writes every request it gets (path, headers and body as one
+JSON line) to a file the script reads, kept outside the repository (it holds tokens and
+signatures; the docstring of ``receiver.py`` names ``/tmp/lekto-hook/requests.jsonl``):
+``--receiver http://<its name>:8080/hook --receiver-log <that file>``. A webhook there also
+serves the model call that proposes: the script answers it with ``ok`` and an answer of nulls
+and records the exchange that leaves (``documents_exchanges_model_call``). The script answers
+each task as the signed body names it, never from the headers ``lekto-*``.
 
-``push_add_device_refused`` is ``push_add_device`` from a second instance of the image without
-``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (409, push is off): record that one name there before the full
-run and rename its file. ``events_listen`` may catch ``classifier.trained`` of the training just
-before it; record it again on its own then.
+Two recordings come from a second instance of the image, empty, without
+``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (push is off: 409) and with a vision language model that never
+reads by itself (``GET /pipeline`` names it): ``--second <its address>``, with its admin's token
+in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
+
+    docker run -d --name lekto-snapshot-second --network lekto-snapshot \
+      -p 127.0.0.1:18001:8000 -e LEKTO_SECRET_KEY=... -e LEKTO_ADMIN_USERNAME=admin \
+      -e LEKTO_ADMIN_PASSWORD=... -e LEKTO_COOKIE_SECURE=false \
+      -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
+      -e LEKTO_VLM_BASE_URL=http://<the receiver's name>:8080/v1 -e LEKTO_VLM_MODEL=muster-vlm \
+      ghcr.io/lektohq/lekto:0.20.0
+
+The error answers come from the instance as it is: a token it does not know (401), an id it
+does not have (404), the uploaded file again (409), a file over its limit (413), a page size over
+its limit (422), an eleventh stream of events while ten are open (429, ``Retry-After``).
+
+A stream of events is recorded from its trigger on (what Lekto hands it before stays out), and
+the trigger gives a document the one of two titles it does not have: every run brings the event,
+also of a recording made again on its own, and a run without it stops.
 
 Each recording becomes ``tests/snapshot/<API>/<name>.json``, in the folder of the newest API
-(those of the older APIs stay as they were recorded): the request (method, path, query, body)
-and the answer (status, body). The address of the instance is replaced by the one the tests use.
+(those of the older APIs stay as they were recorded): the request (method, path, query, JSON
+body; the fields of a multipart body as ``data``, its files as ``files`` with name, file name and
+type, without their content) and the answer (status, the headers a client reads, body). The
+address of the instance is replaced by the one the tests use.
 Many recordings change the instance (they create, change or delete), so the order matters and
 the instance is a throwaway one. Uploads send a small PDF the script makes itself.
 """
 
 import argparse
-import contextlib
+import asyncio
 import json
 import os
+import queue
 import re
 import struct
 import sys
+import threading
 import time
 import zlib
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
 import httpx2
 
 from pylekto import API_VERSION, LEKTO_VERSION
+from pylekto._http import FILE_TYPE, file_part
+from pylekto._sse import text_lines
 
 ROOT = Path(__file__).resolve().parent.parent
 # The recordings of the newest API; those of older ones stay as they were recorded.
@@ -73,10 +107,25 @@ TESTS_URL = "https://lekto.example.com"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 # Secrets in answers are written as these made-up values (a webhook's signing secret).
 REDACTED = {"secret": "whsec_TWFkZSB1cCBmb3IgdGhlIHNuYXBzaG90IQ=="}
-# Lekto recognises a file by its content, not by the type a client names.
-FILE_TYPE = "application/octet-stream"
+# The headers of an answer pylekto reads; the tests answer with them.
+HEADERS = ("Content-Type", "Location", "Retry-After")
+# A new stream still gets an event the worker committed before it opened: Lekto's API looks for
+# them every 5 s at the longest (on SQLite). What comes until it is quiet so long stays out.
+QUIET = 6.0
+# Lekto opens a stream with ``: ready`` at once.
+READY = 30.0
+# The instance takes uploads of 1 MiB at most (LEKTO_UPLOAD_MAX_SIZE): this one is refused.
+TOO_LARGE = 2 * 1024 * 1024
+# An id no instance holds, and a token none issued.
+MISSING = "0199a3c4-0000-7000-8000-000000000404"
+NOT_ISSUED = "lekto_made_up_and_never_issued"
+# Lekto keeps at most so many streams of events of a user open.
+STREAMS = 10
+# The addresses of this machine: an instance there is the developer's own, any other may be real.
+HERE = {"127.0.0.1", "localhost", "::1"}
 
 type Lookup = Callable[["Recorder"], str]
+type Trigger = Callable[["Recorder"], None]
 
 
 @dataclass
@@ -86,8 +135,12 @@ class Recording:
     ``operation`` is the path of the operation in the OpenAPI description below ``/api/v1``.
     ``upload`` sends a file (name and content) as the form field ``file``; ``settle`` waits until
     the document of that lookup is processed before the request is sent. ``listen`` records a
-    stream of server-sent events as text: once it is ready, the ``trigger`` request (method,
-    path, body) is sent, and the stream is read until it is quiet for so many seconds.
+    stream of server-sent events as text: once it is ready and quiet, the ``trigger`` changes
+    Lekto, and the stream is read until it is quiet for so many seconds; it must have brought
+    the ``events`` (their types, in their order). ``token`` is sent in place of the recorder's,
+    ``beside`` streams of events are held open while the request is sent, and ``second`` comes
+    from the second instance. ``status`` is the answer the recording is for (any 2xx if none);
+    another stops the run before the file is written.
     """
 
     name: str
@@ -100,7 +153,23 @@ class Recording:
     upload: tuple[str, bytes] | None = None
     settle: str | None = None
     listen: float | None = None
-    trigger: tuple[str, str, Any] | None = None
+    trigger: Trigger | None = None
+    events: tuple[str, ...] = ()
+    token: str | None = None
+    beside: int = 0
+    second: bool = False
+    status: int | None = None
+
+
+def parts(fields: dict[str, str], file: tuple[str, bytes] | None) -> list[tuple[str, Any]]:
+    """Return form fields and a file as the parts of a multipart body, the fields first.
+
+    Lekto reads form fields only as parts; the file goes as pylekto sends one.
+    """
+    found: list[tuple[str, Any]] = [(name, (None, text)) for name, text in fields.items()]
+    if file is not None:
+        found.append(file_part(file[1], file[0]))
+    return found
 
 
 class Recorder:
@@ -139,10 +208,9 @@ class Recorder:
             return {key: self.fill(item) for key, item in value.items()}
         return value
 
-    def upload(self, filename: str, content: bytes) -> str:
-        """Upload a file as a new document; return the document's id."""
-        files = [("file", (filename, content, FILE_TYPE))]
-        return str(self.call("POST", "/documents", files=files)["id"])
+    def upload(self, filename: str, content: bytes, **fields: str) -> str:
+        """Upload a file as a new document, with form fields; return the document's id."""
+        return str(self.call("POST", "/documents", files=parts(fields, (filename, content)))["id"])
 
     def settle(self, document_id: str) -> None:
         """Wait until Lekto has processed a document (at most five minutes)."""
@@ -162,28 +230,27 @@ class Recorder:
 
         wait_until(quiet, 300, "Lekto still has jobs running or due")
 
-    def listen(self, recording: Recording, path: str, params: Any) -> tuple[int, str]:
-        """Record a stream of events around its trigger; return the status and the text.
+    def listen(
+        self, recording: Recording, path: str, params: Any
+    ) -> tuple[int, dict[str, str], str]:
+        """Record a stream of events from its trigger on; return status, headers and text.
 
         The stream opens once Lekto is idle: jobs still at work (a classifier trained just
-        before re-files every document) would fill it with events of their own.
+        before re-files every document) would fill it with events of their own. What it brings
+        after ``: ready`` until it is quiet for ``QUIET`` seconds stays out.
         """
         self.idle()
-        seconds = recording.listen or 0.0
-        timeout = httpx2.Timeout(seconds, connect=10.0)
-        lines: list[str] = []
-        with self.client.stream("GET", path, params=params, timeout=timeout) as response:
-            stream = response.iter_lines()
-            for line in stream:
-                lines.append(line)
-                if line.startswith(": ready"):
-                    break
+        stream = Arriving(self.client, path, params)
+        # Lekto keeps at most ten streams of a user open; a failed one must not hold one.
+        try:
+            ready = stream.ready()
+            stream.within(QUIET)
             if recording.trigger is not None:
-                method, target, body = recording.trigger
-                self.call(method, self.fill(target), json=self.fill(body))
-            with contextlib.suppress(httpx2.ReadTimeout):
-                lines.extend(stream)
-            return response.status_code, "\n".join(lines) + "\n"
+                recording.trigger(self)
+            lines = stream.within(recording.listen or 0.0)
+        finally:
+            stream.end()
+        return stream.status, stream.headers, "\n".join([*ready, *lines]) + "\n"
 
     def record(self, recording: Recording) -> int:
         """Send one recording and write its file; return the status."""
@@ -192,21 +259,53 @@ class Recorder:
         path = self.fill(recording.path)
         params = self.fill(recording.params)
         if recording.listen is not None:
-            status, text = self.listen(recording, path, params)
-            return self.write(recording, path, params, status, text=text)
+            status, headers, text = self.listen(recording, path, params)
+            brought = event_types(text)
+            if brought != list(recording.events):
+                message = f"{recording.name}: the stream brought {brought}, not {recording.events}"
+                raise SystemExit(message)
+            return self.write(recording, path, params, status, headers, text=text)
         body = self.fill(recording.json)
         data = self.fill(recording.data)
-        # Form fields go as parts of a multipart body, as Lekto reads them.
-        files: list[tuple[str, Any]] = [(name, (None, text)) for name, text in data.items()]
+        files = []
         if recording.upload is not None:
-            files.append(("file", (*recording.upload, FILE_TYPE)))
-        response = self.client.request(
-            recording.method, path, params=params, json=body, files=files or None
-        )
+            filename = recording.upload[0]
+            files.append({"name": "file", "filename": filename, "content_type": FILE_TYPE})
+        headers = {} if recording.token is None else {"Authorization": f"Bearer {recording.token}"}
+        held = [Arriving(self.client, "/events", {}) for _ in range(recording.beside)]
+        try:
+            for stream in held:
+                stream.ready()
+            # Sent as a stream: a stream Lekto takes beside the held ones would never end.
+            with self.client.stream(
+                recording.method,
+                path,
+                params=params,
+                json=body,
+                files=parts(data, recording.upload) or None,
+                headers=headers,
+            ) as response:
+                if held and response.status_code == HTTPStatus.OK:
+                    message = f"{recording.name}: Lekto took an eleventh stream"
+                    raise SystemExit(message)
+                response.read()
+        finally:
+            for stream in held:
+                stream.close()
+            for stream in held:
+                stream.end()
         answer = response.json() if response.content else None
         self.answers[recording.name] = answer
         return self.write(
-            recording, path, params, response.status_code, sent=body, data=data, body=redact(answer)
+            recording,
+            path,
+            params,
+            response.status_code,
+            read_headers(response.headers),
+            sent=body,
+            data=data,
+            files=files,
+            body=redact(answer),
         )
 
     def write(
@@ -215,17 +314,26 @@ class Recorder:
         path: str,
         params: Any,
         status: int,
+        headers: dict[str, str],
         *,
         sent: Any = None,
         data: Any = None,
+        files: list[dict[str, str]] | None = None,
         body: Any = None,
         text: str | None = None,
     ) -> int:
         """Write the file of a recording: the request as sent and the answer; return the status.
 
         A stream holds its ``text`` instead of a body. The address of the instance becomes the
-        one the tests use.
+        one the tests use. An answer other than the recording's ``status`` is not written.
         """
+        if recording.status is None:
+            expected, fits = "2xx", HTTPStatus.OK <= status < HTTPStatus.MULTIPLE_CHOICES
+        else:
+            expected, fits = str(recording.status), status == recording.status
+        if not fits:
+            message = f"{recording.name}: Lekto answered {status}, not {expected}"
+            raise SystemExit(message)
         snapshot = {
             "lekto_version": LEKTO_VERSION,
             "method": recording.method,
@@ -234,7 +342,9 @@ class Recorder:
             "params": params,
             "json": sent,
             "data": data or {},
+            "files": files or [],
             "status": status,
+            "headers": headers,
             "body": body,
         }
         if text is not None:
@@ -244,6 +354,128 @@ class Recorder:
             written.replace(self.url, TESTS_URL), encoding="utf-8"
         )
         return status
+
+
+class Arriving:
+    """The lines of a stream of events, read in a thread of their own as they arrive.
+
+    httpx2 cannot wait for the next line for a while without ending the stream.
+    """
+
+    def __init__(self, client: httpx2.Client, path: str, params: Any) -> None:
+        """Open the stream at ``path``."""
+        self.lines: queue.Queue[str | None] = queue.Queue()
+        self.status = 0
+        self.headers: dict[str, str] = {}
+        self.ended = False
+        self.closing = threading.Event()
+        threading.Thread(target=self._read, args=(client, path, params), daemon=True).start()
+
+    def _read(self, client: httpx2.Client, path: str, params: Any) -> None:
+        """Put each line in the queue as it comes, ``None`` after the last."""
+        timeout = httpx2.Timeout(None, connect=10.0)
+        try:
+            with client.stream("GET", path, params=params, timeout=timeout) as response:
+                self.status = response.status_code
+                self.headers = read_headers(response.headers)
+                # As pylekto ends lines: httpx2's also end at U+2028, which data may hold.
+                for line in iter_text_lines(response.iter_text()):
+                    if self.closing.is_set():
+                        return
+                    self.lines.put(line)
+        finally:
+            self.lines.put(None)
+
+    def next(self, seconds: float) -> str | None:
+        """Return the next line; ``None`` if none comes within ``seconds`` or the stream ended."""
+        if self.ended:
+            return None
+        try:
+            line = self.lines.get(timeout=seconds)
+        except queue.Empty:
+            return None
+        self.ended = line is None
+        return line
+
+    def within(self, seconds: float) -> list[str]:
+        """Return the lines that come until none comes for ``seconds`` or the stream ends."""
+        found: list[str] = []
+        while (line := self.next(seconds)) is not None:
+            found.append(line)
+        return found
+
+    def ready(self) -> list[str]:
+        """Return the lines up to the end of ``: ready``, the comment Lekto opens a stream with."""
+        found: list[str] = []
+        while (line := self.next(READY)) is not None:
+            found.append(line)
+            if not line and any(seen.startswith(": ready") for seen in found):
+                return found
+        message = f"the stream ({self.status}) brought no ': ready' within {READY} s: {found}"
+        raise SystemExit(message)
+
+    def close(self) -> None:
+        """Have the thread close the stream with the next line it reads (a keep-alive at last)."""
+        self.closing.set()
+
+    def end(self) -> None:
+        """Close the stream and wait until the thread let go of it.
+
+        Lekto counts a stream as open until then, and refuses an eleventh.
+        """
+        self.close()
+        self.within(READY)
+
+
+def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
+    """Yield the lines pylekto's ``text_lines`` makes of chunks read without awaiting them.
+
+    So a recording holds the lines pylekto reads; the thread that reads a stream has no event
+    loop of its own.
+    """
+
+    async def given() -> AsyncIterator[str]:
+        for chunk in chunks:
+            yield chunk
+
+    async def following() -> str:
+        return await anext(lines)
+
+    lines = text_lines(given())
+    with asyncio.Runner() as runner:
+        while True:
+            try:
+                line = runner.run(following())
+            except StopAsyncIteration:
+                return
+            yield line
+
+
+def read_headers(headers: httpx2.Headers) -> dict[str, str]:
+    """Return the headers of an answer that pylekto reads, by their names in ``HEADERS``."""
+    return {name: headers[name] for name in HEADERS if name in headers}
+
+
+def event_types(text: str) -> list[str]:
+    """Return the types of the events in the text of a stream, in their order."""
+    return [
+        line.partition(":")[2].strip() for line in text.split("\n") if line.startswith("event:")
+    ]
+
+
+def retitle(document: str, *titles: str) -> Trigger:
+    """Return a trigger that gives a document the first of ``titles`` it does not have.
+
+    So each run changes the title, also of a recording made again on its own.
+    """
+
+    def trigger(recorder: Recorder) -> None:
+        path = recorder.fill(document)
+        held = recorder.call("GET", path)["title"]
+        title = next(title for title in titles if title != held)
+        recorder.call("PATCH", path, json={"title": title})
+
+    return trigger
 
 
 def wait_until[T](ready: Callable[[], T | None], seconds: int, message: str) -> T:
@@ -374,9 +606,18 @@ def _answer(name: str) -> Lookup:
     """Look up the id in the answer of an earlier recording."""
 
     def lookup(recorder: Recorder) -> str:
-        return str(recorder.answers[name]["id"])
+        return str(_earlier(recorder, name)["id"])
 
     return lookup
+
+
+def _earlier(recorder: Recorder, name: str) -> dict[str, Any]:
+    """Return the answer of an earlier recording, which a run of some recordings may lack."""
+    answer = recorder.answers.get(name)
+    if not isinstance(answer, dict):
+        message = f"record {name} in the same run first"
+        raise SystemExit(message)
+    return answer
 
 
 def _created(name: str, path: str, key: str, value: str) -> Lookup:
@@ -434,12 +675,12 @@ def _yellow(recorder: Recorder) -> str:
     for item in page["items"]:
         if item["document"]["title"] == YELLOW["title"]:
             return str(item["document"]["id"])
-    files = [
-        ("channel", (None, "migration")),
-        ("metadata", (None, json.dumps(YELLOW))),
-        ("file", ("review.pdf", pdf("Muster Rueckfrage 2025"), FILE_TYPE)),
-    ]
-    document = str(recorder.call("POST", "/documents", files=files)["id"])
+    document = recorder.upload(
+        "review.pdf",
+        pdf("Muster Rueckfrage 2025"),
+        channel="migration",
+        metadata=json.dumps(YELLOW),
+    )
     recorder.settle(document)
     return document
 
@@ -472,10 +713,7 @@ def _cursor(name: str) -> Lookup:
     """Look up the cursor to the page after an earlier recording's."""
 
     def lookup(recorder: Recorder) -> str:
-        answer = recorder.answers.get(name)
-        if not isinstance(answer, dict):
-            message = f"record {name} in the same run first"
-            raise SystemExit(message)
+        answer = _earlier(recorder, name)
         if answer["next_cursor"] is None:
             message = f"{name} has no page after it"
             raise SystemExit(message)
@@ -558,13 +796,38 @@ RULE = {
 
 DOCUMENT = "/documents/{document}"
 UPLOADED = "/documents/{uploaded}"
+# The titles the recordings of the event stream give the document in turn.
+TITLES = ("Stromabrechnung 2023-2024", "Stromabrechnung 2023/2024")
+# Uploaded once, and once more as a duplicate of the first.
+UPLOAD = ("documents_upload.pdf", pdf("Muster Versicherung 12345"))
+# The example device of Lekto's description.
+PUSH_DEVICE = {
+    "endpoint": "https://web.push.apple.com/QGuQyavXutnMH9Byyn6xHn",
+    "keys": {
+        "auth": "BTBZMqHH6r4Tts7J_aSIgg",
+        "p256dh": (
+            "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4"
+            "bjyPjs7Vd8pZGH6SRpkNtoIAiw4"
+        ),
+    },
+    "name": "Muster Phone",
+    "locale": "en",
+}
 
 RECORDINGS: list[Recording] = [
     Recording("auth_me", "GET", "/auth/me", "/auth/me"),
+    Recording("auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token=NOT_ISSUED, status=401),
     Recording("health", "GET", "/health", "/health"),
     Recording("version_get", "GET", "/version", "/version"),
-    # Documents: reading.
     Recording("documents_page", "GET", "/documents", "/documents", params={"limit": 5}),
+    Recording(
+        "documents_page_refused",
+        "GET",
+        "/documents",
+        "/documents",
+        params={"limit": 100000},
+        status=422,
+    ),
     Recording("documents_count", "GET", "/documents/count", "/documents/count"),
     Recording("documents_facets", "GET", "/documents/facets", "/documents/facets"),
     Recording(
@@ -626,6 +889,9 @@ RECORDINGS: list[Recording] = [
     Recording("documents_stream", "GET", "/documents/stream", "/documents/stream"),
     Recording("documents_get", "GET", DOCUMENT, "/documents/{id}"),
     Recording(
+        "documents_get_missing", "GET", f"/documents/{MISSING}", "/documents/{id}", status=404
+    ),
+    Recording(
         "documents_text", "GET", DOCUMENT + "/text", "/documents/{id}/text", params={"limit": 400}
     ),
     Recording("documents_structure", "GET", DOCUMENT + "/structure", "/documents/{id}/structure"),
@@ -654,7 +920,6 @@ RECORDINGS: list[Recording] = [
         "/documents/{id}/dry-run",
         json={"title": "Stromabrechnung 2023/2024"},
     ),
-    # Search.
     Recording(
         "search_page",
         "POST",
@@ -673,7 +938,6 @@ RECORDINGS: list[Recording] = [
     Recording("search_status", "GET", "/search/status", "/search/status"),
     Recording("search_check", "POST", "/search/check", "/search/check"),
     Recording("search_warm", "POST", "/documents/search/warm", "/documents/search/warm"),
-    # Relations.
     Recording("relations_get", "GET", DOCUMENT + "/relations", "/documents/{id}/relations"),
     Recording(
         "relations_add",
@@ -688,7 +952,6 @@ RECORDINGS: list[Recording] = [
         DOCUMENT + "/relations/{other_document}",
         "/documents/{id}/relations/{other_id}",
     ),
-    # Documents: changing.
     Recording(
         "documents_update",
         "PATCH",
@@ -704,9 +967,12 @@ RECORDINGS: list[Recording] = [
         DOCUMENT + "/confirm",
         "/documents/{id}/confirm",
         json={},
+        status=409,
     ),
-    Recording("documents_retry", "POST", DOCUMENT + "/retry", "/documents/{id}/retry"),
-    Recording("documents_vision", "POST", DOCUMENT + "/vision", "/documents/{id}/vision"),
+    Recording("documents_retry", "POST", DOCUMENT + "/retry", "/documents/{id}/retry", status=409),
+    Recording(
+        "documents_vision", "POST", DOCUMENT + "/vision", "/documents/{id}/vision", status=409
+    ),
     Recording(
         "documents_decide_fact",
         "POST",
@@ -728,12 +994,17 @@ RECORDINGS: list[Recording] = [
         "/documents/{id}/reprocess",
         json={"from_node": "relate"},
     ),
+    Recording("documents_upload", "POST", "/documents", "/documents", upload=UPLOAD),
     Recording(
-        "documents_upload",
+        "documents_upload_duplicate", "POST", "/documents", "/documents", upload=UPLOAD, status=409
+    ),
+    Recording(
+        "documents_upload_too_large",
         "POST",
         "/documents",
         "/documents",
-        upload=("documents_upload.pdf", pdf("Muster Versicherung 12345")),
+        upload=("documents_upload_too_large.pdf", pdf("Muster Versicherung") + bytes(TOO_LARGE)),
+        status=413,
     ),
     Recording(
         "documents_add_version",
@@ -766,6 +1037,7 @@ RECORDINGS: list[Recording] = [
         "/documents/{id}/confirm",
         json={"changes": {"title": "Muster Versicherung"}},
         settle="uploaded",
+        status=422,
     ),
     Recording(
         "documents_confirm",
@@ -800,7 +1072,6 @@ RECORDINGS: list[Recording] = [
     Recording("documents_bulk_progress", "GET", "/documents/bulk/{bulk}", "/documents/bulk/{id}"),
     Recording("documents_delete", "DELETE", UPLOADED, "/documents/{id}", settle="uploaded"),
     Recording("search_reindex", "POST", "/search/reindex", "/search/reindex"),
-    # Open identifiers and references.
     Recording(
         "open_identifiers_page", "GET", "/identifiers/open", "/identifiers/open", {"limit": 5}
     ),
@@ -888,9 +1159,9 @@ RECORDINGS: list[Recording] = [
         "/users/{new_user}/profile",
         "/users/{id}/profile",
         json={"birth_date": "1990-05-04"},
+        status=403,
     ),
     Recording("users_removal", "GET", "/users/{new_user}/removal", "/users/{id}/removal"),
-    # Spaces.
     Recording("spaces_list", "GET", "/spaces", "/spaces"),
     Recording(
         "spaces_create",
@@ -921,7 +1192,6 @@ RECORDINGS: list[Recording] = [
         "/spaces/{id}/members/{user_id}",
     ),
     Recording("spaces_delete", "DELETE", "/spaces/{new_space}", "/spaces/{id}"),
-    # Contacts.
     Recording("contacts_list", "GET", "/contacts", "/contacts", params={"document_counts": "true"}),
     # Lekto does not check the document from_document_id names (here and below); the yellow one
     # comes only later.
@@ -966,10 +1236,12 @@ RECORDINGS: list[Recording] = [
         "POST",
         "/contacts/{new_contact}/logo/fetch",
         "/contacts/{id}/logo/fetch",
+        status=503,
     ),
-    Recording("contacts_fetch_logos", "POST", "/contacts/logos/fetch", "/contacts/logos/fetch"),
+    Recording(
+        "contacts_fetch_logos", "POST", "/contacts/logos/fetch", "/contacts/logos/fetch", status=503
+    ),
     Recording("contacts_delete", "DELETE", "/contacts/{new_contact}", "/contacts/{id}"),
-    # Fields, document types and tags.
     Recording("fields_list", "GET", "/fields", "/fields"),
     Recording(
         "fields_create",
@@ -1044,7 +1316,12 @@ RECORDINGS: list[Recording] = [
     Recording("tags_get_closed_child", "GET", "/tags/{season_child}", "/tags/{id}"),
     Recording("tags_reopen", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": False}),
     Recording(
-        "tags_close_refused", "PATCH", "/tags/{topic_tag}", "/tags/{id}", json={"closed": True}
+        "tags_close_refused",
+        "PATCH",
+        "/tags/{topic_tag}",
+        "/tags/{id}",
+        json={"closed": True},
+        status=422,
     ),
     # Inbox and expected documents. The yellow document comes only now, so that no change of
     # many documents before reaches it.
@@ -1086,11 +1363,15 @@ RECORDINGS: list[Recording] = [
         settle="confirmed",
     ),
     Recording(
-        "inbox_page_cursor_refused", "GET", "/inbox", "/inbox", params={"cursor": "{done_cursor}"}
+        "inbox_page_cursor_refused",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"cursor": "{done_cursor}"},
+        status=422,
     ),
     Recording("inbox_mark_seen", "POST", "/inbox/seen", "/inbox/seen"),
     Recording("expected_list", "GET", "/expected", "/expected", params={"tz": "Europe/Berlin"}),
-    # Lenses.
     Recording("lenses_create", "POST", "/lenses", "/lenses", json={"name": "Muster Lens"}),
     Recording("lenses_list", "GET", "/lenses", "/lenses"),
     Recording("lenses_get", "GET", "/lenses/{new_lens}", "/lenses/{id}"),
@@ -1105,7 +1386,6 @@ RECORDINGS: list[Recording] = [
         "lenses_order", "PUT", "/lenses/order", "/lenses/order", json={"ids": ["{new_lens}"]}
     ),
     Recording("lenses_delete", "DELETE", "/lenses/{new_lens}", "/lenses/{id}"),
-    # Rules and templates.
     Recording("rules_create", "POST", "/rules", "/rules", json=RULE),
     Recording("rules_list", "GET", "/rules", "/rules", params={"include_disabled": "true"}),
     Recording("rules_get", "GET", "/rules/{new_rule}", "/rules/{id}"),
@@ -1170,7 +1450,13 @@ RECORDINGS: list[Recording] = [
         "/mailboxes/test",
         json={key: MAILBOX[key] for key in ("host", "port", "security", "username", "password")},
     ),
-    Recording("mailboxes_fetch", "POST", "/mailboxes/{new_mailbox}/fetch", "/mailboxes/{id}/fetch"),
+    Recording(
+        "mailboxes_fetch",
+        "POST",
+        "/mailboxes/{new_mailbox}/fetch",
+        "/mailboxes/{id}/fetch",
+        status=422,
+    ),
     Recording(
         "mailboxes_mails_page",
         "GET",
@@ -1269,23 +1555,15 @@ RECORDINGS: list[Recording] = [
     # Push notifications: the device is the example of Lekto's description. Adding and removing
     # it send nothing to the push service; a test notification would, so it is not recorded.
     Recording("push_settings", "GET", "/push", "/push"),
+    Recording("push_add_device", "POST", "/push/devices", "/push/devices", json=PUSH_DEVICE),
     Recording(
-        "push_add_device",
+        "push_add_device_refused",
         "POST",
         "/push/devices",
         "/push/devices",
-        json={
-            "endpoint": "https://web.push.apple.com/QGuQyavXutnMH9Byyn6xHn",
-            "keys": {
-                "auth": "BTBZMqHH6r4Tts7J_aSIgg",
-                "p256dh": (
-                    "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4"
-                    "bjyPjs7Vd8pZGH6SRpkNtoIAiw4"
-                ),
-            },
-            "name": "Muster Phone",
-            "locale": "en",
-        },
+        json=PUSH_DEVICE,
+        second=True,
+        status=409,
     ),
     Recording("push_devices", "GET", "/push/devices", "/push/devices"),
     Recording("push_remove_device", "DELETE", "/push/devices/{new_device}", "/push/devices/{id}"),
@@ -1297,8 +1575,8 @@ RECORDINGS: list[Recording] = [
         "/push/preferences",
         json={"kinds": ["waiting", "job_failed"], "titles": False},
     ),
-    # Pipeline, jobs, automation and classifier.
     Recording("pipeline_get", "GET", "/pipeline", "/pipeline"),
+    Recording("pipeline_get_vision", "GET", "/pipeline", "/pipeline", second=True),
     Recording("pipeline_reparse", "POST", "/pipeline/reparse", "/pipeline/reparse"),
     Recording("pipeline_relate", "POST", "/pipeline/relate", "/pipeline/relate"),
     Recording("pipeline_render_pages", "POST", "/pipeline/render-pages", "/pipeline/render-pages"),
@@ -1306,7 +1584,7 @@ RECORDINGS: list[Recording] = [
     Recording("jobs_summary", "GET", "/jobs/summary", "/jobs/summary"),
     Recording("jobs_page", "GET", "/jobs", "/jobs", params={"limit": 5}),
     Recording("jobs_durations", "GET", "/jobs/durations", "/jobs/durations"),
-    Recording("jobs_retry", "POST", "/jobs/{job}/retry", "/jobs/{id}/retry"),
+    Recording("jobs_retry", "POST", "/jobs/{job}/retry", "/jobs/{id}/retry", status=409),
     Recording(
         "automation_get",
         "GET",
@@ -1332,14 +1610,14 @@ RECORDINGS: list[Recording] = [
     Recording("classifier_status", "GET", "/classifier", "/classifier"),
     Recording("classifier_models", "GET", "/classifier/models", "/classifier/models"),
     Recording("classifier_train", "POST", "/classifier/train", "/classifier/train"),
-    # Events: a change of a document's title, as the stream tells it.
     Recording(
         "events_listen",
         "GET",
         "/events",
         "/events",
         listen=5.0,
-        trigger=("PATCH", DOCUMENT, {"title": "Stromabrechnung 2023-2024"}),
+        trigger=retitle(DOCUMENT, *TITLES),
+        events=("document.updated",),
     ),
     Recording(
         "events_listen_document",
@@ -1348,9 +1626,18 @@ RECORDINGS: list[Recording] = [
         "/events",
         params={"document_id": "{document}"},
         listen=5.0,
-        trigger=("PATCH", DOCUMENT, {"title": "Stromabrechnung 2023/2024"}),
+        trigger=retitle(DOCUMENT, *TITLES),
+        events=("document.updated",),
     ),
+    Recording("events_listen_refused", "GET", "/events", "/events", beside=STREAMS, status=429),
 ]
+# The exchange of the model call a webhook served, recorded with the webhooks' requests.
+MODEL_CALL = Recording(
+    "documents_exchanges_model_call",
+    "GET",
+    "/documents/{model_document}/exchanges/signal_llm",
+    "/documents/{id}/exchanges/{node}",
+)
 
 
 def record_webhook_requests(recorder: Recorder, receiver: str, log: Path) -> None:
@@ -1440,11 +1727,11 @@ def record_webhook_requests(recorder: Recorder, receiver: str, log: Path) -> Non
 
 
 def _record_model_call(recorder: Recorder, receiver: str, log: Path) -> None:
-    """Have a webhook serve as the model call that proposes, and record its request.
+    """Have a webhook serve as the model call that proposes; record its request and exchange.
 
     This webhook has a secret of its own; the files of its requests carry it. A PDF is
-    uploaded; the task is answered with an error, so the document turns red, and is deleted with
-    the webhook.
+    uploaded; the task is answered with ``ok`` and an answer of nulls, the exchange it leaves is
+    recorded, and the document is deleted with the webhook.
     """
     created = recorder.call(
         "POST",
@@ -1461,10 +1748,12 @@ def _record_model_call(recorder: Recorder, receiver: str, log: Path) -> None:
     document: str | None = None
     try:
         document = recorder.upload("proposal.pdf", pdf(f"Muster Vorschlag {time.time_ns()}"))
-        task = _task(_wait_for(log, "external.propose"))
-        refusal = {"status": "error", "producer": "pylekto snapshot", "reason": "made up"}
-        sys.stdout.write(f"{_answer_task(recorder, task, refusal)} model call answered\n")
+        request = _wait_for(log, "external.propose")
+        result = answer_model_call(request)
+        sys.stdout.write(f"{_answer_task(recorder, _task(request), result)} model call answered\n")
         recorder.settle(document)
+        recorder.found["model_document"] = document
+        sys.stdout.write(f"{recorder.record(MODEL_CALL)} {MODEL_CALL.name}\n")
     finally:
         recorder.call("DELETE", f"/webhooks/{hook}")
         if document is not None:
@@ -1476,17 +1765,22 @@ def _requests(log: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
 
 
-def _task(request: dict[str, Any]) -> dict[str, str]:
-    """Return the headers of a request by their names in lower case (``lekto-task-…``)."""
-    return {name.lower(): value for name, value in request["headers"].items()}
+def _task(request: dict[str, Any]) -> dict[str, str] | None:
+    """Return the task the signed body of a request names, or None for a body without one.
+
+    No signature covers the headers ``lekto-*``: they are not read.
+    """
+    task: dict[str, str] | None = json.loads(request["body"]).get("task")
+    return task
 
 
-def _answer_task(recorder: Recorder, task: dict[str, str], result: dict[str, Any]) -> int:
+def _answer_task(recorder: Recorder, task: dict[str, str] | None, result: dict[str, Any]) -> int:
     """Answer a task at its callback with its token; return the status."""
+    if task is None:
+        message = "the request names no task in its body"
+        raise SystemExit(message)
     response = recorder.client.post(
-        task["lekto-callback"],
-        json=result,
-        headers={"Authorization": f"Bearer {task['lekto-task-token']}"},
+        task["callback"], json=result, headers={"Authorization": f"Bearer {task['token']}"}
     )
     return response.status_code
 
@@ -1496,11 +1790,38 @@ def _answer_tasks(recorder: Recorder, log: Path, answered: set[str]) -> None:
     result = {"status": "ok", "producer": "pylekto snapshot", "answer": {"checked": True}}
     for request in _requests(log):
         task = _task(request)
-        if "lekto-task-id" not in task or task["lekto-task-id"] in answered:
+        if task is None or task["id"] in answered:
             continue
         status = _answer_task(recorder, task, result)
-        answered.add(task["lekto-task-id"])
+        answered.add(task["id"])
         sys.stdout.write(f"{status} task answered\n")
+
+
+def answer_model_call(request: dict[str, Any]) -> dict[str, Any]:
+    """Return the result of a model call that found nothing: ``ok`` and an answer of nulls.
+
+    The answer takes the schema of the request's signed body, so Lekto accepts it.
+    """
+    schema = json.loads(request["body"])["answer_schema"]
+    return {"status": "ok", "producer": "pylekto snapshot", "answer": nulls(schema)}
+
+
+def nulls(schema: dict[str, Any]) -> Any:
+    """Return the answer a JSON schema takes with as little as it allows: null where it may be.
+
+    An object has each of its properties, a list is empty; a model that found nothing answers so.
+    """
+    options = schema.get("anyOf", [])
+    kinds = schema.get("type", [])
+    kinds = kinds if isinstance(kinds, list) else [kinds]
+    if "null" in kinds or any(option.get("type") == "null" for option in options):
+        return None
+    if options:
+        return nulls(options[0])
+    empty: dict[str, Any] = {"string": "", "integer": 0, "number": 0, "boolean": False, "array": []}
+    if kinds == ["object"]:
+        return {name: nulls(part) for name, part in schema.get("properties", {}).items()}
+    return empty[kinds[0]]
 
 
 def _kind(request: dict[str, Any]) -> str:
@@ -1530,29 +1851,54 @@ def main() -> None:
         help="record the requests of a webhook at this address, as Lekto reaches it",
     )
     parser.add_argument("--receiver-log", type=Path, help="where the receiver writes its requests")
+    parser.add_argument(
+        "--second", help="the second instance: no push, a vision language model, no documents"
+    )
+    parser.add_argument(
+        "--throwaway",
+        action="store_true",
+        help="record an instance that is not on this machine: it holds nothing real",
+    )
     arguments = parser.parse_args()
     if bool(arguments.receiver) != bool(arguments.receiver_log):
         parser.error("--receiver and --receiver-log go together")
-    token = os.environ.get("PYLEKTO_SNAPSHOT_TOKEN")
-    if not token:
-        message = "PYLEKTO_SNAPSHOT_TOKEN is not set"
-        raise SystemExit(message)
-    recorder = Recorder(arguments.url, token)
-    version = recorder.call("GET", "/auth/me")["lekto_version"]
-    if version != LEKTO_VERSION:
-        message = f"the instance runs Lekto {version}, the snapshot is of {LEKTO_VERSION}"
-        raise SystemExit(message)
+    for url in filter(None, (arguments.url, arguments.second)):
+        if httpx2.URL(url).host not in HERE and not arguments.throwaway:
+            parser.error(f"{url} is not on this machine; name a throwaway with --throwaway")
     unknown = set(arguments.names) - {r.name for r in RECORDINGS}
     if unknown:
         message = f"no such recordings: {', '.join(sorted(unknown))}"
         raise SystemExit(message)
+    recorder = connect(arguments.url, "PYLEKTO_SNAPSHOT_TOKEN")
+    second = arguments.second and connect(arguments.second, "PYLEKTO_SNAPSHOT_SECOND_TOKEN")
     chosen = [r for r in RECORDINGS if not arguments.names or r.name in arguments.names]
     SNAPSHOT.mkdir(parents=True, exist_ok=True)
     for recording in chosen:
-        status = recorder.record(recording)
-        sys.stdout.write(f"{status} {recording.name}\n")
+        if not recording.second:
+            sys.stdout.write(f"{recorder.record(recording)} {recording.name}\n")
+        elif second:
+            sys.stdout.write(f"{second.record(recording)} {recording.name} (second)\n")
+        else:
+            sys.stdout.write(f"skipped {recording.name}: it needs --second\n")
     if arguments.receiver and arguments.receiver_log:
         record_webhook_requests(recorder, arguments.receiver, arguments.receiver_log)
+
+
+def connect(url: str, variable: str) -> Recorder:
+    """Return a recorder of the instance at ``url`` with the token in ``variable``.
+
+    It must run the release of the snapshot.
+    """
+    token = os.environ.get(variable)
+    if not token:
+        message = f"{variable} is not set"
+        raise SystemExit(message)
+    recorder = Recorder(url, token)
+    version = recorder.call("GET", "/auth/me")["lekto_version"]
+    if version != LEKTO_VERSION:
+        message = f"{url} runs Lekto {version}, the snapshot is of {LEKTO_VERSION}"
+        raise SystemExit(message)
+    return recorder
 
 
 if __name__ == "__main__":

@@ -6,13 +6,17 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "model": {
       "number": 1,
-      "trained_at": "2026-12-05T09:33:34.632192Z",
+      "trained_at": "2026-12-05T18:24:56.742125Z",
       "examples": 97,
-      "examples_until": "2026-12-05T09:31:27.711736Z",
+      "examples_until": "2026-12-05T18:23:10.906536Z",
       "classes": {
         "contact": 16,
         "document_type": 11,

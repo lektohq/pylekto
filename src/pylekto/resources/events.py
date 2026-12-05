@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
-from pylekto._http import query
-from pylekto._sse import server_sent_events
+from pylekto._http import STREAM_LIMIT, query, without_input
+from pylekto._sse import EventTooLongError, ServerSentEvent, server_sent_events
 from pylekto.exceptions import LektoResponseError
 from pylekto.models import EventMessage
 from pylekto.resources._base import Resource
@@ -29,7 +29,8 @@ class EventsResource(Resource):
         listening again, fetch the current state. Lekto ends the stream when the token is no
         longer valid; a connection silent for 30 s (Lekto keeps a living one busy) raises
         :class:`~pylekto.LektoTimeoutError`, an answer that is no event stream (the page of a
-        proxy) :class:`~pylekto.LektoResponseError`. Whether and when to listen again is up to
+        proxy), a line or the data of an event over 1 MiB of characters
+        :class:`~pylekto.LektoResponseError`. Whether and when to listen again is up to
         the caller. To stop before the stream ends, close it (``aclose()``, or
         ``contextlib.aclosing``): leaving the loop alone keeps the connection open until the
         garbage collector finds it.
@@ -45,7 +46,7 @@ class EventsResource(Resource):
         Example::
 
             async for event in lekto.events.listen(on_connected=lambda: print("listening")):
-                if event.type == "document.filed":
+                if event.type == "document.filed" and event.document_id is not None:
                     document = await lekto.documents.get(event.document_id)
 
         """
@@ -54,13 +55,28 @@ class EventsResource(Resource):
             self._http.lines("/events", params=query(document_id=document_id))
         ) as lines:
             flowing = lines if on_connected is None else _announced(lines, on_connected)
-            async for event in server_sent_events(flowing):
-                try:
-                    message = EventMessage.model_validate_json(event.data)
-                except ValidationError as error:
-                    text = f"Lekto's event {event.event} on GET /events is no EventMessage"
-                    raise LektoResponseError(text) from error
-                yield message
+            async for event in _bounded(flowing):
+                yield _message(event)
+
+
+def _message(event: ServerSentEvent) -> EventMessage:
+    """Read an event's data; a function of its own to raise outside the ``except``."""
+    try:
+        return EventMessage.model_validate_json(event.data)
+    except ValidationError as error:
+        cause = without_input(error)
+    text = f"Lekto's event {event.event} on GET /events is no EventMessage"
+    raise LektoResponseError(text) from cause
+
+
+async def _bounded(lines: AsyncIterator[str]) -> AsyncIterator[ServerSentEvent]:
+    """Read the events, a response error for data past the limit (many short lines fill memory)."""
+    try:
+        async for event in server_sent_events(lines, limit=STREAM_LIMIT):
+            yield event
+    except EventTooLongError as error:
+        text = f"The data of an event on GET /events are longer than {STREAM_LIMIT} characters"
+        raise LektoResponseError(text) from error
 
 
 async def _announced(lines: AsyncIterator[str], announce: Callable[[], None]) -> AsyncIterator[str]:

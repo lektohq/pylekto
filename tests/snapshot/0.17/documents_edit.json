@@ -2,24 +2,28 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/documents/{id}/edit",
-  "path": "/documents/01a2458d-bf00-7117-b9de-462864fc6886/edit",
+  "path": "/documents/01a24775-573c-78ec-b5de-6fe2958ffa61/edit",
   "params": {},
   "json": null,
   "data": {
     "parts": "[{\"pages\": [{\"page\": 1, \"rotate\": 90}], \"replaces\": true}]"
   },
+  "files": [],
   "status": 202,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "documents": [
       {
-        "id": "01a2458d-bf00-7117-b9de-462864fc6886",
+        "id": "01a24775-573c-78ec-b5de-6fe2958ffa61",
         "title": "documents_upload",
         "original_filename": "documents_add_version.pdf",
         "media_type": "application/pdf",
         "channel": "api",
-        "sha256": "7df0791e47bcf6069570f11703db29632733ebdd5ac5bfd540ddc291d0c366bc",
-        "uploaded_by": "01a24588-a772-7390-9ead-9836b028cfca",
-        "space_id": "01a24588-a775-72d1-91ac-55691d9088d7",
+        "sha256": "ec64980ecd0bae36e2d28d5397f7346f62f3f20d8a9be65a0f5faf2028738acd",
+        "uploaded_by": "01a2476b-e4b3-7550-90fe-380babb0fe31",
+        "space_id": "01a2476b-e4bb-7e29-88d1-f2fdbc7f2d68",
         "access": "edit",
         "contact_id": null,
         "document_type_id": null,
@@ -40,8 +44,8 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-05T09:34:07.103860Z",
-              "finished_at": "2026-12-05T09:34:07.103860Z",
+              "started_at": "2026-12-05T18:26:42.103042Z",
+              "finished_at": "2026-12-05T18:26:42.103042Z",
               "deadline": null
             },
             {
@@ -151,8 +155,8 @@
           ],
           "vision": false
         },
-        "created_at": "2026-12-05T09:34:07.103860Z",
-        "updated_at": "2026-12-05T09:34:17.823855Z"
+        "created_at": "2026-12-05T18:26:42.103042Z",
+        "updated_at": "2026-12-05T18:26:58.618780Z"
       }
     ],
     "deleted": false,
