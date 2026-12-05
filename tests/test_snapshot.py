@@ -81,13 +81,16 @@ def named(schema: dict[str, Any], value: object, api: str) -> bool:
 def matches(schema: dict[str, Any], value: object) -> bool:
     """Whether ``value`` may be what ``schema`` describes, before what it holds is looked at.
 
-    Of its type and one of its values; an object with the fields it requires and none it forbids.
+    Of its type (``true`` is no number) and one of its values; an object with the fields it
+    requires and none it forbids.
     """
     kind = schema.get("type")
     values = schema.get("enum", [schema["const"]] if "const" in schema else None)
-    if (kind is not None and not isinstance(value, JSON_TYPES[kind])) or (
-        values is not None and value not in values
-    ):
+    if kind is not None and not isinstance(value, JSON_TYPES[kind]):
+        return False
+    if isinstance(value, bool) and kind not in {None, "boolean"}:
+        return False
+    if values is not None and value not in values:
         return False
     if not isinstance(value, dict):
         return True
@@ -178,6 +181,29 @@ def test_a_value_of_a_choice_is_named_by_the_member_of_a_union_it_fits() -> None
     }
     assert named(counts, {"is": 3}, API_VERSION)
     assert not named(counts, {"near": 3}, API_VERSION)
+    assert named({"type": "array", "items": choice}, ["is", None], API_VERSION)
+    assert not named({"type": "array", "items": choice}, ["is", "near"], API_VERSION)
+    by_name = {"type": "object", "additionalProperties": choice}
+    assert named(by_name, {"first": "is", "second": None}, API_VERSION)
+    assert not named(by_name, {"first": "is", "second": "near"}, API_VERSION)
+
+
+def test_true_is_no_number_in_a_recording_of_an_older_api() -> None:
+    """Python counts a bool as an int, but JSON's ``true`` is no number.
+
+    The models of an older API read laxly and would take it as 1, so ``named`` has to refuse it.
+    """
+    yes = json.loads("true")
+    assert matches({"type": "boolean"}, yes)
+    assert not matches({"type": "integer"}, yes)
+    assert not matches({"type": "number"}, yes)
+    assert matches({"type": "integer"}, 3)
+    assert matches({"type": "number"}, 1.5)
+    oldest = min(APIS, key=lambda api: tuple(map(int, api.split("."))))
+    schema = answer_schema(oldest, "GET", "/documents/count", 200)
+    validate(schema, {"total": 100}, oldest)
+    with pytest.raises((AssertionError, ValidationError)):
+        validate(schema, {"total": yes}, oldest)
 
 
 def test_there_are_recordings_of_each_api() -> None:
