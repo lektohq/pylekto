@@ -20,14 +20,9 @@ from pylekto.models import (
     TemplatePreviewIn,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
+from .conftest import Api, Snapshot, assert_sent, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
-
-
-def first(recorded: Snapshot) -> str:
-    """Return the id in the path of a recording (``/<area>/<id>/…``)."""
-    return recorded.segment(2)
 
 
 ANSWERS: dict[str, Call] = {
@@ -46,54 +41,39 @@ ANSWERS: dict[str, Call] = {
     "expected_list": lambda lekto, _: lekto.expected.list(tz="Europe/Berlin"),
     "lenses_create": lambda lekto, r: lekto.lenses.create(LensCreate.model_validate(r.json)),
     "lenses_list": lambda lekto, _: lekto.lenses.list(),
-    "lenses_get": lambda lekto, r: lekto.lenses.get(first(r)),
+    "lenses_get": lambda lekto, r: lekto.lenses.get(r.segment(2)),
     "lenses_update": lambda lekto, r: lekto.lenses.update(
-        first(r), LensPatch.model_validate(r.json)
+        r.segment(2), LensPatch.model_validate(r.json)
     ),
     "lenses_order": lambda lekto, r: lekto.lenses.order(LensOrder.model_validate(r.json)),
     "rules_create": lambda lekto, r: lekto.rules.create(RuleCreate.model_validate(r.json)),
     "rules_list": lambda lekto, _: lekto.rules.list(include_disabled=True),
-    "rules_get": lambda lekto, r: lekto.rules.get(first(r)),
+    "rules_get": lambda lekto, r: lekto.rules.get(r.segment(2)),
     "rules_replace": lambda lekto, r: lekto.rules.replace(
-        first(r), RuleChange.model_validate(r.json)
+        r.segment(2), RuleChange.model_validate(r.json)
     ),
-    "rules_versions": lambda lekto, r: lekto.rules.versions(first(r)),
-    "rules_version": lambda lekto, r: lekto.rules.version(first(r), int(r.segment(4))),
+    "rules_versions": lambda lekto, r: lekto.rules.versions(r.segment(2)),
+    "rules_version": lambda lekto, r: lekto.rules.version(r.segment(2), int(r.segment(4))),
     "rules_preview_apply": lambda lekto, r: lekto.rules.preview_apply_page(
-        first(r), ApplyPreviewRequest.model_validate(r.json)
+        r.segment(2), ApplyPreviewRequest.model_validate(r.json)
     ),
-    "rules_hits": lambda lekto, r: lekto.rules.hits(first(r), r.segment(5)),
+    "rules_hits": lambda lekto, r: lekto.rules.hits(r.segment(2), r.segment(5)),
     "rules_apply": lambda lekto, r: lekto.rules.apply(
-        first(r), ApplyRequest.model_validate(r.json)
+        r.segment(2), ApplyRequest.model_validate(r.json)
     ),
-    "rules_application": lambda lekto, r: lekto.rules.application(first(r)),
-    "rules_update": lambda lekto, r: lekto.rules.update(first(r), RulePatch.model_validate(r.json)),
+    "rules_application": lambda lekto, r: lekto.rules.application(r.segment(2)),
+    "rules_update": lambda lekto, r: lekto.rules.update(
+        r.segment(2), RulePatch.model_validate(r.json)
+    ),
     "templates_preview": lambda lekto, r: lekto.rules.preview_template(
         TemplatePreviewIn.model_validate(r.json)
     ),
 }
 
 EMPTY: dict[str, Call] = {
-    "lenses_delete": lambda lekto, r: lekto.lenses.delete(first(r)),
-    "rules_delete": lambda lekto, r: lekto.rules.delete(first(r)),
+    "lenses_delete": lambda lekto, r: lekto.lenses.delete(r.segment(2)),
+    "rules_delete": lambda lekto, r: lekto.rules.delete(r.segment(2)),
 }
-
-
-@pytest.mark.parametrize("name", sorted(ANSWERS))
-async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer in its API's shape."""
-    recorded = api.replay(name, speaks)
-    answer = await ANSWERS[name](connected, recorded)
-    assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded, speaks)
-
-
-@pytest.mark.parametrize("name", sorted(EMPTY))
-async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request; Lekto answers without a body."""
-    recorded = api.replay(name, speaks)
-    assert await EMPTY[name](connected, recorded) is None
-    assert_sent(api, recorded)
 
 
 async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:

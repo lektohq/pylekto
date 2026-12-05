@@ -27,69 +27,70 @@ from pylekto.models import (
     UserPatch,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
+from .conftest import Api, Snapshot, assert_sent, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
-
-
-def first(recorded: Snapshot) -> str:
-    """Return the id in the path of a recording (``/<area>/<id>/…``)."""
-    return recorded.segment(2)
 
 
 ANSWERS: dict[str, Call] = {
     "users_list": lambda lekto, _: lekto.users.list(),
     "users_create": lambda lekto, r: lekto.users.create(UserCreate.model_validate(r.json)),
-    "users_get": lambda lekto, r: lekto.users.get(first(r)),
-    "users_update": lambda lekto, r: lekto.users.update(first(r), UserPatch.model_validate(r.json)),
-    "users_profile": lambda lekto, r: lekto.users.profile(first(r)),
-    "users_update_profile": lambda lekto, r: lekto.users.update_profile(
-        first(r), ProfilePatch.model_validate(r.json)
+    "users_get": lambda lekto, r: lekto.users.get(r.segment(2)),
+    "users_update": lambda lekto, r: lekto.users.update(
+        r.segment(2), UserPatch.model_validate(r.json)
     ),
-    "users_removal": lambda lekto, r: lekto.users.removal(first(r)),
+    "users_profile": lambda lekto, r: lekto.users.profile(r.segment(2)),
+    "users_update_profile": lambda lekto, r: lekto.users.update_profile(
+        r.segment(2), ProfilePatch.model_validate(r.json)
+    ),
+    "users_removal": lambda lekto, r: lekto.users.removal(r.segment(2)),
     "spaces_list": lambda lekto, _: lekto.spaces.list(),
     "spaces_create": lambda lekto, r: lekto.spaces.create(SpaceCreate.model_validate(r.json)),
-    "spaces_get": lambda lekto, r: lekto.spaces.get(first(r)),
+    "spaces_get": lambda lekto, r: lekto.spaces.get(r.segment(2)),
     "spaces_update": lambda lekto, r: lekto.spaces.update(
-        first(r), SpacePatch.model_validate(r.json)
+        r.segment(2), SpacePatch.model_validate(r.json)
     ),
     "spaces_set_member": lambda lekto, r: lekto.spaces.set_member(
-        first(r), r.segment(4), MemberIn.model_validate(r.json)
+        r.segment(2), r.segment(4), MemberIn.model_validate(r.json)
     ),
-    "spaces_remove_member": lambda lekto, r: lekto.spaces.remove_member(first(r), r.segment(4)),
+    "spaces_remove_member": lambda lekto, r: lekto.spaces.remove_member(r.segment(2), r.segment(4)),
     "contacts_list": lambda lekto, _: lekto.contacts.list(document_counts=True),
     "contacts_create": lambda lekto, r: lekto.contacts.create(ContactCreate.model_validate(r.json)),
-    "contacts_get": lambda lekto, r: lekto.contacts.get(first(r)),
+    "contacts_get": lambda lekto, r: lekto.contacts.get(r.segment(2)),
     "contacts_update": lambda lekto, r: lekto.contacts.update(
-        first(r), ContactPatch.model_validate(r.json)
+        r.segment(2), ContactPatch.model_validate(r.json)
     ),
     "contacts_attach_identifier": lambda lekto, r: lekto.contacts.attach_identifier(
-        first(r), IdentifierAttach.model_validate(r.json)
+        r.segment(2), IdentifierAttach.model_validate(r.json)
     ),
     "document_types_list": lambda lekto, _: lekto.document_types.list(document_counts=True),
     "document_types_create": lambda lekto, r: lekto.document_types.create(
         DocumentTypeCreate.model_validate(r.json)
     ),
-    "document_types_get": lambda lekto, r: lekto.document_types.get(first(r)),
+    "document_types_get": lambda lekto, r: lekto.document_types.get(r.segment(2)),
     "document_types_update": lambda lekto, r: lekto.document_types.update(
-        first(r), DocumentTypePatch.model_validate(r.json)
+        r.segment(2), DocumentTypePatch.model_validate(r.json)
     ),
     "document_types_set_fields": lambda lekto, r: lekto.document_types.set_fields(
-        first(r), FieldAssignmentsIn.model_validate(r.json)
+        r.segment(2), FieldAssignmentsIn.model_validate(r.json)
     ),
     "tags_list": lambda lekto, _: lekto.tags.list(scope="document"),
     "tags_create": lambda lekto, r: lekto.tags.create(TagCreate.model_validate(r.json)),
-    "tags_get": lambda lekto, r: lekto.tags.get(first(r)),
-    "tags_update": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
+    "tags_get": lambda lekto, r: lekto.tags.get(r.segment(2)),
+    "tags_update": lambda lekto, r: lekto.tags.update(
+        r.segment(2), TagPatch.model_validate(r.json)
+    ),
     "tags_create_child": lambda lekto, r: lekto.tags.create(TagCreate.model_validate(r.json)),
-    "tags_close": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
-    "tags_get_closed_child": lambda lekto, r: lekto.tags.get(first(r)),
-    "tags_reopen": lambda lekto, r: lekto.tags.update(first(r), TagPatch.model_validate(r.json)),
+    "tags_close": lambda lekto, r: lekto.tags.update(r.segment(2), TagPatch.model_validate(r.json)),
+    "tags_get_closed_child": lambda lekto, r: lekto.tags.get(r.segment(2)),
+    "tags_reopen": lambda lekto, r: lekto.tags.update(
+        r.segment(2), TagPatch.model_validate(r.json)
+    ),
     "fields_list": lambda lekto, _: lekto.fields.list(),
     "fields_create": lambda lekto, r: lekto.fields.create(FieldCreate.model_validate(r.json)),
-    "fields_get": lambda lekto, r: lekto.fields.get(first(r)),
+    "fields_get": lambda lekto, r: lekto.fields.get(r.segment(2)),
     "fields_update": lambda lekto, r: lekto.fields.update(
-        first(r), FieldPatch.model_validate(r.json)
+        r.segment(2), FieldPatch.model_validate(r.json)
     ),
     "open_identifiers_page": lambda lekto, _: lekto.open_identifiers.page(limit=5),
     "open_identifiers_search": lambda lekto, r: lekto.open_identifiers.search_page(
@@ -109,30 +110,13 @@ ANSWERS: dict[str, Call] = {
 }
 
 EMPTY: dict[str, Call] = {
-    "spaces_delete": lambda lekto, r: lekto.spaces.delete(first(r)),
-    "contacts_delete_logo": lambda lekto, r: lekto.contacts.delete_logo(first(r)),
-    "contacts_delete": lambda lekto, r: lekto.contacts.delete(first(r)),
-    "document_types_delete": lambda lekto, r: lekto.document_types.delete(first(r)),
-    "tags_delete": lambda lekto, r: lekto.tags.delete(first(r)),
-    "fields_delete": lambda lekto, r: lekto.fields.delete(first(r)),
+    "spaces_delete": lambda lekto, r: lekto.spaces.delete(r.segment(2)),
+    "contacts_delete_logo": lambda lekto, r: lekto.contacts.delete_logo(r.segment(2)),
+    "contacts_delete": lambda lekto, r: lekto.contacts.delete(r.segment(2)),
+    "document_types_delete": lambda lekto, r: lekto.document_types.delete(r.segment(2)),
+    "tags_delete": lambda lekto, r: lekto.tags.delete(r.segment(2)),
+    "fields_delete": lambda lekto, r: lekto.fields.delete(r.segment(2)),
 }
-
-
-@pytest.mark.parametrize("name", sorted(ANSWERS))
-async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer in its API's shape."""
-    recorded = api.replay(name, speaks)
-    answer = await ANSWERS[name](connected, recorded)
-    assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded, speaks)
-
-
-@pytest.mark.parametrize("name", sorted(EMPTY))
-async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request; Lekto answers without a body."""
-    recorded = api.replay(name, speaks)
-    assert await EMPTY[name](connected, recorded) is None
-    assert_sent(api, recorded)
 
 
 async def test_remove_own_membership(api: Api, lekto: LektoClient) -> None:
@@ -148,7 +132,9 @@ async def test_profile_needs_a_session_beyond_name_mail_aliases(
     """A token sets only the display name, the e-mail and the aliases; more is forbidden."""
     recorded = api.replay("users_update_profile_refused")
     with pytest.raises(LektoForbiddenError) as raised:
-        await lekto.users.update_profile(first(recorded), ProfilePatch(birth_date=date(1990, 5, 4)))
+        await lekto.users.update_profile(
+            recorded.segment(2), ProfilePatch(birth_date=date(1990, 5, 4))
+        )
     assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "session_needed_profile"
@@ -157,18 +143,18 @@ async def test_profile_needs_a_session_beyond_name_mail_aliases(
 async def test_close_a_tag_and_open_it_again(api: Api, lekto: LektoClient) -> None:
     """A closed tag says since when; the tag below counts as closed without a time of its own."""
     recorded = api.replay("tags_close")
-    closed = await lekto.tags.update(first(recorded), TagPatch(closed=True))
+    closed = await lekto.tags.update(recorded.segment(2), TagPatch(closed=True))
     assert_sent(api, recorded)
     assert closed.closed
     assert closed.closed_at is not None
     recorded = api.replay("tags_get_closed_child")
-    child = await lekto.tags.get(first(recorded))
+    child = await lekto.tags.get(recorded.segment(2))
     assert_sent(api, recorded)
     assert child.parent_id == closed.id
     assert child.closed
     assert child.closed_at is None
     recorded = api.replay("tags_reopen")
-    opened = await lekto.tags.update(first(recorded), TagPatch(closed=False))
+    opened = await lekto.tags.update(recorded.segment(2), TagPatch(closed=False))
     assert_sent(api, recorded)
     assert not opened.closed
     assert opened.closed_at is None
@@ -187,7 +173,7 @@ async def test_only_a_document_tag_closes(api: Api, lekto: LektoClient) -> None:
     """Only a document tag closes: Lekto refuses to close a topic, with its reason."""
     recorded = api.replay("tags_close_refused")
     with pytest.raises(LektoValidationError) as raised:
-        await lekto.tags.update(first(recorded), TagPatch(closed=True))
+        await lekto.tags.update(recorded.segment(2), TagPatch(closed=True))
     assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "closed_document_tags_only"
@@ -197,7 +183,7 @@ async def test_logo_not_fetched(api: Api, lekto: LektoClient) -> None:
     """An installation that fetches no logos answers 503."""
     recorded = api.replay("contacts_fetch_logo")
     with pytest.raises(LektoServerError, match="does not fetch logos"):
-        await lekto.contacts.fetch_logo(first(recorded))
+        await lekto.contacts.fetch_logo(recorded.segment(2))
     assert_sent(api, recorded)
 
 
@@ -226,7 +212,7 @@ async def test_fetch_logo(api: Api, lekto: LektoClient) -> None:
 async def test_upload_logo(api: Api, lekto: LektoClient) -> None:
     """A logo goes as the file of a multipart body; the contact comes back."""
     recorded = api.replay("contacts_upload_logo")
-    contact = await lekto.contacts.upload_logo(first(recorded), b"\x89PNG made up", "logo.png")
+    contact = await lekto.contacts.upload_logo(recorded.segment(2), b"\x89PNG made up", "logo.png")
     assert str(contact.id) == recorded.body["id"]
     assert_sent(api, recorded)
     assert b'name="file"; filename="logo.png"' in api.requests[-1].content

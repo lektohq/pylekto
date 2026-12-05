@@ -25,11 +25,6 @@ from .conftest import DOCUMENT_ID, Api, Snapshot, assert_sent, expected, plain, 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
 
-def document(recorded: Snapshot) -> str:
-    """Return the id of the document in the path of a recording."""
-    return recorded.segment(2)
-
-
 ANSWERS: dict[str, Call] = {
     "documents_page": lambda lekto, _: lekto.documents.page(limit=5),
     "documents_count": lambda lekto, _: lekto.documents.count(),
@@ -51,72 +46,57 @@ ANSWERS: dict[str, Call] = {
         in_inbox=False, all_users=True
     ),
     "documents_stream": lambda lekto, _: lekto.documents.stream(),
-    "documents_get": lambda lekto, r: lekto.documents.get(document(r)),
-    "documents_text": lambda lekto, r: lekto.documents.text(document(r), limit=400),
-    "documents_structure": lambda lekto, r: lekto.documents.structure(document(r)),
-    "documents_log": lambda lekto, r: lekto.documents.log(document(r)),
-    "documents_facts": lambda lekto, r: lekto.documents.facts(document(r)),
-    "documents_place": lambda lekto, r: lekto.documents.place(document(r), r.kind(4), r.segment(5)),
-    "documents_files": lambda lekto, r: lekto.documents.files(document(r)),
-    "documents_reading": lambda lekto, r: lekto.documents.reading(document(r)),
-    "documents_review": lambda lekto, r: lekto.documents.review(document(r)),
-    "documents_review_yellow": lambda lekto, r: lekto.documents.review(document(r)),
-    "documents_origin": lambda lekto, r: lekto.documents.origin(document(r)),
-    "documents_exchanges": lambda lekto, r: lekto.documents.exchanges(document(r), "fields"),
+    "documents_get": lambda lekto, r: lekto.documents.get(r.segment(2)),
+    "documents_text": lambda lekto, r: lekto.documents.text(r.segment(2), limit=400),
+    "documents_structure": lambda lekto, r: lekto.documents.structure(r.segment(2)),
+    "documents_log": lambda lekto, r: lekto.documents.log(r.segment(2)),
+    "documents_facts": lambda lekto, r: lekto.documents.facts(r.segment(2)),
+    "documents_place": lambda lekto, r: lekto.documents.place(
+        r.segment(2), r.kind(4), r.segment(5)
+    ),
+    "documents_files": lambda lekto, r: lekto.documents.files(r.segment(2)),
+    "documents_reading": lambda lekto, r: lekto.documents.reading(r.segment(2)),
+    "documents_review": lambda lekto, r: lekto.documents.review(r.segment(2)),
+    "documents_review_yellow": lambda lekto, r: lekto.documents.review(r.segment(2)),
+    "documents_origin": lambda lekto, r: lekto.documents.origin(r.segment(2)),
+    "documents_exchanges": lambda lekto, r: lekto.documents.exchanges(r.segment(2), "fields"),
     "documents_dry_run": lambda lekto, r: lekto.documents.dry_run(
-        document(r), DocumentPatch.model_validate(r.json)
+        r.segment(2), DocumentPatch.model_validate(r.json)
     ),
     "documents_update": lambda lekto, r: lekto.documents.update(
-        document(r), DocumentPatch.model_validate(r.json)
+        r.segment(2), DocumentPatch.model_validate(r.json)
     ),
     "documents_decide_fact": lambda lekto, r: lekto.documents.decide_fact(
-        document(r), FactDecisionIn.model_validate(r.json)
+        r.segment(2), FactDecisionIn.model_validate(r.json)
     ),
     "documents_withdraw_fact": lambda lekto, r: lekto.documents.decide_fact(
-        document(r), FactDecisionIn.model_validate(r.json)
+        r.segment(2), FactDecisionIn.model_validate(r.json)
     ),
     "documents_reprocess": lambda lekto, r: lekto.documents.reprocess(
-        document(r), ReprocessRequest.model_validate(r.json)
+        r.segment(2), ReprocessRequest.model_validate(r.json)
     ),
     "documents_confirm": lambda lekto, r: lekto.documents.confirm(
-        document(r), ConfirmRequest.model_validate(r.json)
+        r.segment(2), ConfirmRequest.model_validate(r.json)
     ),
     "documents_bulk": lambda lekto, r: lekto.documents.bulk(BulkRequest.model_validate(r.json)),
     "documents_bulk_progress": lambda lekto, r: lekto.documents.bulk_progress(r.segment(3)),
     "search_page": lambda lekto, r: lekto.search.page(r.json["q"], limit=5),
-    "search_places": lambda lekto, r: lekto.search.places(document(r), r.json["q"]),
+    "search_places": lambda lekto, r: lekto.search.places(r.segment(2), r.json["q"]),
     "search_status": lambda lekto, _: lekto.search.status(),
     "search_check": lambda lekto, _: lekto.search.check(),
-    "relations_get": lambda lekto, r: lekto.relations.get(document(r)),
-    "relations_add": lambda lekto, r: lekto.relations.add(document(r), r.json["document_id"]),
-    "relations_remove": lambda lekto, r: lekto.relations.remove(document(r), r.segment(4)),
+    "relations_get": lambda lekto, r: lekto.relations.get(r.segment(2)),
+    "relations_add": lambda lekto, r: lekto.relations.add(r.segment(2), r.json["document_id"]),
+    "relations_remove": lambda lekto, r: lekto.relations.remove(r.segment(2), r.segment(4)),
 }
 
 EMPTY: dict[str, Call] = {
-    "documents_mark_seen": lambda lekto, r: lekto.documents.mark_seen(document(r)),
-    "documents_mark_new": lambda lekto, r: lekto.documents.mark_new(document(r)),
-    "documents_move": lambda lekto, r: lekto.documents.move(document(r), r.json["space_id"]),
-    "documents_delete": lambda lekto, r: lekto.documents.delete(document(r)),
+    "documents_mark_seen": lambda lekto, r: lekto.documents.mark_seen(r.segment(2)),
+    "documents_mark_new": lambda lekto, r: lekto.documents.mark_new(r.segment(2)),
+    "documents_move": lambda lekto, r: lekto.documents.move(r.segment(2), r.json["space_id"]),
+    "documents_delete": lambda lekto, r: lekto.documents.delete(r.segment(2)),
     "search_warm": lambda lekto, _: lekto.search.warm(),
     "search_reindex": lambda lekto, _: lekto.search.reindex(),
 }
-
-
-@pytest.mark.parametrize("name", sorted(ANSWERS))
-async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer in its API's shape."""
-    recorded = api.replay(name, speaks)
-    answer = await ANSWERS[name](connected, recorded)
-    assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded, speaks)
-
-
-@pytest.mark.parametrize("name", sorted(EMPTY))
-async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request; Lekto answers without a body."""
-    recorded = api.replay(name, speaks)
-    assert await EMPTY[name](connected, recorded) is None
-    assert_sent(api, recorded)
 
 
 @pytest.mark.parametrize(
@@ -131,7 +111,7 @@ async def test_refused(api: Api, lekto: LektoClient, name: str) -> None:
         "documents_vision": lekto.documents.vision,
     }
     with pytest.raises(LektoConflictError) as raised:
-        await actions[name](document(recorded))
+        await actions[name](recorded.segment(2))
     assert raised.value.reason is not None
     assert raised.value.reason.code == recorded.body["reason"]["code"]
     assert_sent(api, recorded)
@@ -142,7 +122,7 @@ async def test_confirm_with_open_fields(api: Api, lekto: LektoClient) -> None:
     recorded = api.replay("documents_confirm_open_fields")
     with pytest.raises(LektoValidationError) as raised:
         await lekto.documents.confirm(
-            document(recorded), ConfirmRequest.model_validate(recorded.json)
+            recorded.segment(2), ConfirmRequest.model_validate(recorded.json)
         )
     assert raised.value.problem.open_fields == recorded.body["open_fields"]
     assert_sent(api, recorded)
@@ -199,7 +179,7 @@ async def test_add_version(api: Api, lekto: LektoClient) -> None:
     """A new version sends its file."""
     recorded = api.replay("documents_add_version")
     answer = await lekto.documents.add_version(
-        document(recorded), b"%PDF-1.4", "documents_add_version.pdf"
+        recorded.segment(2), b"%PDF-1.4", "documents_add_version.pdf"
     )
     assert str(answer.id) == recorded.body["id"]
     assert_sent(api, recorded)
@@ -210,7 +190,7 @@ async def test_edit_pages(api: Api, lekto: LektoClient) -> None:
     """The pages of a file to add are shown."""
     recorded = api.replay("documents_edit_pages")
     answer = await lekto.documents.edit_pages(
-        document(recorded), b"%PDF-1.4", "documents_edit_pages.pdf"
+        recorded.segment(2), b"%PDF-1.4", "documents_edit_pages.pdf"
     )
     assert plain(answer) == expected(answer, recorded)
     assert_sent(api, recorded)
@@ -223,17 +203,17 @@ async def test_edit(api: Api, lekto: LektoClient) -> None:
     api.answer("POST", recorded.path, recorded.status, json=recorded.body)
     other = "0199a3c4-0000-7000-8000-0000000000bb"
     answer = await lekto.documents.edit(
-        document(recorded),
+        recorded.segment(2),
         [{"pages": [{"page": 1, "rotate": 90}], "replaces": True}],
         files=[("more.pdf", b"%PDF-1.4")],
         documents=[UUID(other)],
-        target=document(recorded),
+        target=recorded.segment(2),
     )
     assert plain(answer) == expected(answer, recorded)
     sent = form(api)
     assert b'name="parts"\r\n\r\n' + recorded.data["parts"].encode() in sent
     assert b'name="documents"\r\n\r\n["' + other.encode() + b'"]' in sent
-    assert b'name="target"\r\n\r\n' + document(recorded).encode() in sent
+    assert b'name="target"\r\n\r\n' + recorded.segment(2).encode() in sent
     assert b'name="files"; filename="more.pdf"' in sent
 
 
@@ -241,7 +221,7 @@ async def test_edit_without_files_is_multipart(api: Api, lekto: LektoClient) -> 
     """An edit without files is still a multipart body: Lekto reads its fields only there."""
     recorded = api.replay("documents_edit")
     await lekto.documents.edit(
-        document(recorded), [{"pages": [{"page": 1, "rotate": 90}], "replaces": True}]
+        recorded.segment(2), [{"pages": [{"page": 1, "rotate": 90}], "replaces": True}]
     )
     assert_sent(api, recorded)
     assert b'name="parts"\r\n\r\n' + recorded.data["parts"].encode() in form(api)
@@ -271,7 +251,7 @@ async def test_download(
 async def test_a_model_call_leaves_its_exchange(api: Api, lekto: LektoClient) -> None:
     """A model call a webhook served shows what Lekto sent, the answer and the page images."""
     recorded = api.replay("documents_exchanges_model_call")
-    answer = await lekto.documents.exchanges(document(recorded), "signal_llm")
+    answer = await lekto.documents.exchanges(recorded.segment(2), "signal_llm")
     assert_sent(api, recorded)
     assert plain(answer) == expected(answer, recorded)
     assert [type(call) for run in answer for call in run.calls] == [ModelCallOut]
