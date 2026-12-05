@@ -9,6 +9,8 @@ import httpx2
 import pytest
 import record_snapshot
 
+from pylekto import LEKTO_VERSION
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
@@ -179,3 +181,52 @@ def test_a_stream_whose_trigger_fails_is_closed(monkeypatch: pytest.MonkeyPatch)
         recorder(lekto).listen(failing, "/events", {})
     assert KEEP_ALIVE.rstrip() not in opened[0].within(2)
     assert opened[0].ended
+
+
+def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> list[httpx2.Request]:
+    """Run the script with ``arguments`` against a Lekto of the release; return what it sent."""
+    sent: list[httpx2.Request] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(200, json={"lekto_version": LEKTO_VERSION})
+
+    real = httpx2.Client
+
+    def client(**options: Any) -> httpx2.Client:
+        return real(**options, transport=httpx2.MockTransport(handle))
+
+    monkeypatch.setattr(httpx2, "Client", client)
+    monkeypatch.setenv("PYLEKTO_SNAPSHOT_TOKEN", "made-up-token")
+    monkeypatch.setattr("sys.argv", ["record_snapshot.py", *arguments, "auth_me"])
+    record_snapshot.main()
+    return sent
+
+
+def test_an_instance_on_another_machine_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Only a Lekto on this machine is recorded without more: nothing goes elsewhere."""
+    sent: list[httpx2.Request] = []
+    with pytest.raises(SystemExit):
+        sent = run(monkeypatch, "--url", "https://dms.example.com")
+    assert not sent
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("--url", "http://127.0.0.1:18000"),
+        ("--url", "http://localhost:18000"),
+        ("--url", "http://[::1]:18000"),
+        ("--url", "https://dms.example.com", "--throwaway"),
+    ],
+)
+def test_an_instance_here_or_a_throwaway_one_is_recorded(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, arguments: tuple[str, ...]
+) -> None:
+    """A Lekto on this machine, or one named a throwaway, is recorded."""
+    sent = run(monkeypatch, *arguments)
+    assert [request.url.path for request in sent] == ["/api/v1/auth/me"] * 2
+    assert (tmp_path / "auth_me.json").exists()

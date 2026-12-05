@@ -8,7 +8,9 @@ their order.
 
 Never point it at an instance with real documents: the snapshot is public. Use a throwaway Lekto
 of the release ``LEKTO_VERSION`` names, filled with the synthetic documents of Lekto's
-repository. Before that release, build its image from the commit of Lekto's ``main`` the
+repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``::1``) only;
+one at any other address needs ``--throwaway``, and is refused before the first request
+without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
 ``docker build --target runtime --build-arg LEKTO_VERSION=0.20.0 -t lekto:0.20.0 .``), and run it
 in place of ``ghcr.io/lektohq/lekto:0.20.0``::
@@ -86,6 +88,8 @@ FILE_TYPE = "application/octet-stream"
 QUIET = 6.0
 # Lekto opens a stream with ``: ready`` at once.
 READY = 30.0
+# The addresses of this machine: an instance there is the developer's own, any other may be real.
+HERE = {"127.0.0.1", "localhost", "::1"}
 
 type Lookup = Callable[["Recorder"], str]
 type Trigger = Callable[["Recorder"], None]
@@ -1656,9 +1660,16 @@ def main() -> None:
         help="record the requests of a webhook at this address, as Lekto reaches it",
     )
     parser.add_argument("--receiver-log", type=Path, help="where the receiver writes its requests")
+    parser.add_argument(
+        "--throwaway",
+        action="store_true",
+        help="record an instance that is not on this machine: it holds nothing real",
+    )
     arguments = parser.parse_args()
     if bool(arguments.receiver) != bool(arguments.receiver_log):
         parser.error("--receiver and --receiver-log go together")
+    if httpx2.URL(arguments.url).host not in HERE and not arguments.throwaway:
+        parser.error(f"{arguments.url} is not on this machine; name a throwaway with --throwaway")
     token = os.environ.get("PYLEKTO_SNAPSHOT_TOKEN")
     if not token:
         message = "PYLEKTO_SNAPSHOT_TOKEN is not set"
