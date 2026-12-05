@@ -819,7 +819,6 @@ RECORDINGS: list[Recording] = [
     Recording("auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token=NOT_ISSUED, status=401),
     Recording("health", "GET", "/health", "/health"),
     Recording("version_get", "GET", "/version", "/version"),
-    # Documents: reading.
     Recording("documents_page", "GET", "/documents", "/documents", params={"limit": 5}),
     Recording(
         "documents_page_refused",
@@ -953,7 +952,6 @@ RECORDINGS: list[Recording] = [
         DOCUMENT + "/relations/{other_document}",
         "/documents/{id}/relations/{other_id}",
     ),
-    # Documents: changing.
     Recording(
         "documents_update",
         "PATCH",
@@ -1612,7 +1610,6 @@ RECORDINGS: list[Recording] = [
     Recording("classifier_status", "GET", "/classifier", "/classifier"),
     Recording("classifier_models", "GET", "/classifier/models", "/classifier/models"),
     Recording("classifier_train", "POST", "/classifier/train", "/classifier/train"),
-    # Events: a change of a document's title, as the stream tells it.
     Recording(
         "events_listen",
         "GET",
