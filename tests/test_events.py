@@ -1,5 +1,6 @@
 """Tests of the event stream and the reading of server-sent events."""
 
+import time
 from contextlib import aclosing
 from typing import TYPE_CHECKING, Any
 
@@ -319,6 +320,18 @@ async def test_listen_to_an_event_that_is_no_event_message(
 async def test_lines_end_as_the_standard_says(chunks: list[str], expected: list[str]) -> None:
     """Only CR, LF and CRLF end a line, wherever the chunks break; the last needs no ending."""
     assert [line async for line in text_lines(lines(chunks))] == expected
+
+
+async def test_a_long_line_is_read_in_linear_time() -> None:
+    """A line of 4 MiB in 4 KiB chunks was copied with each chunk: some 15 s, now milliseconds."""
+    line = "x" * 4 * 1024 * 1024
+    chunks = [line[start : start + 4096] for start in range(0, len(line), 4096)]
+    started = time.perf_counter()
+    read = [text async for text in text_lines(lines([*chunks, "\n"]))]
+    took = time.perf_counter() - started
+    assert read == [line]
+    # Timing is the only way to see the cost: the result is the same either way.
+    assert took < 2
 
 
 @pytest.mark.parametrize("separator", ["\u2028", "\u2029", "\x85"])

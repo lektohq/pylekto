@@ -25,7 +25,8 @@ async def text_lines(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
     httpx2 ends a line wherever ``str.splitlines`` does, so also at U+2028, U+2029 and U+0085,
     which may stand in the data of an event and would tear it apart.
     """
-    rest = ""
+    # Pieces of the open line: joined at its end, so a long line is not copied with each chunk.
+    pieces: list[str] = []
     after_cr = False
     async for chunk in chunks:
         if not chunk:
@@ -33,10 +34,14 @@ async def text_lines(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
         # A CR ends its line at once; an LF that opens the next chunk is the rest of a CRLF.
         text = chunk.removeprefix("\n") if after_cr else chunk
         after_cr = chunk.endswith("\r")
-        *whole, rest = _LINE_END.split(rest + text)
-        for line in whole:
-            yield line
-    if rest:
+        start = 0
+        for end in _LINE_END.finditer(text):
+            pieces.append(text[start : end.start()])
+            yield "".join(pieces)
+            pieces = []
+            start = end.end()
+        pieces.append(text[start:])
+    if rest := "".join(pieces):
         yield rest
 
 
