@@ -1313,3 +1313,52 @@ def test_every_other_shape_beyond_the_names_is_unchecked(
     What 0.16 takes too (an optional field left out, other words) is no difference.
     """
     assert unchecked(older, newer) == ({f"{CONFIRM} {listed}"} if listed else set())
+
+
+def ruling(body: dict[str, Any]) -> dict[str, Any]:
+    """Return an API that makes a rule of ``body``."""
+    content = {"application/json": {"schema": body}}
+    return {"paths": {"/rules": {"post": {"requestBody": {"content": content}}}}}
+
+
+def acting(*kinds: str, note: bool = False) -> dict[str, Any]:
+    """Return an API that makes a rule with an action: a union of one member for each kind."""
+    extra = {"note": TEXT} if note else {}
+    return ruling(
+        loose(action={"oneOf": [loose(type={**TEXT, "const": kind}, **extra) for kind in kinds]})
+    )
+
+
+def labelling(*fields: str) -> dict[str, Any]:
+    """Return an API that makes a rule with labels by name, each with ``fields``."""
+    labels = {"type": "object", "additionalProperties": loose(**dict.fromkeys(fields, TEXT))}
+    return ruling(loose(labels=labels))
+
+
+@pytest.mark.parametrize(
+    ("older", "newer", "listed"),
+    [
+        (acting("set_title"), acting("set_title", "archive"), {"action.type: archive"}),
+        (acting("set_title"), acting("set_title", note=True), {"action.note"}),
+        (labelling("name"), labelling("name", "color"), {"labels{}.color"}),
+        (ruling(loose(name=TEXT)), ruling(loose(name=TEXT, note=TEXT)), set()),
+        (ruling(loose(kind=TEXT)), ruling(loose(kind={**TEXT, "enum": ["invoice"]})), set()),
+        (ruling(loose(name=TEXT)), ruling(loose(name=TEXT, meta=loose(source=TEXT))), set()),
+    ],
+    ids=[
+        "a value of a member's constant",
+        "a field of each member",
+        "a field of a dict's values",
+        "a field at the top, which the check sees",
+        "a text that becomes a choice",
+        "a field inside a new field, which the check sees",
+    ],
+)
+def test_what_the_list_of_unchecked_differences_reads(
+    older: dict[str, Any], newer: dict[str, Any], listed: set[str]
+) -> None:
+    """The list reads the members of a union and the values of a dict, each place once.
+
+    A new field at the top, and all inside it, is the check's; a narrower choice no difference.
+    """
+    assert unchecked(older, newer) == {f"POST /rules {item}" for item in listed}
