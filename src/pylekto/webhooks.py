@@ -296,7 +296,7 @@ async def download(url: str, *, client: httpx2.AsyncClient | None = None) -> byt
 
     Example::
 
-        content = await webhooks.download(context.document.files.content)
+        content = await webhooks.download(context.document.page_images[0])
 
     """
     async with http_client(client) as http:
