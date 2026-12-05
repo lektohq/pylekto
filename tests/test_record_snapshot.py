@@ -2,7 +2,8 @@
 
 import json
 import threading
-from typing import TYPE_CHECKING
+import time
+from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
@@ -20,6 +21,7 @@ EVENT = (
     'data: {"type": "document.updated", "title": "Muster\u2028Rechnung"}\n'
     "id: 0199a3c4-0000-7000-8000-000000000030\n\n"
 )
+KEEP_ALIVE = ": keep-alive\n\n"
 EARLIER = (
     "event: classifier.trained\n"
     'data: {"type": "classifier.trained", "number": 4}\n'
@@ -30,12 +32,23 @@ EARLIER = (
 class Lekto:
     """A made-up Lekto whose stream tells the change of a document's title."""
 
-    def __init__(self, *, earlier: bool = False, tells: bool = True) -> None:
-        """Hold the first title; ``earlier`` sends an event of before, ``tells`` the change."""
+    def __init__(
+        self,
+        *,
+        earlier: bool = False,
+        tells: bool = True,
+        ready: bool = True,
+        more: bool = False,
+        keeps: int = 0,
+    ) -> None:
+        """Hold the first title; what the stream sends besides the change, see :meth:`stream`."""
         self.title = TITLES[0]
         self.titles: list[str] = []
         self.earlier = earlier
         self.tells = tells
+        self.ready = ready
+        self.more = more
+        self.keeps = keeps
         self.changed = threading.Event()
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
@@ -52,7 +65,13 @@ class Lekto:
         return httpx2.Response(200, content=self.stream(), headers=headers)
 
     def stream(self) -> Iterator[bytes]:
-        """Send ``: ready``, maybe an event of before it, and the event of the change."""
+        """Send ``: ready``, maybe an event of before it, and the event of the change.
+
+        Without ``ready`` the stream ends at once; ``more`` sends another event after the
+        change, ``keeps`` so many keep-alive comments a tenth of a second apart.
+        """
+        if not self.ready:
+            return
         yield b": ready\n\n"
         if self.earlier:
             yield EARLIER.encode()
@@ -60,6 +79,11 @@ class Lekto:
         self.changed.clear()
         if self.tells:
             yield EVENT.encode()
+        if self.more:
+            yield EARLIER.encode()
+        for _ in range(self.keeps):
+            time.sleep(0.1)
+            yield KEEP_ALIVE.encode()
 
 
 @pytest.fixture(autouse=True)
@@ -118,3 +142,40 @@ def test_a_stream_without_its_event_stops_the_run(tmp_path: Path) -> None:
     assert not list(tmp_path.iterdir())
     assert recorder(Lekto()).record(LISTEN) == 200
     assert json.loads((tmp_path / "events_listen.json").read_text())["text"].endswith(EVENT)
+
+
+def test_a_stream_without_ready_stops_the_run(tmp_path: Path) -> None:
+    """A stream that does not open with ``: ready`` (a proxy's) is no recording."""
+    with pytest.raises(SystemExit, match="brought no ': ready'"):
+        recorder(Lekto(ready=False)).record(LISTEN)
+    assert not list(tmp_path.iterdir())
+
+
+def test_an_event_more_than_its_own_stops_the_run(tmp_path: Path) -> None:
+    """A stream that brings another event after the trigger's is not written."""
+    with pytest.raises(SystemExit, match=r"brought \['document.updated', 'classifier.trained'\]"):
+        recorder(Lekto(more=True)).record(LISTEN)
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_stream_whose_trigger_fails_is_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The stream's thread ends with the next line once its trigger failed: none comes after."""
+    lekto = Lekto(keeps=3)
+    opened: list[record_snapshot.Arriving] = []
+
+    class Kept(record_snapshot.Arriving):
+        def __init__(self, *arguments: Any) -> None:
+            super().__init__(*arguments)
+            opened.append(self)
+
+    def fails(_: record_snapshot.Recorder) -> None:
+        lekto.changed.set()
+        message = "the trigger failed"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(record_snapshot, "Arriving", Kept)
+    failing = record_snapshot.Recording("events_listen", "GET", "/events", "/events", trigger=fails)
+    with pytest.raises(RuntimeError, match="the trigger failed"):
+        recorder(lekto).listen(failing, "/events", {})
+    assert KEEP_ALIVE.rstrip() not in opened[0].within(2)
+    assert opened[0].ended

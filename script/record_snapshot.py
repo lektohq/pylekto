@@ -185,12 +185,15 @@ class Recorder:
         """
         self.idle()
         stream = Arriving(self.client, path, params)
-        ready = stream.ready()
-        stream.within(QUIET)
-        if recording.trigger is not None:
-            recording.trigger(self)
-        lines = stream.within(recording.listen or 0.0)
-        stream.close()
+        # Lekto keeps at most ten streams of a user open; a failed one must not hold one.
+        try:
+            ready = stream.ready()
+            stream.within(QUIET)
+            if recording.trigger is not None:
+                recording.trigger(self)
+            lines = stream.within(recording.listen or 0.0)
+        finally:
+            stream.close()
         return stream.status, "\n".join([*ready, *lines]) + "\n"
 
     def record(self, recording: Recording) -> int:
