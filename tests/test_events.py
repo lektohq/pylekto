@@ -2,6 +2,7 @@
 
 import time
 from contextlib import aclosing
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 import httpx2
@@ -63,6 +64,19 @@ class Endless(httpx2.AsyncByteStream):
         while not self.end:
             self.read += 4096
             yield b"x" * 4096
+
+
+class Chunks(httpx2.AsyncByteStream):
+    """A stream that arrives in the chunks it is given, as the network may cut it."""
+
+    def __init__(self, chunks: list[bytes]) -> None:
+        """Hold the chunks."""
+        self.chunks = chunks
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield the chunks one by one."""
+        for chunk in self.chunks:
+            yield chunk
 
 
 class Closes(httpx2.AsyncByteStream):
@@ -334,6 +348,39 @@ async def test_listen_counts_characters_not_bytes(api: Api, lekto: LektoClient) 
     content = "ä".encode() * STREAM_LINE_LIMIT + b"\n\n"
     api.answer("GET", "/events", content=content, headers=STREAM)
     assert [event async for event in lekto.events.listen()] == []
+
+
+def cut(content: bytes, *places: int) -> list[bytes]:
+    """Cut the content at the places, as the network may."""
+    edges = [0, *places, len(content)]
+    return [content[start:end] for start, end in pairwise(edges)]
+
+
+async def test_listen_decodes_a_character_split_between_chunks(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The two bytes of a character that arrive in two chunks make one character."""
+    content = f"data: {BAKERY}\n\n".encode()
+    middle = content.index("ä".encode()) + 1
+    api.answer("GET", "/events", stream=Chunks(cut(content, middle)), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_strips_a_bom_split_between_chunks(api: Api, lekto: LektoClient) -> None:
+    """A BOM that arrives in three chunks is stripped as one."""
+    content = b"\xef\xbb\xbf" + f"data: {BAKERY}\n\n".encode()
+    api.answer("GET", "/events", stream=Chunks(cut(content, 1, 2)), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_replaces_a_byte_that_is_no_utf_8(api: Api, lekto: LektoClient) -> None:
+    """A page in latin-1 (a proxy's) reads with U+FFFD in place of its bytes, no decoding error."""
+    content = f"data: {BAKERY}\n\n".encode().replace("ä".encode(), b"\xe4")
+    api.answer("GET", "/events", stream=Chunks([content]), headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster B\ufffdckerei"}]
 
 
 @pytest.mark.parametrize(
