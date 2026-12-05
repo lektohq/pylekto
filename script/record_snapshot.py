@@ -920,7 +920,6 @@ RECORDINGS: list[Recording] = [
         "/documents/{id}/dry-run",
         json={"title": "Stromabrechnung 2023/2024"},
     ),
-    # Search.
     Recording(
         "search_page",
         "POST",
@@ -939,7 +938,6 @@ RECORDINGS: list[Recording] = [
     Recording("search_status", "GET", "/search/status", "/search/status"),
     Recording("search_check", "POST", "/search/check", "/search/check"),
     Recording("search_warm", "POST", "/documents/search/warm", "/documents/search/warm"),
-    # Relations.
     Recording("relations_get", "GET", DOCUMENT + "/relations", "/documents/{id}/relations"),
     Recording(
         "relations_add",
@@ -1075,7 +1073,6 @@ RECORDINGS: list[Recording] = [
     Recording("documents_bulk_progress", "GET", "/documents/bulk/{bulk}", "/documents/bulk/{id}"),
     Recording("documents_delete", "DELETE", UPLOADED, "/documents/{id}", settle="uploaded"),
     Recording("search_reindex", "POST", "/search/reindex", "/search/reindex"),
-    # Open identifiers and references.
     Recording(
         "open_identifiers_page", "GET", "/identifiers/open", "/identifiers/open", {"limit": 5}
     ),
@@ -1166,7 +1163,6 @@ RECORDINGS: list[Recording] = [
         status=403,
     ),
     Recording("users_removal", "GET", "/users/{new_user}/removal", "/users/{id}/removal"),
-    # Spaces.
     Recording("spaces_list", "GET", "/spaces", "/spaces"),
     Recording(
         "spaces_create",
@@ -1197,7 +1193,6 @@ RECORDINGS: list[Recording] = [
         "/spaces/{id}/members/{user_id}",
     ),
     Recording("spaces_delete", "DELETE", "/spaces/{new_space}", "/spaces/{id}"),
-    # Contacts.
     Recording("contacts_list", "GET", "/contacts", "/contacts", params={"document_counts": "true"}),
     # Lekto does not check the document from_document_id names (here and below); the yellow one
     # comes only later.
@@ -1248,7 +1243,6 @@ RECORDINGS: list[Recording] = [
         "contacts_fetch_logos", "POST", "/contacts/logos/fetch", "/contacts/logos/fetch", status=503
     ),
     Recording("contacts_delete", "DELETE", "/contacts/{new_contact}", "/contacts/{id}"),
-    # Fields, document types and tags.
     Recording("fields_list", "GET", "/fields", "/fields"),
     Recording(
         "fields_create",
@@ -1379,7 +1373,6 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("inbox_mark_seen", "POST", "/inbox/seen", "/inbox/seen"),
     Recording("expected_list", "GET", "/expected", "/expected", params={"tz": "Europe/Berlin"}),
-    # Lenses.
     Recording("lenses_create", "POST", "/lenses", "/lenses", json={"name": "Muster Lens"}),
     Recording("lenses_list", "GET", "/lenses", "/lenses"),
     Recording("lenses_get", "GET", "/lenses/{new_lens}", "/lenses/{id}"),
@@ -1394,7 +1387,6 @@ RECORDINGS: list[Recording] = [
         "lenses_order", "PUT", "/lenses/order", "/lenses/order", json={"ids": ["{new_lens}"]}
     ),
     Recording("lenses_delete", "DELETE", "/lenses/{new_lens}", "/lenses/{id}"),
-    # Rules and templates.
     Recording("rules_create", "POST", "/rules", "/rules", json=RULE),
     Recording("rules_list", "GET", "/rules", "/rules", params={"include_disabled": "true"}),
     Recording("rules_get", "GET", "/rules/{new_rule}", "/rules/{id}"),
@@ -1584,7 +1576,6 @@ RECORDINGS: list[Recording] = [
         "/push/preferences",
         json={"kinds": ["waiting", "job_failed"], "titles": False},
     ),
-    # Pipeline, jobs, automation and classifier.
     Recording("pipeline_get", "GET", "/pipeline", "/pipeline"),
     Recording("pipeline_get_vision", "GET", "/pipeline", "/pipeline", second=True),
     Recording("pipeline_reparse", "POST", "/pipeline/reparse", "/pipeline/reparse"),
