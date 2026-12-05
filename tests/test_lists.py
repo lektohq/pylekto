@@ -1,4 +1,4 @@
-"""Tests that every iterator of a resource asks for each page with its size, position and order."""
+"""Tests that every iterator asks for each page with its size, position, order and filters."""
 
 import inspect
 from dataclasses import dataclass, field
@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 PAGE_SIZE = 2
 CURSOR = "made-up-cursor"
 FIELD_ID = "0199a3c4-0000-7000-8000-0000000000dd"
+CONTACT_ID = "0199a3c4-0000-7000-8000-0000000000cc"
+RULE_ID = "0199a3c4-0000-7000-8000-0000000000ee"
 
 
 @dataclass(frozen=True)
@@ -29,6 +31,8 @@ class Listing:
     call: Callable[[LektoClient, Snapshot], AsyncIterator[object]]
     # The query values the order of the call sends with every page.
     order: dict[str, str] = field(default_factory=dict)
+    # The query values of the filters the call passes, sent with every page.
+    filters: dict[str, list[str]] = field(default_factory=dict)
 
 
 LISTS: dict[str, Listing] = {
@@ -36,38 +40,61 @@ LISTS: dict[str, Listing] = {
         "documents_page",
         "cursor",
         lambda lekto, _: lekto.documents.list(
-            sort="-field", sort_field_id=FIELD_ID, page_size=PAGE_SIZE
+            sort="-field",
+            sort_field_id=FIELD_ID,
+            page_size=PAGE_SIZE,
+            lane=["red"],
+            contact_id=[CONTACT_ID],
         ),
         {"sort": "-field", "sort_field_id": FIELD_ID},
+        {"lane": ["red"], "contact_id": [CONTACT_ID]},
     ),
     "InboxResource.list": Listing(
-        "inbox_page", "cursor", lambda lekto, _: lekto.inbox.list(page_size=PAGE_SIZE)
+        "inbox_page",
+        "cursor",
+        lambda lekto, _: lekto.inbox.list(page_size=PAGE_SIZE, tab="review"),
+        filters={"tab": ["review"]},
     ),
     "JobsResource.list": Listing(
-        "jobs_page", "offset", lambda lekto, _: lekto.jobs.list(page_size=PAGE_SIZE)
+        "jobs_page",
+        "offset",
+        lambda lekto, _: lekto.jobs.list(page_size=PAGE_SIZE, state=["failed"], kind="made.up"),
+        filters={"state": ["failed"], "kind": ["made.up"]},
     ),
     "MailboxesResource.mails": Listing(
         "mailboxes_mails_page",
         "offset",
-        lambda lekto, r: lekto.mailboxes.mails(r.segment(2), page_size=PAGE_SIZE),
+        lambda lekto, r: lekto.mailboxes.mails(
+            r.segment(2), page_size=PAGE_SIZE, outcome=["failed"], rule_id=RULE_ID
+        ),
+        filters={"outcome": ["failed"], "rule_id": [RULE_ID]},
     ),
     "OpenIdentifiersResource.list": Listing(
         "open_identifiers_page",
         "total",
-        lambda lekto, _: lekto.open_identifiers.list(page_size=PAGE_SIZE),
+        lambda lekto, _: lekto.open_identifiers.list(page_size=PAGE_SIZE, kind="iban"),
+        filters={"kind": ["iban"]},
     ),
     "SearchResource.list": Listing(
         "search_page",
         "offset",
         lambda lekto, r: lekto.search.list(
-            r.json["q"], sort="-document_date", semantic_ratio=0.5, page_size=PAGE_SIZE
+            r.json["q"],
+            sort="-document_date",
+            semantic_ratio=0.5,
+            page_size=PAGE_SIZE,
+            contact_id=[CONTACT_ID],
         ),
         {"sort": "-document_date", "semantic_ratio": "0.5"},
+        {"contact_id": [CONTACT_ID]},
     ),
     "WebhooksResource.deliveries": Listing(
         "webhooks_deliveries_page",
         "offset",
-        lambda lekto, r: lekto.webhooks.deliveries(r.segment(2), page_size=PAGE_SIZE),
+        lambda lekto, r: lekto.webhooks.deliveries(
+            r.segment(2), page_size=PAGE_SIZE, outcome=["gave_up"], event_type="made.up"
+        ),
+        filters={"outcome": ["gave_up"], "event_type": ["made.up"]},
     ),
 }
 # Iterators that read no pages.
@@ -108,7 +135,7 @@ def test_every_iterator_is_listed() -> None:
 
 @pytest.mark.parametrize("name", sorted(LISTS))
 async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
-    """Each request names the page size, the position after the page before and the order."""
+    """Each request names the size, the position after the page before, the order and filters."""
     listing = LISTS[name]
     recorded = snapshot(listing.recording)
     answered = pages(listing, recorded)
@@ -135,3 +162,4 @@ async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
             "offset": when.get("offset"),
         }
         assert {key: params.get(key) for key in listing.order} == listing.order
+        assert {key: params.get_list(key) for key in listing.filters} == listing.filters
