@@ -23,7 +23,7 @@ from pathlib import Path
 
 import httpx2
 
-from generate_models import generate
+from generate_models import LINE_LENGTH, _mapping, generate
 
 ROOT = Path(__file__).resolve().parent.parent
 APIS = ROOT / "apis"
@@ -80,14 +80,22 @@ def update(ref: str, version: str) -> None:
         if old != newest and key(old) < OLDEST:
             (APIS / f"{old}.json").unlink()
             shutil.rmtree(SNAPSHOTS / old, ignore_errors=True)
-    apis = releases()
-    (ROOT / "src/pylekto/_lekto.py").write_text(
-        LEKTO_MODULE.format(version=apis[newest], api_version=newest, apis=json.dumps(apis)),
-        encoding="utf-8",
-    )
+    (ROOT / "src/pylekto/_lekto.py").write_text(lekto_module(releases()), encoding="utf-8")
     if not generate():
         message = "datamodel-codegen failed"
         raise SystemExit(message)
+
+
+def lekto_module(apis: dict[str, str]) -> str:
+    """Return ``src/pylekto/_lekto.py`` for the APIs (each with its release), as ruff formats it.
+
+    ``APIS`` on one line while it fits, else an API to a line.
+    """
+    newest = max(apis, key=key)
+    written = json.dumps(apis)
+    if len(f"APIS = {written}") > LINE_LENGTH:
+        written = _mapping(apis, "").rstrip("\n")
+    return LEKTO_MODULE.format(version=apis[newest], api_version=newest, apis=written)
 
 
 def version_of(ref: str, version: str | None) -> str:

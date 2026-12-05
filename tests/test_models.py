@@ -2,8 +2,11 @@
 
 import json
 import runpy
+import subprocess
+import sys
 from typing import TYPE_CHECKING
 
+import update_openapi
 from pydantic import BaseModel
 from variants import class_name
 
@@ -84,3 +87,23 @@ def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> N
         assert (" ".join(stated.split()) if stated else None) == (
             " ".join(described.split()) if described else None
         ), model.__name__
+
+
+def test_update_openapi_writes_the_versions_as_they_are() -> None:
+    """``script/update_openapi.py`` writes ``_lekto.py`` as it stands, from ``APIS``."""
+    written = update_openapi.lekto_module(APIS)
+    assert written == (ROOT / "src" / "pylekto" / "_lekto.py").read_text(encoding="utf-8")
+
+
+def test_update_openapi_writes_many_versions_as_ruff_formats_them() -> None:
+    """Six APIs make a line too long for one: each stands on a line of its own."""
+    apis = {f"0.{minor}": f"0.{minor + 3}.0" for minor in range(16, 22)}
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "format", "--check", "--stdin-filename", "_lekto.py", "-"],
+        cwd=ROOT,
+        input=update_openapi.lekto_module(apis),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
