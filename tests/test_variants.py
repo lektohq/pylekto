@@ -454,3 +454,28 @@ def test_the_newest_form_that_inherits_keeps_its_config_and_docstring(tmp_path: 
     assert " ".join(models.RuleOut.__doc__.split()) == "A rule with its version."
     with pytest.raises(ValidationError, match="extra_forbidden"):
         models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"})
+
+
+def test_a_variant_names_what_only_its_own_api_imports(tmp_path: Path) -> None:
+    """An id is a UUID in 0.16 and a number in 0.17, whose module imports no ``UUID``."""
+    old = {"JobOut": strict(id={"type": "string", "format": "uuid"}, kind={"type": "string"})}
+    new = deepcopy(old)
+    new["JobOut"]["properties"]["id"] = {"type": "integer"}
+    models, _, _ = reading(tmp_path, old, new, "JobOut")
+    job = models.JobOutV0_16.model_validate({"id": CONTACT_ID, "kind": "ocr"})
+    assert str(job.id) == CONTACT_ID
+
+
+def test_a_variant_names_an_import_the_newest_module_names_otherwise(tmp_path: Path) -> None:
+    """0.17 has a field named ``date``: its module imports ``date as date_aliased``."""
+    old = {
+        "PeriodOut": strict(start={"type": "string", "format": "date"}),
+        "DayOut": strict(count={"type": "integer"}),
+    }
+    new = deepcopy(old)
+    new["PeriodOut"]["properties"]["start"] = {"type": "string"}
+    new["DayOut"]["properties"]["date"] = {"type": "string", "format": "date"}
+    new["DayOut"]["required"].append("date")
+    models, source, _ = reading(tmp_path, old, new, "PeriodOut", "DayOut")
+    assert str(models.PeriodOutV0_16.model_validate({"start": "2025-03-14"}).start) == "2025-03-14"
+    assert "start: date_aliased" in source

@@ -142,21 +142,29 @@ def read_models(description: Mapping[str, Any]) -> set[str]:
 
 @dataclass
 class Module:
-    """A generated module: its source and the top-level definitions in it, by name."""
+    """A generated module: its source, the top-level definitions in it and what it imports."""
 
     source: str
     lines: list[str] = field(init=False)
     defined: dict[str, ast.stmt] = field(init=False)
+    imported: dict[str, tuple[str, str]] = field(init=False)
+    after_imports: int = field(init=False)
 
     def __post_init__(self) -> None:
-        """Index the top-level classes and type aliases."""
+        """Index the top-level classes and type aliases, and the names imported (with whence)."""
         self.lines = self.source.splitlines()
         self.defined = {}
+        self.imported = {}
+        self.after_imports = 0
         for node in ast.parse(self.source).body:
             if isinstance(node, ast.ClassDef):
                 self.defined[node.name] = node
             elif isinstance(node, ast.TypeAlias) and isinstance(node.name, ast.Name):
                 self.defined[node.name.id] = node
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                for alias in node.names:
+                    self.imported[alias.asname or alias.name] = (node.module, alias.name)
+                self.after_imports = node.end_lineno or node.lineno
 
     def text(self, name: str) -> str:
         """Return the source of the definition ``name``."""
@@ -169,6 +177,14 @@ class Module:
             node.id
             for node in ast.walk(self.defined[name])
             if isinstance(node, ast.Name) and node.id in self.defined and node.id != name
+        }
+
+    def imports(self, name: str) -> set[str]:
+        """Return the imported names the definition ``name`` uses."""
+        return {
+            node.id
+            for node in ast.walk(self.defined[name])
+            if isinstance(node, ast.Name) and node.id in self.imported
         }
 
     def outline(self, name: str) -> str:
@@ -301,6 +317,32 @@ class _Merger:
         }
         self.kept = {api: self._kept(api) for api in self.apis[:-1]}
         self.copied: dict[str, str] = {}
+        # Each import of the newest module, by whence, with the name it binds.
+        self.newest_imports = {target: local for local, target in self.newest.imported.items()}
+        self.aliased = {api: self._aliased(api) for api in self.apis[:-1]}
+        # What the merged module imports beyond the newest module, by the name it binds.
+        self.importing: dict[str, tuple[str, str]] = {}
+
+    def _aliased(self, api: str) -> dict[str, str]:
+        """Return the names ``api``'s module imports that the merged one binds otherwise.
+
+        The newest module may import the same under another name (``date as date_aliased``,
+        beside a field named ``date``), or the same name from elsewhere.
+        """
+        found: dict[str, str] = {}
+        for local, target in self.parsed[api].imported.items():
+            if target in self.newest_imports:
+                found[local] = self.newest_imports[target]
+            elif local in self.newest.imported or local in self.newest.defined:
+                found[local] = local + suffix(api)
+        return {local: merged for local, merged in found.items() if merged != local}
+
+    def _note_imports(self, api: str, name: str) -> None:
+        """Note what the definition ``name`` of ``api``'s module imports that the newest lacks."""
+        module = self.parsed[api]
+        for local in module.imports(name):
+            if module.imported[local] not in self.newest_imports:
+                self.importing[self.aliased[api].get(local, local)] = module.imported[local]
 
     def _kept(self, api: str) -> set[str]:
         """Return the names of ``api``'s module that are the newest module's in the merged one.
@@ -348,7 +390,8 @@ class _Merger:
         new_name = name + suffix(api)
         if new_name not in self.copied:
             self.copied[new_name] = ""  # taken before its uses, which may lead back to it
-            renames = self.renames(api, module.uses(name)) | {name: new_name}
+            self._note_imports(api, name)
+            renames = self.aliased[api] | self.renames(api, module.uses(name)) | {name: new_name}
             self.copied[new_name] = _renamed(module.text(name), renames)
         return new_name
 
@@ -362,7 +405,12 @@ class _Merger:
         for group in self.runs[name][:-1]:
             api = group[-1]
             module = self.parsed[api]
-            renames = self.renames(api, module.uses(name)) | {name: name + suffix(api)}
+            self._note_imports(api, name)
+            renames = (
+                self.aliased[api]
+                | self.renames(api, module.uses(name))
+                | {name: name + suffix(api)}
+            )
             own = {
                 field_name: _renamed(source, renames)
                 for field_name, source in _fields(_class(module, name), module.lines).items()
@@ -391,7 +439,8 @@ class _Merger:
         The forms stand oldest first; a name copied from an older module stands before the
         first forms that use it, after the copies it uses itself. Not before the first
         definition: a copy names what the newest module defines (an enumeration), and a class
-        that names one defined below it stays unfinished.
+        that names one defined below it stays unfinished. What only older modules import
+        follows the newest module's imports.
         """
         replace: dict[int, tuple[int, list[str]]] = {}
         for name, blocks in texts.items():
@@ -405,6 +454,11 @@ class _Merger:
         lines = self.newest.lines
         placed: set[str] = set()
         while index < len(lines):
+            if index == self.newest.after_imports:
+                out += [
+                    f"from {module} import {name}" + (f" as {local}" if local != name else "")
+                    for local, (module, name) in sorted(self.importing.items())
+                ]
             if index in replace:
                 end, block = replace[index]
                 needed = self._needed("\n".join(block), placed)
