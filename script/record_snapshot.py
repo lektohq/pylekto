@@ -65,6 +65,7 @@ from typing import Any
 import httpx2
 
 from pylekto import API_VERSION, LEKTO_VERSION
+from pylekto._sse import iter_text_lines
 
 ROOT = Path(__file__).resolve().parent.parent
 # The recordings of the newest API; those of older ones stay as they were recorded.
@@ -173,7 +174,8 @@ class Recorder:
         timeout = httpx2.Timeout(seconds, connect=10.0)
         lines: list[str] = []
         with self.client.stream("GET", path, params=params, timeout=timeout) as response:
-            stream = response.iter_lines()
+            # Ended as pylekto ends them: httpx2's lines also end at U+2028, which data may hold.
+            stream = iter_text_lines(response.iter_text())
             for line in stream:
                 lines.append(line)
                 if line.startswith(": ready"):

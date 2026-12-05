@@ -1,11 +1,12 @@
 """Server-sent events: the lines of a ``text/event-stream`` as events."""
 
+import asyncio
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterable, AsyncIterator
+    from collections.abc import AsyncIterable, AsyncIterator, Iterable, Iterator
 
 _LINE_END = re.compile(r"\r\n|\n|\r")
 
@@ -69,3 +70,25 @@ async def server_sent_events(lines: AsyncIterable[str]) -> AsyncIterator[ServerS
             data.append(value)
         elif name == "id" and "\0" not in value:
             last_id = value
+
+
+def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
+    """Yield the lines :func:`text_lines` makes of chunks read without awaiting them.
+
+    script/record_snapshot.py reads a stream so: its recording holds the lines pylekto reads.
+    """
+
+    async def given() -> AsyncIterator[str]:
+        for chunk in chunks:
+            yield chunk
+
+    async def following() -> str:
+        return await anext(lines)
+
+    lines = text_lines(given())
+    with asyncio.Runner() as runner:
+        while True:
+            try:
+                yield runner.run(following())
+            except StopAsyncIteration:
+                return
