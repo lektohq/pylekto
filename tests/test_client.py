@@ -178,7 +178,11 @@ async def test_a_name_of_a_version_that_is_no_text_is_not_kept(
         "https://jane:made-up@lekto.example.com",
         "https://jane@lekto.example.com",
         "https://:made-up@lekto.example.com/base",
+        "https://jane:made[up@lekto.example.com",
+        "https://jane:made]up@lekto.example.com",
+        "https://jan\uff1ae:made-up@lekto.example.com",
     ],
+    ids=["user and password", "user", "password", "bracket", "closing bracket", "fullwidth colon"],
 )
 def test_an_address_with_a_user_or_a_password_is_refused(url: str) -> None:
     """httpx2 would send them as Basic authentication in place of the token."""
@@ -186,6 +190,7 @@ def test_an_address_with_a_user_or_a_password_is_refused(url: str) -> None:
         LektoClient(url, TOKEN)
     assert "jane" not in str(raised.value)
     assert "made-up" not in str(raised.value)
+    assert "made[up" not in str(raised.value)
 
 
 @pytest.mark.parametrize(

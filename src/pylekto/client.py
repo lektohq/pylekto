@@ -4,7 +4,8 @@ import os
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
-from urllib.parse import urlsplit
+
+import httpx2
 
 from pylekto._http import Http, json_object, new_client, parse
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
@@ -44,8 +45,6 @@ from pylekto.resources import (
 if TYPE_CHECKING:
     from collections.abc import Collection
     from types import TracebackType
-
-    import httpx2
 
 # The warning names the caller's line, also through ``async with`` (``__aenter__``).
 _PACKAGE = (str(Path(__file__).parent) + os.sep,)
@@ -204,14 +203,15 @@ class LektoClient:
 def _refuse_credentials(url: str) -> None:
     """Raise for an address with a user or a password, before a client of ours is made.
 
-    httpx2 sends them as Basic authentication in place of the token; the message names none. An
-    address urlsplit cannot read stays for the request, which raises a LektoConnectionError.
+    httpx2 sends them as Basic authentication in place of the token; the message names none. It
+    reads the address here as it will when sending; one it cannot read stays for the request,
+    which raises a LektoConnectionError.
     """
     try:
-        parts = urlsplit(url)
-    except ValueError:
+        userinfo = httpx2.URL(url).userinfo
+    except httpx2.InvalidURL:
         return
-    if parts.username is not None or parts.password is not None:
+    if userinfo:
         message = "The address of Lekto carries a user or a password; the token alone logs in"
         raise ValueError(message)
 
