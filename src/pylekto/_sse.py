@@ -11,6 +11,10 @@ if TYPE_CHECKING:
 _LINE_END = re.compile(r"\r\n|\n|\r")
 
 
+class LineTooLongError(Exception):
+    """An open line grew past the limit given to :func:`text_lines`."""
+
+
 @dataclass(frozen=True)
 class ServerSentEvent:
     """One event of a stream: its type, its data and the id the server gave it."""
@@ -20,14 +24,17 @@ class ServerSentEvent:
     id: str | None
 
 
-async def text_lines(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
+async def text_lines(chunks: AsyncIterable[str], *, limit: int | None = None) -> AsyncIterator[str]:
     """Yield the lines of a stream's text, ended by CR, LF or CRLF alone, as the standard says.
 
     httpx2 ends a line wherever ``str.splitlines`` does, so also at U+2028, U+2029 and U+0085,
-    which may stand in the data of an event and would tear it apart.
+    which may stand in the data of an event and would tear it apart. A line longer than
+    ``limit`` characters raises :class:`LineTooLongError` as soon as it grows past it; without a
+    limit a line has none.
     """
     # Pieces of the open line: joined at its end, so a long line is not copied with each chunk.
     pieces: list[str] = []
+    size = 0
     after_cr = False
     async for chunk in chunks:
         if not chunk:
@@ -38,12 +45,22 @@ async def text_lines(chunks: AsyncIterable[str]) -> AsyncIterator[str]:
         start = 0
         for end in _LINE_END.finditer(text):
             pieces.append(text[start : end.start()])
+            _within(limit, size + end.start() - start)
             yield "".join(pieces)
             pieces = []
+            size = 0
             start = end.end()
         pieces.append(text[start:])
+        size += len(text) - start
+        _within(limit, size)
     if rest := "".join(pieces):
         yield rest
+
+
+def _within(limit: int | None, size: int) -> None:
+    """Raise for an open line of ``size`` characters that is over the limit."""
+    if limit is not None and size > limit:
+        raise LineTooLongError
 
 
 async def server_sent_events(lines: AsyncIterable[str]) -> AsyncIterator[ServerSentEvent]:

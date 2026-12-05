@@ -16,6 +16,7 @@ from pylekto import (
     LektoResponseError,
     LektoTimeoutError,
 )
+from pylekto._http import STREAM_LINE_LIMIT
 from pylekto._sse import ServerSentEvent, server_sent_events, text_lines
 
 from .conftest import Api, assert_sent
@@ -39,6 +40,29 @@ class FallsSilent(httpx2.AsyncByteStream):
         yield self.sent
         message = "no byte within the read timeout"
         raise httpx2.ReadTimeout(message)
+
+
+class Endless(httpx2.AsyncByteStream):
+    """A stream of chunks that holds back the end of its line, and counts what was read."""
+
+    def __init__(self, size: int, *, end: bytes = b"") -> None:
+        """Hold the size of the line in bytes and what ends it, if anything."""
+        self.size = size
+        self.end = end
+        self.read = 0
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield the line as 4 KiB chunks, then its end; without an end, never stop."""
+        sent = 0
+        while sent < self.size:
+            chunk = b"x" * min(4096, self.size - sent)
+            sent += len(chunk)
+            self.read += len(chunk)
+            yield chunk
+        yield self.end
+        while not self.end:
+            self.read += 4096
+            yield b"x" * 4096
 
 
 class Closes(httpx2.AsyncByteStream):
@@ -284,6 +308,32 @@ async def test_listen_decodes_the_stream_as_utf_8(
     api.answer("GET", "/events", content=content, headers={"Content-Type": content_type})
     events = [event async for event in lekto.events.listen()]
     assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_ends_a_line_that_never_ends(api: Api, lekto: LektoClient) -> None:
+    """A line that grows past the limit raises a response error without reading much more."""
+    stream = Endless(0)
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than 1048576 characters") as raised:
+        [event async for event in lekto.events.listen()]
+    assert "GET /events" in str(raised.value)
+    assert "x" * 10 not in str(raised.value)
+    assert STREAM_LINE_LIMIT < stream.read <= STREAM_LINE_LIMIT + 4096
+
+
+async def test_listen_takes_a_line_of_exactly_the_limit(api: Api, lekto: LektoClient) -> None:
+    """The limit counts the characters of a line: one of exactly that many goes through."""
+    stream = Endless(STREAM_LINE_LIMIT, end=b"\n\n")
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    assert [event async for event in lekto.events.listen()] == []
+    assert stream.read == STREAM_LINE_LIMIT
+
+
+async def test_listen_counts_characters_not_bytes(api: Api, lekto: LektoClient) -> None:
+    """A two-byte character is one character: the line stays below the limit."""
+    content = "ä".encode() * STREAM_LINE_LIMIT + b"\n\n"
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    assert [event async for event in lekto.events.listen()] == []
 
 
 @pytest.mark.parametrize(
