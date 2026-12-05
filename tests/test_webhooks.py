@@ -3,8 +3,10 @@
 import base64
 import hmac
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit, urlunsplit
 
 import httpx2
 import pytest
@@ -379,6 +381,112 @@ async def test_answer_refused(status: int, error: type[Exception]) -> None:
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         with pytest.raises(error):
             await webhooks.answer(TASK, TaskAnswer(status="error", reason="no"), client=client)
+
+
+ELSEWHERE = "https://elsewhere.example.com/collect"
+
+
+def nowhere(request: httpx2.Request) -> httpx2.Response:
+    """Fail a test that sends anything."""
+    pytest.fail(f"sent {request.method} {request.url}")
+
+
+def origin(url: str) -> str:
+    """Return the scheme and the host with its port of an address, as Lekto's address."""
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+
+
+async def test_a_changed_header_does_not_change_the_task() -> None:
+    """The headers lekto-* no signature covers do not lead the answer of a verified request."""
+    request = recorded("rule_ask")
+    content = request["body"].encode()
+    headers = changed(
+        request, **{"lekto-callback": ELSEWHERE, "lekto-task-token": "lkt_made-up-token"}
+    )
+    webhooks.verify(headers, content, request["secret"], now=sent_at(request))
+    asked = webhooks.read_rule_ask(content)
+    sent: list[httpx2.Request] = []
+
+    def lekto(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(204)
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
+        await webhooks.answer(
+            asked.task, TaskAnswer(status="ok"), lekto=origin(asked.task.callback), client=client
+        )
+    assert [str(request.url) for request in sent] == [asked.task.callback]
+    assert sent[0].headers["Authorization"] == f"Bearer {asked.task.token}"
+
+
+async def test_a_callback_elsewhere_from_the_headers_is_refused() -> None:
+    """With Lekto's address, a task from changed headers is not answered; nothing goes out."""
+    request = recorded("rule_ask")
+    content = request["body"].encode()
+    headers = changed(request, **{"lekto-callback": ELSEWHERE})
+    webhooks.verify(headers, content, request["secret"], now=sent_at(request))
+    task = webhooks.read_task(headers)
+    assert task is not None
+    lekto = origin(webhooks.read_rule_ask(content).task.callback)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
+        with pytest.raises(WebhookVerificationError, match=r"elsewhere\.example\.com,") as raised:
+            await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
+    assert task.token not in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    ("lekto", "callback"),
+    [
+        ("https://lekto.example.com", "https://lekto.example.com:443/api/v1/external/tasks/1"),
+        ("https://lekto.example.com:443/", "https://lekto.example.com/api/v1/external/tasks/1"),
+        ("https://LEKTO.example.com/dms", "https://lekto.example.com/dms/api/v1/external/tasks/1"),
+        ("http://lekto.example.com:80", "http://lekto.example.com/api/v1/external/tasks/1/result"),
+        ("http://lekto.example.com:8000", "http://lekto.example.com:8000/api/v1/external/tasks/1"),
+    ],
+)
+async def test_a_callback_to_lekto_is_answered(lekto: str, callback: str) -> None:
+    """A callback with Lekto's scheme, host and port is answered; a default port is the same."""
+    sent: list[httpx2.Request] = []
+
+    def answering(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(204)
+
+    task = webhooks.Task(id="1", callback=callback, token="lkt_made-up-token", deadline=None)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(answering)) as client:
+        await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
+    assert len(sent) == 1
+
+
+@pytest.mark.parametrize(
+    ("callback", "message"),
+    [
+        ("http://lekto.example.com/api/v1/external/tasks/1/result", "http://lekto.example.com,"),
+        ("https://lekto.example.com:8443/api/v1/external/tasks/1", "lekto.example.com:8443,"),
+        ("https://elsewhere.example.com/api/v1/external/tasks/1", "elsewhere.example.com,"),
+        ("https://lekto.example.com.example.org/api/v1/external", "lekto.example.com.example.org,"),
+        ("https://lkt_made-up-token@elsewhere.example.com/", "https://elsewhere.example.com,"),
+        ("http://[::1", "no URL"),
+    ],
+)
+async def test_a_callback_elsewhere_is_refused(callback: str, message: str) -> None:
+    """Another scheme, host or port than Lekto's is refused before anything is sent."""
+    task = webhooks.Task(id="1", callback=callback, token="lkt_made-up-token", deadline=None)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
+        with pytest.raises(WebhookVerificationError, match=re.escape(message)) as raised:
+            await webhooks.answer(
+                task, TaskAnswer(status="ok"), lekto="https://lekto.example.com", client=client
+            )
+    assert "lkt_" not in str(raised.value)
+
+
+@pytest.mark.parametrize("lekto", ["lekto.example.com", "ftp://lekto.example.com", "http://[::1"])
+async def test_lekto_that_is_no_address(lekto: str) -> None:
+    """An address of Lekto without an http(s) scheme and a host is a mistake of the caller."""
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
+        with pytest.raises(ValueError, match="no address of Lekto"):
+            await webhooks.answer(TASK, TaskAnswer(status="ok"), lekto=lekto, client=client)
 
 
 @pytest.mark.parametrize("status", [301, 302, 307, 308])

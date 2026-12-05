@@ -5,17 +5,15 @@ if the webhook has a secret (``whsec_…``): the headers ``webhook-id``, ``webho
 ``webhook-signature`` (``v1,<base64 HMAC-SHA256 of id.timestamp.body>``; several while a
 renewed secret still has its predecessor). What the body holds depends on what the webhook is
 for: events, a rule's step that sends or asks, a model call. A request that asks is a task: its
-headers ``lekto-task-*`` say where and with which one-time token to answer it.
+signed body names it (``task``: where and with which one-time token to answer it, and until when).
 
 Example::
 
     from pylekto import webhooks
 
     webhooks.verify(request.headers, request.body, secret)
-    event = webhooks.read_event(request.body)
-    task = webhooks.read_task(request.headers)
-    if task is not None:
-        await webhooks.answer(task, TaskAnswer(status="ok", answer={"paid": True}))
+    asked = webhooks.read_rule_ask(request.body)
+    await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
 
 """
 
@@ -27,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+import httpx2
 from pydantic import BaseModel, ValidationError
 
 from pylekto._apis import VARIANTS
@@ -35,16 +34,16 @@ from pylekto.exceptions import LektoResponseError, WebhookVerificationError
 from pylekto.models import (
     EventBody,
     ExtractContext,
+    ModelCallTask,
     ProposeContext,
     RuleAskBody,
     RuleSendBody,
+    SentTask,
     TaskAnswer,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-
-    import httpx2
 
 _KEY_PREFIX = "whsec_"
 _SIGNATURE_VERSION = "v1"
@@ -221,7 +220,7 @@ def read_extract(content: bytes | str) -> ExtractContext:
 
 @dataclass(frozen=True)
 class Task:
-    """A request that asks: where and with which one-time token to answer it, and until when."""
+    """A task from the headers ``lekto-*``: where and with which one-time token to answer it."""
 
     id: str
     callback: str
@@ -230,9 +229,12 @@ class Task:
 
 
 def read_task(headers: Mapping[str, str]) -> Task | None:
-    """Return the task of a request from its headers ``lekto-task-*``, or None for none.
+    """Return the task of a request from its headers ``lekto-*``, or None for none.
 
-    A deadline that is no time raises :class:`pylekto.LektoResponseError`.
+    For a body of the type ``template``, which carries no task; any other body that asks carries
+    it signed. Lekto's signature does not cover the headers ``lekto-*``: whoever uses them gives
+    :func:`answer` Lekto's address (``lekto=``). A deadline that is no time raises
+    :class:`pylekto.LektoResponseError`.
 
     Args:
         headers: The request's headers (any case).
@@ -240,6 +242,8 @@ def read_task(headers: Mapping[str, str]) -> Task | None:
     Example::
 
         task = webhooks.read_task(request.headers)
+        if task is not None:
+            await webhooks.answer(task, result, lekto="https://lekto.example.com")
 
     """
     named = _named(headers)
@@ -266,26 +270,63 @@ def _deadline(header: str | None) -> datetime | None:
 
 
 async def answer(
-    task: Task, result: TaskAnswer, *, client: httpx2.AsyncClient | None = None
+    task: Task | SentTask | ModelCallTask,
+    result: TaskAnswer,
+    *,
+    lekto: str | None = None,
+    client: httpx2.AsyncClient | None = None,
 ) -> None:
     """Answer a task at its callback, with its one-time token.
 
     Lekto refuses an answer to a stale run or one given already (409), an unknown or expired
-    token (401) and an answer that does not fit (422); each raises its LektoApiError.
+    token (401) and an answer that does not fit (422); each raises its LektoApiError. Given
+    ``lekto``, a callback with another scheme, host or port raises
+    :class:`pylekto.WebhookVerificationError` before anything is sent.
 
     Args:
-        task: The task, from :func:`read_task`.
+        task: The task of the signed body (``asked.task``, ``context.task``), or of
+            :func:`read_task`.
         result: ``status`` ``ok`` with the ``answer``, or ``error`` with a ``reason``.
+        lekto: Lekto's address, as for :class:`pylekto.LektoClient`; needed for a task of
+            :func:`read_task`, whose headers no signature covers.
         client: An httpx2 client to send it with; default: one made for the moment.
 
     Example::
 
-        await webhooks.answer(task, TaskAnswer(status="ok", answer={"paid": True}))
+        asked = webhooks.read_rule_ask(await request.body())
+        await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
 
     """
+    if lekto is not None:
+        _refuse_elsewhere(task.callback, lekto)
     headers = {"Authorization": f"Bearer {task.token}"}
     async with http_client(client) as http:
         await exchange(http, "POST", task.callback, headers, json=body(result))
+
+
+def _origin(url: str) -> tuple[str, str]:
+    """Return scheme and host with port as httpx2 sends: no default port, login or upper case."""
+    parsed = httpx2.URL(url)
+    return parsed.scheme, parsed.netloc.decode("ascii")
+
+
+def _refuse_elsewhere(callback: str, lekto: str) -> None:
+    """Refuse a callback outside Lekto's address: from an unsigned header, it may lead anywhere."""
+    try:
+        expected = _origin(lekto)
+    except httpx2.InvalidURL:
+        expected = ("", "")
+    if expected[0] not in {"http", "https"} or not expected[1]:
+        message = "lekto is no address of Lekto: it needs http or https and a host"
+        raise ValueError(message)
+    try:
+        scheme, host = _origin(callback)
+    except httpx2.InvalidURL:
+        message = "the task's callback is no URL"
+        raise WebhookVerificationError(message) from None
+    if (scheme, host) != expected:
+        message = f"the task's callback leads to {scheme}://{host}, not to Lekto's address"
+        raise WebhookVerificationError(message)
 
 
 async def download(url: str, *, client: httpx2.AsyncClient | None = None) -> bytes:

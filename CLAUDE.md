@@ -10,7 +10,7 @@ decided in `.knowledge/decisions/2026-11-18-pylekto-architecture.md`, the order 
 | Path | Content |
 | --- | --- |
 | `src/pylekto/` | The package (typed: `py.typed`): `client.py` (`LektoClient`), `_http.py` (requests, problem details as exceptions, pages), `_versions.py` (answers in the shapes of the API Lekto speaks, the check before sending), `exceptions.py`, `resources/` (one module per area of the API) |
-| `src/pylekto/webhooks.py` | Receiving webhooks: `verify` (Standard Webhooks), `read_*` for each body and for the task in the headers (`read_task`), `answer`, `download` |
+| `src/pylekto/webhooks.py` | Receiving webhooks: `verify` (Standard Webhooks), `read_*` for each body, `answer` (the task of the signed body; `read_task` reads the unsigned headers of a body `template`, and `answer(..., lekto=)` refuses a callback away from Lekto's address), `download` |
 | `src/pylekto/models.py`, `src/pylekto/_apis.py` | The models of the newest API with the variants of the older ones, and their registry (`VARIANTS`) with what the older APIs lack of the requests (`OPERATIONS`, `SENT`); generated from `apis/` by `script/generate_models.py` (datamodel-codegen per API, settings in `pyproject.toml`; `script/variants.py` merges them); never edited by hand |
 | `apis/<API>.json`, `src/pylekto/_lekto.py` | Lekto's OpenAPI description of each API pylekto speaks, with the Lekto release that brought it (`info.x-lekto-version`); `APIS` (each API with its release), the newest (`API_VERSION`, whose MAJOR.MINOR is pylekto's own) and its release (`LEKTO_VERSION`) |
 | `tests/` | pytest; `tests/ruff.toml` adjusts the rules for tests; `tests/snapshot/<API>/` the recorded answers of a Lekto of each API, one JSON file per request |

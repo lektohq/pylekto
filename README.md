@@ -87,11 +87,16 @@ from pylekto.models import TaskAnswer
 
 async def receive(headers: dict[str, str], body: bytes) -> None:
     webhooks.verify(headers, body, "whsec_…")  # raises WebhookVerificationError
-    asked = webhooks.read_rule_ask(body)  # or read_event, read_rule_send, read_propose …
-    task = webhooks.read_task(headers)
-    if task is not None:
-        await webhooks.answer(task, TaskAnswer(status="ok", answer={"paid": True}))
+    asked = webhooks.read_rule_ask(body)  # a model call: read_propose, read_extract
+    await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
 ```
+
+A request that asks names its task in the signed body (`task`): answer that one. `read_event`
+and `read_rule_send` read the bodies that ask nothing. A body of the type `template` (what the
+webhook's `body_template` makes) carries no task; `read_task(headers)` reads it from the headers
+`lekto-*`, which no signature covers, so pass Lekto's address along:
+`answer(task, result, lekto="https://lekto.example.com")` refuses a callback to another scheme,
+host or port before anything is sent.
 
 A body reads as an answer does: a field this pylekto does not know (one a newer Lekto adds) is
 ignored, and a body that lacks a field its model requires raises `LektoResponseError`.
