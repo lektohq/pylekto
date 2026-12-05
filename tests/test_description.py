@@ -40,7 +40,7 @@ BY_URL: set[Operation] = {
 
 # No recording holds these; their tests answer with made-up values.
 UNRECORDED: dict[Operation, str] = {
-    ("GET", "/contacts/{}/logo"): "the instance fetches no logos",
+    ("GET", "/contacts/{}/logo"): "a file",
     ("GET", "/documents/{}/archive"): "a file",
     ("GET", "/documents/{}/original"): "a file",
     ("GET", "/documents/{}/pages/{}"): "a file",
