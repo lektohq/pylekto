@@ -4,13 +4,14 @@ import base64
 import hmac
 import json
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx2
 import pytest
 from pydantic import BaseModel
 
 from pylekto import (
+    API_VERSION,
     LektoAuthenticationError,
     LektoConflictError,
     LektoResponseError,
@@ -20,17 +21,19 @@ from pylekto import (
 )
 from pylekto.models import TaskAnswer
 
-from .conftest import SNAPSHOT
+from .conftest import SNAPSHOTS
 
-if TYPE_CHECKING:
-    from pathlib import Path
+EVERY_API = sorted(
+    (folder.name, path.stem)
+    for folder in SNAPSHOTS.iterdir()
+    for path in (folder / "webhooks").glob("*.json")
+)
 
-RECORDED = SNAPSHOT / "webhooks"
 
-
-def recorded(name: str) -> dict[str, Any]:
+def recorded(name: str, api: str = API_VERSION) -> dict[str, Any]:
     """Return a request Lekto sent to a webhook: its headers, body and the webhook's secret."""
-    request: dict[str, Any] = json.loads((RECORDED / f"{name}.json").read_text(encoding="utf-8"))
+    path = SNAPSHOTS / api / "webhooks" / f"{name}.json"
+    request: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return request
 
 
@@ -40,10 +43,10 @@ def sent_at(request: dict[str, Any]) -> datetime:
     return datetime.fromtimestamp(int(headers["webhook-timestamp"]), UTC)
 
 
-@pytest.mark.parametrize("path", sorted(RECORDED.glob("*.json")), ids=lambda path: path.stem)
-def test_lekto_signs_as_pylekto_checks(path: Path) -> None:
-    """Every request Lekto sent passes the check with its webhook's secret."""
-    request = recorded(path.stem)
+@pytest.mark.parametrize(("api", "name"), EVERY_API)
+def test_lekto_signs_as_pylekto_checks(api: str, name: str) -> None:
+    """Every request a Lekto of each API sent passes the check with its webhook's secret."""
+    request = recorded(name, api)
     webhooks.verify(
         request["headers"], request["body"].encode(), request["secret"], now=sent_at(request)
     )
@@ -188,18 +191,18 @@ def test_bodies_read_as_their_models() -> None:
     assert proposal.task.kind == "external.propose"
 
 
-@pytest.mark.parametrize(
-    ("name", "model"),
-    [
-        ("document_filed", models.EventBody),
-        ("rule_send", models.RuleSendBody),
-        ("rule_ask", models.RuleAskBody),
-        ("external_propose", models.ProposeContext),
-    ],
-)
-def test_bodies_hold_only_listed_values(name: str, model: type[BaseModel]) -> None:
-    """What Lekto sent holds only values its description lists: it reads strictly, no Unknown."""
-    model.model_validate_json(recorded(name)["body"], strict=True)
+BODIES: dict[str, type[BaseModel]] = {
+    "document_filed": models.EventBody,
+    "rule_send": models.RuleSendBody,
+    "rule_ask": models.RuleAskBody,
+    "external_propose": models.ProposeContext,
+}
+
+
+@pytest.mark.parametrize(("api", "name"), EVERY_API)
+def test_bodies_hold_only_listed_values(api: str, name: str) -> None:
+    """What a Lekto of each API sent holds only values it lists: it reads strictly, no Unknown."""
+    BODIES[name].model_validate_json(recorded(name, api)["body"], strict=True)
 
 
 def test_extract_reads_as_its_model() -> None:
