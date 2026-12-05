@@ -6,7 +6,7 @@ variant of a model for it (``_versions.variant``).
 
 import json
 from http import HTTPStatus
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -247,10 +247,27 @@ def held(value: object) -> set[type[BaseModel]]:
     return set()
 
 
+# A model a field of the newest API names that no recording can hold, with the reason.
+UNREAD: dict[type[BaseModel], str] = {
+    models.SentImageOut: (
+        "Lekto lists a call's page images only for a model it calls itself; the call a webhook "
+        "serves, which the snapshot records, lists none"
+    ),
+}
+
+
+def models_in(annotation: object) -> set[type[BaseModel]]:
+    """Return the models an annotation names, also inside a list or a union."""
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return {annotation}
+    return set().union(*(models_in(inner) for inner in get_args(annotation)))
+
+
 def test_every_model_with_variants_is_recorded() -> None:
     """Each model an older API answers otherwise comes in a recording of the newest API.
 
-    So the fields that make its variants are checked against what Lekto answers.
+    So the fields that make its variants are checked against what Lekto answers, and so are the
+    models those fields name, but for the ones in ``UNREAD``.
     """
     found: set[type[BaseModel]] = set()
     for path in SNAPSHOT.glob("*.json"):
@@ -261,6 +278,17 @@ def test_every_model_with_variants_is_recorded() -> None:
             )
             found |= read(schema, recorded.body)
     assert sorted(model.__name__ for model in set(VARIANTS) - found) == []
+    behind = set().union(
+        *(
+            models_in(field.annotation)
+            for model, variants in VARIANTS.items()
+            for _, older in variants
+            for name, field in model.model_fields.items()
+            if name not in older.model_fields
+        )
+    )
+    assert sorted(model.__name__ for model in behind - found - set(UNREAD)) == []
+    assert sorted(model.__name__ for model in set(UNREAD) & found) == []
 
 
 def test_every_recording_of_the_newest_api_holds_headers_and_form() -> None:
