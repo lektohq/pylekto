@@ -332,6 +332,10 @@ async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -
         await lekto.auth.me()
 
 
+# A list that does not end is cut off after this many requests, so a test fails instead of hanging.
+FETCH_LIMIT = 20
+
+
 @dataclass
 class CursorPage:
     """A page of a list with a cursor."""
@@ -380,6 +384,8 @@ async def test_a_cursor_that_stays_ends_the_list() -> None:
 
     async def fetch(cursor: str | None) -> CursorPage:
         fetched.append(cursor)
+        if len(fetched) > FETCH_LIMIT:
+            pytest.fail(f"{len(fetched)} requests, cursors {fetched[:4]} ..., and still going")
         return CursorPage([1, 2], "same")
 
     with pytest.raises(LektoResponseError, match=r"does not move on"):
@@ -393,7 +399,7 @@ async def test_a_cursor_that_comes_back_ends_the_list() -> None:
 
     async def fetch(cursor: str | None) -> CursorPage:
         fetched.append(cursor)
-        if len(fetched) > 100:
+        if len(fetched) > FETCH_LIMIT:
             pytest.fail(f"{len(fetched)} requests, cursors {fetched[:6]} ..., and still going")
         return CursorPage([1], "b" if cursor == "a" else "a")
 
@@ -402,17 +408,26 @@ async def test_a_cursor_that_comes_back_ends_the_list() -> None:
     assert fetched == [None, "a", "b"]
 
 
-async def test_an_offset_that_does_not_advance_ends_the_list() -> None:
+@pytest.mark.parametrize(
+    ("following", "asked"),
+    [({0: 0}, [0]), ({0: 2, 2: 2}, [0, 2]), ({0: 2, 2: 1, 1: 2}, [0, 2])],
+    ids=["the same at once", "the same later", "back to an earlier one"],
+)
+async def test_an_offset_that_does_not_advance_ends_the_list(
+    following: dict[int, int], asked: list[int]
+) -> None:
     """A ``next_offset`` no larger than the offset asked for ends the list as well."""
     fetched: list[int] = []
 
     async def fetch(offset: int) -> OffsetPage:
         fetched.append(offset)
-        return OffsetPage([1], offset)
+        if len(fetched) > FETCH_LIMIT:
+            pytest.fail(f"{len(fetched)} requests, offsets {fetched[:4]} ..., and still going")
+        return OffsetPage([1], following[offset])
 
     with pytest.raises(LektoResponseError, match=r"does not move on"):
         [item async for item in offset_items(fetch)]
-    assert fetched == [0]
+    assert fetched == asked
 
 
 def test_body_sends_secrets_and_only_what_was_set() -> None:
