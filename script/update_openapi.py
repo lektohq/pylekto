@@ -26,6 +26,7 @@ from typing import Any
 import httpx2
 
 from generate_models import LINE_LENGTH, _mapping, targets
+from variants import key
 
 ROOT = Path(__file__).resolve().parent.parent
 APIS = ROOT / "apis"
@@ -45,12 +46,6 @@ LEKTO_MODULE = (
     'API_VERSION = "{api_version}"\n'
     "APIS = {apis}\n"
 )
-
-
-def key(api: str) -> tuple[int, int]:
-    """Order versions of the API: ``0.9`` before ``0.16``."""
-    major, minor = api.split(".")
-    return int(major), int(minor)
 
 
 def described() -> dict[str, dict[str, Any]]:

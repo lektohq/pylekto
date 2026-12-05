@@ -14,7 +14,7 @@ import generate_models
 import pytest
 import update_openapi
 from pydantic import BaseModel, SecretStr, create_model
-from variants import class_name
+from variants import class_name, key
 
 from pylekto import API_VERSION, LEKTO_VERSION, _versions, models, webhooks
 from pylekto._apis import VARIANTS
@@ -69,7 +69,7 @@ def test_versions_are_the_descriptions() -> None:
         assert info["version"] == path.stem
         found[path.stem] = info["x-lekto-version"]
     assert found == APIS
-    assert max(APIS, key=lambda api: tuple(map(int, api.split(".")))) == API_VERSION
+    assert max(APIS, key=key) == API_VERSION
     assert APIS[API_VERSION] == LEKTO_VERSION
     assert DESCRIPTION["info"]["version"] == API_VERSION
 

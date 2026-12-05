@@ -6,6 +6,7 @@ import warnings
 
 import httpx2
 import pytest
+from variants import key
 
 from pylekto import (
     API_VERSION,
@@ -91,7 +92,7 @@ async def test_another_api_warns(api: Api, lekto: LektoClient) -> None:
 async def test_an_older_api_warns_to_update_lekto(api: Api, lekto: LektoClient) -> None:
     """An API older than every one pylekto speaks names the Lekto it needs."""
     api.answer("GET", "/auth/me", json=me(lekto_version="0.1.0", api_version="0.1"))
-    oldest = min(APIS, key=lambda version: tuple(map(int, version.split("."))))
+    oldest = min(APIS, key=key)
     with pytest.warns(
         LektoVersionWarning,
         match=rf"^Lekto 0\.1\.0 answers with the API 0\.1; this pylekto needs Lekto "

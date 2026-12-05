@@ -11,6 +11,7 @@ from typing import Any, get_args
 
 import pytest
 from pydantic import BaseModel, ValidationError, create_model
+from variants import key
 
 from pylekto import API_VERSION, APIS, models, webhooks
 from pylekto._apis import VARIANTS
@@ -141,7 +142,7 @@ def test_an_older_recording_reads_a_value_of_a_choice_the_newest_api_dropped(
     As ``Unknown``, laxly; a value its own description does not name fails, and so does one in
     a recording of the newest API, whose models read strictly.
     """
-    oldest = min(APIS, key=lambda api: tuple(map(int, api.split("."))))
+    oldest = min(APIS, key=key)
     for api in (oldest, API_VERSION):
         outcome = description(api)["components"]["schemas"]["PushOutcome"]
         monkeypatch.setitem(outcome, "enum", [*outcome["enum"], "queued"])
@@ -199,7 +200,7 @@ def test_true_is_no_number_in_a_recording_of_an_older_api() -> None:
     assert not matches({"type": "number"}, yes)
     assert matches({"type": "integer"}, 3)
     assert matches({"type": "number"}, 1.5)
-    oldest = min(APIS, key=lambda api: tuple(map(int, api.split("."))))
+    oldest = min(APIS, key=key)
     schema = answer_schema(oldest, "GET", "/documents/count", 200)
     validate(schema, {"total": 100}, oldest)
     with pytest.raises((AssertionError, ValidationError)):

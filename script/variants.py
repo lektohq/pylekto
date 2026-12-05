@@ -57,9 +57,12 @@ def class_name(component: str) -> str:
 
 
 def key(api: str) -> tuple[int, int]:
-    """Order versions of the API: ``0.9`` before ``0.16``."""
-    major, minor = api.split(".")
-    return int(major), int(minor)
+    """Order versions of the API: ``0.9`` before ``0.16``; an unreadable one is an error."""
+    found = _versions.version_key(api)
+    if found is None:
+        message = f"not a version of the API: {api!r}"
+        raise ValueError(message)
+    return found
 
 
 def suffix(api: str) -> str:

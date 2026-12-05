@@ -451,6 +451,14 @@ def test_a_default_that_looks_like_a_choice_keeps_its_value(tmp_path: Path) -> N
     assert models.ContactOut.model_validate(contact).options == value
 
 
+def test_the_scripts_order_the_versions_as_the_package_does_and_refuse_an_unreadable_one() -> None:
+    """``0.9`` comes before ``0.16``; the package skips a version it cannot read, a script stops."""
+    assert sorted(["0.16", "0.9", "1.0"], key=variants.key) == ["0.9", "0.16", "1.0"]
+    assert variants.key("0.16") == _versions.version_key("0.16")
+    with pytest.raises(ValueError, match=r"not a version of the API: '0\.16\.1'"):
+        variants.key("0.16.1")
+
+
 def turning(*angles: int) -> dict[str, Any]:
     """Return an object turned by one of ``angles``, a closed choice of numbers."""
     return strict(angle={"type": "integer", "enum": list(angles)})
