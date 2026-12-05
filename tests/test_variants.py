@@ -9,6 +9,7 @@ import re
 import sys
 import time
 from copy import deepcopy
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import generate_models
@@ -19,7 +20,6 @@ from pydantic import ValidationError
 from pylekto import LektoUnsupportedError, _versions
 
 if TYPE_CHECKING:
-    from pathlib import Path
     from types import ModuleType
 
 CONTACT_ID = "0199a3c4-0000-7000-8000-000000000010"
@@ -146,6 +146,15 @@ def test_a_hidden_field_stays_off_the_repr_of_every_variant(
     assert "Muster" not in repr(old) + repr(newest)
     assert (old.name, newest.model_dump()["name"]) == ("Muster GmbH", "Muster AG")
     assert "Muster" not in repr(models.ContactPageV0_16.model_validate({"items": [old]}))
+
+
+def test_building_leaves_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """datamodel-codegen runs in the repository for its settings; the process stays where it was."""
+    monkeypatch.chdir(tmp_path)
+    built(tmp_path, newer(ContactOut=add_version))
+    assert Path.cwd() == tmp_path
 
 
 def test_a_request_alone_gets_no_variant(tmp_path: Path) -> None:

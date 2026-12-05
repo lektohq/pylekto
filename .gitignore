@@ -48,3 +48,6 @@ site/
 
 # Claude Code
 .claude/settings.local.json
+
+# What generate_models.py leaves behind when it is stopped
+.generate-*/

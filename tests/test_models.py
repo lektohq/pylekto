@@ -10,6 +10,8 @@ from types import ModuleType
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
+import generate_models
+import pytest
 import update_openapi
 from pydantic import BaseModel, SecretStr, create_model
 from variants import class_name
@@ -21,7 +23,7 @@ from pylekto._lekto import APIS
 from .conftest import DESCRIPTION, ROOT, SNAPSHOT, description
 
 if TYPE_CHECKING:
-    import pytest
+    from pathlib import Path
 
 GENERATOR = runpy.run_path(str(ROOT / "script" / "generate_models.py"))
 SECRET = re.compile(r"token|secret|password")
@@ -245,3 +247,96 @@ def test_update_openapi_writes_many_versions_as_ruff_formats_them() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def made_up(api: str, release: str) -> dict[str, Any]:
+    """Return a made-up description of ``api``, which Lekto ``release`` brought."""
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "Lekto", "version": api, "x-lekto-version": release},
+        "paths": {},
+    }
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return a made-up repository of the APIs 0.16 and 0.17, whose models are a line of text."""
+    for api, release in {"0.16": "0.19.0", "0.17": "0.20.0"}.items():
+        (tmp_path / "apis").mkdir(exist_ok=True)
+        (tmp_path / "apis" / f"{api}.json").write_text(json.dumps(made_up(api, release)))
+        (tmp_path / "tests" / "snapshot" / api).mkdir(parents=True)
+        (tmp_path / "tests" / "snapshot" / api / "version_get.json").write_text("{}")
+    (tmp_path / "src" / "pylekto").mkdir(parents=True)
+    (tmp_path / "src" / "pylekto" / "_lekto.py").write_text("# 0.16 and 0.17\n")
+    monkeypatch.setattr(update_openapi, "ROOT", tmp_path)
+    monkeypatch.setattr(update_openapi, "APIS", tmp_path / "apis")
+    monkeypatch.setattr(update_openapi, "SNAPSHOTS", tmp_path / "tests" / "snapshot")
+    monkeypatch.setattr(generate_models, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        generate_models, "build", lambda descriptions: (f"# {' '.join(descriptions)}\n", "# -\n")
+    )
+    return tmp_path
+
+
+def files(root: Path) -> dict[str, str]:
+    """Return every file below ``root`` with its text."""
+    return {
+        str(path.relative_to(root)): path.read_text(encoding="utf-8")
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_update_openapi_adds_an_api_and_drops_one_older_than_the_oldest(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """0.18 comes beside 0.17; 0.16 leaves with its recordings once 0.17 is the oldest."""
+    monkeypatch.setattr(update_openapi, "OLDEST", (0, 17))
+    update_openapi.update(made_up("0.18", "0.0.0.dev0"), "0.21.0")
+    written = files(repository)
+    assert sorted(path for path in written if path.startswith("apis/")) == [
+        "apis/0.17.json",
+        "apis/0.18.json",
+    ]
+    assert json.loads(written["apis/0.18.json"])["info"]["x-lekto-version"] == "0.21.0"
+    assert not any(path.startswith("tests/snapshot/0.16") for path in written)
+    assert written["src/pylekto/models.py"] == "# 0.17 0.18\n"
+    assert written["src/pylekto/_lekto.py"] == update_openapi.lekto_module(
+        {"0.17": "0.20.0", "0.18": "0.21.0"}
+    )
+
+
+def test_update_openapi_keeps_the_release_that_brought_an_api(repository: Path) -> None:
+    """Another release of the same API changes nothing unless asked: ``APIS`` names the first."""
+    before = files(repository)
+    with pytest.raises(SystemExit, match=r"0\.20\.0.*0\.21\.0"):
+        update_openapi.update(made_up("0.17", "0.0.0.dev0"), "0.21.0")
+    assert files(repository) == before
+    update_openapi.update(made_up("0.17", "0.0.0.dev0"), "0.21.0", replace=True)
+    written = json.loads((repository / "apis" / "0.17.json").read_text(encoding="utf-8"))
+    assert written["info"]["x-lekto-version"] == "0.21.0"
+
+
+def test_update_openapi_writes_no_api_older_than_the_oldest(repository: Path) -> None:
+    """An API older than ``OLDEST`` beside a newer one is not written, nor anything else."""
+    before = files(repository)
+    with pytest.raises(SystemExit, match=r"0\.15"):
+        update_openapi.update(made_up("0.15", "0.0.0.dev0"), "0.18.0")
+    assert files(repository) == before
+
+
+def test_update_openapi_leaves_everything_as_it_was_when_the_models_fail(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The models are built before any file changes: no description without its models."""
+
+    def fail(descriptions: dict[str, Any]) -> tuple[str, str]:
+        message = f"the models of {', '.join(descriptions)} do not build"
+        raise SystemExit(message)
+
+    monkeypatch.setattr(update_openapi, "OLDEST", (0, 17))
+    monkeypatch.setattr(generate_models, "build", fail)
+    before = files(repository)
+    with pytest.raises(SystemExit, match="do not build"):
+        update_openapi.update(made_up("0.18", "0.0.0.dev0"), "0.21.0")
+    assert files(repository) == before

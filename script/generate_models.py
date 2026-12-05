@@ -9,9 +9,9 @@ pylekto does not know (.knowledge/closed/pylekto-tolerant-enums-fas.md). ``--che
 nothing and fails if ``models.py`` differs.
 """
 
+import contextlib
 import importlib.util
 import json
-import os
 import re
 import sys
 import tempfile
@@ -90,10 +90,11 @@ def module(description: dict[str, Any], directory: Path) -> str:
     source = directory / "openapi.json"
     output = directory / "models.py"
     source.write_text(json.dumps(opened(hidden(description))), encoding="utf-8")
-    # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
-    os.chdir(ROOT)
     arguments = ["--input", str(source), "--output", str(output), *REPR]
-    if main(arguments) != Exit.OK:
+    # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
+    with contextlib.chdir(ROOT):
+        result = main(arguments)
+    if result != Exit.OK:
         message = "datamodel-codegen failed"
         raise SystemExit(message)
     return output.read_text(encoding="utf-8")
@@ -315,19 +316,24 @@ from typing import TYPE_CHECKING
 '''
 
 
-def generate(*, check: bool = False) -> bool:
-    """Write ``models.py`` and ``_apis.py``; with ``check`` only say whether they are so."""
-    models_source, registry_source = build(apis())
-    targets = {
+def targets(descriptions: dict[str, dict[str, Any]]) -> dict[Path, str]:
+    """Return ``models.py`` and ``_apis.py`` for the APIs ``descriptions``, by their paths."""
+    models_source, registry_source = build(descriptions)
+    return {
         ROOT / "src" / "pylekto" / "models.py": models_source,
         ROOT / "src" / "pylekto" / "_apis.py": registry_source,
     }
+
+
+def generate(*, check: bool = False) -> bool:
+    """Write ``models.py`` and ``_apis.py``; with ``check`` only say whether they are so."""
+    written = targets(apis())
     if check:
         return all(
             path.exists() and path.read_text(encoding="utf-8") == text
-            for path, text in targets.items()
+            for path, text in written.items()
         )
-    for path, text in targets.items():
+    for path, text in written.items():
         path.write_text(text, encoding="utf-8")
     return True
 
