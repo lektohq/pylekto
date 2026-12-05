@@ -94,7 +94,8 @@ tag.
   `script/generate_models.py` writes from `apis/`. Ruff and typos leave `models.py` out; mypy
   checks it.
 - Older APIs (`.knowledge/decisions/2026-12-03-client-compatibility.md`): a model an older API
-  answers otherwise gets a variant named for the last API that answers so (`ContactOutV0_16`),
+  answers otherwise (another default counts, other values of a choice do not) gets a variant
+  named for the last API that answers so (`ContactOutV0_16`),
   generated from that API's description: Lekto decides what is required, never pylekto. Where the
   newer shape only adds fields it inherits from the variant; after a break it stands alone. The
   generator checks each variant against the class datamodel-codegen writes for its API. A method

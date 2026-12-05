@@ -260,6 +260,47 @@ def test_a_model_that_differs_in_its_texts_alone_is_the_newest_in_a_variant(
     assert not hasattr(models, "ContactOutV0_16")
 
 
+def contacts(*kinds: str, tags: list[str], versioned: bool) -> dict[str, Any]:
+    """Return a contact of one of ``kinds`` with ``tags`` by default, and a page of contacts."""
+    contact = strict(id={"type": "string"}, kind={"type": "string", "enum": list(kinds)})
+    contact["properties"]["tags"] = {"type": "array", "items": {"type": "string"}, "default": tags}
+    page = strict(items={"type": "array", "items": ref("ContactOut")})
+    if versioned:
+        add_version(page)
+    return {"ContactOut": contact, "ContactPage": page}
+
+
+def test_a_held_model_whose_choice_alone_changes_is_the_newest_in_a_variant(
+    tmp_path: Path,
+) -> None:
+    """The page gains a field, the contact a value of its kind: no copy of the contact.
+
+    A choice reads any value; Lekto 0.16 answers the contact alone and in a page alike.
+    """
+    old = contacts("person", "company", tags=[], versioned=False)
+    new = contacts("person", "company", "group", tags=[], versioned=True)
+    models, source, registry = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert "ContactOutV0_16" not in source
+    assert "models.ContactOut:" not in registry
+    page = models.ContactPageV0_16.model_validate({"items": [{"id": "c1", "kind": "company"}]})
+    assert type(page.items[0]) is models.ContactOut
+
+
+def test_a_default_alone_makes_a_variant(tmp_path: Path) -> None:
+    """The contact's tags are ``inbox`` by default in 0.17: Lekto 0.16 means none, everywhere."""
+    old = contacts("person", "company", tags=[], versioned=False)
+    new = contacts("person", "company", tags=["inbox"], versioned=True)
+    models, source, registry = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert '    models.ContactOut: (("0.16", models.ContactOutV0_16),),\n' in registry
+    assert "type ContactOutAny = ContactOut | ContactOutV0_16\n" in source
+    contact = {"id": "c1", "kind": "company"}
+    alone = models.ContactOutV0_16.model_validate(contact)
+    held = models.ContactPageV0_16.model_validate({"items": [contact]}).items[0]
+    assert type(held) is type(alone)
+    assert alone.tags == held.tags == []
+    assert models.ContactOut.model_validate(contact).tags == ["inbox"]
+
+
 def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
     """A copy of an older model stands after the enumeration it names.
 

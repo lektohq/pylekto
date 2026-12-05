@@ -21,7 +21,7 @@ from typing import Any
 from datamodel_code_generator.__main__ import Exit, main
 from pydantic import BaseModel
 
-from variants import key, since, variants
+from variants import TEXTS, key, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
@@ -117,12 +117,15 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
 def _comparable(schema: Any, *, names: bool = False) -> Any:
     """Return a JSON schema as a variant must keep it.
 
-    Texts (titles, descriptions, examples) and the order of required fields aside, and the names
-    of the models it holds without their suffix, in each reference too (a discriminator's mapping
-    holds some): a variant holds the variants of the API it is for. With ``names``, the keys of
-    ``schema`` are the names of properties, which stay whatever they are.
+    Texts (titles, descriptions, examples), the values of a choice and the order of required
+    fields aside, and the names of the models it holds without their suffix, in each reference
+    too (a discriminator's mapping holds some): a variant holds the variants of the API it is
+    for. With ``names``, the keys of ``schema`` are the names of properties, which stay whatever
+    they are.
     """
     if isinstance(schema, dict):
+        if not names and "anyOf" in schema:
+            schema = {**schema, "anyOf": _opened_choice(schema["anyOf"])}
         return {
             item_key: (
                 sorted(item)
@@ -139,6 +142,21 @@ def _comparable(schema: Any, *, names: bool = False) -> Any:
     if isinstance(schema, str) and schema.startswith(REFERENCE):
         return _unsuffixed(schema)
     return schema
+
+
+def _opened_choice(members: list[Any]) -> list[Any]:
+    """Return the members of an ``anyOf`` without the values of a choice, which reads any.
+
+    A choice, ``Literal[...] | Unknown``, is a string of some values (``enum``, ``const``) or any.
+    """
+    if ANY_TEXT not in members:
+        return members
+    return [
+        {item_key: item for item_key, item in member.items() if item_key not in VALUES}
+        if member.get("type") == "string"
+        else member
+        for member in members
+    ]
 
 
 def _definitions(definitions: dict[str, Any]) -> dict[str, Any]:
@@ -165,7 +183,9 @@ def _unsuffixed(name: str) -> str:
 
 SUFFIX = re.compile(r"V[0-9]+_[0-9]+$")
 REFERENCE = "#/$defs/"
-TEXTS = frozenset({"title", "description", "examples"})
+# ``Unknown`` in a JSON schema, and the values of a choice beside it.
+ANY_TEXT = {"type": "string"}
+VALUES = frozenset({"enum", "const"})
 
 
 def loaded(source: str, path: Path) -> Any:

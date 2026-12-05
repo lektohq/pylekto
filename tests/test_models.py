@@ -1,6 +1,7 @@
 """Tests that the models are the ones generated from the OpenAPI description in the repository."""
 
 import json
+import re
 import runpy
 import subprocess
 import sys
@@ -87,6 +88,20 @@ def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> N
         assert (" ".join(stated.split()) if stated else None) == (
             " ".join(described.split()) if described else None
         ), model.__name__
+
+
+def test_every_class_of_an_older_api_is_a_registered_variant() -> None:
+    """A class named for an API that ``VARIANTS`` lacks would read no answer of that API.
+
+    Lekto of that API would answer its model alone as the newest and held as the copy.
+    """
+    registered = {variant.__name__ for found in VARIANTS.values() for _, variant in found}
+    suffixed = {
+        name
+        for name, value in vars(models).items()
+        if isinstance(value, type) and re.search(r"V[0-9]+_[0-9]+$", name)
+    }
+    assert suffixed == registered
 
 
 def test_update_openapi_writes_the_versions_as_they_are() -> None:

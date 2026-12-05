@@ -8,15 +8,16 @@ shape, that shape as a class of its own, named for the last API that answers it 
 older class as generated, not the newest with optional fields.
 
 - **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
-  differs: their schema without texts, examples and enumerations (pylekto reads values it does not
-  know as ``Unknown``), with the shapes of the models they name. A model that holds a changed one
-  changes with it.
+  differs: their schema without texts, examples and the values of choices (pylekto reads values
+  it does not know as ``Unknown``), defaults included, with the shapes of the models they name. A
+  model that holds a changed one changes with it.
 - **Inheritance:** where a newer shape only adds fields and keeps the others and its
   configuration as they were, its class inherits from the older one and declares the new fields
   alone (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
 - **Names an older class uses** (its aliases, the classes it names) are the newest module's where
-  they have the same shape there, texts aside, and so does every name they use, all the way
-  down; else they come along with the same suffix, before the first variant that uses them.
+  they have the same shape there, by the same rule, and so does every name they use, all the way
+  down; else they come along with the same suffix, before the first variant that uses them. The
+  check of each variant (``generate_models``) follows the rule as well.
 - ``variants()`` also returns the registry: for each newest class, its variants with the last API
   each answers.
 """
@@ -37,13 +38,11 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 SCHEMAS = "#/components/schemas/"
-_ASIDE = frozenset(
-    {"description", "summary", "example", "examples", "title", "enum", "default", "deprecated"}
-)
+# What only explains a field: the keywords of ``Field``, the keys of its JSON schema.
+TEXTS = frozenset({"title", "description", "examples"})
+_ASIDE = TEXTS | {"summary", "example", "deprecated"}
 _METHODS = frozenset({"get", "put", "post", "delete", "patch"})
 _RESOLVER = ModelResolver()
-# The keywords of ``Field`` that only explain a field.
-_TEXTS = frozenset({"title", "description", "examples"})
 
 
 def class_name(component: str) -> str:
@@ -69,12 +68,16 @@ def suffix(api: str) -> str:
 
 
 def _outline(value: Any, *, names: bool = False) -> Any:
-    """Return ``value`` without what only explains it, and enumerations; property names stay."""
+    """Return ``value`` without what only explains it and the values of a choice.
+
+    Property names stay. A choice is an enum of strings, which reads any value (``Unknown``).
+    """
     if isinstance(value, dict):
+        choice = not names and value.get("type") == "string"
         return {
             item_key: _outline(item, names=item_key == "properties" and not names)
             for item_key, item in value.items()
-            if names or item_key not in _ASIDE
+            if names or (item_key not in _ASIDE and not (choice and item_key == "enum"))
         }
     if isinstance(value, list):
         return [_outline(item) for item in value]
@@ -229,13 +232,18 @@ class Module:
         }
 
     def outline(self, name: str) -> str:
-        """Return the definition ``name`` without its texts: docstrings, titles and examples."""
+        """Return the definition ``name`` without its texts and the values of its choices.
+
+        Its texts are docstrings, titles and examples; a choice is ``Literal[...] | Unknown``.
+        """
         node = deepcopy(self.defined[name])
         for item in ast.walk(node):
             if isinstance(item, ast.ClassDef):
                 item.body = [statement for statement in item.body if not _docstring(statement)]
             elif _field(item):
-                item.keywords = [word for word in item.keywords if word.arg not in _TEXTS]
+                item.keywords = [word for word in item.keywords if word.arg not in TEXTS]
+            for choice in _choices(item):
+                choice.slice = ast.Tuple(elts=[], ctx=ast.Load())
         for item in ast.walk(node):
             for key, value in ast.iter_fields(item):
                 if isinstance(value, list):
@@ -243,6 +251,30 @@ class Module:
                 else:
                     setattr(item, key, _plain(value))
         return ast.dump(node)
+
+
+def _choices(node: ast.AST) -> list[ast.Subscript]:
+    """Return the ``Literal[...]`` beside ``Unknown`` in a union: a choice, which reads any value.
+
+    A ``Literal`` alone stays: a discriminator's, which reads its value only.
+    """
+    members = _union(node)
+    if not any(isinstance(member, ast.Name) and member.id == "Unknown" for member in members):
+        return []
+    return [
+        member
+        for member in members
+        if isinstance(member, ast.Subscript)
+        and isinstance(member.value, ast.Name)
+        and member.value.id == "Literal"
+    ]
+
+
+def _union(node: ast.AST) -> list[ast.AST]:
+    """Return the members of a union written with ``|``, which nests to the left."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return [*_union(node.left), *_union(node.right)]
+    return [node]
 
 
 def _field(node: object) -> TypeGuard[ast.Call]:
