@@ -38,8 +38,11 @@ in a container: ``--receiver http://<its name>:8080/hook --receiver-log <that fi
 
 ``push_add_device_refused`` is ``push_add_device`` from a second instance of the image without
 ``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (409, push is off): record that one name there before the full
-run and rename its file. ``events_listen`` may catch ``classifier.trained`` of the training just
-before it; record it again on its own then.
+run and rename its file.
+
+A stream of events is recorded from its trigger on (what Lekto hands it before stays out), and
+the trigger gives a document the one of two titles it does not have: every run brings the event,
+also of a recording made again on its own, and a run without it stops.
 
 Each recording becomes ``tests/snapshot/<API>/<name>.json``, in the folder of the newest API
 (those of the older APIs stay as they were recorded): the request (method, path, query, body)
@@ -49,12 +52,13 @@ the instance is a throwaway one. Uploads send a small PDF the script makes itsel
 """
 
 import argparse
-import contextlib
 import json
 import os
+import queue
 import re
 import struct
 import sys
+import threading
 import time
 import zlib
 from collections.abc import Callable
@@ -76,8 +80,14 @@ PLACEHOLDER = re.compile(r"\{(\w+)\}")
 REDACTED = {"secret": "whsec_TWFkZSB1cCBmb3IgdGhlIHNuYXBzaG90IQ=="}
 # Lekto recognises a file by its content, not by the type a client names.
 FILE_TYPE = "application/octet-stream"
+# A new stream still gets an event the worker committed before it opened: Lekto's API looks for
+# them every 5 s at the longest (on SQLite). What comes until it is quiet so long stays out.
+QUIET = 6.0
+# Lekto opens a stream with ``: ready`` at once.
+READY = 30.0
 
 type Lookup = Callable[["Recorder"], str]
+type Trigger = Callable[["Recorder"], None]
 
 
 @dataclass
@@ -87,8 +97,9 @@ class Recording:
     ``operation`` is the path of the operation in the OpenAPI description below ``/api/v1``.
     ``upload`` sends a file (name and content) as the form field ``file``; ``settle`` waits until
     the document of that lookup is processed before the request is sent. ``listen`` records a
-    stream of server-sent events as text: once it is ready, the ``trigger`` request (method,
-    path, body) is sent, and the stream is read until it is quiet for so many seconds.
+    stream of server-sent events as text: once it is ready and quiet, the ``trigger`` changes
+    Lekto, and the stream is read until it is quiet for so many seconds; it must have brought
+    the ``events`` (their types, in their order).
     """
 
     name: str
@@ -101,7 +112,8 @@ class Recording:
     upload: tuple[str, bytes] | None = None
     settle: str | None = None
     listen: float | None = None
-    trigger: tuple[str, str, Any] | None = None
+    trigger: Trigger | None = None
+    events: tuple[str, ...] = ()
 
 
 class Recorder:
@@ -164,28 +176,21 @@ class Recorder:
         wait_until(quiet, 300, "Lekto still has jobs running or due")
 
     def listen(self, recording: Recording, path: str, params: Any) -> tuple[int, str]:
-        """Record a stream of events around its trigger; return the status and the text.
+        """Record a stream of events from its trigger on; return the status and the text.
 
         The stream opens once Lekto is idle: jobs still at work (a classifier trained just
-        before re-files every document) would fill it with events of their own.
+        before re-files every document) would fill it with events of their own. What it brings
+        after ``: ready`` until it is quiet for ``QUIET`` seconds stays out.
         """
         self.idle()
-        seconds = recording.listen or 0.0
-        timeout = httpx2.Timeout(seconds, connect=10.0)
-        lines: list[str] = []
-        with self.client.stream("GET", path, params=params, timeout=timeout) as response:
-            # Ended as pylekto ends them: httpx2's lines also end at U+2028, which data may hold.
-            stream = iter_text_lines(response.iter_text())
-            for line in stream:
-                lines.append(line)
-                if line.startswith(": ready"):
-                    break
-            if recording.trigger is not None:
-                method, target, body = recording.trigger
-                self.call(method, self.fill(target), json=self.fill(body))
-            with contextlib.suppress(httpx2.ReadTimeout):
-                lines.extend(stream)
-            return response.status_code, "\n".join(lines) + "\n"
+        stream = Arriving(self.client, path, params)
+        ready = stream.ready()
+        stream.within(QUIET)
+        if recording.trigger is not None:
+            recording.trigger(self)
+        lines = stream.within(recording.listen or 0.0)
+        stream.close()
+        return stream.status, "\n".join([*ready, *lines]) + "\n"
 
     def record(self, recording: Recording) -> int:
         """Send one recording and write its file; return the status."""
@@ -195,6 +200,10 @@ class Recorder:
         params = self.fill(recording.params)
         if recording.listen is not None:
             status, text = self.listen(recording, path, params)
+            brought = event_types(text)
+            if brought != list(recording.events):
+                message = f"{recording.name}: the stream brought {brought}, not {recording.events}"
+                raise SystemExit(message)
             return self.write(recording, path, params, status, text=text)
         body = self.fill(recording.json)
         data = self.fill(recording.data)
@@ -246,6 +255,89 @@ class Recorder:
             written.replace(self.url, TESTS_URL), encoding="utf-8"
         )
         return status
+
+
+class Arriving:
+    """The lines of a stream of events, read in a thread of their own as they arrive.
+
+    httpx2 cannot wait for the next line for a while without ending the stream.
+    """
+
+    def __init__(self, client: httpx2.Client, path: str, params: Any) -> None:
+        """Open the stream at ``path``."""
+        self.lines: queue.Queue[str | None] = queue.Queue()
+        self.status = 0
+        self.ended = False
+        self.closing = threading.Event()
+        threading.Thread(target=self._read, args=(client, path, params), daemon=True).start()
+
+    def _read(self, client: httpx2.Client, path: str, params: Any) -> None:
+        """Put each line in the queue as it comes, ``None`` after the last."""
+        timeout = httpx2.Timeout(None, connect=10.0)
+        try:
+            with client.stream("GET", path, params=params, timeout=timeout) as response:
+                self.status = response.status_code
+                # As pylekto ends lines: httpx2's also end at U+2028, which data may hold.
+                for line in iter_text_lines(response.iter_text()):
+                    if self.closing.is_set():
+                        return
+                    self.lines.put(line)
+        finally:
+            self.lines.put(None)
+
+    def next(self, seconds: float) -> str | None:
+        """Return the next line; ``None`` if none comes within ``seconds`` or the stream ended."""
+        if self.ended:
+            return None
+        try:
+            line = self.lines.get(timeout=seconds)
+        except queue.Empty:
+            return None
+        self.ended = line is None
+        return line
+
+    def within(self, seconds: float) -> list[str]:
+        """Return the lines that come until none comes for ``seconds`` or the stream ends."""
+        found: list[str] = []
+        while (line := self.next(seconds)) is not None:
+            found.append(line)
+        return found
+
+    def ready(self) -> list[str]:
+        """Return the lines up to the end of ``: ready``, the comment Lekto opens a stream with."""
+        found: list[str] = []
+        while (line := self.next(READY)) is not None:
+            found.append(line)
+            if not line and any(seen.startswith(": ready") for seen in found):
+                return found
+        message = f"the stream ({self.status}) brought no ': ready' within {READY} s: {found}"
+        raise SystemExit(message)
+
+    def close(self) -> None:
+        """Have the thread close the stream with the next line it reads (a keep-alive at last)."""
+        self.closing.set()
+
+
+def event_types(text: str) -> list[str]:
+    """Return the types of the events in the text of a stream, in their order."""
+    return [
+        line.partition(":")[2].strip() for line in text.split("\n") if line.startswith("event:")
+    ]
+
+
+def retitle(document: str, *titles: str) -> Trigger:
+    """Return a trigger that gives a document the first of ``titles`` it does not have.
+
+    So each run changes the title, also of a recording made again on its own.
+    """
+
+    def trigger(recorder: Recorder) -> None:
+        path = recorder.fill(document)
+        held = recorder.call("GET", path)["title"]
+        title = next(title for title in titles if title != held)
+        recorder.call("PATCH", path, json={"title": title})
+
+    return trigger
 
 
 def wait_until[T](ready: Callable[[], T | None], seconds: int, message: str) -> T:
@@ -560,6 +652,8 @@ RULE = {
 
 DOCUMENT = "/documents/{document}"
 UPLOADED = "/documents/{uploaded}"
+# The titles the recordings of the event stream give the document in turn.
+TITLES = ("Stromabrechnung 2023-2024", "Stromabrechnung 2023/2024")
 
 RECORDINGS: list[Recording] = [
     Recording("auth_me", "GET", "/auth/me", "/auth/me"),
@@ -1341,7 +1435,8 @@ RECORDINGS: list[Recording] = [
         "/events",
         "/events",
         listen=5.0,
-        trigger=("PATCH", DOCUMENT, {"title": "Stromabrechnung 2023-2024"}),
+        trigger=retitle(DOCUMENT, *TITLES),
+        events=("document.updated",),
     ),
     Recording(
         "events_listen_document",
@@ -1350,7 +1445,8 @@ RECORDINGS: list[Recording] = [
         "/events",
         params={"document_id": "{document}"},
         listen=5.0,
-        trigger=("PATCH", DOCUMENT, {"title": "Stromabrechnung 2023/2024"}),
+        trigger=retitle(DOCUMENT, *TITLES),
+        events=("document.updated",),
     ),
 ]
 
