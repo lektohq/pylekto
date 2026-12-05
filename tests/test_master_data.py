@@ -92,7 +92,9 @@ ANSWERS: dict[str, Call] = {
         first(r), FieldPatch.model_validate(r.json)
     ),
     "open_identifiers_page": lambda lekto, _: lekto.open_identifiers.page(limit=5),
-    "open_identifiers_search": lambda lekto, r: lekto.open_identifiers.search(r.json["q"], limit=5),
+    "open_identifiers_search": lambda lekto, r: lekto.open_identifiers.search_page(
+        r.json["q"], limit=5
+    ),
     "open_identifiers_summary": lambda lekto, _: lekto.open_identifiers.summary(),
     "open_identifiers_get": lambda lekto, r: lekto.open_identifiers.get(r.kind(3), r.segment(4)),
     "identifiers_ref": lambda lekto, r: lekto.identifiers.ref(RefIn.model_validate(r.json)),

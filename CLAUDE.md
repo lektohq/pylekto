@@ -65,8 +65,9 @@ tag.
   …) that take and return the generated models under their OpenAPI names. A list that comes in
   pages has `page(...)` (one page, as Lekto answers it) and `list(...)` (an async iterator over
   every item: `_http.cursor_items`, `_http.offset_items`, or `_http.total_items` for a page that
-  gives only its total). A body that is a single required
-  value (`SearchIn.q`, `MoveRequest.space_id`, `RelateIn.document_id`) is passed as that value.
+  gives only its total); a second list of the same area is `<name>_page(...)` and `<name>(...)`
+  (`search_page`, `search`; a test fails on a page without its iterator). A body that is a
+  single required value (`SearchIn.q`, `MoveRequest.space_id`, `RelateIn.document_id`) is passed as that value.
   Path ids are named for what they are (`document_id`, not `id`) and take `UUID` or `str`
   (`types.Id`). A path with values is a template string (`t"/documents/{document_id}"`, never an
   f-string, which a test refuses): `_http.address` percent-encodes each value and raises

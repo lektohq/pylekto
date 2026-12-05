@@ -59,7 +59,7 @@ ANSWERS: dict[str, Call] = {
     ),
     "rules_versions": lambda lekto, r: lekto.rules.versions(first(r)),
     "rules_version": lambda lekto, r: lekto.rules.version(first(r), int(r.segment(4))),
-    "rules_preview_apply": lambda lekto, r: lekto.rules.preview_apply(
+    "rules_preview_apply": lambda lekto, r: lekto.rules.preview_apply_page(
         first(r), ApplyPreviewRequest.model_validate(r.json)
     ),
     "rules_hits": lambda lekto, r: lekto.rules.hits(first(r), r.segment(5)),

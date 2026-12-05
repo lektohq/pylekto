@@ -2,9 +2,10 @@
 
 from typing import TYPE_CHECKING
 
-from pylekto._http import body, query
+from pylekto._http import body, cursor_items, query
 from pylekto._versions import Answer
 from pylekto.models import (
+    ApplyPreviewItemOut,
     ApplyPreviewOut,
     ApplyPreviewRequest,
     ApplyRequest,
@@ -22,6 +23,7 @@ from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
     import builtins
+    from collections.abc import AsyncIterator
 
     from pylekto.models import RuleScope
     from pylekto.types import Id
@@ -158,8 +160,35 @@ class RulesResource(Resource):
         """
         return await self._http.get(t"/rules/{rule_id}/versions/{number}", RuleVersionOut)
 
-    async def preview_apply(self, rule_id: Id, request: ApplyPreviewRequest) -> ApplyPreviewOut:
-        """Show what applying a rule to the existing documents would change.
+    def preview_apply(
+        self, rule_id: Id, *, page_size: int | None = None
+    ) -> AsyncIterator[ApplyPreviewItemOut]:
+        """Iterate over every document a rule would change, page after page.
+
+        Args:
+            rule_id: The rule.
+            page_size: How many documents each request looks at; Lekto's default if omitted.
+
+        Example::
+
+            async for item in lekto.rules.preview_apply(rule_id):
+                print(item.title, item.changes)
+
+        """
+
+        async def fetch(cursor: str | None) -> ApplyPreviewOut:
+            values = {"cursor": cursor, "limit": page_size}
+            request = ApplyPreviewRequest.model_validate(
+                {key: value for key, value in values.items() if value is not None}
+            )
+            return await self.preview_apply_page(rule_id, request)
+
+        return cursor_items(fetch)
+
+    async def preview_apply_page(
+        self, rule_id: Id, request: ApplyPreviewRequest
+    ) -> ApplyPreviewOut:
+        """Show one page of what applying a rule to the existing documents would change.
 
         Args:
             rule_id: The rule.
@@ -167,7 +196,10 @@ class RulesResource(Resource):
 
         Example::
 
-            preview = await lekto.rules.preview_apply(rule_id, ApplyPreviewRequest(limit=50))
+            page = await lekto.rules.preview_apply_page(rule_id, ApplyPreviewRequest(limit=50))
+            more = await lekto.rules.preview_apply_page(
+                rule_id, ApplyPreviewRequest(cursor=page.next_cursor, limit=50)
+            )
 
         """
         return await self._http.call(

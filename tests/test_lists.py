@@ -1,13 +1,15 @@
 """Tests that every iterator asks for each page with its size, position, order and filters."""
 
+import annotationlib
 import inspect
+import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
 
 import httpx2
 import pytest
 
-from pylekto import LektoClient
+from pylekto import LektoClient, models
 from pylekto.resources._base import Resource
 
 from .conftest import API, TOKEN, URL, Api, Snapshot, snapshot
@@ -27,7 +29,7 @@ class Listing:
     """An iterator over the pages of a recording, called with a page size and an order."""
 
     recording: str
-    position: Literal["cursor", "offset", "total"]
+    position: Literal["cursor", "offset", "total", "body"]
     call: Callable[[LektoClient, Snapshot], AsyncIterator[object]]
     # The query values the order of the call sends with every page.
     order: dict[str, str] = field(default_factory=dict)
@@ -74,6 +76,19 @@ LISTS: dict[str, Listing] = {
         "total",
         lambda lekto, _: lekto.open_identifiers.list(page_size=PAGE_SIZE, kind="iban"),
         filters={"kind": ["iban"]},
+    ),
+    "OpenIdentifiersResource.search": Listing(
+        "open_identifiers_search",
+        "total",
+        lambda lekto, r: lekto.open_identifiers.search(
+            r.json["q"], page_size=PAGE_SIZE, kind="iban"
+        ),
+        filters={"kind": ["iban"]},
+    ),
+    "RulesResource.preview_apply": Listing(
+        "rules_preview_apply",
+        "body",
+        lambda lekto, r: lekto.rules.preview_apply(r.segment(2), page_size=PAGE_SIZE),
     ),
     "SearchResource.list": Listing(
         "search_page",
@@ -133,7 +148,9 @@ def test_every_iterator_is_listed() -> None:
     assert iterators == set(LISTS) | set(STREAMS)
 
 
-@pytest.mark.parametrize("name", sorted(LISTS))
+@pytest.mark.parametrize(
+    "name", sorted(name for name, one in LISTS.items() if one.position != "body")
+)
 async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
     """Each request names the size, the position after the page before, the order and filters."""
     listing = LISTS[name]
@@ -163,3 +180,62 @@ async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
         }
         assert {key: params.get(key) for key in listing.order} == listing.order
         assert {key: params.get_list(key) for key in listing.filters} == listing.filters
+
+
+@pytest.mark.parametrize("page_size", [PAGE_SIZE, None])
+async def test_a_list_with_its_position_in_the_body_asks_for_each_page(
+    page_size: int | None,
+) -> None:
+    """Each request names the position after the page before and the size, in its body."""
+    listing = LISTS["RulesResource.preview_apply"]
+    recorded = snapshot(listing.recording)
+    bodies: list[dict[str, Any]] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        assert (request.method, request.url.path) == (recorded.method, API + recorded.path)
+        assert not request.url.params
+        bodies.append(json.loads(request.content))
+        if len(bodies) > 2:
+            pytest.fail("a request after the last page")
+        return httpx2.Response(
+            200, json={**recorded.body, "next_cursor": CURSOR if len(bodies) == 1 else None}
+        )
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(answer)) as http:
+        found = [
+            item
+            async for item in LektoClient(URL, TOKEN, client=http).rules.preview_apply(
+                recorded.segment(2), page_size=page_size
+            )
+        ]
+    assert len(found) == 2 * len(recorded.body["items"])
+    sizes = {} if page_size is None else {"limit": page_size}
+    assert bodies == [sizes, {"cursor": CURSOR, **sizes}]
+
+
+def answers_a_page(method: Callable[..., object]) -> bool:
+    """Whether a method's return model holds items and a way to the next page."""
+    answer = annotationlib.get_annotations(method, format=annotationlib.Format.STRING)["return"]
+    fields = getattr(models.__dict__.get(answer), "model_fields", {})
+    return "items" in fields and bool({"next_cursor", "next_offset", "total"} & fields.keys())
+
+
+def test_every_page_method_has_an_iterator_that_calls_it() -> None:
+    """A method that answers a page has an iterator in its resource that calls it."""
+    pagers = {
+        f"{resource.__name__}.{name}": (resource, name)
+        for resource in Resource.__subclasses__()
+        for name, method in inspect.getmembers(resource, inspect.iscoroutinefunction)
+        if not name.startswith("_") and answers_a_page(method)
+    }
+    assert pagers
+    without = sorted(
+        key
+        for key, (resource, name) in pagers.items()
+        if not any(
+            f"self.{name}(" in inspect.getsource(method)
+            for _, method in inspect.getmembers(resource, inspect.isfunction)
+            if not inspect.iscoroutinefunction(method)
+        )
+    )
+    assert without == []
