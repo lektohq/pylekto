@@ -1,11 +1,11 @@
 """The models of the older APIs pylekto speaks, as variants beside the newest.
 
-pylekto speaks every API of Lekto from 0.16 on (.knowledge/decisions/2026-12-03-client-
-compatibility.md). datamodel-codegen writes a module for each; this module merges them into one:
-the newest API's module as it is, and before each model that an older API answers in another
-shape, that shape as a class of its own, named for the last API that answers it so
-(``ContactOutV0_15``). Lekto, not pylekto, decides which fields are required: a variant is the
-older class as generated, not the newest with optional fields.
+pylekto speaks every API of Lekto from 0.16 on
+(.knowledge/decisions/2026-12-03-client-compatibility.md). datamodel-codegen writes a module for
+each; this module merges them into one: the newest API's module as it is, and before each model
+that an older API answers in another shape, that shape as a class of its own, named for the last
+API that answers it so (``ContactOutV0_15``). Lekto, not pylekto, decides which fields are
+required: a variant is the older class as generated, not the newest with optional fields.
 
 - **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
   differs: their schema without texts, examples, deprecations and the values of choices (pylekto
@@ -63,9 +63,6 @@ def key(api: str) -> tuple[int, int]:
 def suffix(api: str) -> str:
     """Return the suffix of a variant answered up to ``api``: ``0.15`` is ``V0_15``."""
     return "V" + api.replace(".", "_")
-
-
-# --- shapes ---------------------------------------------------------------------------------------
 
 
 def _outline(value: Any, *, names: bool = False) -> Any:
@@ -177,9 +174,6 @@ def read_models(description: Mapping[str, Any]) -> set[str]:
         found.add(name)
         todo += _refs(schemas.get(name, {})) - found
     return found
-
-
-# --- the source of the generated modules --------------------------------------------------------
 
 
 @dataclass
@@ -385,9 +379,6 @@ def _config(class_source: str) -> str | None:
         ):
             return ast.dump(node.value)
     return None
-
-
-# --- merging --------------------------------------------------------------------------------------
 
 
 @dataclass
@@ -647,9 +638,6 @@ def variants(
     if len(modules) == 1:
         return next(iter(modules.values())), {}
     return _Merger(modules, descriptions).merge()
-
-
-# --- since when -----------------------------------------------------------------------------
 
 
 def operation_key(method: str, path: str) -> str:
