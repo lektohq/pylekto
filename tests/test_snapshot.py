@@ -15,7 +15,7 @@ from pylekto import API_VERSION, APIS, models, webhooks
 from pylekto._apis import VARIANTS
 from pylekto._versions import variant
 
-from .conftest import DESCRIPTION, SNAPSHOT, SNAPSHOTS, answer_schema, snapshot
+from .conftest import DESCRIPTION, SNAPSHOT, SNAPSHOTS, answer_schema, description, snapshot
 
 RECORDINGS = sorted(
     (folder.name, path.stem) for folder in SNAPSHOTS.iterdir() for path in folder.glob("*.json")
@@ -34,30 +34,149 @@ READERS: dict[str, Any] = {
 }
 
 
-def validate(schema: dict[str, Any], value: object, api: str) -> None:
-    """Validate a value against a schema of the description, by the models it names.
+# What a value of each JSON type is once read, to tell the members of a union apart.
+JSON_TYPES: dict[str, type | tuple[type, ...]] = {
+    "object": dict,
+    "array": list,
+    "string": str,
+    "integer": int,
+    "number": (int, float),
+    "boolean": bool,
+    "null": type(None),
+}
 
-    Each in its variant for ``api``. Strictly: a recording holds only values the description
-    lists, so none may become ``Unknown`` (which takes a value only in lax mode).
+
+def component(name: str) -> dict[str, str]:
+    """Return a reference to the component ``name``, as the description writes one."""
+    return {"$ref": f"#/components/schemas/{name}"}
+
+
+def validate(schema: dict[str, Any], value: object, api: str) -> None:
+    """Validate a value against a schema of the description of ``api``, by the models it names.
+
+    Each in its variant for ``api``. Each value of a choice is one the description of ``api``
+    lists. The newest API's models read strictly, so none may become ``Unknown`` (which takes a
+    value only in lax mode); an older API's laxly: it may list a value the newest one dropped.
+    """
+    assert named(schema, value, api)
+    read_by_models(schema, value, api)
+
+
+def named(schema: dict[str, Any], value: object, api: str) -> bool:
+    """Whether each value of a choice in ``value`` (a key of a dict too) is one ``api`` lists.
+
+    Along the schema in the description of ``api``, through a member of each union that fits.
     """
     if "$ref" in schema:
+        found = description(api)["components"]["schemas"][schema["$ref"].rsplit("/", 1)[-1]]
+        return named(found, value, api)
+    if not matches(schema, value):
+        return False
+    if members := [*schema.get("anyOf", []), *schema.get("oneOf", [])]:
+        return any(named(member, value, api) for member in members)
+    return all(named(inner, item, api) for inner, item in inside(schema, value))
+
+
+def matches(schema: dict[str, Any], value: object) -> bool:
+    """Whether ``value`` may be what ``schema`` describes, before what it holds is looked at.
+
+    Of its type and one of its values; an object with the fields it requires and none it forbids.
+    """
+    kind = schema.get("type")
+    values = schema.get("enum", [schema["const"]] if "const" in schema else None)
+    if (kind is not None and not isinstance(value, JSON_TYPES[kind])) or (
+        values is not None and value not in values
+    ):
+        return False
+    if not isinstance(value, dict):
+        return True
+    known = value.keys() <= schema.get("properties", {}).keys()
+    forbids = schema.get("additionalProperties") is False
+    return set(schema.get("required", [])) <= value.keys() and (known or not forbids)
+
+
+def inside(schema: dict[str, Any], value: object) -> list[tuple[dict[str, Any], object]]:
+    """Return what ``value`` holds with the schema of each: a dict's keys and values, items."""
+    if isinstance(value, dict):
+        fields, rest = schema.get("properties", {}), schema.get("additionalProperties")
+        others = rest if isinstance(rest, dict) else {}
+        keys = [(schema.get("propertyNames", {}), key) for key in value]
+        return keys + [(fields.get(key, others), item) for key, item in value.items()]
+    if isinstance(value, list):
+        return [(schema.get("items", {}), item) for item in value]
+    return []
+
+
+def read_by_models(schema: dict[str, Any], value: object, api: str) -> None:
+    """Validate a value as the models ``schema`` names, each in its variant for ``api``."""
+    if "$ref" in schema:
         model = variant(getattr(models, schema["$ref"].rsplit("/", 1)[-1]), api)
-        model.model_validate_json(json.dumps(value), strict=True)
+        model.model_validate_json(json.dumps(value), strict=api == API_VERSION)
     elif "anyOf" in schema:
         failures = []
         for option in schema["anyOf"]:
             try:
-                validate(option, value, api)
+                read_by_models(option, value, api)
             except ValidationError as failure:
                 failures.append(failure)
         assert len(failures) < len(schema["anyOf"]), failures
     elif schema.get("type") == "array":
         assert isinstance(value, list)
         for item in value:
-            validate(schema["items"], item, api)
+            read_by_models(schema["items"], item, api)
     else:
         assert schema.get("type") == "object"
         assert isinstance(value, dict)
+
+
+def test_an_older_recording_reads_a_value_of_a_choice_the_newest_api_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The oldest API knew an outcome of a push that the newest dropped (made up): it reads.
+
+    As ``Unknown``, laxly; a value its own description does not name fails, and so does one in
+    a recording of the newest API, whose models read strictly.
+    """
+    oldest = min(APIS, key=lambda api: tuple(map(int, api.split("."))))
+    for api in (oldest, API_VERSION):
+        outcome = description(api)["components"]["schemas"]["PushOutcome"]
+        monkeypatch.setitem(outcome, "enum", [*outcome["enum"], "queued"])
+    schema = component("PushTestOut")
+    validate(schema, {"outcome": "queued"}, oldest)
+    validate(schema, {"outcome": "delivered"}, API_VERSION)
+    with pytest.raises(AssertionError):
+        validate(schema, {"outcome": "lost"}, oldest)
+    with pytest.raises(ValidationError, match="outcome"):
+        validate(schema, {"outcome": "queued"}, API_VERSION)
+
+
+def test_a_value_of_a_choice_is_named_by_the_member_of_a_union_it_fits() -> None:
+    """A value is looked at along the member of its type, a condition not as a group of them.
+
+    And the keys of a dict that are a choice, too.
+    """
+    choice = {"anyOf": [{"type": "string", "enum": ["is"]}, {"type": "null"}]}
+    assert named(choice, None, API_VERSION)
+    assert not named(choice, "near", API_VERSION)
+    condition = {
+        "type": "object",
+        "properties": {"field": {"type": "string"}, "op": choice},
+        "required": ["field", "op"],
+        "additionalProperties": False,
+    }
+    near = {"field": "sender", "op": "near"}
+    group = {"type": "object", "properties": {"all": {"type": "array"}}, "required": ["all"]}
+    assert named({"anyOf": [condition, group]}, {"field": "sender", "op": "is"}, API_VERSION)
+    assert not named({"anyOf": [condition, group]}, near, API_VERSION)
+    closed = {**group, "required": [], "additionalProperties": False}
+    assert not named({"anyOf": [condition, closed]}, near, API_VERSION)
+    counts = {
+        "type": "object",
+        "propertyNames": choice,
+        "additionalProperties": {"type": "integer"},
+    }
+    assert named(counts, {"is": 3}, API_VERSION)
+    assert not named(counts, {"near": 3}, API_VERSION)
 
 
 def test_there_are_recordings_of_each_api() -> None:
@@ -81,12 +200,12 @@ def test_recording_fits_its_model(api: str, name: str) -> None:
         ]
         assert events
         for data in events:
-            models.EventMessage.model_validate_json(data, strict=True)
+            validate(component("EventMessage"), json.loads(data), api)
         return
     if recorded.body is None:
         return
     if recorded.status >= HTTPStatus.BAD_REQUEST:
-        models.Problem.model_validate_json(json.dumps(recorded.body), strict=True)
+        validate(component("Problem"), recorded.body, api)
         return
     schema = answer_schema(api, recorded.method, recorded.operation, recorded.status)
     validate(schema, recorded.body, api)
