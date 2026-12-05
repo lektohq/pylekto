@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import tempfile
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,18 @@ ROOT = Path(__file__).resolve().parent.parent
 UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
 # Values, not schemas: an example may hold a JSON Schema of its own (a task's answer_schema).
 EXAMPLES = {"example", "examples"}
+# Secrets Lekto hands out but does not mark as ``format: password``, which would make a SecretStr.
+HIDDEN = frozenset(
+    {
+        ("ModelCallTask", "token"),
+        ("SentTask", "token"),
+        ("TokenCreated", "token"),
+        ("TotpSetupOut", "secret"),
+        ("WebhookCreated", "secret"),
+    }
+)
+# How a field of HIDDEN reaches its model: datamodel-codegen passes ``x-repr`` on to ``Field``.
+REPR = ["--field-extra-keys-without-x-prefix", "x-repr"]
 
 
 def opened(node: object) -> object:
@@ -49,6 +62,20 @@ def _keyword(key: str, value: object) -> object:
     return value if key in EXAMPLES else opened(value)
 
 
+def hidden(description: dict[str, Any]) -> dict[str, Any]:
+    """Return ``description`` with each field of ``HIDDEN`` kept off its model's repr.
+
+    The field stays text (.knowledge/open/secrets-without-password-format.md).
+    """
+    found = deepcopy(description)
+    schemas = found.get("components", {}).get("schemas", {})
+    for component, name in HIDDEN:
+        fields = schemas.get(component, {}).get("properties", {})
+        if name in fields:
+            fields[name] = {**fields[name], "x-repr": False}
+    return found
+
+
 def apis() -> dict[str, dict[str, Any]]:
     """Return the descriptions of the APIs pylekto speaks (``apis/<API>.json``), oldest first."""
     found = {
@@ -67,10 +94,11 @@ def module(description: dict[str, Any], directory: Path) -> str:
     """Return the module datamodel-codegen writes for ``description``, every choice opened."""
     source = directory / "openapi.json"
     output = directory / "models.py"
-    source.write_text(json.dumps(opened(description)), encoding="utf-8")
+    source.write_text(json.dumps(opened(hidden(description))), encoding="utf-8")
     # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
     os.chdir(ROOT)
-    if main(["--input", str(source), "--output", str(output)]) != Exit.OK:
+    arguments = ["--input", str(source), "--output", str(output), *REPR]
+    if main(arguments) != Exit.OK:
         message = "datamodel-codegen failed"
         raise SystemExit(message)
     return output.read_text(encoding="utf-8")

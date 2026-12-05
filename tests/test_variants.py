@@ -135,6 +135,19 @@ def test_a_changed_type_makes_a_variant_of_its_own(tmp_path: Path) -> None:
     assert models.ContactOut.model_validate({"id": CONTACT_ID, "name": 3}).name == 3
 
 
+def test_a_hidden_field_stays_off_the_repr_of_every_variant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A secret Lekto does not mark stays text, off the repr of each form, and passes the check."""
+    monkeypatch.setattr(generate_models, "HIDDEN", frozenset({("ContactOut", "name")}))
+    models, _ = built(tmp_path, newer(ContactOut=add_version))
+    old = models.ContactOutV0_16.model_validate({"id": CONTACT_ID, "name": "Muster GmbH"})
+    newest = models.ContactOut.model_validate({"id": CONTACT_ID, "name": "Muster AG", "version": 2})
+    assert "Muster" not in repr(old) + repr(newest)
+    assert (old.name, newest.model_dump()["name"]) == ("Muster GmbH", "Muster AG")
+    assert "Muster" not in repr(models.ContactPageV0_16.model_validate({"items": [old]}))
+
+
 def test_a_request_alone_gets_no_variant(tmp_path: Path) -> None:
     """A model only sent has one form; the check before sending covers older APIs."""
 

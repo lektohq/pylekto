@@ -5,22 +5,35 @@ import re
 import runpy
 import subprocess
 import sys
-from typing import TYPE_CHECKING
+import typing
+from typing import TYPE_CHECKING, Any
 
 import update_openapi
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr
 from variants import class_name
 
-from pylekto import API_VERSION, LEKTO_VERSION, models
+from pylekto import API_VERSION, LEKTO_VERSION, _versions, models, webhooks
 from pylekto._apis import VARIANTS
 from pylekto._lekto import APIS
 
-from .conftest import DESCRIPTION, ROOT
+from .conftest import DESCRIPTION, ROOT, SNAPSHOT, description
 
 if TYPE_CHECKING:
     import pytest
 
 GENERATOR = runpy.run_path(str(ROOT / "script" / "generate_models.py"))
+SECRET = re.compile(r"token|secret|password")
+# Fields named like a secret that hold none, each with the reason.
+PUBLIC = {
+    ("InboxDoneOut", "via_token"): "the name of an API token, not the token",
+    ("Me", "csrf_token"): "only with a session, which pylekto never has: it signs in by API token",
+    (
+        "SessionOut",
+        "csrf_token",
+    ): "the answer to a sign-in with a password, which pylekto never sends",
+    ("WebhookCreated", "previous_secret_valid_until"): "a point in time",
+    ("WebhookOut", "previous_secret_valid_until"): "a point in time",
+}
 
 
 def test_models_match_the_description(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -74,6 +87,97 @@ def test_every_model_builds() -> None:
     for model in built:
         model.model_rebuild()
     assert [model.__name__ for model in built if not model.__pydantic_complete__] == []
+
+
+def _texts(schema: dict[str, Any], schemas: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the members of a field's schema that are text, behind references and unions.
+
+    A choice (an enum) names its values and holds no secret.
+    """
+    reference = schema.get("$ref", "")
+    if reference:
+        return _texts(schemas[reference.rsplit("/", 1)[-1]], schemas)
+    members = [*schema.get("anyOf", []), *schema.get("oneOf", [])]
+    if members:
+        return [text for member in members for text in _texts(member, schemas)]
+    return [schema] if schema.get("type") == "string" and "enum" not in schema else []
+
+
+def _is_secret(annotation: object) -> bool:
+    """Whether a field's annotation holds a ``SecretStr``, through aliases, unions and extras."""
+    if annotation is SecretStr:
+        return True
+    if isinstance(annotation, typing.TypeAliasType):
+        return _is_secret(annotation.__value__)
+    return any(_is_secret(argument) for argument in typing.get_args(annotation))
+
+
+def test_every_text_named_like_a_secret_is_hidden_or_public() -> None:
+    """A token, secret or password is a ``SecretStr``, kept off the repr, or listed as public.
+
+    Lekto marks a password as ``format: password``, which makes a ``SecretStr``; the secrets it
+    hands out it does not (.knowledge/open/secrets-without-password-format.md): the generator
+    keeps those (``HIDDEN``) off a model's repr.
+    """
+    hidden = GENERATOR["HIDDEN"]
+    found = set()
+    for api in APIS:
+        schemas = description(api)["components"]["schemas"]
+        for component, schema in schemas.items():
+            for name, field in schema.get("properties", {}).items():
+                if not SECRET.search(name) or not _texts(field, schemas):
+                    continue
+                found.add((component, name))
+                where = f"{component}.{name} of the API {api}"
+                if (component, name) in PUBLIC:
+                    continue
+                model = _versions.variant(getattr(models, class_name(component)), api)
+                info = model.model_fields[name]
+                assert _is_secret(info.annotation) or (component, name) in hidden, where
+                if (component, name) in hidden:
+                    assert info.repr is False, where
+    assert found >= hidden | PUBLIC.keys()
+
+
+def test_every_hidden_field_is_a_text_lekto_does_not_mark() -> None:
+    """An entry of ``HIDDEN`` whose field Lekto marks as a password is a ``SecretStr``: drop it."""
+    for component, name in GENERATOR["HIDDEN"]:
+        for api in APIS:
+            schemas = description(api)["components"]["schemas"]
+            field = schemas.get(component, {}).get("properties", {}).get(name)
+            if field is not None:
+                formats = {text.get("format") for text in _texts(field, schemas)}
+                assert "password" not in formats, f"{component}.{name} of the API {api}"
+
+
+def test_a_secret_lekto_hands_out_stays_off_the_repr() -> None:
+    """The token of a task reads and goes back as before, but no repr or str shows it."""
+    token = "lkt_made-up-token-of-a-task"
+    task = models.ModelCallTask.model_validate(
+        {
+            "id": "0199a3c4-0000-7000-8000-000000000004",
+            "callback": "https://lekto.example.com/api/v1/tasks/0199a3c4-0000-7000-8000-000000000004",
+            "token": token,
+            "deadline": "2026-12-05T12:00:00Z",
+            "kind": "external.propose",
+            "document_id": "0199a3c4-0000-7000-8000-000000000002",
+            "run": 1,
+        }
+    )
+    assert token not in repr(task)
+    assert token not in str(task)
+    assert task.token == token
+    assert task.model_dump()["token"] == token
+    assert json.loads(task.model_dump_json())["token"] == token
+
+
+def test_the_body_of_a_task_shows_no_token() -> None:
+    """A recorded body that asks holds a task whose token its repr leaves out."""
+    recorded = json.loads((SNAPSHOT / "webhooks" / "rule_ask.json").read_text(encoding="utf-8"))
+    body = webhooks.read_rule_ask(recorded["body"])
+    assert body.task.token
+    assert body.task.token not in repr(body)
+    assert body.task.token not in str(body)
 
 
 def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> None:

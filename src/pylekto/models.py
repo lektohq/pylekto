@@ -1663,7 +1663,7 @@ class ModelCallTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(title="Token")]
+    token: Annotated[str, Field(repr=False, title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -3009,7 +3009,7 @@ class SentTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(title="Token")]
+    token: Annotated[str, Field(repr=False, title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -3502,7 +3502,7 @@ class TotpSetupOut(BaseModel):
     Shown once. Confirm with a code to turn TOTP on.
     """
 
-    secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], title="Secret")]
+    secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], repr=False, title="Secret")]
     otpauth_uri: Annotated[
         str,
         Field(examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"], title="Otpauth Uri"),
@@ -6178,7 +6178,7 @@ class TokenCreated(BaseModel):
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     expires_at: Annotated[AwareDatetime | None, Field(title="Expires At")]
     last_used_at: Annotated[AwareDatetime | None, Field(title="Last Used At")]
-    token: Annotated[str, Field(examples=["lekto_<token shown once>"], title="Token")]
+    token: Annotated[str, Field(examples=["lekto_<token shown once>"], repr=False, title="Token")]
     """
     The token itself; shown only now.
     """
@@ -6320,7 +6320,9 @@ class WebhookCreated(BaseModel):
     """
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
-    secret: Annotated[str | None, Field(examples=["whsec_<secret shown once>"], title="Secret")]
+    secret: Annotated[
+        str | None, Field(examples=["whsec_<secret shown once>"], repr=False, title="Secret")
+    ]
     """
     The signing secret (`whsec_…`); shown only now. Receivers verify the `webhook-signature` header with it. null for a webhook created without one.
     """
