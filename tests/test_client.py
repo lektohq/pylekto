@@ -172,6 +172,37 @@ async def test_a_name_of_a_version_that_is_no_text_is_not_kept(
     assert lekto.lekto_version is None
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://jane:made-up@lekto.example.com",
+        "https://jane@lekto.example.com",
+        "https://:made-up@lekto.example.com/base",
+    ],
+)
+def test_an_address_with_a_user_or_a_password_is_refused(url: str) -> None:
+    """httpx2 would send them as Basic authentication in place of the token."""
+    with pytest.raises(ValueError, match=r"user or a password") as raised:
+        LektoClient(url, TOKEN)
+    assert "jane" not in str(raised.value)
+    assert "made-up" not in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://lekto.example.com",
+        "http://[::1]:8000",
+        "https://lekto.example.com/a@b",
+        "https://[::1",
+    ],
+    ids=["a host", "IPv6 and a port", "an @ in the path", "no URL (left to the request)"],
+)
+def test_an_address_without_a_user_is_taken(url: str) -> None:
+    """An ``@`` in the path, or a port and an IPv6 address, is no user information."""
+    LektoClient(url, TOKEN)
+
+
 def test_the_versions_are_read_only(lekto: LektoClient) -> None:
     """Only connecting sets the versions of a client."""
     for name in ("lekto_version", "api_version"):

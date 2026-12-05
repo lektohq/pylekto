@@ -4,6 +4,7 @@ import os
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
+from urllib.parse import urlsplit
 
 from pylekto._http import Http, json_object, new_client, parse
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
@@ -59,7 +60,8 @@ class LektoClient:
     :class:`pylekto.LektoError`, and whether to try again is up to the caller.
 
     Args:
-        url: The address of the instance, such as ``https://lekto.example.com``.
+        url: The address of the instance, such as ``https://lekto.example.com``; with a user or a
+            password it raises :class:`ValueError`.
         token: A personal API token (``lekto_…``); its rights decide what the client may do.
         client: An httpx2 client to send the requests with, such as one the application shares.
             pylekto never closes it. Without one, pylekto makes its own and closes it in
@@ -75,6 +77,7 @@ class LektoClient:
 
     def __init__(self, url: str, token: str, *, client: httpx2.AsyncClient | None = None) -> None:
         """Prepare the client; nothing is sent before the first request."""
+        _refuse_credentials(url)
         self._own_client = client is None
         self._client = new_client() if client is None else client
         http = Http(url, token, self._client)
@@ -192,6 +195,21 @@ class LektoClient:
         """
         if self._own_client:
             await self._client.aclose()
+
+
+def _refuse_credentials(url: str) -> None:
+    """Raise for an address with a user or a password, before a client of ours is made.
+
+    httpx2 sends them as Basic authentication in place of the token; the message names none. An
+    address urlsplit cannot read stays for the request, which raises a LektoConnectionError.
+    """
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return
+    if parts.username is not None or parts.password is not None:
+        message = "The address of Lekto carries a user or a password; the token alone logs in"
+        raise ValueError(message)
 
 
 def _texts(response: httpx2.Response) -> dict[str, str]:
