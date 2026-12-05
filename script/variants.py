@@ -22,8 +22,10 @@ older class as generated, not the newest with optional fields.
 """
 
 import ast
+import io
 import json
 import re
+import tokenize
 from copy import deepcopy
 from dataclasses import dataclass, field
 from textwrap import dedent
@@ -149,27 +151,35 @@ class Module:
     defined: dict[str, ast.stmt] = field(init=False)
     imported: dict[str, tuple[str, str]] = field(init=False)
     after_imports: int = field(init=False)
+    ends: dict[str, int] = field(init=False)
 
     def __post_init__(self) -> None:
-        """Index the top-level classes and type aliases, and the names imported (with whence)."""
+        """Index the top-level classes and type aliases, and the names imported (with whence).
+
+        A type alias's docstring follows it.
+        """
         self.lines = self.source.splitlines()
         self.defined = {}
         self.imported = {}
         self.after_imports = 0
-        for node in ast.parse(self.source).body:
+        self.ends = {}
+        body = ast.parse(self.source).body
+        for node, following in zip(body, [*body[1:], None], strict=True):
             if isinstance(node, ast.ClassDef):
                 self.defined[node.name] = node
             elif isinstance(node, ast.TypeAlias) and isinstance(node.name, ast.Name):
                 self.defined[node.name.id] = node
+                if _docstring(following):
+                    self.ends[node.name.id] = following.end_lineno or following.lineno
             elif isinstance(node, ast.ImportFrom) and node.module:
                 for alias in node.names:
                     self.imported[alias.asname or alias.name] = (node.module, alias.name)
                 self.after_imports = node.end_lineno or node.lineno
 
     def text(self, name: str) -> str:
-        """Return the source of the definition ``name``."""
+        """Return the source of the definition ``name``, a type alias's with its docstring."""
         node = self.defined[name]
-        return "\n".join(self.lines[node.lineno - 1 : node.end_lineno])
+        return "\n".join(self.lines[node.lineno - 1 : self.ends.get(name, node.end_lineno)])
 
     def uses(self, name: str) -> set[str]:
         """Return the top-level names the definition ``name`` uses."""
@@ -240,11 +250,20 @@ def _docstring(node: ast.AST | None) -> TypeGuard[ast.Expr]:
 
 
 def _renamed(text: str, names: Mapping[str, str]) -> str:
-    """Return ``text`` with every whole name of ``names`` replaced."""
-    if not names:
-        return text
-    pattern = re.compile(r"\b(" + "|".join(map(re.escape, sorted(names, key=len))) + r")\b")
-    return pattern.sub(lambda match: names[match.group(1)], text)
+    """Return ``text`` with every name of ``names`` replaced where it stands in the code.
+
+    Not in a string: a title or a docstring may hold the same word.
+    """
+    lines = text.splitlines(keepends=True)
+    found = [
+        token
+        for token in tokenize.generate_tokens(io.StringIO(text).readline)
+        if token.type == tokenize.NAME and token.string in names
+    ]
+    for token in reversed(found):
+        (row, start), (_, end) = token.start, token.end
+        lines[row - 1] = lines[row - 1][:start] + names[token.string] + lines[row - 1][end:]
+    return "".join(lines)
 
 
 def _fields(cls: ast.ClassDef, lines: list[str]) -> dict[str, str]:

@@ -479,3 +479,22 @@ def test_a_variant_names_an_import_the_newest_module_names_otherwise(tmp_path: P
     models, source, _ = reading(tmp_path, old, new, "PeriodOut", "DayOut")
     assert str(models.PeriodOutV0_16.model_validate({"start": "2025-03-14"}).start) == "2025-03-14"
     assert "start: date_aliased" in source
+
+
+def test_a_copy_renames_names_alone_and_keeps_its_docstring(tmp_path: Path) -> None:
+    """A name allows longer values in 0.17: its copy keeps its text, and so does what names it."""
+
+    def contact(length: int) -> dict[str, Any]:
+        name = {"type": "string", "maxLength": length, "description": "What a person calls it."}
+        out = strict(id={"type": "string"}, name={**ref("Name"), "title": "Name"})
+        out["properties"]["name"]["description"] = "The Name a person gave it."
+        return {"Name": name, "ContactOut": out}
+
+    new = contact(300)
+    add_version(new["ContactOut"])
+    models, source, _ = reading(tmp_path, contact(200), new, "ContactOut")
+    assert models.ContactOutV0_16.model_fields["name"].title == "Name"
+    assert "The NameV0_16" not in source
+    assert source.count("What a person calls it.") == 2
+    with pytest.raises(ValidationError, match="at most 200"):
+        models.ContactOutV0_16.model_validate({"id": "c1", "name": "x" * 201})
