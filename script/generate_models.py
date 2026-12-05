@@ -162,12 +162,7 @@ def registry_module(
     Each newest model with its variants; the operations an older API lacks and, per operation,
     what it lacks of what a client sends, each with the first API that has it.
     """
-    entries = "".join(
-        f"    models.{name}: (\n"
-        + "".join(f'        ("{api}", models.{variant}),\n' for api, variant in found)
-        + "    ),\n"
-        for name, found in sorted(registry.items())
-    )
+    entries = "".join(_entry(name, found) for name, found in sorted(registry.items()))
     imports = "from pylekto import models\n\n" if entries else ""
     return (
         REGISTRY_HEADER
@@ -183,6 +178,26 @@ def registry_module(
         + "SENT: dict[str, dict[str, str]] = "
         + _mapping(sent, "")
     )
+
+
+def _entry(name: str, found: list[tuple[str, str]]) -> str:
+    """Return a model's line in ``VARIANTS``, as ruff formats it.
+
+    A single variant on one line where it fits: its tuple's comma is no magic trailing comma.
+    """
+    if len(found) == 1:
+        api, variant = found[0]
+        line = f'    models.{name}: (("{api}", models.{variant}),),'
+        if len(line) <= LINE_LENGTH:
+            return line + "\n"
+    return (
+        f"    models.{name}: (\n"
+        + "".join(f'        ("{api}", models.{variant}),\n' for api, variant in found)
+        + "    ),\n"
+    )
+
+
+LINE_LENGTH = 100  # ruff's, in pyproject.toml
 
 
 def _mapping(values: dict[str, Any], indent: str) -> str:

@@ -109,8 +109,9 @@ def test_an_added_field_makes_a_variant_the_newest_inherits_from(tmp_path: Path)
     # The page that holds contacts holds the older ones in the older API.
     page = models.ContactPageV0_16.model_validate({"items": [old]})
     assert isinstance(page.items[0], models.ContactOutV0_16)
-    assert '("0.16", models.ContactOutV0_16)' in registry
-    assert '("0.16", models.ContactPageV0_16)' in registry
+    # One variant on one line, as ruff formats it: the tuple's comma is no magic trailing comma.
+    assert '    models.ContactOut: (("0.16", models.ContactOutV0_16),),\n' in registry
+    assert '    models.ContactPage: (("0.16", models.ContactPageV0_16),),\n' in registry
 
 
 def test_a_changed_type_makes_a_variant_of_its_own(tmp_path: Path) -> None:
