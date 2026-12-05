@@ -404,3 +404,53 @@ def test_a_changed_recursive_group_changes_its_items(tmp_path: Path, listed: str
     assert type(found.conditions.any[0]) is models.AllGroupV0_16
     found = models.FilterOutV0_16.model_validate({"conditions": {"all": [inner]}})
     assert type(found.conditions.all[0]) is models.AllGroupV0_16
+
+
+# Long enough that ruff wraps the field over lines.
+LONG = "managed_by_the_document_type_id"
+
+
+def wrapped(*types: str) -> dict[str, Any]:
+    """Return a schema with a field ruff wraps, of one of ``types`` or null."""
+    field = {
+        "anyOf": [*({"type": kind} for kind in types), {"type": "null"}],
+        "title": "Managed By The Document Type Id",
+    }
+    return {"RuleOut": strict(id={"type": "string", "title": "Id"}, **{LONG: field})}
+
+
+def test_a_wrapped_field_that_may_be_missing_now_is_a_break(tmp_path: Path) -> None:
+    """The wrapped field is no longer required: the newest form stands alone."""
+    old = wrapped("string")
+    new = wrapped("string")
+    new["RuleOut"]["required"] = ["id"]
+    add_version(new["RuleOut"])
+    models, _, _ = reading(tmp_path, old, new, "RuleOut")
+    assert not issubclass(models.RuleOut, models.RuleOutV0_16)
+    assert (
+        models.RuleOut.model_validate({"id": "r1", "version": 2}).managed_by_the_document_type_id
+        is None
+    )
+
+
+def test_a_wrapped_field_of_another_type_is_a_break(tmp_path: Path) -> None:
+    """The wrapped field is a number now: the newest form stands alone."""
+    new = wrapped("integer")
+    add_version(new["RuleOut"])
+    models, _, _ = reading(tmp_path, wrapped("string"), new, "RuleOut")
+    assert not issubclass(models.RuleOut, models.RuleOutV0_16)
+
+
+def test_the_newest_form_that_inherits_keeps_its_config_and_docstring(tmp_path: Path) -> None:
+    """The newest form adds a field and forbids others: it says so, with its own docstring."""
+    old = {"RuleOut": {**strict(id={"type": "string"}), "description": "A rule."}}
+    new = deepcopy(old)
+    add_version(new["RuleOut"])
+    new["RuleOut"]["additionalProperties"] = False
+    new["RuleOut"]["description"] = "A rule with its version."
+    models, _, _ = reading(tmp_path, old, new, "RuleOut")
+    assert issubclass(models.RuleOut, models.RuleOutV0_16)
+    assert models.RuleOut.model_config.get("extra") == "forbid"
+    assert " ".join(models.RuleOut.__doc__.split()) == "A rule with its version."
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"})

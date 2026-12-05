@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel
 
 from pylekto import API_VERSION, LEKTO_VERSION, models
+from pylekto._apis import VARIANTS
 from pylekto._lekto import APIS
 
 from .conftest import DESCRIPTION, ROOT
@@ -68,3 +69,14 @@ def test_every_model_builds() -> None:
     for model in built:
         model.model_rebuild()
     assert [model.__name__ for model in built if not model.__pydantic_complete__] == []
+
+
+def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> None:
+    """A newest form that inherits from its variant still says what its schema describes."""
+    schemas = DESCRIPTION["components"]["schemas"]
+    for model in VARIANTS:
+        described = schemas[model.__name__].get("description")
+        stated = model.__doc__
+        assert (" ".join(stated.split()) if stated else None) == (
+            " ".join(described.split()) if described else None
+        ), model.__name__

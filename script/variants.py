@@ -26,6 +26,7 @@ import json
 import re
 from copy import deepcopy
 from dataclasses import dataclass, field
+from textwrap import dedent
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 if TYPE_CHECKING:
@@ -244,9 +245,26 @@ def _fields(cls: ast.ClassDef, lines: list[str]) -> dict[str, str]:
     return found
 
 
-def _annotation(field_source: str) -> str:
-    """Return the first line of a field (its name and type), what an override must keep."""
-    return field_source.splitlines()[0]
+def _signature(field_source: str) -> str:
+    """Return what an override must keep of a field: its type and default, not its docstring.
+
+    From the syntax: ruff wraps a long field, whose first line then names no type.
+    """
+    match ast.parse(dedent(field_source)).body:
+        case [ast.AnnAssign(annotation=annotation, value=value), *_]:
+            return ast.dump(annotation) + (f" = {ast.dump(value)}" if value else "")
+    message = f"no field: {field_source}"
+    raise ValueError(message)
+
+
+def _head(class_source: str) -> list[str]:
+    """Return the lines of a class before its fields: its docstring and its ``model_config``."""
+    match ast.parse(class_source).body:
+        case [ast.ClassDef(body=[first, *rest]), *_]:
+            ends = [node.lineno for node in (first, *rest) if isinstance(node, ast.AnnAssign)]
+            return class_source.splitlines()[first.lineno - 1 : min(ends, default=first.lineno) - 1]
+    message = f"no class: {class_source}"
+    raise ValueError(message)
 
 
 # --- merging --------------------------------------------------------------------------------------
@@ -427,15 +445,15 @@ def _class(module: Module, name: str) -> ast.ClassDef:
 def _chained(name: str, chain: list[_Form]) -> list[str]:
     """Return the classes of a model's forms, oldest first.
 
-    Each inherits from the one before where it keeps every field of it as it was and only adds.
+    Each inherits from the one before where it keeps the type and default of every field of it
+    and only adds; with its own docstring and ``model_config``.
     """
     blocks: list[str] = []
     for index, form in enumerate(chain):
         class_name = name if index == len(chain) - 1 else name + suffix(form.last)
         before = chain[index - 1] if index else None
         if before is None or not all(
-            field_name in form.fields
-            and _annotation(form.fields[field_name]) == _annotation(source)
+            field_name in form.fields and _signature(form.fields[field_name]) == _signature(source)
             for field_name, source in before.fields.items()
         ):
             blocks.append(form.text)
@@ -445,7 +463,7 @@ def _chained(name: str, chain: list[_Form]) -> list[str]:
             for field_name, source in form.fields.items()
             if field_name not in before.fields or source != before.fields[field_name]
         ]
-        body = "\n".join(added) if added else "    pass"
+        body = "\n".join([*_head(form.text), *added]).rstrip("\n") or "    pass"
         blocks.append(f"class {class_name}({name + suffix(before.last)}):\n{body}")
     return blocks
 

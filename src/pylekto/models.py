@@ -5564,6 +5564,12 @@ class ModelCallOutV0_16(BaseModel):
 
 
 class ModelCallOut(ModelCallOutV0_16):
+    """
+    One request to the language model and its answer. A call of the signal or the fields node
+    (since `propose-6`, `extract-6`) sent `system`, `document`, `task` and, after an unfit
+    answer, `retry`, each a message in this order; a call of one message has it in `user`.
+    """
+
     images: Annotated[list[SentImageOut], Field(title="Images")]
     """
     The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without.
