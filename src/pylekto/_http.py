@@ -579,5 +579,5 @@ async def _pages[P, G](
 def refuse_token(token: str, name: str) -> None:
     """Refuse a token no header carries; its text stays out of the error and its cause."""
     if not _TOKEN.fullmatch(token):
-        message = f"{name} is not made of visible ASCII characters alone"
+        message = f"{name} is empty or holds a character other than visible ASCII"
         raise ValueError(message)

@@ -510,7 +510,7 @@ async def test_a_task_token_a_header_cannot_carry(token: str) -> None:
     """A token no header can carry, as a framework may read one, is refused unsent."""
     task = webhooks.Task(id="1", callback=TASK.callback, token=token, deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
-        with pytest.raises(ValueError, match="not made of visible ASCII") as raised:
+        with pytest.raises(ValueError, match="is empty or holds a character other than") as raised:
             await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
     assert "made-up" not in str(raised.value)
     assert raised.value.__cause__ is None
@@ -520,7 +520,7 @@ async def test_an_empty_task_token_is_refused() -> None:
     """A token of no character is no token a header carries."""
     task = webhooks.Task(id="1", callback=TASK.callback, token="", deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
-        with pytest.raises(ValueError, match="not made of visible ASCII"):
+        with pytest.raises(ValueError, match="is empty or holds a character other than"):
             await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
 
 

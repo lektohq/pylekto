@@ -285,8 +285,9 @@ async def answer(
     Lekto refuses an answer to a stale run or one given already (409), an unknown or expired
     token (401) and an answer that does not fit (422); each raises its LektoApiError. Given
     ``lekto``, a callback with another scheme, host or port raises
-    :class:`pylekto.WebhookVerificationError` before anything is sent; a token that is not made of
-    visible ASCII characters alone (a blank or a line end at its edge too) raises a ``ValueError``.
+    :class:`pylekto.WebhookVerificationError` before anything is sent; an empty token, or one
+    with a character other than visible ASCII (a blank or a line end at its edge too), raises a
+    ``ValueError``.
 
     Args:
         task: The task of the signed body (``asked.task``, ``context.task``), or of

@@ -229,7 +229,7 @@ def test_an_address_without_a_user_is_taken(url: str) -> None:
 )
 def test_a_token_a_header_cannot_carry_is_refused(token: str) -> None:
     """Only visible ASCII passes: a blank, a line end or an accent would fail at sending."""
-    with pytest.raises(ValueError, match=r"token is not made of visible ASCII") as raised:
+    with pytest.raises(ValueError, match="is empty or holds a character other than") as raised:
         LektoClient(URL, token)
     assert "lekto_0123" not in str(raised.value)
     assert raised.value.__cause__ is None

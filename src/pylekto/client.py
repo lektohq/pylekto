@@ -62,8 +62,8 @@ class LektoClient:
         url: The address of the instance, such as ``https://lekto.example.com``; with a user or a
             password it raises :class:`ValueError`.
         token: A personal API token (``lekto_…``); its rights decide what the client may do.
-            Anything but visible ASCII characters (a blank, a line end, an accent) raises
-            :class:`ValueError`.
+            An empty one, or one with anything but visible ASCII characters (a blank, a line end,
+            an accent), raises :class:`ValueError`.
         client: An httpx2 client to send the requests with, such as one the application shares.
             pylekto never closes it. Without one, pylekto makes its own and closes it in
             :meth:`close`.
