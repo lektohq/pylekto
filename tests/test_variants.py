@@ -348,6 +348,45 @@ def test_a_default_alone_makes_a_variant(tmp_path: Path) -> None:
     assert models.ContactOut.model_validate(contact).tags == ["inbox"]
 
 
+def laid_out(*, title: bool, versioned: bool) -> dict[str, Any]:
+    """Return a contact whose layout shows its title by default or not, and a page of them."""
+    found = contacts("person", "company", tags=[], versioned=versioned)
+    found["ContactOut"]["properties"]["layout"] = {
+        "type": "object",
+        "additionalProperties": {"type": "boolean"},
+        "default": {"title": title, "body": True},
+    }
+    return found
+
+
+@pytest.mark.parametrize("versioned", [False, True])
+def test_a_default_that_changes_under_a_key_named_like_a_text_makes_a_variant(
+    tmp_path: Path, *, versioned: bool
+) -> None:
+    """0.17 shows no title by default: a default's keys are data, whatever they are called.
+
+    Lekto 0.16 shows it, alone and in a page, whether the page gains a field or not.
+    """
+    old = laid_out(title=True, versioned=False)
+    new = laid_out(title=False, versioned=versioned)
+    models, _, registry = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert '    models.ContactOut: (("0.16", models.ContactOutV0_16),),\n' in registry
+    contact = {"id": "c1", "kind": "company"}
+    alone = models.ContactOutV0_16.model_validate(contact)
+    held = models.ContactPageV0_16.model_validate({"items": [contact]}).items[0]
+    assert type(held) is type(alone)
+    assert alone.layout == held.layout == {"title": True, "body": True}
+    assert models.ContactOut.model_validate(contact).layout == {"title": False, "body": True}
+
+
+def test_a_default_is_taken_as_it_is_and_a_property_named_default_is_a_schema() -> None:
+    """Both the shape and the self-check keep a default's ``title``, not a property's."""
+    for outline in (variants._outline, generate_models._comparable):
+        assert outline({"default": {"title": True}}) != outline({"default": {"title": False}})
+        titled = {"properties": {"default": {"type": "boolean", "title": "Default"}}}
+        assert outline(titled) == outline({"properties": {"default": {"type": "boolean"}}})
+
+
 def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
     """A copy of an older model stands after the enumeration it names.
 

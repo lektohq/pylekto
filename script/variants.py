@@ -40,6 +40,8 @@ if TYPE_CHECKING:
 SCHEMAS = "#/components/schemas/"
 # What only explains a field: aside in the description, pydantic's schema and ``Field`` alike.
 ASIDE = frozenset({"title", "description", "examples", "summary", "example", "deprecated"})
+# Values, not schemas: a default may be a dict with a key ``title``.
+DATA = frozenset({"default", "const", "enum", "examples", "example"})
 _METHODS = frozenset({"get", "put", "post", "delete", "patch"})
 _RESOLVER = ModelResolver()
 
@@ -69,12 +71,15 @@ def suffix(api: str) -> str:
 def _outline(value: Any, *, names: bool = False) -> Any:
     """Return ``value`` without what only explains it and the values of a choice.
 
-    Property names stay. A choice is an enum of strings, which reads any value (``Unknown``).
+    Property names stay, and so does data (a default) as it is. A choice is an enum of strings,
+    which reads any value (``Unknown``).
     """
     if isinstance(value, dict):
         choice = not names and value.get("type") == "string"
         return {
-            item_key: _outline(item, names=item_key == "properties" and not names)
+            item_key: item
+            if item_key in DATA and not names
+            else _outline(item, names=item_key == "properties" and not names)
             for item_key, item in value.items()
             if names or (item_key not in ASIDE and not (choice and item_key == "enum"))
         }

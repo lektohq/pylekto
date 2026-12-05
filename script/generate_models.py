@@ -21,7 +21,7 @@ from typing import Any
 from datamodel_code_generator.__main__ import Exit, main
 from pydantic import BaseModel
 
-from variants import ASIDE, key, since, variants
+from variants import ASIDE, DATA, key, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
@@ -120,15 +120,17 @@ def _comparable(schema: Any, *, names: bool = False) -> Any:
     Texts (titles, descriptions, examples), a deprecation, the values of a choice and the order of
     required fields aside, and the names of the models it holds without their suffix, in each
     reference too (a discriminator's mapping holds some): a variant holds the variants of the API
-    it is for. With ``names``, the keys of ``schema`` are the names of properties, which stay
-    whatever they are.
+    it is for. Data (a default) stays as it is. With ``names``, the keys of ``schema`` are the
+    names of properties, which stay whatever they are.
     """
     if isinstance(schema, dict):
         if not names and "anyOf" in schema:
             schema = {**schema, "anyOf": _opened_choice(schema["anyOf"])}
         return {
             item_key: (
-                sorted(item)
+                item
+                if item_key in DATA and not names
+                else sorted(item)
                 if item_key == "required" and not names
                 else _definitions(item)
                 if item_key == "$defs" and not names
