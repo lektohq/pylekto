@@ -27,8 +27,6 @@ from variants import ASIDE, DATA, key, since, variants
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
 UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
-# Values, not schemas: an example may hold a JSON Schema of its own (a task's answer_schema).
-EXAMPLES = {"example", "examples"}
 # Secrets Lekto hands out but does not mark as ``format: password``, which would make a SecretStr.
 HIDDEN = frozenset(
     {
@@ -57,10 +55,10 @@ def opened(node: object) -> object:
 
 
 def _keyword(key: str, value: object) -> object:
-    """Open the schemas below a keyword; property names (``examples`` is one) are no keywords."""
+    """Open the schemas below a keyword; data (a default may look like a schema) stays as it is."""
     if key == "properties" and isinstance(value, dict):
         return {name: opened(schema) for name, schema in value.items()}
-    return value if key in EXAMPLES else opened(value)
+    return value if key in DATA else opened(value)
 
 
 def hidden(description: dict[str, Any]) -> dict[str, Any]:

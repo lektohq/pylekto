@@ -439,6 +439,18 @@ def test_a_default_is_taken_as_it_is_and_a_property_named_default_is_a_schema() 
         assert outline(titled) == outline({"properties": {"default": {"type": "boolean"}}})
 
 
+def test_a_default_that_looks_like_a_choice_keeps_its_value(tmp_path: Path) -> None:
+    """A default is data: one with ``type`` and ``enum`` is no choice to open."""
+    value = {"type": "string", "enum": ["invoice"]}
+
+    def with_default(schema: dict[str, Any]) -> None:
+        schema["properties"]["options"] = {"type": "object", "default": value}
+
+    models, _ = built(tmp_path, newer(ContactOut=with_default))
+    contact = {"id": CONTACT_ID, "name": "Muster GmbH"}
+    assert models.ContactOut.model_validate(contact).options == value
+
+
 def turning(*angles: int) -> dict[str, Any]:
     """Return an object turned by one of ``angles``, a closed choice of numbers."""
     return strict(angle={"type": "integer", "enum": list(angles)})
