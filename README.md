@@ -122,6 +122,8 @@ uv sync
 uv run prek run --all-files   # every check: Ruff, mypy, pytest with coverage, typos, yamllint
 ```
 
+How the code is built, tested and released: [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ## License
 
 MIT, see [LICENSE](https://github.com/lektohq/pylekto/blob/main/LICENSE).

@@ -7,7 +7,7 @@ from unittest import mock
 
 from release_version import LEKTO, api_version, fits, main, next_version
 
-# The releases on PyPI on 21.11.2026: 0.3.0 speaks the API 0.2, 0.4.0 the API 0.3.
+# The releases on PyPI: 0.3.0 speaks the API 0.2, 0.4.0 the API 0.3.
 PUBLISHED = ["v0.1.0", "v0.2.0", "v0.2.1", "v0.3.0", "v0.4.0"]
 
 
