@@ -6,10 +6,12 @@ import runpy
 import subprocess
 import sys
 import typing
+from types import ModuleType
 from typing import TYPE_CHECKING, Any
+from uuid import UUID
 
 import update_openapi
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, SecretStr, create_model
 from variants import class_name
 
 from pylekto import API_VERSION, LEKTO_VERSION, _versions, models, webhooks
@@ -200,12 +202,29 @@ def test_every_class_of_an_older_api_is_a_registered_variant() -> None:
     Lekto of that API would answer its model alone as the newest and held as the copy.
     """
     registered = {variant.__name__ for found in VARIANTS.values() for _, variant in found}
-    suffixed = {
+    assert _suffixed(models) == registered
+
+
+def _suffixed(module: ModuleType) -> set[str]:
+    """Return the classes named for an API that ``module`` defines: an aliased import is none."""
+    return {
         name
-        for name, value in vars(models).items()
-        if isinstance(value, type) and re.search(r"V[0-9]+_[0-9]+$", name)
+        for name, value in vars(module).items()
+        if isinstance(value, type)
+        and value.__module__ == module.__name__
+        and re.search(r"V[0-9]+_[0-9]+$", name)
     }
-    assert suffixed == registered
+
+
+def test_the_guard_of_the_variants_counts_classes_not_imports() -> None:
+    """An import named for an API (an older API's ``UUID`` beside a newest field ``UUID``) is none.
+
+    A made-up class so named still counts.
+    """
+    module = ModuleType("made_up_models")
+    contact = create_model("ContactOutV0_16", __module__=module.__name__, name=(str, ...))
+    vars(module).update(UUIDV0_16=UUID, ContactOutV0_16=contact)
+    assert _suffixed(module) == {"ContactOutV0_16"}
 
 
 def test_update_openapi_writes_the_versions_as_they_are() -> None:
