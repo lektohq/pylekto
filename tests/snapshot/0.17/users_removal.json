@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "GET",
   "operation": "/users/{id}/removal",
-  "path": "/users/01a2458e-023b-7f95-8ce3-869b82c39a06/removal",
+  "path": "/users/01a24775-bbac-790b-aef8-bb36fe235f9f/removal",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "blocking_spaces": []
   }

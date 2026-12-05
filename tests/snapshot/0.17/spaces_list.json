@@ -6,42 +6,46 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": [
     {
-      "id": "01a24588-a775-72d1-91ac-55691d9088d7",
+      "id": "01a2476b-e4bb-7e29-88d1-f2fdbc7f2d68",
       "name": "Personal",
-      "personal_of": "01a24588-a772-7390-9ead-9836b028cfca",
+      "personal_of": "01a2476b-e4b3-7550-90fe-380babb0fe31",
       "description": null,
       "role": "edit",
       "members": [
         {
-          "user_id": "01a24588-a772-7390-9ead-9836b028cfca",
+          "user_id": "01a2476b-e4b3-7550-90fe-380babb0fe31",
           "role": "edit",
           "username": "admin",
           "display_name": null,
           "active": true
         }
       ],
-      "created_at": "2026-12-05T09:28:33.393339Z",
+      "created_at": "2026-12-05T18:16:22.962286Z",
       "version": 1
     },
     {
-      "id": "01a2458e-0129-78f7-b181-f617ae7b1792",
+      "id": "01a24775-b888-7b5a-98c3-c4051c950789",
       "name": "Muster Archive",
       "personal_of": null,
       "description": null,
       "role": "edit",
       "members": [
         {
-          "user_id": "01a24588-a772-7390-9ead-9836b028cfca",
+          "user_id": "01a2476b-e4b3-7550-90fe-380babb0fe31",
           "role": "edit",
           "username": "admin",
           "display_name": null,
           "active": true
         }
       ],
-      "created_at": "2026-12-05T09:34:24.041693Z",
+      "created_at": "2026-12-05T18:27:07.016075Z",
       "version": 1
     }
   ]

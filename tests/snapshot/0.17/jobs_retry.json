@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/jobs/{id}/retry",
-  "path": "/jobs/01a2458e-1594-77e3-8dc4-fb43a924feda/retry",
+  "path": "/jobs/01a24775-df10-768d-94e6-04df9364659a/retry",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Conflict",

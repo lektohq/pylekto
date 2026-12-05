@@ -6,9 +6,20 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload.pdf",
+      "content_type": "application/octet-stream"
+    }
+  ],
   "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Location": "/api/v1/documents/01a24775-573c-78ec-b5de-6fe2958ffa61"
+  },
   "body": {
-    "id": "01a2458d-bf00-7117-b9de-462864fc6886",
-    "status_url": "/api/v1/documents/01a2458d-bf00-7117-b9de-462864fc6886"
+    "id": "01a24775-573c-78ec-b5de-6fe2958ffa61",
+    "status_url": "/api/v1/documents/01a24775-573c-78ec-b5de-6fe2958ffa61"
   }
 }

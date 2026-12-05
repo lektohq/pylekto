@@ -12,7 +12,11 @@
     "titles": false
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "kinds": [
       "job_failed",

@@ -6,7 +6,11 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "documents": 100,
     "index": {
@@ -14,7 +18,7 @@
       "embedded": 0,
       "vectors": 0,
       "indexing": false,
-      "size_bytes": 5255168
+      "size_bytes": 5091328
     },
     "running": 0,
     "queued": 0,
@@ -22,12 +26,12 @@
     "embedded_jobs": null,
     "plain_jobs": {
       "count": 197,
-      "median_ms": 45.4,
-      "p90_ms": 89.9
+      "median_ms": 83.4,
+      "p90_ms": 108.7
     },
     "per_section_ms": null,
     "model": null,
     "dimensions": null,
-    "since": "2026-11-28T09:34:06.963409Z"
+    "since": "2026-11-28T18:26:41.539019Z"
   }
 }

@@ -3,6 +3,7 @@
 import copy
 from dataclasses import dataclass
 from datetime import date
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import httpx2
@@ -24,13 +25,13 @@ from pylekto import (
     LektoValidationError,
     Unknown,
 )
-from pylekto._http import _reveal, body, cursor_items, offset_items
+from pylekto._http import _ERRORS, _reveal, api_error, body, cursor_items, offset_items
 from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate
 
-from .conftest import DOCUMENT_ID, TOKEN, URL, Api, snapshot
+from .conftest import DOCUMENT_ID, SNAPSHOT, TOKEN, URL, Api, Snapshot, assert_sent, snapshot
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
 
 @pytest.mark.parametrize(
@@ -134,6 +135,94 @@ async def test_an_error_page_of_deeply_nested_json_is_a_server_error(
     with pytest.raises(LektoServerError) as raised:
         await lekto.auth.me()
     assert str(raised.value) == "502 Bad Gateway"
+
+
+async def _first_event(lekto: LektoClient) -> object:
+    """Return the first event of a stream; Lekto refuses an eleventh before any comes."""
+    return await anext(lekto.events.listen())
+
+
+# Lekto's own error answers, each with the request that brought it and the error it raises.
+REFUSED: dict[
+    str, tuple[Callable[[LektoClient, Snapshot], Awaitable[object]], type[LektoApiError]]
+] = {
+    "auth_me_unauthorized": (lambda lekto, _: lekto.auth.me(), LektoAuthenticationError),
+    "documents_get_missing": (
+        lambda lekto, recorded: lekto.documents.get(recorded.segment(2)),
+        LektoNotFoundError,
+    ),
+    "documents_page_refused": (
+        lambda lekto, recorded: lekto.documents.page(limit=recorded.params["limit"]),
+        LektoValidationError,
+    ),
+    "documents_upload_duplicate": (
+        lambda lekto, _: lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf"),
+        LektoConflictError,
+    ),
+    "documents_upload_too_large": (
+        lambda lekto, _: lekto.documents.upload(
+            b"%PDF-1.4 made up", "documents_upload_too_large.pdf"
+        ),
+        LektoApiError,
+    ),
+    "events_listen_refused": (lambda lekto, _: _first_event(lekto), LektoRateLimitError),
+}
+
+
+@pytest.mark.parametrize("name", sorted(REFUSED))
+async def test_lekto_refuses(api: Api, lekto: LektoClient, name: str) -> None:
+    """Each error answer Lekto gave raises its own error, with its status and problem details."""
+    recorded = api.replay(name)
+    call, error = REFUSED[name]
+    with pytest.raises(LektoApiError) as raised:
+        await call(lekto, recorded)
+    assert_sent(api, recorded)
+    assert type(raised.value) is error
+    assert raised.value.status == recorded.status
+    assert raised.value.problem.detail == recorded.body["detail"]
+
+
+async def test_a_refused_value_is_named(api: Api, lekto: LektoClient) -> None:
+    """Lekto names each value it refused, with the reason and its parameters."""
+    recorded = api.replay("documents_page_refused")
+    with pytest.raises(LektoValidationError) as raised:
+        await lekto.documents.page(limit=recorded.params["limit"])
+    assert_sent(api, recorded)
+    assert [error.field for error in raised.value.errors] == ["limit"]
+    assert raised.value.errors[0].reason is not None
+    assert raised.value.errors[0].reason.code == "input_too_large"
+
+
+async def test_a_duplicate_names_the_document_it_collides_with(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The same file again names the document Lekto took first."""
+    recorded = api.replay("documents_upload_duplicate")
+    with pytest.raises(LektoConflictError) as raised:
+        await lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf")
+    assert_sent(api, recorded)
+    first = snapshot("documents_upload").body["id"]
+    assert str(raised.value.existing_document_id) == first
+
+
+async def test_too_many_streams_say_how_long_to_wait(api: Api, lekto: LektoClient) -> None:
+    """An eleventh stream is refused with the seconds Lekto's ``Retry-After`` names."""
+    recorded = api.replay("events_listen_refused")
+    with pytest.raises(LektoRateLimitError) as raised:
+        await _first_event(lekto)
+    assert_sent(api, recorded)
+    assert recorded.headers is not None
+    assert raised.value.retry_after == float(recorded.headers["Retry-After"])
+
+
+def test_every_error_is_recorded() -> None:
+    """Each error of a status has an answer Lekto gave in the snapshot of the newest API."""
+    raised = {
+        type(api_error(httpx2.Response(found.status, json=found.body, headers=found.headers)))
+        for found in (snapshot(path.stem) for path in SNAPSHOT.glob("*.json"))
+        if found.status >= HTTPStatus.BAD_REQUEST
+    }
+    assert {*_ERRORS.values(), LektoRateLimitError} <= raised
 
 
 @pytest.mark.parametrize(

@@ -6,7 +6,11 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 503,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Service Unavailable",

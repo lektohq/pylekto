@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/contacts/{id}/logo/fetch",
-  "path": "/contacts/01a2458e-026f-78f3-a48a-fa34178e7549/logo/fetch",
+  "path": "/contacts/01a24775-bc84-7e42-86a6-1241f6cde76d/logo/fetch",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 503,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Service Unavailable",

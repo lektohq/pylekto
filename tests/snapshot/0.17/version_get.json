@@ -6,12 +6,16 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "lekto_version": "0.20.0",
     "api_version": "0.17",
     "update_check": true,
-    "checked_at": "2026-12-05T09:31:38.772199Z",
+    "checked_at": null,
     "latest": null,
     "update_available": false
   }

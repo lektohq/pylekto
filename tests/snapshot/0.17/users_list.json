@@ -6,15 +6,19 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": [
     {
-      "id": "01a24588-a772-7390-9ead-9836b028cfca",
+      "id": "01a2476b-e4b3-7550-90fe-380babb0fe31",
       "username": "admin",
-      "personal_space_id": "01a24588-a775-72d1-91ac-55691d9088d7",
+      "personal_space_id": "01a2476b-e4bb-7e29-88d1-f2fdbc7f2d68",
       "role": "admin",
       "active": true,
-      "created_at": "2026-12-05T09:28:33.393339Z"
+      "created_at": "2026-12-05T18:16:22.962286Z"
     }
   ]
 }

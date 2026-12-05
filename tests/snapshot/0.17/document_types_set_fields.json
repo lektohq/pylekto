@@ -2,26 +2,30 @@
   "lekto_version": "0.20.0",
   "method": "PUT",
   "operation": "/document-types/{id}/fields",
-  "path": "/document-types/01a2458e-02d1-7a97-bbcb-362d17e929e9/fields",
+  "path": "/document-types/01a24775-be5a-78bd-954f-2187ec8bcc70/fields",
   "params": {},
   "json": {
     "fields": [
       {
-        "field_id": "01a2458e-02c3-794f-95ed-e0a2b2a0dfba",
+        "field_id": "01a24775-bdb2-759a-95f3-2fd906de52c8",
         "required": false
       }
     ]
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": [
     {
-      "id": "01a2458e-02c3-794f-95ed-e0a2b2a0dfba",
+      "id": "01a24775-bdb2-759a-95f3-2fd906de52c8",
       "name": "Muster Number",
       "key": "muster_number",
       "data_type": "text",
       "document_type_ids": [
-        "01a2458e-02d1-7a97-bbcb-362d17e929e9"
+        "01a24775-be5a-78bd-954f-2187ec8bcc70"
       ],
       "choices": [],
       "required": false,
@@ -29,7 +33,7 @@
       "description": "A made-up number",
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-05T09:34:24.451117Z",
+      "created_at": "2026-12-05T18:27:08.338724Z",
       "document_count": null
     }
   ]

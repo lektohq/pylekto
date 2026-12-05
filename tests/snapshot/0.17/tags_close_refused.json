@@ -2,13 +2,17 @@
   "lekto_version": "0.20.0",
   "method": "PATCH",
   "operation": "/tags/{id}",
-  "path": "/tags/01a2458e-030c-7105-94cc-c18aa58d09a2",
+  "path": "/tags/01a24775-c03e-7c0d-8315-d108de7f39e3",
   "params": {},
   "json": {
     "closed": true
   },
   "data": {},
+  "files": [],
   "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Unprocessable Content",

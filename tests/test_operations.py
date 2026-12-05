@@ -14,6 +14,7 @@ from pylekto.models import (
     MailRulePatch,
     PushDeviceIn,
     PushPreferencesBody,
+    VisionOut,
     WebhookCreate,
     WebhookPatch,
 )
@@ -113,6 +114,16 @@ async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name:
     recorded = api.replay(name, speaks)
     assert await EMPTY[name](connected, recorded) is None
     assert_sent(api, recorded)
+
+
+async def test_the_pipeline_names_its_vision_model(api: Api, lekto: LektoClient) -> None:
+    """A Lekto with a vision language model names it, and when it reads without being asked."""
+    recorded = api.replay("pipeline_get_vision")
+    pipeline = await lekto.pipeline.get()
+    assert_sent(api, recorded)
+    assert plain(pipeline) == expected(pipeline, recorded)
+    assert isinstance(pipeline.vision, VisionOut)
+    assert pipeline.vision.read == "request"
 
 
 async def test_paused_mailbox_is_not_fetched(api: Api, lekto: LektoClient) -> None:

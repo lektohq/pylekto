@@ -2,15 +2,19 @@
   "lekto_version": "0.20.0",
   "method": "PATCH",
   "operation": "/mailboxes/{id}",
-  "path": "/mailboxes/01a2458e-1b14-7f27-b569-6fd87c24a801",
+  "path": "/mailboxes/01a24775-eca1-7fa1-b5e1-1de38abccde7",
   "params": {},
   "json": {
     "interval_minutes": 60
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
-    "id": "01a2458e-1b14-7f27-b569-6fd87c24a801",
+    "id": "01a24775-eca1-7fa1-b5e1-1de38abccde7",
     "name": "Muster Mailbox",
     "host": "imap.example.com",
     "port": 993,
@@ -39,7 +43,7 @@
       "keywords": [],
       "own_keywords": null
     },
-    "created_at": "2026-12-05T09:34:30.675723Z",
-    "updated_at": "2026-12-05T09:34:30.683510Z"
+    "created_at": "2026-12-05T18:27:20.352378Z",
+    "updated_at": "2026-12-05T18:27:20.385222Z"
   }
 }

@@ -2,7 +2,7 @@
   "lekto_version": "0.20.0",
   "method": "POST",
   "operation": "/documents/{id}/confirm",
-  "path": "/documents/01a2458d-bf00-7117-b9de-462864fc6886/confirm",
+  "path": "/documents/01a24775-573c-78ec-b5de-6fe2958ffa61/confirm",
   "params": {},
   "json": {
     "changes": {
@@ -10,7 +10,11 @@
     }
   },
   "data": {},
+  "files": [],
   "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Unprocessable Content",

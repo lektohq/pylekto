@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "GET",
   "operation": "/rules/{id}/apply/hits/{document_id}",
-  "path": "/rules/01a2458e-17ba-7d78-aa9f-9dbaaeba5b40/apply/hits/01a24588-e1fc-7729-8899-839cfdaa3b4a",
+  "path": "/rules/01a24775-e2a9-7c72-94bb-910aec6813be/apply/hits/01a2476c-65c7-7370-9512-fd39853d8dd3",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "hits": [
       {

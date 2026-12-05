@@ -6,13 +6,17 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "current": 100,
     "missing": 0,
     "outdated": 0,
     "other_model": 0,
     "extra": 0,
-    "took_ms": 9.2
+    "took_ms": 27.2
   }
 }

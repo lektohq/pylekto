@@ -2,11 +2,15 @@
   "lekto_version": "0.20.0",
   "method": "DELETE",
   "operation": "/documents/{id}/relations/{other_id}",
-  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a/relations/01a24588-e19d-7a53-92b4-1f767ddd6f6c",
+  "path": "/documents/01a2476c-65c7-7370-9512-fd39853d8dd3/relations/01a2476c-6462-77ca-a000-f8fbecafc73b",
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": {
     "refers_to": [],
     "referred_by": [],

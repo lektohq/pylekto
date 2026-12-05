@@ -14,7 +14,11 @@
     "locale": "en"
   },
   "data": {},
+  "files": [],
   "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
   "body": {
     "type": "about:blank",
     "title": "Conflict",

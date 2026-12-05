@@ -16,6 +16,7 @@ from pylekto.models import (
     DocumentPatch,
     FactDecisionIn,
     ImportedMetadataIn,
+    ModelCallOut,
     ReprocessRequest,
 )
 
@@ -265,6 +266,15 @@ async def test_download(
     """A download returns the bytes of the file."""
     api.answer("GET", f"/documents/{DOCUMENT_ID}{path}", content=b"\x00made up\xff")
     assert await call(lekto) == b"\x00made up\xff"
+
+
+async def test_a_model_call_leaves_its_exchange(api: Api, lekto: LektoClient) -> None:
+    """A model call a webhook served shows what Lekto sent, the answer and the page images."""
+    recorded = api.replay("documents_exchanges_model_call")
+    answer = await lekto.documents.exchanges(document(recorded), "signal_llm")
+    assert_sent(api, recorded)
+    assert plain(answer) == expected(answer, recorded)
+    assert [type(call) for run in answer for call in run.calls] == [ModelCallOut]
 
 
 async def test_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:

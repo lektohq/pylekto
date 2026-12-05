@@ -6,7 +6,11 @@
   "params": {},
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "text/event-stream; charset=utf-8"
+  },
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-05T09:36:01.860441+00:00\", \"id\": \"01a2458f-7f44-7c84-8e00-5f2b3a55051a\", \"document_id\": \"01a24588-e1fc-7729-8899-839cfdaa3b4a\", \"fields\": [\"title\"]}\nid: 01a2458f-7f44-7c84-8e00-5f2b3a55051a\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-05T18:28:38.992727+00:00\", \"id\": \"01a24777-1fd1-700d-880c-5926ab37effb\", \"document_id\": \"01a2476c-65c7-7370-9512-fd39853d8dd3\", \"fields\": [\"title\"]}\nid: 01a24777-1fd1-700d-880c-5926ab37effb\n\n"
 }

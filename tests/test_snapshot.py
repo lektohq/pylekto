@@ -9,12 +9,13 @@ from http import HTTPStatus
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
-from pylekto import APIS, models, webhooks
+from pylekto import API_VERSION, APIS, models, webhooks
+from pylekto._apis import VARIANTS
 from pylekto._versions import variant
 
-from .conftest import SNAPSHOTS, answer_schema, snapshot
+from .conftest import DESCRIPTION, SNAPSHOT, SNAPSHOTS, answer_schema, snapshot
 
 RECORDINGS = sorted(
     (folder.name, path.stem) for folder in SNAPSHOTS.iterdir() for path in folder.glob("*.json")
@@ -97,3 +98,63 @@ def test_what_lekto_sent_a_webhook_reads_as_its_model(api: str, name: str) -> No
     raw = json.loads((SNAPSHOTS / api / "webhooks" / f"{name}.json").read_text("utf-8"))
     assert raw["lekto_version"] == APIS[api]
     READERS[name](raw["body"])
+
+
+def read(schema: dict[str, Any], value: object) -> set[type[BaseModel]]:
+    """Return the classes a value of the newest API holds, read as ``schema`` names it."""
+    if "$ref" in schema:
+        model = getattr(models, schema["$ref"].rsplit("/", 1)[-1])
+        return held(model.model_validate_json(json.dumps(value)))
+    for option in schema.get("anyOf", []):
+        try:
+            return read(option, value)
+        except ValidationError:
+            continue
+    if schema.get("type") == "array":
+        assert isinstance(value, list)
+        return set().union(*(read(schema["items"], item) for item in value))
+    return set()
+
+
+def held(value: object) -> set[type[BaseModel]]:
+    """Return the class of a model and those of every model in it."""
+    if isinstance(value, BaseModel):
+        inside = (getattr(value, name) for name in type(value).model_fields)
+        return {type(value)}.union(*(held(item) for item in inside))
+    if isinstance(value, list | tuple):
+        return set().union(*(held(item) for item in value))
+    if isinstance(value, dict):
+        return set().union(*(held(item) for item in value.values()))
+    return set()
+
+
+def test_every_model_with_variants_is_recorded() -> None:
+    """Each model an older API answers otherwise comes in a recording of the newest API.
+
+    So the fields that make its variants are checked against what Lekto answers.
+    """
+    found: set[type[BaseModel]] = set()
+    for path in SNAPSHOT.glob("*.json"):
+        recorded = snapshot(path.stem)
+        if recorded.text is None and recorded.status < HTTPStatus.BAD_REQUEST and recorded.body:
+            schema = answer_schema(
+                API_VERSION, recorded.method, recorded.operation, recorded.status
+            )
+            found |= read(schema, recorded.body)
+    assert sorted(model.__name__ for model in set(VARIANTS) - found) == []
+
+
+def test_every_recording_of_the_newest_api_holds_headers_and_form() -> None:
+    """Replays answer with Lekto's headers, and the form a recording sent is compared."""
+    multipart = {
+        (method.upper(), path)
+        for path, item in DESCRIPTION["paths"].items()
+        for method, operation in item.items()
+        if "multipart/form-data" in operation.get("requestBody", {}).get("content", {})
+    }
+    for path in SNAPSHOT.glob("*.json"):
+        recorded = snapshot(path.stem)
+        assert recorded.headers is not None, path.stem
+        assert recorded.files is not None, path.stem
+        if (recorded.method, "/api/v1" + recorded.operation) in multipart:
+            assert recorded.data or recorded.files, path.stem

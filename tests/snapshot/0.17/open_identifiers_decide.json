@@ -10,12 +10,16 @@
         "kind": "contract_number",
         "value": "FNV778812",
         "action": "confirm",
-        "contact_id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd"
+        "contact_id": "01a2476c-5c9e-71d2-aa76-2c88b8594b28"
       }
     ]
   },
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": [
     {
       "kind": "contract_number",

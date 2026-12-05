@@ -8,15 +8,19 @@
   },
   "json": null,
   "data": {},
+  "files": [],
   "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
   "body": [
     {
       "contact": {
-        "id": "01a24588-e0e5-76bf-bff1-2ddffe844f75",
+        "id": "01a2476c-5d07-7eee-a4f7-ef47972c8dd4",
         "name": "Hansebank AG"
       },
       "document_type": {
-        "id": "01a24588-e151-70d8-902f-dbb72e8c979a",
+        "id": "01a2476c-6027-7ce0-94b8-d0567778b12f",
         "name": "Kreditkartenabrechnung"
       },
       "number": {
@@ -28,7 +32,7 @@
       "spread_days": 30,
       "documents": 4,
       "last": {
-        "id": "01a24588-e49f-734d-b11e-ef2d78dd5b8f",
+        "id": "01a2476c-7023-76b6-b00a-8fe6cc250ffa",
         "title": "Kreditkarte September 2026",
         "document_date": "2026-09-30"
       },
@@ -38,11 +42,11 @@
     },
     {
       "contact": {
-        "id": "01a24588-e0bd-709a-bb2f-50a3a5bd875a",
+        "id": "01a2476c-5c34-7fbd-b144-64e575c5f17b",
         "name": "Cloudberry Hosting Inc."
       },
       "document_type": {
-        "id": "01a24588-e15a-79fe-a3af-1a906177bfb9",
+        "id": "01a2476c-6090-7f1e-8666-67743d1bb68c",
         "name": "Rechnung"
       },
       "number": {
@@ -54,7 +58,7 @@
       "spread_days": 2,
       "documents": 4,
       "last": {
-        "id": "01a24588-e7ba-7ae8-84ac-5a952b2501be",
+        "id": "01a2476c-7c2f-75a6-a680-98b07b11351c",
         "title": "Cloudberry invoice June 2026",
         "document_date": "2026-06-01"
       },
@@ -64,11 +68,11 @@
     },
     {
       "contact": {
-        "id": "01a24588-e113-785f-ad1b-db5bcd16bbea",
+        "id": "01a2476c-5e4b-7e1b-81d6-5ed0ca3363f3",
         "name": "Sparkasse Musterstadt"
       },
       "document_type": {
-        "id": "01a24588-e14e-77bf-a684-04ac42b64ed9",
+        "id": "01a2476c-601c-7a79-9143-e6be3f3eeb0a",
         "name": "Kontoauszug"
       },
       "number": {
@@ -80,7 +84,7 @@
       "spread_days": 2,
       "documents": 3,
       "last": {
-        "id": "01a24588-e417-79ad-ab1f-770017ba50ee",
+        "id": "01a2476c-6df3-7eac-859b-80d6555704f9",
         "title": "Kontoauszug 2/2026",
         "document_date": "2026-02-28"
       },
@@ -90,11 +94,11 @@
     },
     {
       "contact": {
-        "id": "01a24588-e113-785f-ad1b-db5bcd16bbea",
+        "id": "01a2476c-5e4b-7e1b-81d6-5ed0ca3363f3",
         "name": "Sparkasse Musterstadt"
       },
       "document_type": {
-        "id": "01a24588-e14e-77bf-a684-04ac42b64ed9",
+        "id": "01a2476c-601c-7a79-9143-e6be3f3eeb0a",
         "name": "Kontoauszug"
       },
       "number": {
@@ -106,7 +110,7 @@
       "spread_days": 2,
       "documents": 5,
       "last": {
-        "id": "01a24588-e3e4-7b2c-987c-fdea1a8da3f3",
+        "id": "01a2476c-6d2a-73f1-93e9-769a289e1345",
         "title": "Kontoauszug 5/2025",
         "document_date": "2025-05-31"
       },
