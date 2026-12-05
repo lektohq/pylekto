@@ -1,6 +1,7 @@
 """Tests of receiving webhooks: signatures, bodies and tasks, with requests Lekto really sent."""
 
 import base64
+import hmac
 import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
@@ -135,6 +136,43 @@ def test_a_secret_that_is_none(secret: str) -> None:
         webhooks.verify(request["headers"], request["body"].encode(), secret, now=sent_at(request))
     with pytest.raises(ValueError, match="not a webhook secret"):
         webhooks.verify({}, b"", [request["secret"], secret])
+
+
+def test_the_signature_is_compared_in_constant_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The signatures are compared with hmac.compare_digest, as Standard Webhooks asks."""
+    calls: list[tuple[bytes, bytes]] = []
+    compare = hmac.compare_digest
+
+    def counting(left: bytes, right: bytes) -> bool:
+        calls.append((left, right))
+        return compare(left, right)
+
+    monkeypatch.setattr(hmac, "compare_digest", counting)
+    request = recorded("rule_send")
+    webhooks.verify(
+        request["headers"], request["body"].encode(), request["secret"], now=sent_at(request)
+    )
+    assert calls
+
+
+@pytest.mark.parametrize("version", ["v2", "v1a"])
+def test_only_version_one_signatures_count(version: str) -> None:
+    """A valid HMAC under another version than v1 does not pass."""
+    request = recorded("rule_send")
+    headers = changed(request)
+    _, _, value = headers["webhook-signature"].partition(",")
+    headers["webhook-signature"] = f"{version},{value}"
+    with pytest.raises(WebhookVerificationError, match="no signature"):
+        webhooks.verify(headers, request["body"].encode(), request["secret"], now=sent_at(request))
+
+
+def test_the_base64_of_a_secret_is_read_strictly() -> None:
+    """A secret whose base64 holds a character outside the alphabet is none."""
+    request = recorded("rule_send")
+    with pytest.raises(ValueError, match="not a webhook secret"):
+        webhooks.verify(
+            request["headers"], request["body"].encode(), "whsec_QUJD REVG", now=sent_at(request)
+        )
 
 
 def test_bodies_read_as_their_models() -> None:
