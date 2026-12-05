@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from textwrap import dedent
 from typing import TYPE_CHECKING, Any, TypeGuard
 
+from datamodel_code_generator.reference import ModelResolver
+
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
@@ -39,8 +41,17 @@ _ASIDE = frozenset(
     {"description", "summary", "example", "examples", "title", "enum", "default", "deprecated"}
 )
 _METHODS = frozenset({"get", "put", "post", "delete", "patch"})
+_RESOLVER = ModelResolver()
 # The keywords of ``Field`` that only explain a field.
 _TEXTS = frozenset({"title", "description", "examples"})
+
+
+def class_name(component: str) -> str:
+    """Return the name datamodel-codegen gives the class of a component.
+
+    ``RuleOut-Output`` is ``RuleOutOutput``: FastAPI names so a model it reads and writes apart.
+    """
+    return _RESOLVER.get_class_name(component, unique=False).name
 
 
 def key(api: str) -> tuple[int, int]:
@@ -382,16 +393,26 @@ class _Merger:
         return kept
 
     def _runs(self) -> dict[str, list[list[str]]]:
-        """Return each read model of the newest API with its runs of equal shape, if several."""
+        """Return each read model of the newest API with its runs of equal shape, if several.
+
+        By the name of its class, which is not always the component's (``RuleOut-Output``).
+        """
         runs: dict[str, list[list[str]]] = {}
-        for name in sorted(self.read & set(self.shaped[self.newest_api])):
-            if not isinstance(self.newest.defined.get(name), ast.ClassDef):
+        for component in sorted(self.read & set(self.shaped[self.newest_api])):
+            name = class_name(component)
+            for api in self.apis:
+                if component in self.shaped[api] and name not in self.parsed[api].defined:
+                    message = f"{component} has no class in the module of the API {api}"
+                    raise SystemExit(message)
+            if not isinstance(self.newest.defined[name], ast.ClassDef):
                 continue
             groups: list[list[str]] = []
             for api in self.apis:
-                if name not in self.shaped[api] or name not in self.parsed[api].defined:
+                if component not in self.shaped[api]:
                     groups = []  # an API without the model: its runs start after it
-                elif groups and self.shaped[api][name] == self.shaped[groups[-1][-1]][name]:
+                elif (
+                    groups and self.shaped[api][component] == self.shaped[groups[-1][-1]][component]
+                ):
                     groups[-1].append(api)
                 else:
                     groups.append([api])

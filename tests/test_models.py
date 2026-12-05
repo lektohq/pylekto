@@ -5,6 +5,7 @@ import runpy
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel
+from variants import class_name
 
 from pylekto import API_VERSION, LEKTO_VERSION, models
 from pylekto._apis import VARIANTS
@@ -73,7 +74,10 @@ def test_every_model_builds() -> None:
 
 def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> None:
     """A newest form that inherits from its variant still says what its schema describes."""
-    schemas = DESCRIPTION["components"]["schemas"]
+    schemas = {
+        class_name(component): schema
+        for component, schema in DESCRIPTION["components"]["schemas"].items()
+    }
     for model in VARIANTS:
         described = schemas[model.__name__].get("description")
         stated = model.__doc__

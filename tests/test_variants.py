@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 import generate_models
 import pytest
+import variants
 from pydantic import ValidationError
 
 if TYPE_CHECKING:
@@ -498,3 +499,24 @@ def test_a_copy_renames_names_alone_and_keeps_its_docstring(tmp_path: Path) -> N
     assert source.count("What a person calls it.") == 2
     with pytest.raises(ValidationError, match="at most 200"):
         models.ContactOutV0_16.model_validate({"id": "c1", "name": "x" * 201})
+
+
+def test_a_component_whose_name_is_no_python_name_gets_a_variant(tmp_path: Path) -> None:
+    """datamodel-codegen names the class of ``RuleOut-Output`` ``RuleOutOutput``."""
+    old = {"RuleOut-Output": strict(id={"type": "string"})}
+    new = deepcopy(old)
+    add_version(new["RuleOut-Output"])
+    models, _, registry = reading(tmp_path, old, new, "RuleOut-Output")
+    assert '    models.RuleOutOutput: (("0.16", models.RuleOutOutputV0_16),),\n' in registry
+    assert type(models.RuleOutOutputV0_16.model_validate({"id": "r1"})) is models.RuleOutOutputV0_16
+
+
+def test_a_read_component_without_a_class_stops_the_run() -> None:
+    """A component the client reads must have its class in every module that describes it."""
+    descriptions = {
+        api: answering(api, {"RuleOut": strict(id={"type": "string"})}, "RuleOut")
+        for api in ("0.16", "0.17")
+    }
+    modules = dict.fromkeys(descriptions, "class Other:\n    id: str\n")
+    with pytest.raises(SystemExit, match=r"RuleOut has no class in the module of the API 0\.16"):
+        variants.variants(modules, descriptions)
