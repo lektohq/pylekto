@@ -2,8 +2,15 @@
 .github/scripts`."""
 
 import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
 import unittest
 from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
 
 import sync_labels
 
@@ -58,6 +65,53 @@ class SyncLabelsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync_labels.sync(wanted, gh)
         self.assertEqual(gh.calls, [])
+
+    def test_a_label_without_a_description_is_created_with_an_empty_one(self) -> None:
+        gh = FakeGh(CURRENT[2:])
+        wanted = [{"name": "new", "color": "0e8a16"}]
+        self.assertEqual(sync_labels.sync(wanted, gh), ["deleted extra", "created new"])
+        self.assertEqual(
+            gh.calls[1], ["label", "create", "new", "--description", "", "--color", "0e8a16"]
+        )
+
+    def test_a_null_description_is_an_empty_one(self) -> None:
+        gh = FakeGh(CURRENT[2:])
+        wanted = json.loads('[{"name": "new", "description": null, "color": "0e8a16"}]')
+        sync_labels.sync(wanted, gh)
+        self.assertEqual(
+            gh.calls[1], ["label", "create", "new", "--description", "", "--color", "0e8a16"]
+        )
+
+    def test_a_label_that_is_wrong_stops_before_any_call(self) -> None:
+        odd_labels: list[dict[str, Any]] = [
+            {"name": "", "description": "", "color": "0e8a16"},
+            {"description": "", "color": "0e8a16"},
+            {"name": "odd", "description": 5, "color": "0e8a16"},
+            {"name": "odd", "description": ""},
+        ]
+        for odd in odd_labels:
+            with self.subTest(odd=odd):
+                gh = FakeGh(CURRENT)
+                wanted = [{"name": "fine", "description": "", "color": "0e8a16"}, odd]
+                with self.assertRaises((ValueError, TypeError)):
+                    sync_labels.sync(wanted, gh)
+                self.assertEqual(gh.calls, [])
+
+    def test_the_reason_gh_gives_for_a_failure_reaches_the_log(self) -> None:
+        with tempfile.TemporaryDirectory() as bin_dir:
+            fake = Path(bin_dir) / "gh"
+            fake.write_text("#!/bin/sh\necho 'HTTP 403: not accessible' >&2\nexit 1\n")
+            fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+            run = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("sync_labels.py"))],
+                input="[]",
+                capture_output=True,
+                text=True,
+                env={**os.environ, "PATH": bin_dir + os.pathsep + os.environ["PATH"]},
+                check=False,
+            )
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("not accessible", run.stderr)
 
 
 if __name__ == "__main__":

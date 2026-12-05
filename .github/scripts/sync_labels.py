@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
+from typing import Any
 
 COLOR = re.compile(r"[0-9a-f]{6}")
 
@@ -20,27 +21,46 @@ type Run = Callable[[Sequence[str]], str]
 
 
 def gh(args: Sequence[str]) -> str:
-    """Run `gh` and return what it prints; a failure raises, so the job fails."""
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    """Run `gh` and return what it prints; a failure raises, so the job fails.
+
+    Its stderr goes through to the log, where the reason of a failure belongs.
+    """
+    return subprocess.run(["gh", *args], check=True, stdout=subprocess.PIPE, text=True).stdout
 
 
-def sync(wanted: list[dict[str, str]], run: Run = gh) -> list[str]:
+def check(label: dict[str, Any]) -> tuple[str, str, str]:
+    """Return name, description and color of a label of the file, or raise `ValueError`.
+
+    A missing or empty description is `""`, as the action it replaces read it.
+    """
+    name = label.get("name")
+    if not isinstance(name, str) or not name:
+        message = f"a label has no name: {label!r}"
+        raise ValueError(message)
+    description = label.get("description") or ""
+    if not isinstance(description, str):
+        message = f"label {name!r}: the description is no text"
+        raise TypeError(message)
+    color = label.get("color")
+    if not isinstance(color, str) or not COLOR.fullmatch(color):
+        message = f"label {name!r}: the color is no six-digit hex code"
+        raise ValueError(message)
+    return name, description, color
+
+
+def sync(wanted: list[dict[str, Any]], run: Run = gh) -> list[str]:
     """Bring the labels of the repository to `wanted`; return what was done, one line each."""
-    for label in wanted:
-        if not COLOR.fullmatch(label["color"]):
-            message = f"label {label['name']!r}: the color is no six-digit hex code"
-            raise ValueError(message)
+    checked = [check(label) for label in wanted]
     listed = json.loads(
         run(["label", "list", "--json", "name,description,color", "--limit", "1000"])
     )
     current = {label["name"]: label for label in listed}
-    names = {label["name"] for label in wanted}
+    names = {name for name, _, _ in checked}
     done = []
     for name in sorted(current.keys() - names):
         run(["label", "delete", name, "--yes"])
         done.append(f"deleted {name}")
-    for label in wanted:
-        name, description, color = label["name"], label["description"], label["color"]
+    for name, description, color in checked:
         flags = ["--description", description, "--color", color]
         if name not in current:
             run(["label", "create", name, *flags])
