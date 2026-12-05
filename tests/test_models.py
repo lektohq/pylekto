@@ -2,14 +2,17 @@
 
 import json
 import runpy
+from typing import TYPE_CHECKING
 
-import pytest
 from pydantic import BaseModel
 
 from pylekto import API_VERSION, LEKTO_VERSION, models
 from pylekto._lekto import APIS
 
 from .conftest import DESCRIPTION, ROOT
+
+if TYPE_CHECKING:
+    import pytest
 
 GENERATOR = runpy.run_path(str(ROOT / "script" / "generate_models.py"))
 

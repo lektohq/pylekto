@@ -4,11 +4,10 @@ import base64
 import hmac
 import json
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
-from pydantic import BaseModel
 
 from pylekto import (
     API_VERSION,
@@ -23,6 +22,9 @@ from pylekto import (
 from pylekto.models import TaskAnswer
 
 from .conftest import SNAPSHOTS
+
+if TYPE_CHECKING:
+    from pydantic import BaseModel
 
 EVERY_API = sorted(
     (folder.name, path.stem)
