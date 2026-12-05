@@ -18,7 +18,7 @@ from pylekto import (
     LektoTimeoutError,
 )
 from pylekto._http import STREAM_LINE_LIMIT
-from pylekto._sse import ServerSentEvent, server_sent_events, text_lines
+from pylekto._sse import LineTooLongError, ServerSentEvent, server_sent_events, text_lines
 
 from .conftest import Api, assert_sent
 
@@ -344,6 +344,29 @@ async def test_listen_takes_a_line_of_exactly_the_limit(api: Api, lekto: LektoCl
     api.answer("GET", "/events", stream=stream, headers=STREAM)
     assert [event async for event in lekto.events.listen()] == []
     assert stream.read == STREAM_LINE_LIMIT
+
+
+@pytest.mark.parametrize("over", [1, 100])
+async def test_a_line_just_over_the_limit_that_ends_in_its_chunk(over: int) -> None:
+    """A line that passes the limit in the chunk that ends it is too long, not read through."""
+    chunks = ["x" * STREAM_LINE_LIMIT, "x" * over + "\n"]
+    with pytest.raises(LineTooLongError):
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LINE_LIMIT)]
+
+
+async def test_a_line_one_over_the_limit_in_one_chunk() -> None:
+    """One character over the limit is too long, also when the line comes whole."""
+    chunks = ["x" * (STREAM_LINE_LIMIT + 1) + "\n"]
+    with pytest.raises(LineTooLongError):
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LINE_LIMIT)]
+
+
+async def test_listen_refuses_a_line_one_over_the_limit(api: Api, lekto: LektoClient) -> None:
+    """One character over the limit ends the stream through ``listen`` as a response error."""
+    content = b"x" * (STREAM_LINE_LIMIT + 1) + b"\n\n"
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than"):
+        [event async for event in lekto.events.listen()]
 
 
 async def test_listen_counts_characters_not_bytes(api: Api, lekto: LektoClient) -> None:
