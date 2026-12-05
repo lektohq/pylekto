@@ -85,7 +85,7 @@ async def test_answer(api: Api, lekto: LektoClient, name: str) -> None:
     recorded = api.replay(name)
     answer = await ANSWERS[name](lekto, recorded)
     assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded.body)
+    assert plain(answer) == expected(answer, recorded)
 
 
 @pytest.mark.parametrize("name", sorted(EMPTY))

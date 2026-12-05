@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -10,18 +11,14 @@ import pytest
 from pydantic import BaseModel, TypeAdapter
 from variants import taken
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http
-from pylekto._versions import operation, refuse_unless_taken
+from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http, models
+from pylekto._versions import operation, refuse_unless_taken, variant
 from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
 # The recordings of a Lekto of each API pylekto speaks; the tests replay those of the newest.
 SNAPSHOTS = ROOT / "tests" / "snapshot"
 SNAPSHOT = SNAPSHOTS / API_VERSION
-# Lekto's OpenAPI description, read once for every test that compares pylekto with it.
-DESCRIPTION: dict[str, Any] = json.loads(
-    (ROOT / "apis" / f"{API_VERSION}.json").read_text(encoding="utf-8")
-)
 API = "/api/v1"
 URL = "https://lekto.example.com"
 TOKEN = "lekto_0123456789abcdef"
@@ -40,6 +37,25 @@ READ_RIGHTS = [
     "push:read",
     "system:read",
 ]
+
+
+@cache
+def description(api: str) -> dict[str, Any]:
+    """Return Lekto's OpenAPI description of ``api``, read once."""
+    found: dict[str, Any] = json.loads((ROOT / "apis" / f"{api}.json").read_text("utf-8"))
+    return found
+
+
+# The description of the newest API, for every test that compares pylekto with it.
+DESCRIPTION = description(API_VERSION)
+
+
+def answer_schema(api: str, method: str, operation: str, status: int) -> dict[str, Any]:
+    """Return the schema the description of ``api`` names for an answer."""
+    paths = description(api)["paths"]
+    answer = paths[API + operation][method.lower()]["responses"][str(status)]
+    schema: dict[str, Any] = answer["content"]["application/json"]["schema"]
+    return schema
 
 
 def me(**changes: Any) -> dict[str, Any]:
@@ -231,12 +247,33 @@ def plain(answer: object) -> object:
     return TypeAdapter(type(answer)).dump_python(answer, mode="json")
 
 
-def expected(answer: object, body: object) -> object:
-    """Return the recorded body read the way the answer was, as JSON values."""
-    if isinstance(answer, BaseModel):
-        return plain(type(answer).model_validate(body))
-    if isinstance(answer, list) and answer and isinstance(answer[0], BaseModel):
-        model = type(answer[0])
-        assert isinstance(body, list)
-        return [plain(model.model_validate(item)) for item in body]
-    return body
+def described(schema: dict[str, Any], api: str) -> set[type[BaseModel]]:
+    """Return the classes in which a Lekto of ``api`` answers a schema of its description."""
+    if "$ref" in schema:
+        return {variant(getattr(models, schema["$ref"].rsplit("/", 1)[-1]), api)}
+    return set().union(*(described(option, api) for option in schema.get("anyOf", [])))
+
+
+def read(schema: dict[str, Any], answer: object, body: object, api: str) -> object:
+    """Return ``body`` read as the class of ``answer``, which must be one ``schema`` names."""
+    classes = described(schema, api)
+    if not classes:
+        return body
+    assert isinstance(answer, BaseModel)
+    assert type(answer) in classes, f"{type(answer)} is none of {classes}"
+    return plain(type(answer).model_validate(body))
+
+
+def expected(answer: object, recorded: Snapshot, api: str = API_VERSION) -> object:
+    """Return the recorded body read as the description of ``api`` names it, as JSON values.
+
+    The answer must be of the class the description names (in its variant for ``api``): a
+    method that reads another model, which may take the same body, fails.
+    """
+    schema = answer_schema(api, recorded.method, recorded.operation, recorded.status)
+    if schema.get("type") != "array":
+        return read(schema, answer, recorded.body, api)
+    assert isinstance(answer, list)
+    assert isinstance(recorded.body, list)
+    items = zip(answer, recorded.body, strict=True)
+    return [read(schema["items"], item, body, api) for item, body in items]

@@ -5,7 +5,6 @@ variant of a model for it (``_versions.variant``).
 """
 
 import json
-from functools import cache
 from http import HTTPStatus
 from typing import Any
 
@@ -15,7 +14,7 @@ from pydantic import ValidationError
 from pylekto import APIS, models, webhooks
 from pylekto._versions import variant
 
-from .conftest import API, ROOT, SNAPSHOTS, snapshot
+from .conftest import SNAPSHOTS, answer_schema, snapshot
 
 RECORDINGS = sorted(
     (folder.name, path.stem) for folder in SNAPSHOTS.iterdir() for path in folder.glob("*.json")
@@ -32,21 +31,6 @@ READERS: dict[str, Any] = {
     "rule_ask": webhooks.read_rule_ask,
     "rule_send": webhooks.read_rule_send,
 }
-
-
-@cache
-def description(api: str) -> dict[str, Any]:
-    """Return the OpenAPI description of ``api``."""
-    found: dict[str, Any] = json.loads((ROOT / "apis" / f"{api}.json").read_text("utf-8"))
-    return found
-
-
-def answer_schema(api: str, method: str, operation: str, status: int) -> dict[str, Any]:
-    """Return the schema the description of ``api`` names for an answer."""
-    paths = description(api)["paths"]
-    answer = paths[API + operation][method.lower()]["responses"][str(status)]
-    schema: dict[str, Any] = answer["content"]["application/json"]["schema"]
-    return schema
 
 
 def validate(schema: dict[str, Any], value: object, api: str) -> None:

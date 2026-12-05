@@ -106,7 +106,7 @@ async def test_answer(api: Api, lekto: LektoClient, name: str) -> None:
     recorded = api.replay(name)
     answer = await ANSWERS[name](lekto, recorded)
     assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded.body)
+    assert plain(answer) == expected(answer, recorded)
 
 
 @pytest.mark.parametrize("name", sorted(EMPTY))
@@ -194,7 +194,7 @@ async def test_edit_pages(api: Api, lekto: LektoClient) -> None:
     """The pages of a file to add are shown."""
     recorded = api.replay("documents_edit_pages")
     answer = await lekto.documents.edit_pages(document(recorded), b"%PDF-1.4", "more.pdf")
-    assert plain(answer) == expected(answer, recorded.body)
+    assert plain(answer) == expected(answer, recorded)
     assert b'name="file"; filename="more.pdf"' in form(api)
 
 
@@ -209,7 +209,7 @@ async def test_edit(api: Api, lekto: LektoClient) -> None:
         documents=[UUID(other)],
         target=document(recorded),
     )
-    assert plain(answer) == expected(answer, recorded.body)
+    assert plain(answer) == expected(answer, recorded)
     sent = form(api)
     assert b'name="parts"\r\n\r\n' + recorded.data["parts"].encode() in sent
     assert b'name="documents"\r\n\r\n["' + other.encode() + b'"]' in sent
