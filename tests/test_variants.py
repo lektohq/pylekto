@@ -1179,8 +1179,8 @@ def _below(
 def _requests(description: dict[str, Any]) -> dict[str, dict[str, Place]]:
     """Return each operation with the places a client may send to it, by path.
 
-    The values of the query (``?tab``) and of the path (``{kind}``), the body (``""``) and what
-    lies below them.
+    The values of the query (``?tab``) and of the path (``{kind}``), the body (``""``, in a shape
+    of its kind unless it is JSON) and what lies below them.
     """
     schemas = description.get("components", {}).get("schemas", {})
     found: dict[str, dict[str, Place]] = {}
@@ -1195,9 +1195,11 @@ def _requests(description: dict[str, Any]) -> dict[str, dict[str, Place]]:
                     schema, needed = parameter.get("schema", {}), parameter.get("required", False)
                     _below(schema, schemas, where[parameter["in"]], sent, required=needed)
             body = operation.get("requestBody", {})
-            for media in body.get("content", {}).values():
+            for kind, media in body.get("content", {}).items():
                 needed = body.get("required", False)
                 _below(media.get("schema", {}), schemas, "", sent, required=needed)
+                if kind != "application/json":
+                    sent[""].shapes.add(f"content: {kind}")
             found[_versions.operation(method, path)] = sent
     return found
 
@@ -1412,6 +1414,25 @@ def test_every_other_shape_beyond_the_names_is_unchecked(
     What 0.16 takes too (an optional field left out, other words) is no difference.
     """
     assert unchecked(older, newer) == ({f"{CONFIRM} {listed}"} if listed else set())
+
+
+def as_form(api: dict[str, Any]) -> dict[str, Any]:
+    """Return ``api`` with the body of its confirmation sent as a form, not as JSON."""
+    found = deepcopy(api)
+    body = found["paths"]["/documents/{id}/confirm/{kind}"]["post"]["requestBody"]
+    body["content"] = {"multipart/form-data": body["content"]["application/json"]}
+    return found
+
+
+def test_a_body_that_changes_its_kind_is_unchecked_in_both_directions() -> None:
+    """An older Lekto answers 422 to the other kind, and the check before sending sees no name."""
+    json_body = confirming_as(loose(), loose(note=TEXT))
+    form = as_form(json_body)
+    assert variants.taken(json_body) == variants.taken(form)
+    plain, marked = '{"type": "object"}', 'content: multipart/form-data {"type": "object"}'
+    assert unchecked(json_body, form) == {f"{CONFIRM} the body was {plain} and is {marked}"}
+    assert unchecked(form, json_body) == {f"{CONFIRM} the body was {marked} and is {plain}"}
+    assert unchecked(form, as_form(json_body)) == set()
 
 
 def ruling(body: dict[str, Any]) -> dict[str, Any]:

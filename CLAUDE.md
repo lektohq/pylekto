@@ -105,8 +105,8 @@ tag.
   fails on a method that names the newest alone. Requests have one shape: one an older Lekto
   does not take (an operation, the name of a query value, a field at the top of a body;
   `_apis.OPERATIONS`, `_apis.SENT`) raises `LektoUnsupportedError` before sending; anything else
-  (a field inside a field, a value of a choice, another type, bound or requirement, also at the
-  top) ends as Lekto's 422, and a test lists each such difference with its reason (`UNCHECKED` in
+  (a field inside a field, a value of a choice, another type, bound or requirement, or a body of
+  another kind (JSON, form), also at the top) ends as Lekto's 422, and a test lists each such difference with its reason (`UNCHECKED` in
   `tests/test_variants.py`). A test fails on a request the newest API lacks.
 - Every choice (an `enum` of strings, in the models) is `Literal[...] | Unknown`:
   a value a newer Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`)
