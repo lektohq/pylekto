@@ -2,6 +2,7 @@
 
 import codecs
 import json
+import re
 from collections.abc import (
     AsyncGenerator,
     AsyncIterator,
@@ -53,6 +54,8 @@ FILE_TYPE = "application/octet-stream"
 # The longest open line of an event stream, in decoded characters (each is at least one byte).
 STREAM_LINE_LIMIT = 1024 * 1024
 EVENT_STREAM = "text/event-stream"
+
+_TOKEN = re.compile(r"[!-~]+")
 
 # A path below ``/api/v1``: a template (``t"/documents/{document_id}"``) wherever it holds values.
 type Path = str | Template
@@ -575,3 +578,10 @@ async def _pages[P, G](
             message = "Lekto's list does not move on: its next position is not past this one"
             raise LektoResponseError(message)
         position = after
+
+
+def refuse_token(token: str, name: str) -> None:
+    """Refuse a token no header carries; its text stays out of the error and its cause."""
+    if not _TOKEN.fullmatch(token):
+        message = f"{name} is not made of visible ASCII characters alone"
+        raise ValueError(message)

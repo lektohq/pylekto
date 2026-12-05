@@ -489,17 +489,39 @@ async def test_lekto_that_is_no_address(lekto: str) -> None:
             await webhooks.answer(TASK, TaskAnswer(status="ok"), lekto=lekto, client=client)
 
 
-@pytest.mark.parametrize("token", ["lkt_made-up-tokén", "lkt_made-up\xa0token"])
-async def test_a_task_token_outside_ascii(token: str) -> None:
-    """A token no header can carry, as a framework may read one in latin-1, is refused unsent."""
-    task = webhooks.read_task(
-        {"lekto-task-id": "1", "lekto-callback": TASK.callback, "lekto-task-token": token}
-    )
-    assert task is not None
+@pytest.mark.parametrize(
+    "token",
+    [
+        "lkt_made-up-tokén",
+        "lkt_made-up\xa0token",
+        "lkt_made-up-token ",
+        " lkt_made-up-token",
+        "lkt_made-up token",
+        "lkt_made-up-token\n",
+        "\nlkt_made-up-token",
+        "lkt_made-up\ntoken",
+        "lkt_made-up-token\t",
+        "\tlkt_made-up-token",
+        "lkt_made-up\ttoken",
+        "lkt_made-up\x00token",
+    ],
+)
+async def test_a_task_token_a_header_cannot_carry(token: str) -> None:
+    """A token no header can carry, as a framework may read one, is refused unsent."""
+    task = webhooks.Task(id="1", callback=TASK.callback, token=token, deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
-        with pytest.raises(ValueError, match="no ASCII text") as raised:
+        with pytest.raises(ValueError, match="not made of visible ASCII") as raised:
             await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
     assert "made-up" not in str(raised.value)
+    assert raised.value.__cause__ is None
+
+
+async def test_an_empty_task_token_is_refused() -> None:
+    """A token of no character is no token a header carries."""
+    task = webhooks.Task(id="1", callback=TASK.callback, token="", deadline=None)
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
+        with pytest.raises(ValueError, match="not made of visible ASCII"):
+            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
 
 
 @pytest.mark.parametrize("status", [301, 302, 307, 308])

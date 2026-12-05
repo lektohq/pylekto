@@ -29,7 +29,7 @@ import httpx2
 from pydantic import BaseModel, ValidationError
 
 from pylekto._apis import VARIANTS
-from pylekto._http import body, exchange, http_client
+from pylekto._http import body, exchange, http_client, refuse_token
 from pylekto.exceptions import LektoResponseError, WebhookVerificationError
 from pylekto.models import (
     EventBody,
@@ -281,8 +281,8 @@ async def answer(
     Lekto refuses an answer to a stale run or one given already (409), an unknown or expired
     token (401) and an answer that does not fit (422); each raises its LektoApiError. Given
     ``lekto``, a callback with another scheme, host or port raises
-    :class:`pylekto.WebhookVerificationError` before anything is sent; a token that is no ASCII
-    text raises a ``ValueError``.
+    :class:`pylekto.WebhookVerificationError` before anything is sent; a token that is not made of
+    visible ASCII characters alone (a blank or a line end at its edge too) raises a ``ValueError``.
 
     Args:
         task: The task of the signed body (``asked.task``, ``context.task``), or of
@@ -300,10 +300,7 @@ async def answer(
     """
     if lekto is not None:
         _refuse_elsewhere(task.callback, lekto)
-    if not task.token.isascii():
-        # httpx2 would raise a UnicodeEncodeError, which carries the whole token.
-        message = "the task's token is no ASCII text"
-        raise ValueError(message)
+    refuse_token(task.token, "The task's token")
     headers = {"Authorization": f"Bearer {task.token}"}
     async with http_client(client) as http:
         await exchange(http, "POST", task.callback, headers, json=body(result))

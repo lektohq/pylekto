@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Literal, Self
 
 import httpx2
 
-from pylekto._http import Http, json_object, new_client, parse
+from pylekto._http import Http, json_object, new_client, parse, refuse_token
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
 from pylekto._versions import version_key
 from pylekto.exceptions import LektoResponseError, LektoVersionWarning
@@ -62,7 +62,8 @@ class LektoClient:
         url: The address of the instance, such as ``https://lekto.example.com``; with a user or a
             password it raises :class:`ValueError`.
         token: A personal API token (``lekto_…``); its rights decide what the client may do.
-            Text outside ASCII raises :class:`ValueError`.
+            Anything but visible ASCII characters (a blank, a line end, an accent) raises
+            :class:`ValueError`.
         client: An httpx2 client to send the requests with, such as one the application shares.
             pylekto never closes it. Without one, pylekto makes its own and closes it in
             :meth:`close`.
@@ -78,9 +79,7 @@ class LektoClient:
     def __init__(self, url: str, token: str, *, client: httpx2.AsyncClient | None = None) -> None:
         """Prepare the client; nothing is sent before the first request."""
         _refuse_credentials(url)
-        if not token.isascii():
-            message = "The token is no ASCII text"
-            raise ValueError(message)
+        refuse_token(token, "The token")
         self._own_client = client is None
         self._client = new_client() if client is None else client
         http = Http(url, token, self._client)
