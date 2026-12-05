@@ -543,6 +543,25 @@ def test_the_newest_form_that_inherits_keeps_its_config_and_docstring(tmp_path: 
         models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"})
 
 
+def test_a_form_that_adds_a_field_and_rewords_another_inherits_with_the_new_words(
+    tmp_path: Path,
+) -> None:
+    """0.17 adds a version and describes the id anew: it inherits, and its id says so."""
+    old = {
+        "RuleOut": strict(
+            id={"type": "string", "description": "What names the rule."}, name={"type": "string"}
+        )
+    }
+    new = deepcopy(old)
+    new["RuleOut"]["properties"]["id"]["description"] = "What names the rule, for good."
+    add_version(new["RuleOut"])
+    models, source, _ = reading(tmp_path, old, new, "RuleOut")
+    assert issubclass(models.RuleOut, models.RuleOutV0_16)
+    newest = source.split("class RuleOut(RuleOutV0_16):\n")[1].split("\n\n\n")[0]
+    assert "What names the rule, for good." in newest
+    assert "name: str" not in newest
+
+
 FORBIDDING_RULE: dict[str, Any] = {
     "RuleOut": {**strict(id={"type": "string"}), "additionalProperties": False}
 }
@@ -773,6 +792,34 @@ def test_a_variant_that_does_not_read_as_its_api_stops_the_run(
     new = deepcopy(old)
     add_version(new["ReportOut"]["properties"]["summary"]["properties"]["totals"])
     monkeypatch.setattr(variants._Merger, "_kept", lambda _merger, _api: {"Summary", "Totals"})
+    apis = {
+        "0.16": answering("0.16", old, "ReportOut"),
+        "0.17": answering("0.17", new, "ReportOut"),
+    }
+    with pytest.raises(
+        SystemExit, match=r"ReportOutV0_16 does not read as ReportOut of the API 0\.16"
+    ):
+        generate_models.build(apis)
+
+
+def test_a_property_named_like_a_text_counts_in_the_self_check() -> None:
+    """A property ``title`` is a field, not the title of a schema: one without it differs."""
+    count = {"count": {"type": "integer"}}
+    titled = {"type": "object", "properties": {"title": {"type": "string"}, **count}}
+    untitled = {"type": "object", "properties": count}
+    assert generate_models._comparable(titled) != generate_models._comparable(untitled)
+
+
+def test_a_variant_without_a_property_named_like_a_text_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The summary of 0.16 may have a ``title``; one taken from the newest module has none."""
+    summary = strict(count={"type": "integer"})
+    new = {"ReportOut": strict(name={"type": "string"}, summary=summary)}
+    old = deepcopy(new)
+    old["ReportOut"]["properties"]["summary"]["properties"]["title"] = {"type": "string"}
+    add_version(new["ReportOut"])
+    monkeypatch.setattr(variants._Merger, "_kept", lambda _merger, _api: {"Summary"})
     apis = {
         "0.16": answering("0.16", old, "ReportOut"),
         "0.17": answering("0.17", new, "ReportOut"),
