@@ -520,3 +520,112 @@ def test_a_read_component_without_a_class_stops_the_run() -> None:
     modules = dict.fromkeys(descriptions, "class Other:\n    id: str\n")
     with pytest.raises(SystemExit, match=r"RuleOut has no class in the module of the API 0\.16"):
         variants.variants(modules, descriptions)
+
+
+def test_a_model_only_a_webhook_reads_gets_a_variant() -> None:
+    """What Lekto sends to a webhook is read, too: its older shape gets a variant."""
+
+    def sending(api: str, schemas: dict[str, Any]) -> dict[str, Any]:
+        found = answering(api, schemas)
+        body = {"content": {"application/json": {"schema": ref("EventOut")}}}
+        found["webhooks"] = {"document.updated": {"post": {"requestBody": body}}}
+        return found
+
+    old = {"EventOut": strict(id={"type": "string"})}
+    new = deepcopy(old)
+    add_version(new["EventOut"])
+    _, registry = generate_models.build(
+        {"0.16": sending("0.16", old), "0.17": sending("0.17", new)}
+    )
+    assert '    models.EventOut: (("0.16", models.EventOutV0_16),),\n' in registry
+
+
+def test_a_model_an_api_lacks_starts_its_runs_anew() -> None:
+    """0.17 lacks the contact: its shape in 0.16 is no variant of the one 0.18 brings."""
+    newest = newer(ContactOut=add_version)
+    without = {name: schema for name, schema in OLD_SCHEMAS.items() if name == "ContactPatch"}
+    apis = {
+        "0.16": description("0.16", OLD_SCHEMAS),
+        "0.17": answering("0.17", without),
+        "0.18": description("0.18", newest),
+    }
+    source, registry = generate_models.build(apis)
+    assert "V0_16" not in source
+    assert "= {}" in registry
+
+
+def test_a_form_field_an_older_api_lacks_is_registered(tmp_path: Path) -> None:
+    """A field of a multipart body counts as what the operation takes."""
+
+    def uploading(api: str, *fields: str) -> dict[str, Any]:
+        found = description(api, OLD_SCHEMAS)
+        form = {"type": "object", "properties": {name: {"type": "string"} for name in fields}}
+        body = {"content": {"multipart/form-data": {"schema": form}}}
+        found["paths"]["/documents"] = {"post": {"requestBody": body, "responses": {}}}
+        return found
+
+    apis = {"0.16": uploading("0.16", "file"), "0.17": uploading("0.17", "file", "note")}
+    _, registry = generate_models.build(apis)
+    module = loaded(registry, tmp_path / "apis_form.py")
+    assert module.SENT == {"POST /documents": {"note": "0.17"}}
+
+
+def test_a_variant_that_does_not_read_as_its_api_stops_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The self-check: a summary taken from the newest module holds the newest totals."""
+    old = {
+        "ReportOut": strict(
+            name={"type": "string"}, summary=strict(totals=strict(count={"type": "integer"}))
+        )
+    }
+    new = deepcopy(old)
+    add_version(new["ReportOut"]["properties"]["summary"]["properties"]["totals"])
+    monkeypatch.setattr(variants._Merger, "_kept", lambda _merger, _api: {"Summary", "Totals"})
+    apis = {
+        "0.16": answering("0.16", old, "ReportOut"),
+        "0.17": answering("0.17", new, "ReportOut"),
+    }
+    with pytest.raises(
+        SystemExit, match=r"ReportOutV0_16 does not read as ReportOut of the API 0\.16"
+    ):
+        generate_models.build(apis)
+
+
+def test_two_variants_stand_oldest_first_and_the_alias_newest_first(tmp_path: Path) -> None:
+    """0.17 adds a field, 0.18 breaks another: a chain of two variants."""
+
+    def retype(schema: dict[str, Any]) -> None:
+        schema["properties"]["name"] = {"type": "integer"}
+
+    added = newer(ContactOut=add_version)
+    broken = deepcopy(added)
+    retype(broken["ContactOut"])
+    apis = {
+        "0.16": description("0.16", OLD_SCHEMAS),
+        "0.17": description("0.17", added),
+        "0.18": description("0.18", broken),
+    }
+    source, registry = generate_models.build(apis)
+    models = loaded(source, tmp_path / "merged_chain.py")
+    assert issubclass(models.ContactOutV0_17, models.ContactOutV0_16)
+    assert not issubclass(models.ContactOut, models.ContactOutV0_17)
+    assert "type ContactOutAny = ContactOut | ContactOutV0_17 | ContactOutV0_16\n" in source
+    assert (
+        "    models.ContactOut: (\n"
+        '        ("0.16", models.ContactOutV0_16),\n'
+        '        ("0.17", models.ContactOutV0_17),\n'
+        "    ),\n"
+    ) in registry
+
+
+def test_a_field_no_longer_required_makes_a_variant(tmp_path: Path) -> None:
+    """Only ``required`` changes: Lekto 0.16 always sends the name, 0.17 may leave it out."""
+
+    def optional(schema: dict[str, Any]) -> None:
+        schema["required"] = ["id"]
+
+    models, _ = built(tmp_path, newer(ContactOut=optional))
+    assert models.ContactOut.model_validate({"id": CONTACT_ID}).name is None
+    with pytest.raises(ValidationError, match="name"):
+        models.ContactOutV0_16.model_validate({"id": CONTACT_ID})
