@@ -15,7 +15,8 @@ older class as generated, not the newest with optional fields.
   class inherits from the older one and declares the new fields alone
   (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
 - **Names an older class uses** (its aliases, the classes it names) are the newest module's where
-  they read the same there; else they come along with the same suffix.
+  they read the same there; else they come along with the same suffix, before the first
+  variant that uses them.
 - ``variants()`` also returns the registry: for each newest class, its variants with the last API
   each answers.
 """
@@ -289,8 +290,10 @@ class _Merger:
     def _assembled(self, texts: Mapping[str, list[str]]) -> str:
         """Return the newest module with each changed class replaced by its forms.
 
-        The forms stand oldest first; the names copied from older modules stand before the first
-        definition.
+        The forms stand oldest first; a name copied from an older module stands before the
+        first forms that use it, after the copies it uses itself. Not before the first
+        definition: a copy names what the newest module defines (an enumeration), and a class
+        that names one defined below it stays unfinished.
         """
         replace: dict[int, tuple[int, list[str]]] = {}
         for name, blocks in texts.items():
@@ -299,21 +302,37 @@ class _Merger:
                 node.end_lineno or node.lineno,
                 "\n\n\n".join(blocks).splitlines(),
             )
-        first = min(node.lineno for node in self.newest.defined.values()) - 1
         out: list[str] = []
         index = 0
         lines = self.newest.lines
+        placed: set[str] = set()
         while index < len(lines):
-            if index == first and self.copied:
-                out += [*"\n\n\n".join(self.copied.values()).splitlines(), "", ""]
             if index in replace:
                 end, block = replace[index]
+                needed = self._needed("\n".join(block), placed)
+                if needed:
+                    out += [*"\n\n\n".join(self.copied[name] for name in needed).splitlines()]
+                    out += ["", ""]
                 out += block
                 index = end
                 continue
             out.append(lines[index])
             index += 1
         return "\n".join(out) + "\n"
+
+    def _needed(self, text: str, placed: set[str]) -> list[str]:
+        """Return the copies ``text`` uses that are not ``placed`` yet, each after its own."""
+        if not self.copied:
+            return []
+        pattern = re.compile(r"\b(" + "|".join(map(re.escape, self.copied)) + r")\b")
+        found: list[str] = []
+        for match in pattern.finditer(text):
+            name = match.group(1)
+            if name not in placed:
+                placed.add(name)
+                found += self._needed(self.copied[name], placed)
+                found.append(name)
+        return found
 
 
 def _class(module: Module, name: str) -> ast.ClassDef:
