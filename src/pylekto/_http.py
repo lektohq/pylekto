@@ -386,6 +386,9 @@ def _reveal(value: object) -> object:
 def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
     """Read a JSON answer as a model; one that does not fit raises :class:`LektoResponseError`.
 
+    An error status the request accepted whose body does not fit raises the API's error for it
+    (:func:`api_error`) instead.
+
     A model an older API answers in another shape is read as ``<Model>Any`` through
     ``call_as`` with an ``Answer`` instead; read as itself it raises :class:`TypeError`.
     """
@@ -401,7 +404,8 @@ def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
 def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = None) -> T:
     """Read a JSON answer as a type, in the shapes of the API ``api`` (an ``Answer``).
 
-    One that does not fit raises :class:`LektoResponseError`.
+    One that does not fit raises :class:`LektoResponseError`; an accepted error status whose body
+    does not fit raises the API's error for it (:func:`api_error`) instead.
     """
     try:
         return read_as(response.content, answer, api)

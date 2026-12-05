@@ -36,8 +36,8 @@ class DocumentFilter(TypedDict, total=False):
 
     Example::
 
-        async for document in lekto.documents.list(lane=["red"], document_type_id=[invoices]):
-            print(document.title)
+        stream = await lekto.documents.stream(lane=["red"], document_type_id=[invoices])
+        print([lane.kind for lane in stream.lanes])
 
     """
 
