@@ -282,12 +282,19 @@ def _segment(value: object) -> str:
 
 
 def query(**values: object) -> dict[str, str | list[str]]:
-    """Turn query values into what Lekto reads: ids, dates and flags as text; None is left out."""
+    """Turn query values into what Lekto reads: ids, dates and flags as text; None is left out.
+
+    An empty list raises ``ValueError``: it would send no value, and Lekto, which then sees no
+    filter, takes every document.
+    """
     params: dict[str, str | list[str]] = {}
     for name, value in values.items():
         if value is None:
             continue
         if isinstance(value, Sequence) and not isinstance(value, str):
+            if not value:
+                message = f"an empty list is no filter: leave {name} out"
+                raise ValueError(message)
             params[name] = [_text(item) for item in value]
         else:
             params[name] = _text(value)

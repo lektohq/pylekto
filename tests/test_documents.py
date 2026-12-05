@@ -294,10 +294,31 @@ async def test_filters_go_in_the_query(api: Api, lekto: LektoClient) -> None:
 
 
 def test_query_leaves_none_out_and_refuses_the_unknown() -> None:
-    """``query`` drops None and refuses a value it cannot write."""
-    assert query(a=None, b=False, c=1.5, d=[]) == {"b": "false", "c": "1.5", "d": []}
+    """``query`` drops None and refuses a value it cannot write, and an empty list."""
+    assert query(a=None, b=False, c=1.5, d=["x"]) == {"b": "false", "c": "1.5", "d": ["x"]}
     with pytest.raises(TypeError, match="no query value"):
         query(e=object())
+    with pytest.raises(ValueError, match="an empty list is no filter: leave d out"):
+        query(d=[])
+    with pytest.raises(ValueError, match="leave d out"):
+        query(d=())
+
+
+async def test_bulk_with_no_ids_is_refused_before_sending(api: Api, lekto: LektoClient) -> None:
+    """An empty ``ids`` would otherwise ask Lekto to change every document in reach."""
+    request = BulkRequest.model_validate({"action": {"kind": "delete"}})
+    with pytest.raises(ValueError, match="leave ids out"):
+        await lekto.documents.bulk(request, ids=[])
+    assert api.requests == []
+
+
+async def test_count_with_an_empty_filter_is_refused_before_sending(
+    api: Api, lekto: LektoClient
+) -> None:
+    """An empty list is no filter: Lekto would count every document."""
+    with pytest.raises(ValueError, match="leave contact_id out"):
+        await lekto.documents.count(contact_id=[])
+    assert api.requests == []
 
 
 async def test_union_answer_that_does_not_fit(api: Api, lekto: LektoClient) -> None:
