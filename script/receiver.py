@@ -7,14 +7,15 @@ its headers as they came (each name as Lekto wrote it) and its body as text. Eve
 answered 200 without a body, also one for the vision language model of the second instance,
 which never reads by itself. Standard library only: it runs in Lekto's image, on the network of
 the instance, which reaches it by its name; the log's folder must be writable for the image's
-user. From the repository's root::
+user. The log holds the one-time tokens of the tasks, the signed links and the signatures of the
+throwaway instance: keep it out of the repository, as here::
 
-    mkdir -m 777 hooklog
+    mkdir -m 777 /tmp/lekto-hook
     docker run -d --name lekto-snapshot-hook --network lekto-snapshot \
-      -v "$PWD/script:/app:ro" -v "$PWD/hooklog:/log" --entrypoint /usr/local/bin/python3 \
+      -v "$PWD/script:/app:ro" -v /tmp/lekto-hook:/log --entrypoint /usr/local/bin/python3 \
       ghcr.io/lektohq/lekto:0.20.0 -I /app/receiver.py /log/requests.jsonl
     # then: record_snapshot.py --receiver http://lekto-snapshot-hook:8080/hook \
-    #   --receiver-log hooklog/requests.jsonl
+    #   --receiver-log /tmp/lekto-hook/requests.jsonl
 """
 
 import argparse

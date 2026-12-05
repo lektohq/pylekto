@@ -41,11 +41,12 @@ in place of ``ghcr.io/lektohq/lekto:0.20.0``::
 
 For what Lekto sends to a webhook, ``script/receiver.py`` runs in a container on the same
 network (its docstring says how) and writes every request it gets (path, headers and body as one
-JSON line) to a file the script reads: ``--receiver http://<its name>:8080/hook --receiver-log
-<that file>``. A webhook there also serves the model call that proposes: the script answers it
-with ``ok`` and an answer of nulls and records the exchange that leaves
-(``documents_exchanges_model_call``). The script answers each task as the signed body names it,
-never from the headers ``lekto-*``.
+JSON line) to a file the script reads, kept outside the repository (it holds tokens and
+signatures; the docstring of ``receiver.py`` names ``/tmp/lekto-hook/requests.jsonl``):
+``--receiver http://<its name>:8080/hook --receiver-log <that file>``. A webhook there also
+serves the model call that proposes: the script answers it with ``ok`` and an answer of nulls
+and records the exchange that leaves (``documents_exchanges_model_call``). The script answers
+each task as the signed body names it, never from the headers ``lekto-*``.
 
 Two recordings come from a second instance of the image, empty, without
 ``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (push is off: 409) and with a vision language model that never
