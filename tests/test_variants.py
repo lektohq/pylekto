@@ -881,6 +881,32 @@ def test_a_field_of_a_body_that_may_be_left_out_is_registered(
         _versions.refuse_unless_taken("DELETE", t"/users/{user_id}", {"note"}, "0.16", None)
 
 
+REMOVALS: dict[str, dict[str, Any]] = {
+    "anyOf": {"anyOf": [ref("UserRemovalIn"), {"type": "null"}]},
+    "oneOf": {"oneOf": [ref("UserRemovalIn"), {"type": "null"}]},
+    "a reference to an anyOf": ref("MaybeRemoval"),
+    "allOf": {"allOf": [ref("UserRemovalIn")]},
+}
+
+
+@pytest.mark.parametrize("body", REMOVALS)
+def test_a_field_of_a_body_behind_a_reference_or_a_union_is_registered(body: str) -> None:
+    """However the body of a deletion names its model, the field 0.17 adds is registered."""
+
+    def deleting(*fields: str) -> dict[str, Any]:
+        removal = {"type": "object", "properties": {name: {"type": "string"} for name in fields}}
+        maybe = {"anyOf": [ref("UserRemovalIn"), {"type": "null"}]}
+        content = {"application/json": {"schema": REMOVALS[body]}}
+        return {
+            "paths": {"/users/{id}": {"delete": {"requestBody": {"content": content}}}},
+            "components": {"schemas": {"UserRemovalIn": removal, "MaybeRemoval": maybe}},
+        }
+
+    assert variants.taken(deleting("spaces", "note"))["DELETE /users/{}"] == {"spaces", "note"}
+    _, sent = variants.since({"0.16": deleting("spaces"), "0.17": deleting("spaces", "note")})
+    assert sent == {"DELETE /users/{}": {"note": "0.17"}}
+
+
 def test_a_variant_that_does_not_read_as_its_api_stops_the_run(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

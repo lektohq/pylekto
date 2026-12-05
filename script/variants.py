@@ -665,7 +665,8 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
     """Return the operations of an API (by :func:`operation_key`), each with what it takes.
 
     What a client may send to it: its query parameters (``?name``) and the fields at the top of
-    its body (JSON, also one that may be left out, or the form fields of a multipart one).
+    its body (JSON or the form fields of a multipart one), behind a reference and in every member
+    of a union, so also of one that may be left out.
     """
     schemas = description.get("components", {}).get("schemas", {})
     found: dict[str, set[str]] = {}
@@ -681,19 +682,22 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
             }
             for kind in ("application/json", "multipart/form-data"):
                 schema = operation.get("requestBody", {}).get("content", {}).get(kind, {})
-                schema = schema.get("schema", {})
-                for member in schema.get("anyOf", [schema]):
-                    sent |= set(_resolved(member, schemas).get("properties", {}))
+                sent |= _top(schema.get("schema", {}), schemas)
     return found
 
 
-def _resolved(schema: Mapping[str, Any], schemas: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return the component ``schema`` refers to, or ``schema``: a body names its model so."""
+def _top(schema: Mapping[str, Any], schemas: Mapping[str, Any]) -> set[str]:
+    """Return the fields at the top of a body, however it names its model.
+
+    A body may be left out (``anyOf`` or ``oneOf`` with null) or be a component that is so.
+    """
+    found = set(schema.get("properties", {}))
     reference = schema.get("$ref", "")
     if reference.startswith(SCHEMAS):
-        found: Mapping[str, Any] = schemas.get(reference.removeprefix(SCHEMAS), {})
-        return found
-    return schema
+        found |= _top(schemas.get(reference.removeprefix(SCHEMAS), {}), schemas)
+    for member in [*schema.get("anyOf", []), *schema.get("oneOf", []), *schema.get("allOf", [])]:
+        found |= _top(member, schemas)
+    return found
 
 
 def since(
