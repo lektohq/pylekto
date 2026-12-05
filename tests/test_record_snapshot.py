@@ -401,10 +401,12 @@ def test_a_duplicate_that_is_none_stops_the_run(tmp_path: Path) -> None:
 
 
 def test_a_recording_is_written_only_with_the_status_it_is_for(tmp_path: Path) -> None:
-    """Without a status named, any of 2xx; a refusal only with its own."""
+    """Without a status named, any of 2xx, no redirect; a refusal only with its own."""
     plain = record_snapshot.Recording("auth_me", "GET", "/auth/me", "/auth/me")
     with pytest.raises(SystemExit, match="auth_me: Lekto answered 404, not 2xx"):
         answered(Answers(404, {}, {"title": "Not Found", "status": 404})).record(plain)
+    with pytest.raises(SystemExit, match="auth_me: Lekto answered 307, not 2xx"):
+        answered(Answers(307, {"Location": "/auth/me/"}, {})).record(plain)
     refused = record_snapshot.Recording("auth_me", "GET", "/auth/me", "/auth/me", status=401)
     with pytest.raises(SystemExit, match="auth_me: Lekto answered 403, not 401"):
         answered(Answers(403, {}, {"title": "Forbidden", "status": 403})).record(refused)
