@@ -84,6 +84,7 @@ import time
 import zlib
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
@@ -261,14 +262,19 @@ class Recorder:
         try:
             for stream in held:
                 stream.ready()
-            response = self.client.request(
+            # Sent as a stream: a stream Lekto takes beside the held ones would never end.
+            with self.client.stream(
                 recording.method,
                 path,
                 params=params,
                 json=body,
                 files=parts or None,
                 headers=headers,
-            )
+            ) as response:
+                if held and response.status_code == HTTPStatus.OK:
+                    message = f"{recording.name}: Lekto took an eleventh stream"
+                    raise SystemExit(message)
+                response.read()
         finally:
             for stream in held:
                 stream.close()

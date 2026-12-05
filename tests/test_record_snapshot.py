@@ -361,6 +361,56 @@ def test_a_recording_beside_open_streams_holds_them_until_it_is_answered(
     assert written["headers"] == {"Content-Type": "application/json", "Retry-After": "30"}
 
 
+class Roomy:
+    """A made-up Lekto that opens every stream and keeps it alive, as with a higher limit."""
+
+    def __init__(self) -> None:
+        """Keep the streams alive until told to stop."""
+        self.stop = threading.Event()
+
+    def handle(self, _: httpx2.Request) -> httpx2.Response:
+        """Open the stream."""
+        headers = {"Content-Type": "text/event-stream"}
+        return httpx2.Response(200, content=self.stream(), headers=headers)
+
+    def stream(self) -> Iterator[bytes]:
+        """Send ``: ready``, then a keep-alive a fifth of a second apart."""
+        yield b": ready\n\n"
+        while not self.stop.is_set():
+            time.sleep(0.2)
+            yield KEEP_ALIVE.encode()
+
+
+def test_a_lekto_that_takes_an_eleventh_stream_stops_the_run(tmp_path: Path) -> None:
+    """The eleventh stream is not read to its end, which never comes: the run stops at once."""
+    lekto = Roomy()
+    found = record_snapshot.Recorder(URL, "made-up-token")
+    found.client = httpx2.Client(
+        base_url=f"{URL}/api/v1", transport=httpx2.MockTransport(lekto.handle)
+    )
+    recording = record_snapshot.Recording(
+        "events_listen_refused", "GET", "/events", "/events", beside=record_snapshot.STREAMS
+    )
+    stopped: list[BaseException] = []
+
+    def record() -> None:
+        try:
+            found.record(recording)
+        except SystemExit as error:
+            stopped.append(error)
+
+    thread = threading.Thread(target=record, daemon=True)
+    thread.start()
+    thread.join(5)
+    waits = thread.is_alive()
+    lekto.stop.set()
+    assert not waits, "the recording still waits: it reads the eleventh stream to its end"
+    assert [str(error) for error in stopped] == [
+        "events_listen_refused: Lekto took an eleventh stream"
+    ]
+    assert not list(tmp_path.iterdir())
+
+
 def test_a_recording_of_the_second_instance_is_sent_there(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
