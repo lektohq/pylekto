@@ -156,8 +156,8 @@ Every pull request carries exactly one category label from `.github/labels.yml` 
 `bugfix`, `enhancement`, `refactor`, `performance`, `maintenance`, `ci`, `documentation`,
 `dependencies`, `dev-deps`, `breaking-change`); a check fails without one, and the Release Drafter
 sorts the release notes by them. Renovate (`renovate.json`, the hosted app) labels its own:
-`dependencies`, `dev-deps` (development dependencies, the devcontainer, prek's hooks), `ci`
-(actions); it suggests a version 10 days after its release at the earliest.
+`dependencies`, `dev-deps` (development dependencies, the devcontainer, prek's hooks, the upkeep
+of `uv.lock`), `ci` (actions); it suggests a version 10 days after its release at the earliest.
 The version follows the API, not the labels: a pull request that brings another `API_VERSION`
 starts the next release line, every other release counts Z on. pylekto is in beta like Lekto and
 its API: no pull request carries `breaking-change`, even one that breaks. Tobi publishes and tags
