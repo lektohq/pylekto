@@ -38,6 +38,11 @@ PUBLIC = {
     ("WebhookCreated", "previous_secret_valid_until"): "a point in time",
     ("WebhookOut", "previous_secret_valid_until"): "a point in time",
 }
+# Fields of ``HIDDEN`` not named like a secret, each with what makes it one.
+UNNAMED = {
+    ("ModelCallDocument", "page_images"): "links that fetch the pages until the task's deadline",
+    ("ModelCallDocument", "structure"): "a link that fetches the text until the task's deadline",
+}
 
 
 def test_models_match_the_description(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,7 +99,7 @@ def test_every_model_builds() -> None:
 
 
 def _texts(schema: dict[str, Any], schemas: dict[str, Any]) -> list[dict[str, Any]]:
-    """Return the members of a field's schema that are text, behind references and unions.
+    """Return the members of a field's schema that are text, behind references, unions and lists.
 
     A choice (an enum) names its values and holds no secret.
     """
@@ -104,6 +109,8 @@ def _texts(schema: dict[str, Any], schemas: dict[str, Any]) -> list[dict[str, An
     members = [*schema.get("anyOf", []), *schema.get("oneOf", [])]
     if members:
         return [text for member in members for text in _texts(member, schemas)]
+    if schema.get("type") == "array":
+        return _texts(schema.get("items", {}), schemas)
     return [schema] if schema.get("type") == "string" and "enum" not in schema else []
 
 
@@ -140,7 +147,29 @@ def test_every_text_named_like_a_secret_is_hidden_or_public() -> None:
                 assert _is_secret(info.annotation) or (component, name) in hidden, where
                 if (component, name) in hidden:
                     assert info.repr is False, where
-    assert found >= hidden | PUBLIC.keys()
+    assert found >= PUBLIC.keys()
+
+
+def test_every_hidden_field_is_text_named_like_a_secret_or_says_why() -> None:
+    """An entry of ``HIDDEN`` is a field of text or of a list of texts, off the repr in each API.
+
+    One not named like a secret says in ``UNNAMED`` what makes it one.
+    """
+    hidden = GENERATOR["HIDDEN"]
+    for component, name in hidden:
+        where = f"{component}.{name}"
+        described = [
+            (api, schemas, schemas[component]["properties"][name])
+            for api, schemas in ((api, description(api)["components"]["schemas"]) for api in APIS)
+            if name in schemas.get(component, {}).get("properties", {})
+        ]
+        assert described, f"{where} is in no API"
+        for api, schemas, field in described:
+            assert _texts(field, schemas), f"{where} of the API {api}"
+            model = _versions.variant(getattr(models, class_name(component)), api)
+            assert model.model_fields[name].repr is False, f"{where} of the API {api}"
+        assert (SECRET.search(name) is None) is ((component, name) in UNNAMED), where
+    assert UNNAMED.keys() <= hidden
 
 
 def test_every_hidden_field_is_a_text_lekto_does_not_mark() -> None:
@@ -173,6 +202,21 @@ def test_a_secret_lekto_hands_out_stays_off_the_repr() -> None:
     assert task.token == token
     assert task.model_dump()["token"] == token
     assert json.loads(task.model_dump_json())["token"] == token
+
+
+def test_the_body_of_a_model_call_shows_no_signed_link() -> None:
+    """The signed links of a model call fetch its document: they read, but no repr shows them."""
+    raw = (SNAPSHOT / "webhooks" / "external_propose.json").read_text(encoding="utf-8")
+    content = json.loads(json.loads(raw)["body"])
+    structure = "https://lekto.example.com/files/content.json?expires=12345&signature=madeUp12345"
+    page = "https://lekto.example.com/pages/1.webp?expires=12345&signature=madeUpPage12345"
+    content["document"] = {**content["document"], "structure": structure, "page_images": [page]}
+    body = webhooks.read_propose(json.dumps(content))
+    assert body.document.structure == structure
+    assert body.document.page_images == [page]
+    for shown in (repr(body), str(body), repr(body.document)):
+        assert "signature=" not in shown
+        assert body.task.token not in shown
 
 
 def test_the_body_of_a_task_shows_no_token() -> None:

@@ -27,9 +27,11 @@ from variants import ASIDE, DATA, key, since, variants
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
 UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
-# Secrets Lekto hands out but does not mark as ``format: password``, which would make a SecretStr.
+# Secrets Lekto hands out unmarked (``format: password`` makes a SecretStr), signed links too.
 HIDDEN = frozenset(
     {
+        ("ModelCallDocument", "page_images"),
+        ("ModelCallDocument", "structure"),
         ("ModelCallTask", "token"),
         ("SentTask", "token"),
         ("TokenCreated", "token"),

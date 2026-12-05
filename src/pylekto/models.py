@@ -1639,11 +1639,11 @@ class ModelCallDocument(BaseModel):
     """
     The text read from the document, in full; pages apart by form feeds.
     """
-    structure: Annotated[str, Field(title="Structure")]
+    structure: Annotated[str, Field(repr=False, title="Structure")]
     """
     Signed link to `content.json`: the pages, lines and words of the text with their boxes. Valid until the deadline.
     """
-    page_images: Annotated[list[str], Field(title="Page Images")]
+    page_images: Annotated[list[str], Field(repr=False, title="Page Images")]
     """
     Signed links to the page images (WebP), page 1 first. Valid until the deadline.
     """
