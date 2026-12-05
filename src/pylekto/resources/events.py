@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
-from pylekto._http import STREAM_LIMIT, query
+from pylekto._http import STREAM_LIMIT, query, without_input
 from pylekto._sse import EventTooLongError, ServerSentEvent, server_sent_events
 from pylekto.exceptions import LektoResponseError
 from pylekto.models import EventMessage
@@ -56,12 +56,17 @@ class EventsResource(Resource):
         ) as lines:
             flowing = lines if on_connected is None else _announced(lines, on_connected)
             async for event in _bounded(flowing):
-                try:
-                    message = EventMessage.model_validate_json(event.data)
-                except ValidationError as error:
-                    text = f"Lekto's event {event.event} on GET /events is no EventMessage"
-                    raise LektoResponseError(text) from error
-                yield message
+                yield _message(event)
+
+
+def _message(event: ServerSentEvent) -> EventMessage:
+    """Read an event's data; a function of its own to raise outside the ``except``."""
+    try:
+        return EventMessage.model_validate_json(event.data)
+    except ValidationError as error:
+        cause = without_input(error)
+    text = f"Lekto's event {event.event} on GET /events is no EventMessage"
+    raise LektoResponseError(text) from cause
 
 
 async def _bounded(lines: AsyncIterator[str]) -> AsyncIterator[ServerSentEvent]:

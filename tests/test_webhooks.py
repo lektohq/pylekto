@@ -23,7 +23,7 @@ from pylekto import (
 )
 from pylekto.models import TaskAnswer
 
-from .conftest import SNAPSHOTS
+from .conftest import SNAPSHOTS, told
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -286,6 +286,21 @@ def test_extract_reads_as_its_model() -> None:
     context = webhooks.read_extract(json.dumps(content))
     assert context.task.kind == "external.extract"
     assert context.document_type == proposal["document_types"][0]["name"]
+
+
+def test_a_body_whose_task_does_not_fit_shows_no_token() -> None:
+    """A task without its deadline names the field, not the token pydantic shows before it."""
+    token = "lkt_made-up-token-of-a-task-12345"
+    content = json.loads(recorded("rule_ask")["body"])
+    content["task"] = {**content["task"], "token": token}
+    del content["task"]["deadline"]
+    with pytest.raises(
+        LektoResponseError, match=r"^the webhook's body is no RuleAskBody$"
+    ) as raised:
+        webhooks.read_rule_ask(json.dumps(content))
+    assert token[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert str(raised.value.__cause__) == "task.deadline: missing"
 
 
 def test_a_body_of_another_kind() -> None:

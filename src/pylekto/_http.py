@@ -397,7 +397,8 @@ def parse[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
     try:
         return model.model_validate_json(response.content)
     except ValidationError as error:
-        raise _unfit(response, f"is no {model.__name__}") from error
+        cause = without_input(error)
+    raise _unfit(response, f"is no {model.__name__}") from cause
 
 
 def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = None) -> T:
@@ -409,7 +410,22 @@ def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = 
     try:
         return read_as(response.content, answer, api)
     except ValidationError as error:
-        raise _unfit(response, "does not fit") from error
+        cause = without_input(error)
+    raise _unfit(response, "does not fit") from cause
+
+
+def without_input(error: ValidationError) -> ValueError:
+    """Return where and how a value does not fit its model, without the value, as a cause.
+
+    pydantic's error quotes what Lekto sent (a secret, a title), some kinds in their message too
+    (``union_tag_invalid``, ``uuid_parsing``). Raise the exception it causes outside the
+    ``except``, which would keep the error as its context.
+    """
+    found = (
+        f"{'.'.join(str(part) for part in detail['loc']) or 'the whole'}: {detail['type']}"
+        for detail in error.errors(include_url=False, include_context=False, include_input=False)
+    )
+    return ValueError("; ".join(found))
 
 
 def _unfit(response: httpx2.Response, how: str) -> LektoApiError | LektoResponseError:

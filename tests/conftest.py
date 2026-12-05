@@ -1,6 +1,7 @@
 """Fixtures: a LektoClient whose requests the test answers, and values made up for it."""
 
 import json
+import traceback
 from dataclasses import dataclass, field
 from email.parser import BytesParser
 from email.policy import HTTP
@@ -303,6 +304,22 @@ def form_fields(request: httpx2.Request) -> tuple[dict[str, str], list[dict[str,
             kind = part.get_content_type()
             files.append({"name": name, "filename": filename, "content_type": kind})
     return data, files
+
+
+def told(error: BaseException) -> str:
+    """Return what an exception shows: its traceback, and each chained exception's text and args.
+
+    A context it suppresses (``from None``) counts too: a debugger still shows it.
+    """
+    parts = ["".join(traceback.format_exception(error))]
+    pending = [error]
+    while pending:
+        current = pending.pop()
+        parts += [type(current).__name__, str(current), repr(current.args)]
+        pending += [
+            linked for linked in (current.__cause__, current.__context__) if linked is not None
+        ]
+    return "\n".join(parts)
 
 
 def plain(answer: object) -> object:

@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
-from pydantic import ValidationError
 
 from pylekto import (
     LektoAuthenticationError,
@@ -26,7 +25,7 @@ from pylekto._sse import (
     text_lines,
 )
 
-from .conftest import Api, assert_sent
+from .conftest import DOCUMENT_ID, Api, assert_sent, told
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterable
@@ -486,8 +485,23 @@ async def test_listen_to_an_event_that_is_no_event_message(
         LektoResponseError, match=r"event document.received on GET /events"
     ) as raised:
         [event async for event in lekto.events.listen()]
-    assert isinstance(raised.value.__cause__, ValidationError)
+    assert "ValidationError" not in told(raised.value)
     assert stream.closed
+
+
+async def test_an_event_that_does_not_fit_shows_none_of_its_data(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The cause names what is missing, not the query pydantic shows from the event's data."""
+    query = "Rechnung Muster Bäckerei 12345"
+    data = f'{{"type": "search.meaning_ready", "id": "{DOCUMENT_ID}", "query": "{query}"}}'
+    stream = f": ready\n\nevent: search.meaning_ready\ndata: {data}\n\n"
+    api.answer("GET", "/events", content=stream.encode(), headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"is no EventMessage$") as raised:
+        [event async for event in lekto.events.listen()]
+    assert query[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert str(raised.value.__cause__) == "occurred_at: missing"
 
 
 @pytest.mark.parametrize(

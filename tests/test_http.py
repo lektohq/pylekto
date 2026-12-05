@@ -25,10 +25,28 @@ from pylekto import (
     LektoValidationError,
     Unknown,
 )
-from pylekto._http import _ERRORS, _reveal, api_error, body, cursor_items, offset_items
-from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate
+from pylekto._http import (
+    _ERRORS,
+    _reveal,
+    api_error,
+    body,
+    cursor_items,
+    offset_items,
+    parse,
+)
+from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate, WebhookCreated
 
-from .conftest import DOCUMENT_ID, SNAPSHOT, TOKEN, URL, Api, Snapshot, assert_sent, snapshot
+from .conftest import (
+    DOCUMENT_ID,
+    SNAPSHOT,
+    TOKEN,
+    URL,
+    Api,
+    Snapshot,
+    assert_sent,
+    snapshot,
+    told,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -419,6 +437,52 @@ async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -
     api.answer("GET", "/auth/me", json={"user": None})
     with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me is no Me"):
         await lekto.auth.me()
+
+
+def test_an_answer_that_does_not_fit_shows_no_secret() -> None:
+    """The cause names the field and the error, not the end of the signing secret pydantic shows.
+
+    pydantic quotes the object a field is missing from, cut to its start and end, where Lekto
+    writes ``secret``.
+    """
+    secret = "whsec_TWFkZSB1cCBmb3IgYSByZXZpZXchIDEyMzQ1"
+    recorded = snapshot("webhooks_create").body
+    answer = {key: value for key, value in recorded.items() if key != "name"} | {"secret": secret}
+    request = httpx2.Request("POST", f"{URL}/api/v1/webhooks")
+    response = httpx2.Response(201, json=answer, request=request)
+    with pytest.raises(
+        LektoResponseError, match=r"^Lekto's answer to POST /api/v1/webhooks is no WebhookCreated$"
+    ) as raised:
+        parse(response, WebhookCreated)
+    assert secret[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert str(raised.value.__cause__) == "name: missing"
+
+
+async def test_an_answer_in_the_shape_of_an_api_shows_no_title(
+    api: Api, lekto: LektoClient
+) -> None:
+    """An answer read through its union (``call_as``) names what does not fit, not the title."""
+    title = "Kündigung Muster Versicherung 12345"
+    document = snapshot("documents_get").body
+    answer = {key: value for key, value in document.items() if key not in {"lane", "title"}}
+    api.answer("POST", f"/documents/{DOCUMENT_ID}/confirm", json=answer | {"title": title})
+    with pytest.raises(LektoResponseError, match=r"/confirm does not fit$") as raised:
+        await lekto.documents.confirm(DOCUMENT_ID)
+    assert title[-16:] not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
+    assert "DocumentDetails.lane: missing" in str(raised.value.__cause__)
+
+
+async def test_an_error_status_whose_body_does_not_fit_shows_none_of_it(
+    api: Api, lekto: LektoClient
+) -> None:
+    """An accepted error status with a body no model reads is the API's error, with no body."""
+    api.answer("GET", "/health", 503, json={"page": "Muster Proxy 12345"})
+    with pytest.raises(LektoServerError, match=r"^503 Service Unavailable$") as raised:
+        await lekto.health.get()
+    assert "Muster Proxy" not in told(raised.value)
+    assert "ValidationError" not in told(raised.value)
 
 
 # A list that does not end is cut off after this many requests, so a test fails instead of hanging.

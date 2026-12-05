@@ -29,7 +29,7 @@ import httpx2
 from pydantic import BaseModel, ValidationError
 
 from pylekto._apis import VARIANTS
-from pylekto._http import body, exchange, http_client, refuse_token
+from pylekto._http import body, exchange, http_client, refuse_token, without_input
 from pylekto.exceptions import LektoResponseError, WebhookVerificationError
 from pylekto.models import (
     EventBody,
@@ -145,8 +145,9 @@ def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
         # The bodies forbid unknown fields; a newer Lekto may add one, which an answer ignores too.
         return model.model_validate_json(content, extra="ignore")
     except ValidationError as error:
-        message = f"the webhook's body is no {model.__name__}"
-        raise LektoResponseError(message) from error
+        cause = without_input(error)
+    message = f"the webhook's body is no {model.__name__}"
+    raise LektoResponseError(message) from cause
 
 
 def read_event(content: bytes | str) -> EventBody:
