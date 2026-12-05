@@ -117,14 +117,15 @@ LISTEN = record_snapshot.Recording(
 
 def test_a_recorded_stream_holds_the_lines_lekto_sent() -> None:
     """A U+2028 in an event's data ends no line: the recording holds the event as it came."""
-    status, text = recorder(Lekto()).listen(LISTEN, "/events", {})
+    status, headers, text = recorder(Lekto()).listen(LISTEN, "/events", {})
     assert status == 200
+    assert headers == {"Content-Type": "text/event-stream"}
     assert text == ": ready\n\n" + EVENT
 
 
 def test_a_recorded_stream_leaves_out_what_came_before_its_trigger() -> None:
     """Lekto hands a new stream an event of just before it opened: no recording holds it."""
-    _, text = recorder(Lekto(earlier=True)).listen(LISTEN, "/events", {})
+    _, _, text = recorder(Lekto(earlier=True)).listen(LISTEN, "/events", {})
     assert text == ": ready\n\n" + EVENT
 
 
@@ -132,7 +133,7 @@ def test_each_run_changes_the_title() -> None:
     """The trigger sets the title the document does not have, so each run brings an event."""
     lekto = Lekto()
     found = recorder(lekto)
-    texts = [found.listen(LISTEN, "/events", {})[1] for _ in range(3)]
+    texts = [found.listen(LISTEN, "/events", {})[2] for _ in range(3)]
     assert lekto.titles == [TITLES[1], TITLES[0], TITLES[1]]
     assert texts == [": ready\n\n" + EVENT] * 3
 
@@ -143,7 +144,9 @@ def test_a_stream_without_its_event_stops_the_run(tmp_path: Path) -> None:
         recorder(Lekto(tells=False)).record(LISTEN)
     assert not list(tmp_path.iterdir())
     assert recorder(Lekto()).record(LISTEN) == 200
-    assert json.loads((tmp_path / "events_listen.json").read_text())["text"].endswith(EVENT)
+    written = json.loads((tmp_path / "events_listen.json").read_text())
+    assert written["text"].endswith(EVENT)
+    assert written["headers"] == {"Content-Type": "text/event-stream"}
 
 
 def test_a_stream_without_ready_stops_the_run(tmp_path: Path) -> None:
@@ -230,3 +233,63 @@ def test_an_instance_here_or_a_throwaway_one_is_recorded(
     sent = run(monkeypatch, *arguments)
     assert [request.url.path for request in sent] == ["/api/v1/auth/me"] * 2
     assert (tmp_path / "auth_me.json").exists()
+
+
+class Answers:
+    """A made-up Lekto that answers every request alike and keeps the last one."""
+
+    def __init__(self, status: int, headers: dict[str, str], body: object) -> None:
+        """Answer with ``status``, ``headers`` and the JSON ``body``."""
+        self.answer = (status, headers, body)
+        self.sent: httpx2.Request | None = None
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        """Keep the request; answer as told."""
+        self.sent = request
+        status, headers, body = self.answer
+        return httpx2.Response(status, json=body, headers=headers)
+
+
+def answered(lekto: Answers) -> record_snapshot.Recorder:
+    """Return a recorder that sends its requests to ``lekto``."""
+    found = record_snapshot.Recorder(URL, "made-up-token")
+    found.client = httpx2.Client(
+        base_url=f"{URL}/api/v1", transport=httpx2.MockTransport(lekto.handle)
+    )
+    return found
+
+
+def test_a_recording_holds_the_headers_a_client_reads(tmp_path: Path) -> None:
+    """``Retry-After`` and the type of the answer are kept; headers pylekto never reads are not."""
+    problem = {"title": "Too Many Requests", "status": 429}
+    headers = {"Retry-After": "30", "Content-Type": "application/problem+json", "Server": "x"}
+    lekto = Answers(429, headers, problem)
+    recording = record_snapshot.Recording("events_refused", "GET", "/events", "/events")
+    assert answered(lekto).record(recording) == 429
+    written = json.loads((tmp_path / "events_refused.json").read_text())
+    assert written["headers"] == {"Content-Type": "application/problem+json", "Retry-After": "30"}
+    assert written["body"] == problem
+
+
+def test_a_recording_holds_the_form_it_sent_without_the_file(tmp_path: Path) -> None:
+    """Each text field with its value; the file with its name and type, not its content."""
+    lekto = Answers(202, {}, {"id": "0199a3c4-0000-7000-8000-000000000040"})
+    recording = record_snapshot.Recording(
+        "documents_upload",
+        "POST",
+        "/documents",
+        "/documents",
+        data={"channel": "migration"},
+        upload=("muster.pdf", b"%PDF-1.4 made up"),
+    )
+    assert answered(lekto).record(recording) == 202
+    assert lekto.sent is not None
+    assert b"%PDF-1.4 made up" in lekto.sent.content
+    text = (tmp_path / "documents_upload.json").read_text()
+    written = json.loads(text)
+    assert written["data"] == {"channel": "migration"}
+    assert written["files"] == [
+        {"name": "file", "filename": "muster.pdf", "content_type": "application/octet-stream"}
+    ]
+    assert "PDF-1.4" not in text
+    assert written["headers"] == {"Content-Type": "application/json"}

@@ -18,7 +18,7 @@ from pylekto.models import (
     WebhookPatch,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain
+from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -120,6 +120,7 @@ async def test_paused_mailbox_is_not_fetched(api: Api, lekto: LektoClient) -> No
     recorded = api.replay("mailboxes_fetch")
     with pytest.raises(LektoValidationError) as raised:
         await lekto.mailboxes.fetch(first(recorded))
+    assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "mailbox_paused"
 
@@ -137,6 +138,7 @@ async def test_push_off(api: Api, lekto: LektoClient) -> None:
     recorded = api.replay("push_add_device_refused")
     with pytest.raises(LektoConflictError) as raised:
         await lekto.push.add_device(PushDeviceIn.model_validate(recorded.json))
+    assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "push_off"
 
@@ -153,11 +155,12 @@ async def test_retry_of_a_job_that_did_not_fail(api: Api, lekto: LektoClient) ->
     recorded = api.replay("jobs_retry")
     with pytest.raises(LektoConflictError, match="only a failed job"):
         await lekto.jobs.retry(first(recorded))
+    assert_sent(api, recorded)
 
 
 async def test_retry(api: Api, lekto: LektoClient) -> None:
     """A failed job tried again comes back."""
-    recorded = api.replay("jobs_page")
+    recorded = snapshot("jobs_page")
     job = recorded.body["items"][0]
     api.answer("POST", f"/jobs/{job['id']}/retry", json=job)
     assert str((await lekto.jobs.retry(job["id"])).id) == job["id"]
@@ -165,7 +168,7 @@ async def test_retry(api: Api, lekto: LektoClient) -> None:
 
 async def test_jobs_list_follows_the_offset(api: Api, lekto: LektoClient) -> None:
     """``jobs.list`` yields the jobs of every page, with the filters in each request."""
-    recorded = api.replay("jobs_page")
+    recorded = snapshot("jobs_page")
     last = {**recorded.body, "next_offset": None}
     api.answer("GET", "/jobs", json=recorded.body, when={"offset": "0"})
     api.answer("GET", "/jobs", json=last, when={"offset": str(recorded.body["next_offset"])})
@@ -179,8 +182,10 @@ async def test_jobs_list_follows_the_offset(api: Api, lekto: LektoClient) -> Non
 
 async def test_deliveries_and_mails_iterate(api: Api, lekto: LektoClient) -> None:
     """The delivery log of a webhook and the mail log of a mailbox are iterated page by page."""
-    deliveries = api.replay("webhooks_deliveries_page")
-    mails = api.replay("mailboxes_mails_page")
+    deliveries = snapshot("webhooks_deliveries_page")
+    mails = snapshot("mailboxes_mails_page")
+    api.answer("GET", deliveries.path, json=deliveries.body)
+    api.answer("GET", mails.path, json=mails.body)
     webhook, mailbox = first(deliveries), first(mails)
     found = [item async for item in lekto.webhooks.deliveries(webhook, outcome=["delivered"])]
     assert len(found) == len(deliveries.body["items"])

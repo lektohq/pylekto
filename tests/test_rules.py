@@ -98,7 +98,7 @@ async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name:
 
 async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:
     """``inbox.list`` yields the entries of every page of a tab."""
-    recorded = api.replay("inbox_page")
+    recorded = snapshot("inbox_page")
     api.answer(
         "GET",
         "/inbox",
@@ -151,8 +151,9 @@ async def test_inbox_list_goes_by_group(api: Api, lekto: LektoClient) -> None:
 
 async def test_a_yellow_document_stands_under_each_question(api: Api, lekto: LektoClient) -> None:
     """A yellow document with two open questions stands in its tab once under each of them."""
-    api.replay("inbox_page_review")
+    recorded = api.replay("inbox_page_review")
     page = await lekto.inbox.page(tab="review", limit=5)
+    assert_sent(api, recorded)
     entries = [item for item in page.items if item.document.title == "Muster Review"]
     assert [item.group for item in entries] == ["contact", "document_type"]
     assert len({item.document.id for item in entries}) == 1
@@ -162,8 +163,9 @@ async def test_a_yellow_document_stands_under_each_question(api: Api, lekto: Lek
 
 async def test_the_summary_counts_each_question(api: Api, lekto: LektoClient) -> None:
     """The summary counts the groups of what is open, a yellow document once per question."""
-    api.replay("inbox_summary")
+    recorded = api.replay("inbox_summary")
     summary = await lekto.inbox.summary()
+    assert_sent(api, recorded)
     assert summary.groups["intervene"] == summary.intervene
     assert summary.groups["contact"] >= 1
     assert summary.groups["document_type"] >= 1
@@ -175,8 +177,9 @@ async def test_the_summary_counts_each_question(api: Api, lekto: LektoClient) ->
 
 async def test_done_stands_without_a_group(api: Api, lekto: LektoClient) -> None:
     """What left the inbox stands under done without a group, with how it left."""
-    api.replay("inbox_page_done")
+    recorded = api.replay("inbox_page_done")
     page = await lekto.inbox.page(tab="done", limit=1)
+    assert_sent(api, recorded)
     assert [item.group for item in page.items] == [None]
     assert page.items[0].done is not None
     assert page.next_cursor is not None

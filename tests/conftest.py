@@ -2,9 +2,11 @@
 
 import json
 from dataclasses import dataclass, field
+from email.parser import BytesParser
+from email.policy import HTTP
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
@@ -14,6 +16,9 @@ from variants import taken
 from pylekto import API_VERSION, APIS, LEKTO_VERSION, LektoClient, _http, models
 from pylekto._versions import operation, refuse_unless_taken, variant
 from pylekto.models import IdentifierKind
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 # The recordings of a Lekto of each API pylekto speaks; most tests replay those of the newest.
@@ -91,6 +96,10 @@ class Snapshot:
     status: int
     body: Any
     text: str | None
+    # The answer's headers a client reads and the files of a multipart body; recordings of
+    # before have neither (None).
+    headers: dict[str, str] | None = None
+    files: list[dict[str, str]] | None = None
 
     def segment(self, index: int) -> str:
         """Return a segment of the path: 1 is the first after ``/``."""
@@ -115,6 +124,8 @@ def snapshot(name: str, api: str = API_VERSION) -> Snapshot:
         status=recorded["status"],
         body=recorded["body"],
         text=recorded.get("text"),
+        headers=recorded.get("headers"),
+        files=recorded.get("files"),
     )
 
 
@@ -138,6 +149,8 @@ class Api:
         """Start without answers."""
         self.answers: dict[tuple[str, str], list[Answer]] = {}
         self.requests: list[httpx2.Request] = []
+        self.replayed: set[str] = set()
+        self.compared: set[str] = set()
 
     def answer(self, method: str, path: str, status: int = 200, **answer: Any) -> None:
         """Answer ``method`` on ``path`` (below ``/api/v1``) with ``status`` and ``answer``.
@@ -148,16 +161,23 @@ class Api:
         self.answers.setdefault((method, API + path), []).append(Answer(status, **answer))
 
     def replay(self, name: str, api: str = API_VERSION) -> Snapshot:
-        """Answer the request of the recording ``name`` as a Lekto of ``api`` did; return it."""
+        """Answer the request of the recording ``name`` as a Lekto of ``api`` did; return it.
+
+        With the headers it recorded; the test must compare its request (:func:`assert_sent`).
+        """
         recorded = snapshot(name, api)
+        self.replayed.add(name)
         if recorded.text is not None:
-            headers = {"Content-Type": "text/event-stream"}
+            headers = recorded.headers or {"Content-Type": "text/event-stream"}
             content = recorded.text.encode()
             self.answer(
                 recorded.method, recorded.path, recorded.status, content=content, headers=headers
             )
         else:
-            self.answer(recorded.method, recorded.path, recorded.status, json=recorded.body)
+            headers = recorded.headers or {}
+            self.answer(
+                recorded.method, recorded.path, recorded.status, json=recorded.body, headers=headers
+            )
         return recorded
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -206,9 +226,12 @@ def requests_lekto_takes(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def api() -> Api:
-    """Return the fake API of the test."""
-    return Api()
+def api() -> Iterator[Api]:
+    """Return the fake API of the test; fail it if it replayed a recording it did not compare."""
+    found = Api()
+    yield found
+    if unchecked := sorted(found.replayed - found.compared):
+        pytest.fail(f"replayed without comparing the request: {unchecked}")
 
 
 @pytest.fixture
@@ -238,9 +261,14 @@ async def connected(api: Api, lekto: LektoClient, speaks: str) -> LektoClient:
     return lekto
 
 
-def assert_sent(api: Api, recorded: Snapshot) -> None:
-    """Assert that the last request is the one of the recording: method, path, query, body."""
-    request = api.requests[-1]
+def assert_sent(api: Api, recorded: Snapshot, request: httpx2.Request | None = None) -> None:
+    """Assert that a request, the last by default, is the one of the recording.
+
+    Method, path, query, JSON body and, where the recording holds them, the fields of a
+    multipart body (text fields with their value, files with name, file name and type).
+    """
+    api.compared.add(recorded.name)
+    request = api.requests[-1] if request is None else request
     assert request.method == recorded.method
     assert request.url.path == API + recorded.path
     sent = {key: request.url.params.get_list(key) for key in request.url.params}
@@ -251,6 +279,30 @@ def assert_sent(api: Api, recorded: Snapshot) -> None:
     assert sent == expected
     if recorded.json is not None:
         assert json.loads(request.content) == recorded.json
+    if recorded.files is not None:
+        assert form_fields(request) == (recorded.data, recorded.files)
+
+
+def form_fields(request: httpx2.Request) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Return the text fields and the files a multipart body sends; none for another body."""
+    kind = request.headers.get("Content-Type", "")
+    if not kind.startswith("multipart/form-data"):
+        return {}, []
+    head = f"Content-Type: {kind}\r\n\r\n".encode()
+    message = BytesParser(policy=HTTP).parsebytes(head + request.content)
+    data: dict[str, str] = {}
+    files: list[dict[str, str]] = []
+    for part in message.iter_parts():
+        name = str(part.get_param("name", header="content-disposition"))
+        filename = part.get_filename()
+        if filename is None:
+            payload = part.get_payload(decode=True)
+            assert isinstance(payload, bytes)
+            data[name] = payload.decode()
+        else:
+            kind = part.get_content_type()
+            files.append({"name": name, "filename": filename, "content_type": kind})
+    return data, files
 
 
 def plain(answer: object) -> object:

@@ -138,6 +138,7 @@ async def test_listen_calls_back_once_the_stream_flows(api: Api, lekto: LektoCli
     assert seen == ["connected", "document.updated"]
     assert recorded.text is not None
     assert len(recorded.text.splitlines()) > 1
+    assert_sent(api, recorded)
 
 
 @pytest.mark.parametrize(
@@ -230,6 +231,7 @@ async def test_listen_to_an_event_stream_named_otherwise(
     events = [event async for event in lekto.events.listen()]
 
     assert [event.type for event in events] == ["document.updated"]
+    assert_sent(api, recorded)
 
 
 async def test_listen_can_be_closed_early(api: Api, lekto: LektoClient) -> None:
@@ -245,6 +247,7 @@ async def test_listen_can_be_closed_early(api: Api, lekto: LektoClient) -> None:
 
     assert first.type == "document.updated"
     assert stream.closed
+    assert_sent(api, recorded)
 
 
 async def test_listen_refused(api: Api, lekto: LektoClient) -> None:

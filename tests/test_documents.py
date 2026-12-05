@@ -19,7 +19,7 @@ from pylekto.models import (
     ReprocessRequest,
 )
 
-from .conftest import DOCUMENT_ID, Api, Snapshot, assert_sent, expected, plain
+from .conftest import DOCUMENT_ID, Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -133,6 +133,7 @@ async def test_refused(api: Api, lekto: LektoClient, name: str) -> None:
         await actions[name](document(recorded))
     assert raised.value.reason is not None
     assert raised.value.reason.code == recorded.body["reason"]["code"]
+    assert_sent(api, recorded)
 
 
 async def test_confirm_with_open_fields(api: Api, lekto: LektoClient) -> None:
@@ -162,8 +163,18 @@ def form(api: Api) -> bytes:
 
 
 async def test_upload(api: Api, lekto: LektoClient) -> None:
-    """An upload sends the file and form fields as multipart parts; metadata as set JSON."""
+    """An upload sends the file as the multipart part ``file``; the document comes back."""
     recorded = api.replay("documents_upload")
+    answer = await lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf")
+    assert str(answer.id) == recorded.body["id"]
+    assert_sent(api, recorded)
+    assert b"%PDF-1.4 made up" in form(api)
+
+
+async def test_upload_with_fields(api: Api, lekto: LektoClient) -> None:
+    """An upload sends the file and form fields as multipart parts; metadata as set JSON."""
+    accepted = {"id": DOCUMENT_ID, "status_url": f"/api/v1/documents/{DOCUMENT_ID}"}
+    api.answer("POST", "/documents", 202, json=accepted)
     space = "0199a3c4-0000-7000-8000-0000000000aa"
     answer = await lekto.documents.upload(
         b"%PDF-1.4 made up",
@@ -172,7 +183,7 @@ async def test_upload(api: Api, lekto: LektoClient) -> None:
         channel="migration",
         metadata=ImportedMetadataIn(title="Muster Versicherung", document_date=date(2026, 3, 3)),
     )
-    assert str(answer.id) == recorded.body["id"]
+    assert str(answer.id) == DOCUMENT_ID
     sent = form(api)
     assert b'name="file"; filename="documents_upload.pdf"' in sent
     assert b"%PDF-1.4 made up" in sent
@@ -186,22 +197,29 @@ async def test_upload(api: Api, lekto: LektoClient) -> None:
 async def test_add_version(api: Api, lekto: LektoClient) -> None:
     """A new version sends its file."""
     recorded = api.replay("documents_add_version")
-    answer = await lekto.documents.add_version(document(recorded), b"%PDF-1.4", "scan.pdf")
+    answer = await lekto.documents.add_version(
+        document(recorded), b"%PDF-1.4", "documents_add_version.pdf"
+    )
     assert str(answer.id) == recorded.body["id"]
-    assert b'name="file"; filename="scan.pdf"' in form(api)
+    assert_sent(api, recorded)
+    assert b'name="file"; filename="documents_add_version.pdf"' in form(api)
 
 
 async def test_edit_pages(api: Api, lekto: LektoClient) -> None:
     """The pages of a file to add are shown."""
     recorded = api.replay("documents_edit_pages")
-    answer = await lekto.documents.edit_pages(document(recorded), b"%PDF-1.4", "more.pdf")
+    answer = await lekto.documents.edit_pages(
+        document(recorded), b"%PDF-1.4", "documents_edit_pages.pdf"
+    )
     assert plain(answer) == expected(answer, recorded)
-    assert b'name="file"; filename="more.pdf"' in form(api)
+    assert_sent(api, recorded)
+    assert b'name="file"; filename="documents_edit_pages.pdf"' in form(api)
 
 
 async def test_edit(api: Api, lekto: LektoClient) -> None:
     """An edit sends its parts, other documents, the target and files as multipart parts."""
-    recorded = api.replay("documents_edit")
+    recorded = snapshot("documents_edit")
+    api.answer("POST", recorded.path, recorded.status, json=recorded.body)
     other = "0199a3c4-0000-7000-8000-0000000000bb"
     answer = await lekto.documents.edit(
         document(recorded),
@@ -221,9 +239,11 @@ async def test_edit(api: Api, lekto: LektoClient) -> None:
 async def test_edit_without_files_is_multipart(api: Api, lekto: LektoClient) -> None:
     """An edit without files is still a multipart body: Lekto reads its fields only there."""
     recorded = api.replay("documents_edit")
-    await lekto.documents.edit(document(recorded), [{"pages": [{"page": 1}]}])
-    sent = form(api)
-    assert b'name="parts"\r\n\r\n[{"pages": [{"page": 1}]}]' in sent
+    await lekto.documents.edit(
+        document(recorded), [{"pages": [{"page": 1, "rotate": 90}], "replaces": True}]
+    )
+    assert_sent(api, recorded)
+    assert b'name="parts"\r\n\r\n' + recorded.data["parts"].encode() in form(api)
 
 
 @pytest.mark.parametrize(
@@ -255,16 +275,15 @@ async def test_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:
     api.answer(
         "GET", "/documents", json={"items": [], "next_cursor": None}, when={"cursor": cursor}
     )
-    found = [item async for item in lekto.documents.list(page_size=5, sort="-created_at")]
+    found = [item async for item in lekto.documents.list(page_size=5)]
     assert [str(item.id) for item in found] == [item["id"] for item in recorded.body["items"]]
-    assert api.requests[0].url.params.get("cursor") is None
+    assert_sent(api, recorded, api.requests[0])
     assert api.requests[1].url.params.get("cursor") == cursor
-    assert api.requests[1].url.params.get("sort") == "-created_at"
 
 
 async def test_search_list_follows_the_offset(api: Api, lekto: LektoClient) -> None:
     """``search.list`` yields the hits of every page, each request at the next offset."""
-    recorded = api.replay("search_page")
+    recorded = snapshot("search_page")
     last = {**recorded.body, "items": [], "next_offset": None}
     api.answer("POST", "/documents/search", json={**recorded.body, "next_offset": 5}, when={})
     api.answer("POST", "/documents/search", json=last, when={"offset": "5"})

@@ -47,8 +47,10 @@ the trigger gives a document the one of two titles it does not have: every run b
 also of a recording made again on its own, and a run without it stops.
 
 Each recording becomes ``tests/snapshot/<API>/<name>.json``, in the folder of the newest API
-(those of the older APIs stay as they were recorded): the request (method, path, query, body)
-and the answer (status, body). The address of the instance is replaced by the one the tests use.
+(those of the older APIs stay as they were recorded): the request (method, path, query, JSON
+body; the fields of a multipart body as ``data``, its files as ``files`` with name, file name and
+type, without their content) and the answer (status, the headers a client reads, body). The
+address of the instance is replaced by the one the tests use.
 Many recordings change the instance (they create, change or delete), so the order matters and
 the instance is a throwaway one. Uploads send a small PDF the script makes itself.
 """
@@ -83,6 +85,8 @@ PLACEHOLDER = re.compile(r"\{(\w+)\}")
 REDACTED = {"secret": "whsec_TWFkZSB1cCBmb3IgdGhlIHNuYXBzaG90IQ=="}
 # Lekto recognises a file by its content, not by the type a client names.
 FILE_TYPE = "application/octet-stream"
+# The headers of an answer pylekto reads; the tests answer with them.
+HEADERS = ("Content-Type", "Location", "Retry-After")
 # A new stream still gets an event the worker committed before it opened: Lekto's API looks for
 # them every 5 s at the longest (on SQLite). What comes until it is quiet so long stays out.
 QUIET = 6.0
@@ -180,8 +184,10 @@ class Recorder:
 
         wait_until(quiet, 300, "Lekto still has jobs running or due")
 
-    def listen(self, recording: Recording, path: str, params: Any) -> tuple[int, str]:
-        """Record a stream of events from its trigger on; return the status and the text.
+    def listen(
+        self, recording: Recording, path: str, params: Any
+    ) -> tuple[int, dict[str, str], str]:
+        """Record a stream of events from its trigger on; return status, headers and text.
 
         The stream opens once Lekto is idle: jobs still at work (a classifier trained just
         before re-files every document) would fill it with events of their own. What it brings
@@ -198,7 +204,7 @@ class Recorder:
             lines = stream.within(recording.listen or 0.0)
         finally:
             stream.close()
-        return stream.status, "\n".join([*ready, *lines]) + "\n"
+        return stream.status, stream.headers, "\n".join([*ready, *lines]) + "\n"
 
     def record(self, recording: Recording) -> int:
         """Send one recording and write its file; return the status."""
@@ -207,25 +213,36 @@ class Recorder:
         path = self.fill(recording.path)
         params = self.fill(recording.params)
         if recording.listen is not None:
-            status, text = self.listen(recording, path, params)
+            status, headers, text = self.listen(recording, path, params)
             brought = event_types(text)
             if brought != list(recording.events):
                 message = f"{recording.name}: the stream brought {brought}, not {recording.events}"
                 raise SystemExit(message)
-            return self.write(recording, path, params, status, text=text)
+            return self.write(recording, path, params, status, headers, text=text)
         body = self.fill(recording.json)
         data = self.fill(recording.data)
         # Form fields go as parts of a multipart body, as Lekto reads them.
-        files: list[tuple[str, Any]] = [(name, (None, text)) for name, text in data.items()]
+        parts: list[tuple[str, Any]] = [(name, (None, text)) for name, text in data.items()]
+        files = []
         if recording.upload is not None:
-            files.append(("file", (*recording.upload, FILE_TYPE)))
+            parts.append(("file", (*recording.upload, FILE_TYPE)))
+            filename = recording.upload[0]
+            files.append({"name": "file", "filename": filename, "content_type": FILE_TYPE})
         response = self.client.request(
-            recording.method, path, params=params, json=body, files=files or None
+            recording.method, path, params=params, json=body, files=parts or None
         )
         answer = response.json() if response.content else None
         self.answers[recording.name] = answer
         return self.write(
-            recording, path, params, response.status_code, sent=body, data=data, body=redact(answer)
+            recording,
+            path,
+            params,
+            response.status_code,
+            read_headers(response.headers),
+            sent=body,
+            data=data,
+            files=files,
+            body=redact(answer),
         )
 
     def write(
@@ -234,9 +251,11 @@ class Recorder:
         path: str,
         params: Any,
         status: int,
+        headers: dict[str, str],
         *,
         sent: Any = None,
         data: Any = None,
+        files: list[dict[str, str]] | None = None,
         body: Any = None,
         text: str | None = None,
     ) -> int:
@@ -253,7 +272,9 @@ class Recorder:
             "params": params,
             "json": sent,
             "data": data or {},
+            "files": files or [],
             "status": status,
+            "headers": headers,
             "body": body,
         }
         if text is not None:
@@ -275,6 +296,7 @@ class Arriving:
         """Open the stream at ``path``."""
         self.lines: queue.Queue[str | None] = queue.Queue()
         self.status = 0
+        self.headers: dict[str, str] = {}
         self.ended = False
         self.closing = threading.Event()
         threading.Thread(target=self._read, args=(client, path, params), daemon=True).start()
@@ -285,6 +307,7 @@ class Arriving:
         try:
             with client.stream("GET", path, params=params, timeout=timeout) as response:
                 self.status = response.status_code
+                self.headers = read_headers(response.headers)
                 # As pylekto ends lines: httpx2's also end at U+2028, which data may hold.
                 for line in iter_text_lines(response.iter_text()):
                     if self.closing.is_set():
@@ -348,6 +371,11 @@ def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
             except StopAsyncIteration:
                 return
             yield line
+
+
+def read_headers(headers: httpx2.Headers) -> dict[str, str]:
+    """Return the headers of an answer that pylekto reads, by their names in ``HEADERS``."""
+    return {name: headers[name] for name in HEADERS if name in headers}
 
 
 def event_types(text: str) -> list[str]:

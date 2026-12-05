@@ -27,7 +27,7 @@ from pylekto.models import (
     UserPatch,
 )
 
-from .conftest import Api, Snapshot, assert_sent, expected, plain
+from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -149,6 +149,7 @@ async def test_profile_needs_a_session_beyond_name_mail_aliases(
     recorded = api.replay("users_update_profile_refused")
     with pytest.raises(LektoForbiddenError) as raised:
         await lekto.users.update_profile(first(recorded), ProfilePatch(birth_date=date(1990, 5, 4)))
+    assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "session_needed_profile"
 
@@ -160,7 +161,9 @@ async def test_close_a_tag_and_open_it_again(api: Api, lekto: LektoClient) -> No
     assert_sent(api, recorded)
     assert closed.closed
     assert closed.closed_at is not None
-    child = await lekto.tags.get(first(api.replay("tags_get_closed_child")))
+    recorded = api.replay("tags_get_closed_child")
+    child = await lekto.tags.get(first(recorded))
+    assert_sent(api, recorded)
     assert child.parent_id == closed.id
     assert child.closed
     assert child.closed_at is None
@@ -173,8 +176,9 @@ async def test_close_a_tag_and_open_it_again(api: Api, lekto: LektoClient) -> No
 
 async def test_the_list_shows_closed_tags(api: Api, lekto: LektoClient) -> None:
     """The list holds a closed tag with its time and the tag below it, closed through it."""
-    api.replay("tags_list")
+    recorded = api.replay("tags_list")
     closed = {tag.name: tag for tag in await lekto.tags.list(scope="document") if tag.closed}
+    assert_sent(api, recorded)
     assert closed["Muster Season 2025"].closed_at is not None
     assert closed["Muster Receipts 2025"].closed_at is None
 
@@ -194,13 +198,15 @@ async def test_logo_not_fetched(api: Api, lekto: LektoClient) -> None:
     recorded = api.replay("contacts_fetch_logo")
     with pytest.raises(LektoServerError, match="does not fetch logos"):
         await lekto.contacts.fetch_logo(first(recorded))
+    assert_sent(api, recorded)
 
 
 async def test_logos_not_fetched(api: Api, lekto: LektoClient) -> None:
     """An installation that fetches no logos answers 503 to fetching them all."""
-    api.replay("contacts_fetch_logos")
+    recorded = api.replay("contacts_fetch_logos")
     with pytest.raises(LektoServerError, match="does not fetch logos"):
         await lekto.contacts.fetch_logos()
+    assert_sent(api, recorded)
 
 
 async def test_fetch_logos(api: Api, lekto: LektoClient) -> None:
@@ -222,9 +228,8 @@ async def test_upload_logo(api: Api, lekto: LektoClient) -> None:
     recorded = api.replay("contacts_upload_logo")
     contact = await lekto.contacts.upload_logo(first(recorded), b"\x89PNG made up", "logo.png")
     assert str(contact.id) == recorded.body["id"]
-    request = api.requests[-1]
-    assert request.method == "PUT"
-    assert b'name="file"; filename="logo.png"' in request.content
+    assert_sent(api, recorded)
+    assert b'name="file"; filename="logo.png"' in api.requests[-1].content
 
 
 async def test_logo(api: Api, lekto: LektoClient) -> None:
@@ -236,7 +241,7 @@ async def test_logo(api: Api, lekto: LektoClient) -> None:
 
 async def test_open_identifiers_list_follows_the_total(api: Api, lekto: LektoClient) -> None:
     """``open_identifiers.list`` reads pages until it has as many identifiers as the total."""
-    recorded = api.replay("open_identifiers_page")
+    recorded = snapshot("open_identifiers_page")
     items = recorded.body["items"]
     first_page = {**recorded.body, "items": items[:3], "total": 5}
     last_page = {**recorded.body, "items": items[3:5], "total": 5}
@@ -250,7 +255,7 @@ async def test_open_identifiers_list_follows_the_total(api: Api, lekto: LektoCli
 
 async def test_open_identifiers_list_ends_on_an_empty_page(api: Api, lekto: LektoClient) -> None:
     """A total that shrank while the pages are read does not loop: an empty page ends the list."""
-    recorded = api.replay("open_identifiers_page")
+    recorded = snapshot("open_identifiers_page")
     items = recorded.body["items"]
     api.answer("GET", "/identifiers/open", json=recorded.body, when={"offset": "0"})
     empty = {**recorded.body, "items": []}
