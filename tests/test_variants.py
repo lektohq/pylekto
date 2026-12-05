@@ -2,6 +2,7 @@
 
 import importlib.util
 import sys
+import time
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
@@ -405,6 +406,26 @@ def test_a_changed_recursive_group_changes_its_items(tmp_path: Path, listed: str
     assert type(found.conditions.any[0]) is models.AllGroupV0_16
     found = models.FilterOutV0_16.model_validate({"conditions": {"all": [inner]}})
     assert type(found.conditions.all[0]) is models.AllGroupV0_16
+
+
+def test_models_that_all_name_each_other_are_shaped_at_once() -> None:
+    """Six models, each naming the other five: one shape for the cycle, not one per way in."""
+    names = [f"Node{index}" for index in range(6)]
+    schemas = {
+        name: {
+            "type": "object",
+            "properties": {
+                other.lower(): {"anyOf": [ref(other), {"type": "null"}]}
+                for other in names
+                if other != name
+            },
+        }
+        for name in names
+    }
+    start = time.perf_counter()
+    found = variants.shapes({"components": {"schemas": schemas}})
+    assert time.perf_counter() - start < 1
+    assert set(found) == set(names)
 
 
 # Long enough that ruff wraps the field over lines.

@@ -99,32 +99,52 @@ def _refs(value: Any) -> set[str]:
 def shapes(description: Mapping[str, Any]) -> dict[str, str]:
     """Return each component's shape: its outline with the shapes of what it names, as text.
 
-    A cycle ends at the name it comes back to. A shape that ends so at a name above it holds
-    that name alone, which a shape of its own does not: it is not kept for the next one.
+    The components of a cycle share one shape, in which they name each other: shaped once, not
+    once for each way into the cycle, which grows with every way.
     """
     schemas = description.get("components", {}).get("schemas", {})
-    done: dict[str, str] = {}
+    named = {name: sorted(_refs(schema)) for name, schema in schemas.items()}
+    shaped: dict[str, Any] = {}
+    for cycle in _cycles(named):
+        shape = {
+            name: [
+                _outline(schemas[name]),
+                {ref: ref if ref in cycle else shaped.get(ref, ref) for ref in named[name]},
+            ]
+            for name in cycle
+        }
+        shaped |= dict.fromkeys(cycle, shape)
+    return {name: json.dumps(shape, sort_keys=True) for name, shape in shaped.items()}
 
-    def shape(name: str, seen: frozenset[str]) -> tuple[str, frozenset[str]]:
-        if name in done:
-            return done[name], frozenset()
-        if name in seen:
-            return name, frozenset({name})
-        if name not in schemas:
-            return name, frozenset()
-        inner: dict[str, str] = {}
-        ends: frozenset[str] = frozenset()
-        for ref in sorted(_refs(schemas[name])):
-            inner[ref], below = shape(ref, seen | {name})
-            ends |= below
-        text = json.dumps([_outline(schemas[name]), inner], sort_keys=True)
-        if not ends - {name}:
-            done[name] = text
-        return text, ends - {name}
 
-    for name in schemas:
-        shape(name, frozenset())
-    return done
+def _cycles(named: Mapping[str, list[str]]) -> list[set[str]]:
+    """Return the components by the cycles they stand in, each after the cycles it names.
+
+    Tarjan's strongly connected components; a component in no cycle stands alone.
+    """
+    order: dict[str, int] = {}
+    low: dict[str, int] = {}
+    stack: list[str] = []
+    found: list[set[str]] = []
+
+    def visit(name: str) -> None:
+        order[name] = low[name] = len(order)
+        stack.append(name)
+        for ref in named[name]:
+            if ref not in order and ref in named:
+                visit(ref)
+                low[name] = min(low[name], low[ref])
+            elif ref in stack:
+                low[name] = min(low[name], order[ref])
+        if low[name] == order[name]:
+            cycle = stack[stack.index(name) :]
+            del stack[stack.index(name) :]
+            found.append(set(cycle))
+
+    for name in named:
+        if name not in order:
+            visit(name)
+    return found
 
 
 def read_models(description: Mapping[str, Any]) -> set[str]:
