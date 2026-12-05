@@ -489,6 +489,19 @@ async def test_lekto_that_is_no_address(lekto: str) -> None:
             await webhooks.answer(TASK, TaskAnswer(status="ok"), lekto=lekto, client=client)
 
 
+@pytest.mark.parametrize("token", ["lkt_made-up-tokén", "lkt_made-up\xa0token"])
+async def test_a_task_token_outside_ascii(token: str) -> None:
+    """A token no header can carry, as a framework may read one in latin-1, is refused unsent."""
+    task = webhooks.read_task(
+        {"lekto-task-id": "1", "lekto-callback": TASK.callback, "lekto-task-token": token}
+    )
+    assert task is not None
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
+        with pytest.raises(ValueError, match="no ASCII text") as raised:
+            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
+    assert "made-up" not in str(raised.value)
+
+
 @pytest.mark.parametrize("status", [301, 302, 307, 308])
 async def test_a_redirect_is_no_delivered_answer(status: int) -> None:
     """Lekto never saw an answer that was redirected: it raises."""
