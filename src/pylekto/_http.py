@@ -510,10 +510,17 @@ class TotalPage[T](Protocol):
 async def cursor_items[T](
     fetch: Callable[[str | None], Awaitable[CursorPage[T]]],
 ) -> AsyncIterator[T]:
-    """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first)."""
-    async for page in _pages(
-        None, fetch, lambda _, page: page.next_cursor, lambda before, after: before != after
-    ):
+    """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first).
+
+    A cursor that comes back, not only one that stays, would repeat pages for ever: it raises.
+    """
+    seen: set[str | None] = set()
+
+    def unseen(before: str | None, after: str | None) -> bool:
+        seen.add(before)
+        return after not in seen
+
+    async for page in _pages(None, fetch, lambda _, page: page.next_cursor, unseen):
         for item in page.items:
             yield item
 

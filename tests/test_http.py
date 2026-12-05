@@ -387,6 +387,21 @@ async def test_a_cursor_that_stays_ends_the_list() -> None:
     assert fetched == [None, "same"]
 
 
+async def test_a_cursor_that_comes_back_ends_the_list() -> None:
+    """Pages that point at each other (a, b, a, ...) end the list as a cursor that stays does."""
+    fetched: list[str | None] = []
+
+    async def fetch(cursor: str | None) -> CursorPage:
+        fetched.append(cursor)
+        if len(fetched) > 100:
+            pytest.fail(f"{len(fetched)} requests, cursors {fetched[:6]} ..., and still going")
+        return CursorPage([1], "b" if cursor == "a" else "a")
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in cursor_items(fetch)]
+    assert fetched == [None, "a", "b"]
+
+
 async def test_an_offset_that_does_not_advance_ends_the_list() -> None:
     """A ``next_offset`` no larger than the offset asked for ends the list as well."""
     fetched: list[int] = []
