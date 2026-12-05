@@ -3,8 +3,11 @@
 import ast
 import json
 import re
+import typing
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from pylekto import types as handwritten
 
 from .conftest import API, DESCRIPTION, ROOT, SNAPSHOT
 
@@ -160,6 +163,91 @@ def _check_json(function: ast.AsyncFunctionDef, sent: ast.expr, schema: dict[str
     assert annotation.id == _named(schema), where
 
 
+def _query_names(function: ast.AsyncFunctionDef, call: ast.Call) -> set[str]:
+    """Return the query names a request sends: the keywords of ``query(...)`` and its spreads."""
+    params = next((keyword.value for keyword in call.keywords if keyword.arg == "params"), None)
+    if params is None:
+        return set()
+    if isinstance(params, ast.Name):
+        assigned = [
+            node.value
+            for node in ast.walk(function)
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == params.id for target in node.targets
+            )
+        ]
+        assert len(assigned) == 1, function.name
+        params = assigned[0]
+    assert isinstance(params, ast.Call), function.name
+    assert isinstance(params.func, ast.Name), function.name
+    assert params.func.id == "query", function.name
+    names = {keyword.arg for keyword in params.keywords if keyword.arg is not None}
+    arguments = [*function.args.kwonlyargs, *function.args.args]
+    annotations = {
+        argument.arg: argument.annotation
+        for argument in [*arguments, function.args.kwarg]
+        if argument
+    }
+    for spread in (keyword.value for keyword in params.keywords if keyword.arg is None):
+        assert isinstance(spread, ast.Name), function.name
+        unpack = annotations[spread.id]
+        assert isinstance(unpack, ast.Subscript), function.name
+        assert isinstance(unpack.slice, ast.Name), function.name
+        names |= set(typing.get_type_hints(getattr(handwritten, unpack.slice.id)))
+    return names
+
+
+def _part_names(function: ast.AsyncFunctionDef) -> set[str]:
+    """Return the names of the multipart parts a method builds, read from its code."""
+    names: set[str] = set()
+    for node in ast.walk(function):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "file_part"
+        ):
+            field = node.args[2] if len(node.args) > 2 else None
+            names.add("file" if field is None else ast.literal_eval(field))
+        elif isinstance(node, ast.Tuple) and len(node.elts) == 2:
+            name, part = node.elts
+            if isinstance(part, ast.Tuple) and ast.unparse(part.elts[0]) == "None":
+                if isinstance(name, ast.Constant):
+                    names.add(str(name.value))
+                else:
+                    # Parts built from a dict of fields: its keys are the names.
+                    names |= {
+                        str(key.value)
+                        for mapping in ast.walk(function)
+                        if isinstance(mapping, ast.Dict)
+                        for key in mapping.keys
+                        if isinstance(key, ast.Constant)
+                    }
+    return names
+
+
+def _described_query(operation: Operation) -> set[str]:
+    """Return the query parameters the description names for an operation."""
+    method, path = operation
+    return {
+        parameter["name"]
+        for raw, item in PATHS.items()
+        if template(raw) == path and method.lower() in item
+        for parameter in item[method.lower()].get("parameters", [])
+        if parameter["in"] == "query"
+    }
+
+
+def _described_parts(operation: Operation) -> set[str]:
+    """Return the fields of the multipart form an operation takes."""
+    return {
+        name
+        for media, schema in request_bodies().get(operation, {}).items()
+        if media == "multipart/form-data"
+        for name in schema["properties"]
+    }
+
+
 def recorded() -> set[Operation]:
     """Return the operations the snapshot holds a recording of."""
     found: set[Operation] = set()
@@ -215,3 +303,19 @@ def test_every_recording_is_replayed() -> None:
     }
     files = [*SNAPSHOT.glob("*.json"), *(SNAPSHOT / "webhooks").glob("*.json")]
     assert {path.stem for path in files} <= names
+
+
+def test_every_query_is_the_described_one() -> None:
+    """A method offers each query parameter its operation takes, and no other."""
+    for function, call, operation in sends():
+        assert _query_names(function, call) == _described_query(operation), (
+            function.name,
+            operation,
+        )
+
+
+def test_every_form_is_the_described_one() -> None:
+    """A method sends the parts of the form its operation takes, and no other."""
+    for function, call, operation in sends():
+        if any(keyword.arg == "files" for keyword in call.keywords):
+            assert _part_names(function) == _described_parts(operation), (function.name, operation)
