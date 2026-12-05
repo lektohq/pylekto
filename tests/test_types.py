@@ -1,7 +1,12 @@
 """Tests that the types written by hand match the OpenAPI description."""
 
-from typing import get_type_hints
+import typing
+from annotationlib import Format, get_annotations
+from typing import Any, ForwardRef, Literal, get_args, get_origin, get_type_hints
 
+from pylekto import models
+from pylekto.resources.documents import DocumentsResource
+from pylekto.resources.operations import AutomationResource
 from pylekto.types import (
     AutomationFilter,
     BulkFilter,
@@ -80,3 +85,39 @@ def test_edit_parts_are_the_ones_of_the_form() -> None:
     part = form["multipart/form-data"]["schema"]["properties"]["parts"]["contentSchema"]["items"]
     assert set(get_type_hints(EditPart)) == set(part["properties"])
     assert set(get_type_hints(PagePick)) == set(part["properties"]["pages"]["items"]["properties"])
+
+
+def literals(hint: Any) -> tuple[Any, ...]:
+    """Return the values of the one ``Literal`` a hint holds, other members of a union aside."""
+    found = (
+        [hint]
+        if get_origin(hint) is Literal
+        else [a for a in get_args(hint) if get_origin(a) is Literal]
+    )
+    assert len(found) == 1, hint
+    return get_args(found[0])
+
+
+def method_hint(method: Any, name: str) -> Any:
+    """Return the hint of an argument, whose types the resource imports for type checkers only."""
+    hint = get_annotations(method, format=Format.FORWARDREF)[name]
+    if isinstance(hint, ForwardRef):
+        return hint.evaluate(globals={**vars(models), "typing": typing})
+    return hint
+
+
+def test_the_choices_written_by_hand_are_the_described_ones() -> None:
+    """A page's rotation, the measure of the holders and the intake channel of an upload."""
+    form = PATHS[API + "/documents/{id}/edit"]["post"]["requestBody"]["content"]
+    part = form["multipart/form-data"]["schema"]["properties"]["parts"]["contentSchema"]["items"]
+    rotate = part["properties"]["pages"]["items"]["properties"]["rotate"]["enum"]
+    assert literals(get_type_hints(PagePick)["rotate"]) == tuple(rotate)
+
+    parameters = PATHS[API + "/automation/holders/cases"]["get"]["parameters"]
+    measure = next(p for p in parameters if p["name"] == "measure")["schema"]["anyOf"]
+    constants = [option["const"] for option in measure if "const" in option]
+    assert literals(method_hint(AutomationResource.holder_cases, "measure")) == tuple(constants)
+
+    upload = PATHS[API + "/documents"]["post"]["requestBody"]["content"]["multipart/form-data"]
+    channel = upload["schema"]["properties"]["channel"]["enum"]
+    assert literals(method_hint(DocumentsResource.upload, "channel")) == tuple(channel)
