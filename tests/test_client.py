@@ -1,5 +1,6 @@
 """Tests of LektoClient: connecting, the version, the token, closing."""
 
+import asyncio
 import re
 import warnings
 
@@ -35,6 +36,16 @@ async def test_connect_reads_the_versions(api: Api, http: httpx2.AsyncClient) ->
 async def test_connect_to_an_answer_of_deeply_nested_json(api: Api, lekto: LektoClient) -> None:
     """An answer nested deeper than Python reads is no Me: a response error, as any other."""
     api.answer("GET", "/auth/me", content=b"[" * 100_000 + b"]" * 100_000)
+    with (
+        pytest.warns(LektoVersionWarning, match=r"no API version"),
+        pytest.raises(LektoResponseError),
+    ):
+        await lekto.connect()
+
+
+async def test_an_api_version_that_is_no_text_is_no_version(api: Api, lekto: LektoClient) -> None:
+    """A number where the version should stand is no version: a warning, then the response error."""
+    api.answer("GET", "/auth/me", json=me(api_version=0.18))
     with (
         pytest.warns(LektoVersionWarning, match=r"no API version"),
         pytest.raises(LektoResponseError),
@@ -230,4 +241,23 @@ async def test_failed_connect_closes_own_client(api: Api, monkeypatch: pytest.Mo
     with pytest.raises(LektoAuthenticationError):
         async with LektoClient(URL, TOKEN):
             pytest.fail("connected with an unknown token")
+    assert made[0].is_closed
+
+
+async def test_cancelled_connect_closes_own_client(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A task cancelled while connecting closes the client pylekto made, too."""
+    made: list[httpx2.AsyncClient] = []
+    original = httpx2.AsyncClient
+
+    def client(**_: object) -> httpx2.AsyncClient:
+        made.append(original(transport=httpx2.MockTransport(api)))
+        return made[-1]
+
+    monkeypatch.setattr(httpx2, "AsyncClient", client)
+    api.answer("GET", "/auth/me", error=asyncio.CancelledError())
+    with pytest.raises(asyncio.CancelledError):
+        async with LektoClient(URL, TOKEN):
+            pytest.fail("connected although cancelled")
     assert made[0].is_closed

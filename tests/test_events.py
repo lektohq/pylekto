@@ -370,6 +370,8 @@ async def test_events_are_read_as_the_standard_says() -> None:
             "retry: 1000",
             "data: fourth",
             "",
+            "data:  fifth",
+            "",
             "data: never ended",
         ]
     )
@@ -377,4 +379,5 @@ async def test_events_are_read_as_the_standard_says() -> None:
         ServerSentEvent("one", "first\nsecond", "1"),
         ServerSentEvent("message", "third", "1"),
         ServerSentEvent("message", "fourth", "1"),
+        ServerSentEvent("message", " fifth", "1"),
     ]

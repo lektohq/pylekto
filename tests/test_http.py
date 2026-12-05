@@ -214,6 +214,13 @@ async def test_an_address_that_is_no_url(url: str) -> None:
     assert url not in str(raised.value)
 
 
+async def test_connection_that_is_refused_says_so(api: Api, lekto: LektoClient) -> None:
+    """A connection that fails is "not reachable", with the kind of failure and no address."""
+    api.answer("GET", "/auth/me", error=httpx2.ConnectError("refused"))
+    with pytest.raises(LektoConnectionError, match=r"^Lekto is not reachable: ConnectError$"):
+        await lekto.auth.me()
+
+
 async def test_answer_that_cannot_be_decoded(api: Api, lekto: LektoClient) -> None:
     """A body that does not match its ``Content-Encoding`` raises a connection error."""
     api.answer("GET", "/auth/me", content=b"no gzip", headers={"Content-Encoding": "gzip"})

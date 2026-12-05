@@ -38,6 +38,12 @@ class OldThing(BaseModel):
     id: str
 
 
+class OlderThing(BaseModel):
+    """A model as the API 0.17 answers it, before ``OldThing``."""
+
+    name: str
+
+
 class Thing(OldThing):
     """The newest shape: a required field more."""
 
@@ -59,7 +65,10 @@ def variants(monkeypatch: pytest.MonkeyPatch) -> None:
     for module in (_versions, _http, webhooks):
         monkeypatch.setattr(module, "VARIANTS", registry)
     monkeypatch.setattr(_versions, "OPERATIONS", {"GET /version": "0.18"})
-    sent = {"GET /events": {"?document_id": "0.18"}, "PATCH /contacts/{}": {"tag": "0.19"}}
+    sent = {
+        "GET /events": {"?document_id": "0.18"},
+        "PATCH /contacts/{}": {"note": "0.18", "tag": "0.19"},
+    }
     monkeypatch.setattr(_versions, "SENT", sent)
     apis = {**APIS, "0.18": "0.22.0", "0.19": "0.23.0"}
     monkeypatch.setattr(_versions, "APIS", apis)
@@ -73,6 +82,16 @@ def test_the_api_chooses_the_shape(api: str | None, chosen: type[BaseModel]) -> 
     """Up to the last API of a variant it is that; a newer, none or an unreadable: the newest."""
     assert variant(Thing, api) is chosen
     assert variant(OldThing, api) is OldThing  # a model without variants is itself
+
+
+def test_the_first_variant_that_reaches_the_api_is_chosen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With two variants, the older API gets the older one: the entries stand in ascending order."""
+    registry = {Thing: (("0.17", OlderThing), ("0.18", OldThing))}
+    monkeypatch.setattr(_versions, "VARIANTS", registry)
+    assert variant(Thing, "0.16") is OlderThing
+    assert variant(Thing, "0.17") is OlderThing
+    assert variant(Thing, "0.18") is OldThing
+    assert variant(Thing, "0.19") is Thing
 
 
 def test_versions_are_read_as_numbers() -> None:
@@ -177,6 +196,27 @@ def test_values_an_older_lekto_does_not_read_are_refused() -> None:
         LektoUnsupportedError, match=r"^PATCH /contacts/\{\} with tag needs Lekto 0\.23"
     ):
         refuse_unless_taken("PATCH", contact, {"name", "tag"}, "0.18", None)
+
+
+def test_what_several_values_need_is_the_newest_of_them() -> None:
+    """The message names the Lekto that reads every value, not the oldest that reads one."""
+    contact = t"/contacts/{DOCUMENT_ID}"
+    with pytest.raises(
+        LektoUnsupportedError, match=r"^PATCH /contacts/\{\} with note, tag needs Lekto 0\.23\.0 or"
+    ):
+        refuse_unless_taken("PATCH", contact, {"note", "tag"}, "0.17", None)
+
+
+async def test_a_form_field_an_older_lekto_does_not_read_is_refused(
+    api: Api, lekto: LektoClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Form fields count as values of the request, so they are refused before sending as well."""
+    monkeypatch.setattr(_versions, "SENT", {"POST /documents": {"channel": "0.19"}})
+    api.answer("GET", "/auth/me", json=me())
+    await lekto.connect()
+    with pytest.raises(LektoUnsupportedError, match=r"^POST /documents with channel needs Lekto"):
+        await lekto.documents.upload(b"%PDF", "invoice.pdf", channel="migration")
+    assert [request.url.path for request in api.requests] == ["/api/v1/auth/me"]
 
 
 async def test_the_client_refuses_before_sending(api: Api, lekto: LektoClient) -> None:
