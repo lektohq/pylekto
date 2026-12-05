@@ -134,7 +134,8 @@ class Recording:
     Lekto, and the stream is read until it is quiet for so many seconds; it must have brought
     the ``events`` (their types, in their order). ``token`` is sent in place of the recorder's,
     ``beside`` streams of events are held open while the request is sent, and ``second`` comes
-    from the second instance.
+    from the second instance. ``status`` is the answer the recording is for (any 2xx if none);
+    another stops the run before the file is written.
     """
 
     name: str
@@ -152,6 +153,7 @@ class Recording:
     token: str | None = None
     beside: int = 0
     second: bool = False
+    status: int | None = None
 
 
 class Recorder:
@@ -311,8 +313,15 @@ class Recorder:
         """Write the file of a recording: the request as sent and the answer; return the status.
 
         A stream holds its ``text`` instead of a body. The address of the instance becomes the
-        one the tests use.
+        one the tests use. An answer other than the recording's ``status`` is not written.
         """
+        if recording.status is None:
+            expected, fits = "2xx", HTTPStatus.OK <= status < HTTPStatus.MULTIPLE_CHOICES
+        else:
+            expected, fits = str(recording.status), status == recording.status
+        if not fits:
+            message = f"{recording.name}: Lekto answered {status}, not {expected}"
+            raise SystemExit(message)
         snapshot = {
             "lekto_version": LEKTO_VERSION,
             "method": recording.method,
@@ -789,13 +798,18 @@ PUSH_DEVICE = {
 
 RECORDINGS: list[Recording] = [
     Recording("auth_me", "GET", "/auth/me", "/auth/me"),
-    Recording("auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token=NOT_ISSUED),
+    Recording("auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token=NOT_ISSUED, status=401),
     Recording("health", "GET", "/health", "/health"),
     Recording("version_get", "GET", "/version", "/version"),
     # Documents: reading.
     Recording("documents_page", "GET", "/documents", "/documents", params={"limit": 5}),
     Recording(
-        "documents_page_refused", "GET", "/documents", "/documents", params={"limit": 100000}
+        "documents_page_refused",
+        "GET",
+        "/documents",
+        "/documents",
+        params={"limit": 100000},
+        status=422,
     ),
     Recording("documents_count", "GET", "/documents/count", "/documents/count"),
     Recording("documents_facets", "GET", "/documents/facets", "/documents/facets"),
@@ -857,7 +871,9 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("documents_stream", "GET", "/documents/stream", "/documents/stream"),
     Recording("documents_get", "GET", DOCUMENT, "/documents/{id}"),
-    Recording("documents_get_missing", "GET", f"/documents/{MISSING}", "/documents/{id}"),
+    Recording(
+        "documents_get_missing", "GET", f"/documents/{MISSING}", "/documents/{id}", status=404
+    ),
     Recording(
         "documents_text", "GET", DOCUMENT + "/text", "/documents/{id}/text", params={"limit": 400}
     ),
@@ -937,9 +953,12 @@ RECORDINGS: list[Recording] = [
         DOCUMENT + "/confirm",
         "/documents/{id}/confirm",
         json={},
+        status=409,
     ),
-    Recording("documents_retry", "POST", DOCUMENT + "/retry", "/documents/{id}/retry"),
-    Recording("documents_vision", "POST", DOCUMENT + "/vision", "/documents/{id}/vision"),
+    Recording("documents_retry", "POST", DOCUMENT + "/retry", "/documents/{id}/retry", status=409),
+    Recording(
+        "documents_vision", "POST", DOCUMENT + "/vision", "/documents/{id}/vision", status=409
+    ),
     Recording(
         "documents_decide_fact",
         "POST",
@@ -962,13 +981,16 @@ RECORDINGS: list[Recording] = [
         json={"from_node": "relate"},
     ),
     Recording("documents_upload", "POST", "/documents", "/documents", upload=UPLOAD),
-    Recording("documents_upload_duplicate", "POST", "/documents", "/documents", upload=UPLOAD),
+    Recording(
+        "documents_upload_duplicate", "POST", "/documents", "/documents", upload=UPLOAD, status=409
+    ),
     Recording(
         "documents_upload_too_large",
         "POST",
         "/documents",
         "/documents",
         upload=("documents_upload_too_large.pdf", pdf("Muster Versicherung") + bytes(TOO_LARGE)),
+        status=413,
     ),
     Recording(
         "documents_add_version",
@@ -1001,6 +1023,7 @@ RECORDINGS: list[Recording] = [
         "/documents/{id}/confirm",
         json={"changes": {"title": "Muster Versicherung"}},
         settle="uploaded",
+        status=422,
     ),
     Recording(
         "documents_confirm",
@@ -1123,6 +1146,7 @@ RECORDINGS: list[Recording] = [
         "/users/{new_user}/profile",
         "/users/{id}/profile",
         json={"birth_date": "1990-05-04"},
+        status=403,
     ),
     Recording("users_removal", "GET", "/users/{new_user}/removal", "/users/{id}/removal"),
     # Spaces.
@@ -1201,8 +1225,11 @@ RECORDINGS: list[Recording] = [
         "POST",
         "/contacts/{new_contact}/logo/fetch",
         "/contacts/{id}/logo/fetch",
+        status=503,
     ),
-    Recording("contacts_fetch_logos", "POST", "/contacts/logos/fetch", "/contacts/logos/fetch"),
+    Recording(
+        "contacts_fetch_logos", "POST", "/contacts/logos/fetch", "/contacts/logos/fetch", status=503
+    ),
     Recording("contacts_delete", "DELETE", "/contacts/{new_contact}", "/contacts/{id}"),
     # Fields, document types and tags.
     Recording("fields_list", "GET", "/fields", "/fields"),
@@ -1279,7 +1306,12 @@ RECORDINGS: list[Recording] = [
     Recording("tags_get_closed_child", "GET", "/tags/{season_child}", "/tags/{id}"),
     Recording("tags_reopen", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": False}),
     Recording(
-        "tags_close_refused", "PATCH", "/tags/{topic_tag}", "/tags/{id}", json={"closed": True}
+        "tags_close_refused",
+        "PATCH",
+        "/tags/{topic_tag}",
+        "/tags/{id}",
+        json={"closed": True},
+        status=422,
     ),
     # Inbox and expected documents. The yellow document comes only now, so that no change of
     # many documents before reaches it.
@@ -1321,7 +1353,12 @@ RECORDINGS: list[Recording] = [
         settle="confirmed",
     ),
     Recording(
-        "inbox_page_cursor_refused", "GET", "/inbox", "/inbox", params={"cursor": "{done_cursor}"}
+        "inbox_page_cursor_refused",
+        "GET",
+        "/inbox",
+        "/inbox",
+        params={"cursor": "{done_cursor}"},
+        status=422,
     ),
     Recording("inbox_mark_seen", "POST", "/inbox/seen", "/inbox/seen"),
     Recording("expected_list", "GET", "/expected", "/expected", params={"tz": "Europe/Berlin"}),
@@ -1405,7 +1442,13 @@ RECORDINGS: list[Recording] = [
         "/mailboxes/test",
         json={key: MAILBOX[key] for key in ("host", "port", "security", "username", "password")},
     ),
-    Recording("mailboxes_fetch", "POST", "/mailboxes/{new_mailbox}/fetch", "/mailboxes/{id}/fetch"),
+    Recording(
+        "mailboxes_fetch",
+        "POST",
+        "/mailboxes/{new_mailbox}/fetch",
+        "/mailboxes/{id}/fetch",
+        status=422,
+    ),
     Recording(
         "mailboxes_mails_page",
         "GET",
@@ -1512,6 +1555,7 @@ RECORDINGS: list[Recording] = [
         "/push/devices",
         json=PUSH_DEVICE,
         second=True,
+        status=409,
     ),
     Recording("push_devices", "GET", "/push/devices", "/push/devices"),
     Recording("push_remove_device", "DELETE", "/push/devices/{new_device}", "/push/devices/{id}"),
@@ -1533,7 +1577,7 @@ RECORDINGS: list[Recording] = [
     Recording("jobs_summary", "GET", "/jobs/summary", "/jobs/summary"),
     Recording("jobs_page", "GET", "/jobs", "/jobs", params={"limit": 5}),
     Recording("jobs_durations", "GET", "/jobs/durations", "/jobs/durations"),
-    Recording("jobs_retry", "POST", "/jobs/{job}/retry", "/jobs/{id}/retry"),
+    Recording("jobs_retry", "POST", "/jobs/{job}/retry", "/jobs/{id}/retry", status=409),
     Recording(
         "automation_get",
         "GET",
@@ -1579,7 +1623,7 @@ RECORDINGS: list[Recording] = [
         trigger=retitle(DOCUMENT, *TITLES),
         events=("document.updated",),
     ),
-    Recording("events_listen_refused", "GET", "/events", "/events", beside=STREAMS),
+    Recording("events_listen_refused", "GET", "/events", "/events", beside=STREAMS, status=429),
 ]
 # The exchange of the model call a webhook served, recorded with the webhooks' requests.
 MODEL_CALL = Recording(

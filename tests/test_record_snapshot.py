@@ -3,6 +3,7 @@
 import json
 import threading
 import time
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
 import httpx2
@@ -10,6 +11,8 @@ import pytest
 import record_snapshot
 
 from pylekto import LEKTO_VERSION
+
+from .conftest import SNAPSHOT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -266,7 +269,7 @@ def test_a_recording_holds_the_headers_a_client_reads(tmp_path: Path) -> None:
     problem = {"title": "Too Many Requests", "status": 429}
     headers = {"Retry-After": "30", "Content-Type": "application/problem+json", "Server": "x"}
     lekto = Answers(429, headers, problem)
-    recording = record_snapshot.Recording("events_refused", "GET", "/events", "/events")
+    recording = record_snapshot.Recording("events_refused", "GET", "/events", "/events", status=429)
     assert answered(lekto).record(recording) == 429
     written = json.loads((tmp_path / "events_refused.json").read_text())
     assert written["headers"] == {"Content-Type": "application/problem+json", "Retry-After": "30"}
@@ -297,11 +300,48 @@ def test_a_recording_holds_the_form_it_sent_without_the_file(tmp_path: Path) -> 
     assert written["headers"] == {"Content-Type": "application/json"}
 
 
+def test_a_duplicate_that_is_none_stops_the_run(tmp_path: Path) -> None:
+    """Made again on its own, the upload of a duplicate is taken: no file holds that answer."""
+    accepted = {"id": "0199a3c4-0000-7000-8000-000000000041"}
+    duplicate = next(
+        recording
+        for recording in record_snapshot.RECORDINGS
+        if recording.name == "documents_upload_duplicate"
+    )
+    with pytest.raises(SystemExit, match="documents_upload_duplicate: Lekto answered 202, not 409"):
+        answered(Answers(202, {}, accepted)).record(duplicate)
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_recording_is_written_only_with_the_status_it_is_for(tmp_path: Path) -> None:
+    """Without a status named, any of 2xx; a refusal only with its own."""
+    plain = record_snapshot.Recording("auth_me", "GET", "/auth/me", "/auth/me")
+    with pytest.raises(SystemExit, match="auth_me: Lekto answered 404, not 2xx"):
+        answered(Answers(404, {}, {"title": "Not Found", "status": 404})).record(plain)
+    refused = record_snapshot.Recording("auth_me", "GET", "/auth/me", "/auth/me", status=401)
+    with pytest.raises(SystemExit, match="auth_me: Lekto answered 403, not 401"):
+        answered(Answers(403, {}, {"title": "Forbidden", "status": 403})).record(refused)
+    assert not list(tmp_path.iterdir())
+    assert answered(Answers(201, {}, {})).record(plain) == 201
+    assert answered(Answers(401, {}, {"title": "Unauthorized", "status": 401})).record(refused)
+    assert json.loads((tmp_path / "auth_me.json").read_text())["status"] == 401
+
+
+def test_each_recording_names_the_status_of_its_file() -> None:
+    """A refusal in the snapshot is made again only as that refusal; any other is a 2xx."""
+    for recording in [*record_snapshot.RECORDINGS, record_snapshot.MODEL_CALL]:
+        status = json.loads((SNAPSHOT / f"{recording.name}.json").read_text())["status"]
+        if recording.status is None:
+            assert HTTPStatus(status).is_success, recording.name
+        else:
+            assert status == recording.status, recording.name
+
+
 def test_a_recording_sends_the_token_it_names() -> None:
     """A token Lekto never issued goes in place of the recorder's."""
     lekto = Answers(401, {}, {"title": "Unauthorized", "status": 401})
     recording = record_snapshot.Recording(
-        "auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token="made-up-unknown"
+        "auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token="made-up-unknown", status=401
     )
     assert answered(lekto).record(recording) == 401
     assert lekto.sent is not None
@@ -352,7 +392,12 @@ def test_a_recording_beside_open_streams_holds_them_until_it_is_answered(
         base_url=f"{URL}/api/v1", transport=httpx2.MockTransport(lekto.handle)
     )
     recording = record_snapshot.Recording(
-        "events_listen_refused", "GET", "/events", "/events", beside=record_snapshot.STREAMS
+        "events_listen_refused",
+        "GET",
+        "/events",
+        "/events",
+        beside=record_snapshot.STREAMS,
+        status=429,
     )
     assert found.record(recording) == 429
     assert len(opened) == record_snapshot.STREAMS
