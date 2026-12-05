@@ -224,7 +224,8 @@ def answers_a_page(method: Callable[..., object]) -> bool:
     answer = annotationlib.get_annotations(method, format=annotationlib.Format.STRING)["return"]
     model = models.__dict__.get(answer)
     # A model with a variant is answered as ``<Model>Any``, an alias of the union.
-    members = get_args(getattr(model, "__value__", model)) or (model,)
+    named = getattr(model, "__value__", model)
+    members = get_args(named) or (named,)
     return any(
         "items" in fields and bool({"next_cursor", "next_offset", "total"} & fields.keys())
         for fields in (getattr(member, "model_fields", {}) for member in members)
@@ -234,12 +235,17 @@ def answers_a_page(method: Callable[..., object]) -> bool:
 def test_a_page_with_a_variant_counts_as_a_page(monkeypatch: pytest.MonkeyPatch) -> None:
     """A method that answers ``<Model>Any``, the union of a page and its variant, is a page."""
     type Alias = models.JobPageOut | models.Me
+    type Alone = models.JobPageOut
     monkeypatch.setattr(models, "JobPageOutAny", Alias, raising=False)
+    monkeypatch.setattr(models, "JobPageOutAlone", Alone, raising=False)
 
     async def page() -> object:
         raise NotImplementedError
 
     async def page_any() -> object:
+        raise NotImplementedError
+
+    async def page_alone() -> object:
         raise NotImplementedError
 
     async def not_a_page() -> object:
@@ -248,9 +254,11 @@ def test_a_page_with_a_variant_counts_as_a_page(monkeypatch: pytest.MonkeyPatch)
     # The names are set as text, as the guard reads them, so no import of the alias is needed.
     page.__annotations__ = {"return": "JobPageOut"}
     page_any.__annotations__ = {"return": "JobPageOutAny"}
+    page_alone.__annotations__ = {"return": "JobPageOutAlone"}
     not_a_page.__annotations__ = {"return": "Me"}
     assert answers_a_page(page)
     assert answers_a_page(page_any)
+    assert answers_a_page(page_alone)
     assert not answers_a_page(not_a_page)
 
 
