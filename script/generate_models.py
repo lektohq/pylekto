@@ -119,9 +119,11 @@ def _comparable(schema: Any, *, names: bool = False) -> Any:
     """
     if isinstance(schema, dict):
         return {
-            _unsuffixed(item_key): (
+            item_key: (
                 sorted(item)
                 if item_key == "required" and not names
+                else _definitions(item)
+                if item_key == "$defs" and not names
                 else _comparable(item, names=item_key == "properties" and not names)
             )
             for item_key, item in schema.items()
@@ -132,6 +134,23 @@ def _comparable(schema: Any, *, names: bool = False) -> Any:
     if isinstance(schema, str) and schema.startswith(REFERENCE):
         return _unsuffixed(schema)
     return schema
+
+
+def _definitions(definitions: dict[str, Any]) -> dict[str, Any]:
+    """Return the models a schema holds by their names without suffix.
+
+    Two of one name would hide one another: a variant that holds the newest model beside its copy.
+    """
+    found: dict[str, Any] = {}
+    named: dict[str, str] = {}
+    for name, definition in definitions.items():
+        plain = _unsuffixed(name)
+        if plain in named:
+            message = f"the variant holds {' and '.join(sorted([named[plain], name]))}"
+            raise SystemExit(message)
+        named[plain] = name
+        found[plain] = _comparable(definition)
+    return found
 
 
 def _unsuffixed(name: str) -> str:

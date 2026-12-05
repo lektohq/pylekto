@@ -304,3 +304,16 @@ def test_a_model_changed_two_levels_down_changes_those_above(tmp_path: Path) -> 
     )
     assert type(report.summary).__name__ == "SummaryV0_16"
     assert type(report.summary.totals).__name__ == "TotalsV0_16"
+
+
+def test_a_variant_that_holds_the_newest_beside_its_copy_stops_the_run() -> None:
+    """Without their suffix, the newest group and the older copy would fall on one name."""
+    old = strict(all={"type": "array"})
+    new = strict(all={"type": "array"}, flag={"type": "boolean"})
+    merged = {
+        "$defs": {"Group": new, "GroupV0_17": old},
+        "properties": {"conditions": {"$ref": "#/$defs/GroupV0_17"}},
+        "type": "object",
+    }
+    with pytest.raises(SystemExit, match="the variant holds Group and GroupV0_17"):
+        generate_models._comparable(merged)
