@@ -78,7 +78,8 @@ asyncio.run(main())
 
 ### Receiving webhooks
 
-Lekto signs what it sends to a webhook (Standard Webhooks). In whatever web framework receives it:
+Lekto signs what it sends to a webhook (Standard Webhooks) when the webhook has a secret; one
+without a secret is unsigned. In whatever web framework receives it:
 
 ```python
 from pylekto import webhooks
@@ -97,6 +98,10 @@ webhook's `body_template` makes) carries no task; `read_task(headers)` reads it 
 `lekto-*`, which no signature covers, so pass Lekto's address along:
 `answer(task, result, lekto="https://lekto.example.com")` refuses a callback to another scheme,
 host or port before anything is sent.
+
+`verify` also passes a request that Lekto repeats or that someone replays, within the tolerance
+of five minutes, with the same `webhook-id` header: whoever must not handle a request twice
+keeps the `webhook-id` of those it handled.
 
 A body reads as an answer does: a field this pylekto does not know (one a newer Lekto adds) is
 ignored, and a body that lacks a field its model requires raises `LektoResponseError`.

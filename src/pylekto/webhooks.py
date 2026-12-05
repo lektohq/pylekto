@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 
 _KEY_PREFIX = "whsec_"
 _SIGNATURE_VERSION = "v1"
-# How far the timestamp of a request may lie from now: an older request may be a repeated one.
+# How far the timestamp of a request may lie from now; it does not stop a repeated request.
 TOLERANCE = timedelta(minutes=5)
 
 
@@ -63,6 +63,9 @@ def verify(
 
     Raises :class:`pylekto.WebhookVerificationError` if not: then do not trust the request.
     A ``secret`` that is no webhook secret raises a ``ValueError``, whatever the request.
+    A request Lekto repeats, or that someone replays, passes again within the tolerance, with the
+    same ``webhook-id``: whoever must not handle one twice keeps the ``webhook-id`` of those it
+    handled.
 
     Args:
         headers: The request's headers (any case).
