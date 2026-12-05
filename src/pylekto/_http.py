@@ -352,8 +352,13 @@ def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = 
         raise _unfit(response, "does not fit") from error
 
 
-def _unfit(response: httpx2.Response, how: str) -> LektoResponseError:
-    """Return the exception for an answer the models do not describe."""
+def _unfit(response: httpx2.Response, how: str) -> LektoApiError | LektoResponseError:
+    """Return the exception for an answer the models do not describe.
+
+    An error status a request accepts has a body that fits no model when a proxy answered it.
+    """
+    if response.is_error:
+        return api_error(response)
     request = response.request
     return LektoResponseError(f"Lekto's answer to {request.method} {request.url.path} {how}")
 

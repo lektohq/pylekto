@@ -2,7 +2,9 @@
 
 from typing import TYPE_CHECKING
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient
+import pytest
+
+from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, LektoResponseError, LektoServerError
 
 if TYPE_CHECKING:
     from .conftest import Api
@@ -36,6 +38,20 @@ async def test_health_unavailable(api: Api, lekto: LektoClient) -> None:
     health = await lekto.health.get()
     assert health.status == "degraded"
     assert health.checks == checks
+
+
+async def test_health_of_a_503_page_of_a_proxy(api: Api, lekto: LektoClient) -> None:
+    """A 503 whose body is no Health (a proxy's page) is a server error, no response error."""
+    api.answer("GET", "/health", 503, content=b"<html>Service Unavailable</html>")
+    with pytest.raises(LektoServerError):
+        await lekto.health.get()
+
+
+async def test_health_that_is_no_health(api: Api, lekto: LektoClient) -> None:
+    """A 200 whose body is no Health stays a response error."""
+    api.answer("GET", "/health", json={"status": "ok"})
+    with pytest.raises(LektoResponseError):
+        await lekto.health.get()
 
 
 async def test_version(api: Api, lekto: LektoClient) -> None:
