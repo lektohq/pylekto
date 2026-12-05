@@ -232,6 +232,15 @@ async def test_listen_fails(
     assert type(raised.value) is error
 
 
+async def test_listen_to_an_address_that_is_no_url(api: Api) -> None:
+    """A stream at an address httpx2 cannot parse raises a connection error."""
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(api)) as http:
+        lekto = LektoClient("https://[::1", "lekto_made_up", client=http)
+        with pytest.raises(LektoConnectionError, match=r"address is no URL") as raised:
+            [event async for event in lekto.events.listen()]
+    assert isinstance(raised.value.__cause__, httpx2.InvalidURL)
+
+
 async def test_listen_to_a_connection_that_falls_silent(api: Api, lekto: LektoClient) -> None:
     """A stream waits 30 s for a byte, twice the 15 s after which Lekto sends a comment."""
     api.answer("GET", "/events", stream=FallsSilent(), headers=STREAM)

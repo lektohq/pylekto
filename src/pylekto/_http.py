@@ -160,6 +160,8 @@ class Http:
                     raise LektoResponseError(text)
                 async for line in text_lines(response.aiter_text()):
                     yield line
+        except httpx2.InvalidURL as error:
+            raise _no_url(error) from error
         except httpx2.RequestError as error:
             raise _request_error(error, "GET", target) from error
 
@@ -191,6 +193,8 @@ async def exchange(
             files=send.get("files"),
             headers=headers,
         )
+    except httpx2.InvalidURL as error:
+        raise _no_url(error) from error
     except httpx2.RequestError as error:
         raise _request_error(error, method, httpx2.URL(url).path) from error
     if response.is_error and response.status_code not in send.get("accept", ()):
@@ -202,6 +206,11 @@ def _is_event_stream(response: httpx2.Response) -> bool:
     """Tell a stream as the HTML standard does: a 200 of the type ``text/event-stream``."""
     media_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
     return response.status_code == HTTPStatus.OK and media_type == EVENT_STREAM
+
+
+def _no_url(error: httpx2.InvalidURL) -> LektoConnectionError:
+    """Return the exception for an address httpx2 cannot parse; it may carry credentials."""
+    return LektoConnectionError(f"Lekto's address is no URL: {type(error).__name__}")
 
 
 def _request_error(error: httpx2.RequestError, method: str, path: str) -> LektoConnectionError:

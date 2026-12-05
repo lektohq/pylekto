@@ -184,6 +184,26 @@ async def test_transport_failure(
     assert raised.value.__cause__ is failure
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://lekto.example.com:8O80",
+        "https://[::1",
+        "https://lekto.example.com/\x00",
+        "https://" + "a" * 70000 + ".example.com",
+    ],
+)
+async def test_an_address_that_is_no_url(url: str) -> None:
+    """An address httpx2 cannot parse raises a connection error that does not repeat it."""
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(lambda _: httpx2.Response(200)))
+    lekto = LektoClient(url, TOKEN, client=http)
+    with pytest.raises(LektoConnectionError, match=r"address is no URL") as raised:
+        await lekto.connect()
+    assert type(raised.value) is LektoConnectionError
+    assert isinstance(raised.value.__cause__, httpx2.InvalidURL)
+    assert url not in str(raised.value)
+
+
 async def test_answer_that_cannot_be_decoded(api: Api, lekto: LektoClient) -> None:
     """A body that does not match its ``Content-Encoding`` raises a connection error."""
     api.answer("GET", "/auth/me", content=b"no gzip", headers={"Content-Encoding": "gzip"})

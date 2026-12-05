@@ -14,6 +14,7 @@ from pylekto import (
     API_VERSION,
     LektoAuthenticationError,
     LektoConflictError,
+    LektoError,
     LektoResponseError,
     WebhookVerificationError,
     models,
@@ -309,6 +310,28 @@ async def test_answer_refused(status: int, error: type[Exception]) -> None:
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         with pytest.raises(error):
             await webhooks.answer(TASK, TaskAnswer(status="error", reason="no"), client=client)
+
+
+async def test_a_callback_that_is_no_url() -> None:
+    """A callback httpx2 cannot parse, from an unsigned header, raises a LektoError."""
+    task = webhooks.read_task(
+        {"lekto-task-id": "1", "lekto-callback": "http://[::1", "lekto-task-token": "lkt_x"}
+    )
+    assert task is not None
+    async with httpx2.AsyncClient(
+        transport=httpx2.MockTransport(lambda _: httpx2.Response(204))
+    ) as client:
+        with pytest.raises(LektoError):
+            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
+
+
+async def test_a_link_that_is_no_url() -> None:
+    """A link httpx2 cannot parse raises a LektoError."""
+    async with httpx2.AsyncClient(
+        transport=httpx2.MockTransport(lambda _: httpx2.Response(204))
+    ) as client:
+        with pytest.raises(LektoError):
+            await webhooks.download("http://[::1", client=client)
 
 
 async def test_answer_and_download_with_a_client_of_their_own(
