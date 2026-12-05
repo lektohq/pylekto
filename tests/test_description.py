@@ -1,6 +1,7 @@
 """Tests that pylekto reaches every operation of the OpenAPI description a token may use."""
 
 import ast
+import importlib
 import json
 import re
 import typing
@@ -47,6 +48,9 @@ UNRECORDED: dict[Operation, str] = {
     ("POST", "/external/tasks/{}/result"): "the recording answers tasks without pylekto",
     ("GET", "/external/tasks/{}/files/{}"): "a file",
 }
+
+# Recordings of the newest API no test replays, with the reason; another test reads each.
+UNREPLAYED: dict[str, str] = {}
 
 # What the client's HTTP layer offers; these send GET, the others take the method first.
 _GETS = {"get", "download", "lines"}
@@ -293,16 +297,54 @@ def test_every_operation_is_recorded_or_listed() -> None:
     assert recorded() | UNRECORDED.keys() == description()
 
 
+def _replays(function: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.expr]:
+    """Yield the name given to each ``replay`` in a test, as it is written."""
+    for call in ast.walk(function):
+        if (
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr == "replay"
+        ):
+            yield call.args[0]
+
+
+def replayed() -> set[str]:
+    """Return the recordings the tests replay (``api.replay``), read from their code.
+
+    A name a test takes as a parameter comes from its ``parametrize``; so it holds also when only
+    some tests run, and a name in a string elsewhere replays nothing.
+    """
+    names: set[str] = set()
+    for path in Path(__file__).parent.glob("test_*.py"):
+        module = importlib.import_module(f"tests.{path.stem}")
+        for function in ast.parse(path.read_text(encoding="utf-8")).body:
+            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            marks = getattr(getattr(module, function.name), "pytestmark", [])
+            for given in _replays(function):
+                if isinstance(given, ast.Constant) and isinstance(given.value, str):
+                    names.add(given.value)
+                    continue
+                names |= {
+                    value
+                    for mark in marks
+                    if mark.name == "parametrize" and mark.args[0] == ast.unparse(given)
+                    for value in mark.args[1]
+                }
+    return names
+
+
 def test_every_recording_is_replayed() -> None:
-    """Each recording is named in a test, so a method is checked against it."""
-    names = {
-        node.value
-        for module in Path(__file__).parent.glob("test_*.py")
-        for node in ast.walk(ast.parse(module.read_text(encoding="utf-8")))
-        if isinstance(node, ast.Constant) and isinstance(node.value, str)
-    }
-    files = [*SNAPSHOT.glob("*.json"), *(SNAPSHOT / "webhooks").glob("*.json")]
-    assert {path.stem for path in files} <= names
+    """Each recording of the newest API is replayed by a test, which compares its request.
+
+    The fixture ``api`` fails a test that replays a recording without comparing what it sent.
+    What Lekto sent to a webhook is read by ``test_webhooks``, file by file.
+    """
+    names = {path.stem for path in SNAPSHOT.glob("*.json")}
+    found = replayed()
+    assert UNREPLAYED.keys() <= names - found
+    unreplayed = sorted(names - found - UNREPLAYED.keys())
+    assert not unreplayed, f"no test replays {unreplayed}"
 
 
 def test_every_query_is_the_described_one() -> None:
