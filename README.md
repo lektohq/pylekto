@@ -123,4 +123,4 @@ uv run prek run --all-files   # every check: Ruff, mypy, pytest with coverage, t
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/lektohq/pylekto/blob/main/LICENSE).
