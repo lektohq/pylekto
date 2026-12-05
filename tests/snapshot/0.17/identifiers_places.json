@@ -1,0 +1,43 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/identifiers/places/{kind}/{ref}",
+  "path": "/identifiers/places/customer_number/ATeHpuQsplPi9muFUISn1Q49j9ThEQ65",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "places": [
+      {
+        "document_id": "01a24588-e1fc-7729-8899-839cfdaa3b4a",
+        "title": "Stromabrechnung 2023/2024",
+        "date": "2026-01-10",
+        "role": "contact",
+        "excerpt": {
+          "before": "…Volkshochschule Musterstadt · Bildungszentrum, Lernweg 1 · 12345 Musterstadt Kundennummer ",
+          "match": "T-208811",
+          "after": " Rechnungsnummer VHS-2026-01877…"
+        },
+        "occurrences": [
+          {
+            "own": true,
+            "locations": [
+              {
+                "page": 1,
+                "boxes": [
+                  {
+                    "x": 0.8436,
+                    "y": 0.1824,
+                    "width": 0.0612,
+                    "height": 0.0097
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

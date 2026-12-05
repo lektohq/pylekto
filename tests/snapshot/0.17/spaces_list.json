@@ -1,0 +1,48 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/spaces",
+  "path": "/spaces",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": [
+    {
+      "id": "01a24588-a775-72d1-91ac-55691d9088d7",
+      "name": "Personal",
+      "personal_of": "01a24588-a772-7390-9ead-9836b028cfca",
+      "description": null,
+      "role": "edit",
+      "members": [
+        {
+          "user_id": "01a24588-a772-7390-9ead-9836b028cfca",
+          "role": "edit",
+          "username": "admin",
+          "display_name": null,
+          "active": true
+        }
+      ],
+      "created_at": "2026-12-05T09:28:33.393339Z",
+      "version": 1
+    },
+    {
+      "id": "01a2458e-0129-78f7-b181-f617ae7b1792",
+      "name": "Muster Archive",
+      "personal_of": null,
+      "description": null,
+      "role": "edit",
+      "members": [
+        {
+          "user_id": "01a24588-a772-7390-9ead-9836b028cfca",
+          "role": "edit",
+          "username": "admin",
+          "display_name": null,
+          "active": true
+        }
+      ],
+      "created_at": "2026-12-05T09:34:24.041693Z",
+      "version": 1
+    }
+  ]
+}

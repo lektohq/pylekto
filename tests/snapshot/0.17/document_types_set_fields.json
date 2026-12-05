@@ -1,0 +1,36 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "PUT",
+  "operation": "/document-types/{id}/fields",
+  "path": "/document-types/01a2458e-02d1-7a97-bbcb-362d17e929e9/fields",
+  "params": {},
+  "json": {
+    "fields": [
+      {
+        "field_id": "01a2458e-02c3-794f-95ed-e0a2b2a0dfba",
+        "required": false
+      }
+    ]
+  },
+  "data": {},
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2458e-02c3-794f-95ed-e0a2b2a0dfba",
+      "name": "Muster Number",
+      "key": "muster_number",
+      "data_type": "text",
+      "document_type_ids": [
+        "01a2458e-02d1-7a97-bbcb-362d17e929e9"
+      ],
+      "choices": [],
+      "required": false,
+      "required_document_type_ids": [],
+      "description": "A made-up number",
+      "assignment": "auto",
+      "position": 0,
+      "created_at": "2026-12-05T09:34:24.451117Z",
+      "document_count": null
+    }
+  ]
+}

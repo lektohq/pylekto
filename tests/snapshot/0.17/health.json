@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/health",
+  "path": "/health",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "status": "ok",
+    "checks": {
+      "database": "ok",
+      "object_store": "ok",
+      "search": "ok"
+    }
+  }
+}

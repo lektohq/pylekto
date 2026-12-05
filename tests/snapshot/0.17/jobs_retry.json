@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "POST",
+  "operation": "/jobs/{id}/retry",
+  "path": "/jobs/01a2458e-1594-77e3-8dc4-fb43a924feda/retry",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 409,
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "only a failed job can be tried again",
+    "reason": {
+      "code": "job_not_failed",
+      "params": {}
+    }
+  }
+}

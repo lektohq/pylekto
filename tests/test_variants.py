@@ -109,8 +109,9 @@ def test_an_added_field_makes_a_variant_the_newest_inherits_from(tmp_path: Path)
     # The page that holds contacts holds the older ones in the older API.
     page = models.ContactPageV0_16.model_validate({"items": [old]})
     assert isinstance(page.items[0], models.ContactOutV0_16)
-    assert '("0.16", models.ContactOutV0_16)' in registry
-    assert '("0.16", models.ContactPageV0_16)' in registry
+    # One variant on one line, as ruff formats it: the tuple's comma is no magic trailing comma.
+    assert '    models.ContactOut: (("0.16", models.ContactOutV0_16),),\n' in registry
+    assert '    models.ContactPage: (("0.16", models.ContactPageV0_16),),\n' in registry
 
 
 def test_a_changed_type_makes_a_variant_of_its_own(tmp_path: Path) -> None:
@@ -183,3 +184,32 @@ def test_what_an_older_api_lacks_of_the_requests_is_registered(tmp_path: Path) -
     module = loaded(registry, tmp_path / "apis.py")  # no variants: it imports no models
     assert module.OPERATIONS == {"POST /contacts/{}/merge": "0.17"}
     assert module.SENT == {"GET /contacts": {"?q": "0.17"}, "PATCH /contacts/{}": {"tag": "0.17"}}
+
+
+def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
+    """A copy of an older model stands after the enumeration it names.
+
+    The page gains a field, the contact only a text: the page's variant holds the older contact
+    as a copy, which names the kind defined further down in the newest module.
+    """
+
+    def with_kind(schemas: dict[str, Any]) -> dict[str, Any]:
+        schemas["ContactKind"] = {"type": "string", "enum": ["person", "company"]}
+        schemas["ContactOut"]["properties"]["kind"] = ref("ContactKind")
+        schemas["ContactOut"]["required"].append("kind")
+        return schemas
+
+    def describe(schema: dict[str, Any]) -> None:
+        schema["properties"]["name"]["description"] = "The contact's name."
+
+    old = with_kind(deepcopy(OLD_SCHEMAS))
+    new = with_kind(newer(ContactOut=describe, ContactPage=add_version))
+    source, _ = generate_models.build(
+        {"0.16": description("0.16", old), "0.17": description("0.17", new)}
+    )
+    models = loaded(source, tmp_path / "merged_copied.py")
+    contact = {"id": CONTACT_ID, "name": "Muster GmbH", "kind": "company"}
+    page = models.ContactPageV0_16.model_validate({"items": [contact]})
+    assert type(page.items[0]).__name__ == "ContactOutV0_16"
+    assert source.index("type ContactKind") < source.index("class ContactOutV0_16")
+    assert source.index("class ContactOutV0_16") < source.index("class ContactPageV0_16")

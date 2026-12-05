@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "POST",
+  "operation": "/mail-rules/dry-run",
+  "path": "/mail-rules/dry-run",
+  "params": {},
+  "json": {
+    "mailbox_id": "01a2458e-1b14-7f27-b569-6fd87c24a801",
+    "name": "Muster Mail Rule",
+    "user_id": "01a24588-a772-7390-9ead-9836b028cfca",
+    "conditions": {
+      "all": [
+        {
+          "field": "sender",
+          "op": "ends_with",
+          "value": "@muster.example"
+        }
+      ]
+    }
+  },
+  "data": {},
+  "status": 200,
+  "body": []
+}

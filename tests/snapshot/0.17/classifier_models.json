@@ -1,0 +1,32 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/classifier/models",
+  "path": "/classifier/models",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": [
+    {
+      "number": 1,
+      "trained_at": "2026-12-05T09:33:34.632192Z",
+      "examples": 97,
+      "examples_until": "2026-12-05T09:31:27.711736Z",
+      "classes": {
+        "contact": 16,
+        "document_type": 11,
+        "topic": 0,
+        "space": 0,
+        "tags": 0
+      },
+      "learned_identifiers": 7,
+      "accuracy": {
+        "tested": 20,
+        "contact": 0.5,
+        "document_type": 0.6
+      },
+      "method": "scikit-learn 1.9.1 lekto-tfidf-logreg/1"
+    }
+  ]
+}

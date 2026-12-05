@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "POST",
+  "operation": "/identifiers/refs",
+  "path": "/identifiers/refs",
+  "params": {},
+  "json": {
+    "kind": "customer_number",
+    "value": "T208811"
+  },
+  "data": {},
+  "status": 200,
+  "body": {
+    "kind": "customer_number",
+    "value": "T208811",
+    "ref": "ATeHpuQsplPi9muFUISn1Q49j9ThEQ65"
+  }
+}

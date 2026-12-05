@@ -7,10 +7,18 @@ oldest first; the requests an older API does not take yet, with the first API th
 
 from typing import TYPE_CHECKING
 
+from pylekto import models
+
 if TYPE_CHECKING:
     from pydantic import BaseModel
 
-VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {}
+VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
+    models.ModelCallOut: (("0.16", models.ModelCallOutV0_16),),
+    models.PipelineOut: (("0.16", models.PipelineOutV0_16),),
+    models.ReadingOut: (("0.16", models.ReadingOutV0_16),),
+    models.RunExchangeOut: (("0.16", models.RunExchangeOutV0_16),),
+    models.VisionOut: (("0.16", models.VisionOutV0_16),),
+}
 
 # The operations an older API lacks: the first API that has each.
 OPERATIONS: dict[str, str] = {}

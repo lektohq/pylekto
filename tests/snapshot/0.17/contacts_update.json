@@ -1,0 +1,29 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "PATCH",
+  "operation": "/contacts/{id}",
+  "path": "/contacts/01a2458e-026f-78f3-a48a-fa34178e7549",
+  "params": {},
+  "json": {
+    "aliases": [
+      "Muster Bakehouse"
+    ]
+  },
+  "data": {},
+  "status": 200,
+  "body": {
+    "id": "01a2458e-026f-78f3-a48a-fa34178e7549",
+    "name": "Muster Bakery",
+    "created_at": "2026-12-05T09:34:24.367006Z",
+    "document_count": null,
+    "aliases": [
+      "Muster Bakehouse"
+    ],
+    "identifiers": [],
+    "group_ids": [],
+    "topic_ids": [],
+    "logo": null,
+    "logo_failure": null,
+    "version": 2
+  }
+}
