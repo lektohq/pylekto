@@ -689,16 +689,20 @@ def since(
 
     The operations (``PATCH /contacts/{}``) and, per operation, what a client sends to it that
     the operation's own first API lacks: a query parameter (``?via``) or a field of its body
-    (``version``).
+    (``version``). Stops at one that an API between two that have it lacks.
     """
     apis = sorted(descriptions, key=key)
+    takes = {api: taken(descriptions[api]) for api in apis}
     first_operation: dict[str, str] = {}
     first_sent: dict[str, dict[str, str]] = {}
-    for api in apis:
-        for name, takes in taken(descriptions[api]).items():
-            first_operation.setdefault(name, api)
-            for item in takes:
-                first_sent.setdefault(name, {}).setdefault(item, api)
+    for name in sorted({name for found in takes.values() for name in found}):
+        having = _unbroken(name, [api for api in apis if name in takes[api]], apis)
+        first_operation[name] = having[0]
+        for item in sorted({item for api in having for item in takes[api][name]}):
+            with_item = [api for api in having if item in takes[api][name]]
+            first_sent.setdefault(name, {})[item] = _unbroken(
+                f"{name} with {item}", with_item, having
+            )[0]
     oldest = apis[0]
     operations = {name: api for name, api in sorted(first_operation.items()) if api != oldest}
     sent = {
@@ -707,3 +711,16 @@ def since(
         if (later := {item: api for item, api in values.items() if api != first_operation[name]})
     }
     return operations, sent
+
+
+def _unbroken(entry: str, having: list[str], among: list[str]) -> list[str]:
+    """Return ``having``, the APIs of ``among`` with ``entry``; stop if one between lacks it.
+
+    The registry names the first API that has it alone, so it cannot tell of a gap after it.
+    """
+    between = among[among.index(having[0]) : among.index(having[-1]) + 1]
+    if between != having:
+        lacking = ", ".join(api for api in between if api not in having)
+        message = f"{entry} is missing from the API {lacking} between {having[0]} and {having[-1]}"
+        raise SystemExit(message)
+    return having

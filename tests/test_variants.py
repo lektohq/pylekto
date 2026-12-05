@@ -1,6 +1,7 @@
 """The variants of the models for older APIs, generated from made-up descriptions of two APIs."""
 
 import importlib.util
+import re
 import sys
 import time
 from copy import deepcopy
@@ -209,6 +210,29 @@ def test_what_an_operation_gains_after_its_first_api_is_registered(tmp_path: Pat
     module = loaded(registry, tmp_path / "apis_three.py")
     assert module.OPERATIONS == {"POST /contacts/{}/merge": "0.17"}
     assert module.SENT == {"POST /contacts/{}/merge": {"?dry_run": "0.18", "keep": "0.18"}}
+
+
+@pytest.mark.parametrize(
+    ("in_between", "missing"),
+    [
+        ({}, "POST /contacts/{}/merge"),
+        (merging("into", query=("dry_run",)), "POST /contacts/{}/merge with keep"),
+        (merging("into", "keep"), "POST /contacts/{}/merge with ?dry_run"),
+    ],
+)
+def test_what_an_api_in_between_lacks_stops_the_run(
+    in_between: dict[str, Any], missing: str
+) -> None:
+    """0.16 and 0.18 merge contacts, 0.17 lacks the merge or some of it: the registry cannot say."""
+    apis = {api: description(api, OLD_SCHEMAS) for api in ("0.16", "0.17", "0.18")}
+    whole = merging("into", "keep", query=("dry_run",))
+    apis["0.16"]["paths"]["/contacts/{id}/merge"] = whole
+    apis["0.18"]["paths"]["/contacts/{id}/merge"] = whole
+    if in_between:
+        apis["0.17"]["paths"]["/contacts/{id}/merge"] = in_between
+    expected = re.escape(f"{missing} is missing from the API 0.17 between 0.16 and 0.18")
+    with pytest.raises(SystemExit, match=f"^{expected}$"):
+        generate_models.build(apis)
 
 
 def answering(api: str, schemas: dict[str, Any], *names: str) -> dict[str, Any]:
@@ -703,9 +727,13 @@ def test_a_model_an_api_in_between_lacks_keeps_the_variant_before(tmp_path: Path
     """0.17 lacks the contact: Lekto 0.16 still answers it without the ``version`` of 0.18."""
     newest = newer(ContactOut=add_version)
     without = {name: schema for name, schema in OLD_SCHEMAS.items() if name == "ContactPatch"}
+    gap = description("0.17", without)
+    for item in gap["paths"].values():
+        for operation in item.values():
+            operation["responses"] = {}
     apis = {
         "0.16": description("0.16", OLD_SCHEMAS),
-        "0.17": answering("0.17", without),
+        "0.17": gap,
         "0.18": description("0.18", newest),
     }
     source, registry = generate_models.build(apis)
