@@ -32,6 +32,7 @@ from pylekto._versions import (
     variant,
     version_key,
 )
+from pylekto.models import DocumentPatch
 from pylekto.resources._base import Resource
 
 from .conftest import DOCUMENT_ID, Api, me
@@ -64,7 +65,7 @@ def variants(monkeypatch: pytest.MonkeyPatch) -> None:
     """Register the variant of ``Thing`` wherever pylekto looks it up.
 
     And what the made-up APIs 0.18 and 0.19 add to the requests of the API pylekto speaks: an
-    operation (``GET /version``), a query value of ``GET /events`` and a body field.
+    operation (``GET /version``), a query value of ``GET /events``, JSON fields and a form field.
     """
     registry = {Thing: (("0.18", OldThing),)}
     for module in (_versions, _http, webhooks):
@@ -73,6 +74,8 @@ def variants(monkeypatch: pytest.MonkeyPatch) -> None:
     sent = {
         "GET /events": {"?document_id": "0.18"},
         "PATCH /contacts/{}": {"note": "0.18", "tag": "0.19"},
+        "PATCH /documents/{}": {"title": "0.18"},
+        "POST /documents": {"space_id": "0.18"},
     }
     monkeypatch.setattr(_versions, "SENT", sent)
     apis = {**APIS, "0.18": "0.22.0", "0.19": "0.23.0"}
@@ -235,11 +238,19 @@ async def test_a_form_field_an_older_lekto_does_not_read_is_refused(
 
 
 async def test_the_client_refuses_before_sending(api: Api, lekto: LektoClient) -> None:
-    """A connected client sends nothing an older Lekto lacks; the message names both versions."""
+    """A connected client sends no operation, query value, JSON or form field an older one lacks.
+
+    The message names both versions.
+    """
     api.answer("GET", "/auth/me", json=me())
     await lekto.connect()
     with pytest.raises(LektoUnsupportedError, match=rf"this is Lekto {LEKTO_VERSION}$"):
         await lekto.version.get()
     with pytest.raises(LektoUnsupportedError, match=r"^GET /events with \?document_id needs"):
         await anext(lekto.events.listen(document_id=DOCUMENT_ID))
+    with pytest.raises(LektoUnsupportedError, match=r"^PATCH /documents/\{\} with title needs"):
+        await lekto.documents.update(DOCUMENT_ID, DocumentPatch(title="Muster Rechnung"))
+    space_id = "0199a3c4-0000-7000-8000-000000000011"
+    with pytest.raises(LektoUnsupportedError, match=r"^POST /documents with space_id needs"):
+        await lekto.documents.upload(b"%PDF-1.4", "scan.pdf", space_id=space_id)
     assert [request.url.path for request in api.requests] == ["/api/v1/auth/me"]

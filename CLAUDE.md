@@ -119,7 +119,8 @@ tag.
   dependencies need agreement first.
 - Tests run against a snapshot of the API, never against a live instance:
   `tests/snapshot/<API>/<name>.json` holds a request and Lekto's answer; the tests replay those of
-  the newest API, the older ones stay as they were recorded. `script/record_snapshot.py` records
+  the newest API, the method tests (`ANSWERS`, `EMPTY`) those of every API with a client connected
+  to it (`connected`); the older ones stay as they were recorded. `script/record_snapshot.py` records
   the newest's from a throwaway Lekto of the release `LEKTO_VERSION` (an image built from Lekto's
   `main` with that version, before the release) filled with the synthetic documents of
   `lekto/examples/documents` (its docstring says how); a new area adds its `Recording`s there.

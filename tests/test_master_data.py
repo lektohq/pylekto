@@ -117,19 +117,19 @@ EMPTY: dict[str, Call] = {
 
 
 @pytest.mark.parametrize("name", sorted(ANSWERS))
-async def test_answer(api: Api, lekto: LektoClient, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer."""
-    recorded = api.replay(name)
-    answer = await ANSWERS[name](lekto, recorded)
+async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
+    """The method sends the recorded request and reads Lekto's answer in its API's shape."""
+    recorded = api.replay(name, speaks)
+    answer = await ANSWERS[name](connected, recorded)
     assert_sent(api, recorded)
-    assert plain(answer) == expected(answer, recorded)
+    assert plain(answer) == expected(answer, recorded, speaks)
 
 
 @pytest.mark.parametrize("name", sorted(EMPTY))
-async def test_empty_answer(api: Api, lekto: LektoClient, name: str) -> None:
+async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
     """The method sends the recorded request; Lekto answers without a body."""
-    recorded = api.replay(name)
-    assert await EMPTY[name](lekto, recorded) is None
+    recorded = api.replay(name, speaks)
+    assert await EMPTY[name](connected, recorded) is None
     assert_sent(api, recorded)
 
 

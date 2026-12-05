@@ -11,12 +11,12 @@ import pytest
 from pydantic import BaseModel, TypeAdapter
 from variants import taken
 
-from pylekto import API_VERSION, LEKTO_VERSION, LektoClient, _http, models
+from pylekto import API_VERSION, APIS, LEKTO_VERSION, LektoClient, _http, models
 from pylekto._versions import operation, refuse_unless_taken, variant
 from pylekto.models import IdentifierKind
 
 ROOT = Path(__file__).resolve().parent.parent
-# The recordings of a Lekto of each API pylekto speaks; the tests replay those of the newest.
+# The recordings of a Lekto of each API pylekto speaks; most tests replay those of the newest.
 SNAPSHOTS = ROOT / "tests" / "snapshot"
 SNAPSHOT = SNAPSHOTS / API_VERSION
 API = "/api/v1"
@@ -147,9 +147,9 @@ class Api:
         """
         self.answers.setdefault((method, API + path), []).append(Answer(status, **answer))
 
-    def replay(self, name: str) -> Snapshot:
-        """Answer the request of the recording ``name`` as Lekto did; return the recording."""
-        recorded = snapshot(name)
+    def replay(self, name: str, api: str = API_VERSION) -> Snapshot:
+        """Answer the request of the recording ``name`` as a Lekto of ``api`` did; return it."""
+        recorded = snapshot(name, api)
         if recorded.text is not None:
             headers = {"Content-Type": "text/event-stream"}
             content = recorded.text.encode()
@@ -221,6 +221,21 @@ def http(api: Api) -> httpx2.AsyncClient:
 def lekto(http: httpx2.AsyncClient) -> LektoClient:
     """Return a LektoClient on the fake API, not connected."""
     return LektoClient(URL, TOKEN, client=http)
+
+
+@pytest.fixture(params=list(APIS))
+def speaks(request: pytest.FixtureRequest) -> str:
+    """Return each API pylekto speaks, one run of the test for each."""
+    version: str = request.param
+    return version
+
+
+@pytest.fixture
+async def connected(api: Api, lekto: LektoClient, speaks: str) -> LektoClient:
+    """Return the LektoClient on the fake API, connected to a Lekto of the API ``speaks``."""
+    api.answer("GET", "/auth/me", json=me(api_version=speaks, lekto_version=APIS[speaks]))
+    await lekto.connect()
+    return lekto
 
 
 def assert_sent(api: Api, recorded: Snapshot) -> None:
