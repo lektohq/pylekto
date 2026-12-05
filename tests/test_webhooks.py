@@ -127,7 +127,7 @@ def test_secrets_while_one_replaces_another() -> None:
     webhooks.verify(several, request["body"].encode(), request["secret"], now=sent_at(request))
 
 
-@pytest.mark.parametrize("secret", ["no prefix", "whsec_not base64!"])
+@pytest.mark.parametrize("secret", ["no prefix", "whsec_not base64!", "whsec_"])
 def test_a_secret_that_is_none(secret: str) -> None:
     """A secret that is not a webhook's is a mistake of the caller."""
     request = recorded("rule_send")

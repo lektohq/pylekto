@@ -118,10 +118,15 @@ def _key(secret: str) -> bytes:
         message = "not a webhook secret: it does not start with whsec_"
         raise ValueError(message)
     try:
-        return base64.b64decode(secret.removeprefix(_KEY_PREFIX), validate=True)
+        key = base64.b64decode(secret.removeprefix(_KEY_PREFIX), validate=True)
     except binascii.Error:
         message = "not a webhook secret: no base64 after whsec_"
         raise ValueError(message) from None
+    if not key:
+        # The empty key signs for anyone who knows no secret at all.
+        message = "not a webhook secret: no key after whsec_"
+        raise ValueError(message)
+    return key
 
 
 def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
