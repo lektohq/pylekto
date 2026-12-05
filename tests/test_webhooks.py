@@ -76,6 +76,8 @@ def changed(request: dict[str, Any], **headers: str) -> dict[str, str]:
         ({}, b"{}", "no signature"),
         ({"webhook-signature": ""}, None, "not signed"),
         ({"webhook-timestamp": "yesterday"}, None, "no number"),
+        ({"webhook-timestamp": "1" + "0" * 400}, None, "too far"),
+        ({"webhook-timestamp": "-" + "9" * 400}, None, "too far"),
         ({"webhook-signature": "v1,AAAA"}, None, "no signature"),
         ({"webhook-signature": "v2,AAAA"}, None, "no signature"),
     ],

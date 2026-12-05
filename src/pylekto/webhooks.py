@@ -92,7 +92,7 @@ def verify(
         message = f"webhook-timestamp is no number: {timestamp!r}"
         raise WebhookVerificationError(message) from None
     moment = now if now is not None else datetime.now(UTC)
-    if abs(moment.timestamp() - sent) > tolerance.total_seconds():
+    if abs(int(moment.timestamp()) - sent) > tolerance.total_seconds():
         message = "the request's timestamp lies too far from now"
         raise WebhookVerificationError(message)
     signed = f"{message_id}.{timestamp}.".encode() + content
