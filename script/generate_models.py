@@ -35,6 +35,7 @@ HIDDEN = frozenset(
         ("ModelCallTask", "token"),
         ("SentTask", "token"),
         ("TokenCreated", "token"),
+        ("TotpSetupOut", "otpauth_uri"),
         ("TotpSetupOut", "secret"),
         ("WebhookCreated", "secret"),
     }

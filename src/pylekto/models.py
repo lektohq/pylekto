@@ -3505,7 +3505,11 @@ class TotpSetupOut(BaseModel):
     secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], repr=False, title="Secret")]
     otpauth_uri: Annotated[
         str,
-        Field(examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"], title="Otpauth Uri"),
+        Field(
+            examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"],
+            repr=False,
+            title="Otpauth Uri",
+        ),
     ]
 
 

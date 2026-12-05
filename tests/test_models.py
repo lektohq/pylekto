@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 GENERATOR = runpy.run_path(str(ROOT / "script" / "generate_models.py"))
-SECRET = re.compile(r"token|secret|password")
+SECRET = re.compile(r"token|secret|password|otpauth")
 # Fields named like a secret that hold none, each with the reason.
 PUBLIC = {
     ("InboxDoneOut", "via_token"): "the name of an API token, not the token",
