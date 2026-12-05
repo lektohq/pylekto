@@ -1,7 +1,10 @@
 """Reading answers in the shapes of the API a Lekto speaks, with a made-up variant of a model."""
 
 import annotationlib
+import builtins
+import collections.abc
 import inspect
+import sys
 import typing
 
 import httpx2
@@ -15,6 +18,8 @@ from pylekto import (
     _apis,
     _http,
     _versions,
+    models,
+    types,
     webhooks,
 )
 from pylekto._lekto import APIS
@@ -135,11 +140,24 @@ def test_a_model_with_variants_is_read_through_its_union() -> None:
 
 def _models_in(annotation: object) -> set[type[BaseModel]]:
     """Return the models a return annotation names, through lists, unions and aliases."""
+    assert not isinstance(annotation, annotationlib.ForwardRef | str), annotation
     if isinstance(annotation, type) and issubclass(annotation, BaseModel):
         return {annotation}
     if isinstance(annotation, typing.TypeAliasType):
         return set()  # an alias such as ``ContactOutAny`` is what a reader is meant to get
     return set().union(*(_models_in(argument) for argument in typing.get_args(annotation)))
+
+
+def _returns(method: collections.abc.Callable[..., object]) -> object:
+    """Return what a method returns as the type checker sees it.
+
+    The resources import ``builtins``, ``AsyncIterator`` and ``Id`` only for type checking;
+    unresolved, ``builtins.list[...]`` would be one forward reference that names no model.
+    """
+    names = {**vars(collections.abc), **vars(models), **vars(types), "builtins": builtins}
+    names |= vars(sys.modules[method.__module__])
+    forward = annotationlib.Format.FORWARDREF
+    return typing.get_type_hints(method, globalns=names, format=forward)["return"]
 
 
 def test_methods_return_a_models_union_where_it_has_variants() -> None:
@@ -150,10 +168,7 @@ def test_methods_return_a_models_union_where_it_has_variants() -> None:
         for name, method in inspect.getmembers(resource, inspect.isfunction):
             if name.startswith("_"):
                 continue
-            # Forward references for what only type checking imports (``Id``); models are real.
-            hints = annotationlib.get_annotations(method, format=annotationlib.Format.FORWARDREF)
-            answer = hints.get("return")
-            named = _models_in(answer) & set(registry)
+            named = _models_in(_returns(method)) & set(registry)
             if named:
                 wrong.append(f"{resource.__name__}.{name}: {sorted(m.__name__ for m in named)}")
     assert wrong == []
