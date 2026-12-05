@@ -203,6 +203,14 @@ def test_an_address_without_a_user_is_taken(url: str) -> None:
     LektoClient(url, TOKEN)
 
 
+@pytest.mark.parametrize("token", ["lekto_0123456789abcdé", "lekto_0123\xa0456"])
+def test_a_token_that_is_no_ascii_text_is_refused(token: str) -> None:
+    """A header holds ASCII: a pasted non-breaking space or an accent would fail at sending."""
+    with pytest.raises(ValueError, match=r"token is no ASCII text") as raised:
+        LektoClient(URL, token)
+    assert "lekto_0123" not in str(raised.value)
+
+
 def test_the_versions_are_read_only(lekto: LektoClient) -> None:
     """Only connecting sets the versions of a client."""
     for name in ("lekto_version", "api_version"):
