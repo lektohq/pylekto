@@ -85,11 +85,6 @@ def apis() -> dict[str, dict[str, Any]]:
     return dict(sorted(found.items(), key=lambda item: key(item[0])))
 
 
-def newest() -> Path:
-    """Return the description of the newest API pylekto speaks (``apis/<API>.json``)."""
-    return ROOT / "apis" / f"{list(apis())[-1]}.json"
-
-
 def module(description: dict[str, Any], directory: Path) -> str:
     """Return the module datamodel-codegen writes for ``description``, every choice opened."""
     source = directory / "openapi.json"
@@ -321,7 +316,7 @@ from typing import TYPE_CHECKING
 
 
 def generate(*, check: bool = False) -> bool:
-    """Write ``models.py`` and ``_apis.py`` (or with ``check`` compare them); say if that worked."""
+    """Write ``models.py`` and ``_apis.py``; with ``check`` only say whether they are so."""
     models_source, registry_source = build(apis())
     targets = {
         ROOT / "src" / "pylekto" / "models.py": models_source,

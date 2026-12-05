@@ -81,9 +81,7 @@ def update(ref: str, version: str) -> None:
             (APIS / f"{old}.json").unlink()
             shutil.rmtree(SNAPSHOTS / old, ignore_errors=True)
     (ROOT / "src/pylekto/_lekto.py").write_text(lekto_module(releases()), encoding="utf-8")
-    if not generate():
-        message = "datamodel-codegen failed"
-        raise SystemExit(message)
+    generate()
 
 
 def lekto_module(apis: dict[str, str]) -> str:
