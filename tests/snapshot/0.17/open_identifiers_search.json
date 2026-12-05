@@ -1,0 +1,117 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "POST",
+  "operation": "/identifiers/open/search",
+  "path": "/identifiers/open/search",
+  "params": {
+    "limit": 5
+  },
+  "json": {
+    "q": "FernNetz"
+  },
+  "data": {},
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "kind": "contract_number",
+        "value": "FNV778812",
+        "ref": "AfZKhxvfwOyZVH4uPJXkk0b0fUDbtVfSFQc",
+        "written": "FN-V-778812",
+        "source": "learned",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "customer_number",
+        "value": "40012345",
+        "ref": "AWswIFe_jPutvkniDXQuXPP5nxEifyF9Lg",
+        "written": "40012345",
+        "source": "learned",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "email_domain",
+        "value": "fernnetz.example",
+        "ref": "AUlzVZ4EtB51iYZxM_SedSovASM-oo2_h05_FmX2NzoD",
+        "written": "fernnetz.example",
+        "source": "suggested",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm_named",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      }
+    ],
+    "total": 3,
+    "counts": {
+      "learned": 2,
+      "suggested": 1
+    },
+    "kinds": {
+      "contract_number": 1,
+      "customer_number": 1,
+      "email_domain": 1
+    },
+    "recommended": 3,
+    "to_confirm": 15
+  }
+}

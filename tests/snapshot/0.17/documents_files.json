@@ -1,0 +1,155 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/documents/{id}/files",
+  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a/files",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "added": "2026-12-05T09:28:48.379465Z",
+    "modified": "2026-12-05T09:31:33.297480Z",
+    "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
+    "media_type": "application/pdf",
+    "page_count": 1,
+    "original": {
+      "size": 2138,
+      "sha256": "21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da",
+      "metadata": {
+        "format": "PDF",
+        "pdf_version": "1.3",
+        "pdfa": null,
+        "pages": 1,
+        "width": null,
+        "height": null,
+        "dpi": null,
+        "entries": [
+          {
+            "source": "info",
+            "key": "CreationDate",
+            "value": "D:20260111114151+01'00'"
+          },
+          {
+            "source": "info",
+            "key": "Creator",
+            "value": "Volkshochschule Musterstadt"
+          },
+          {
+            "source": "info",
+            "key": "ModDate",
+            "value": "D:20260111114151+01'00'"
+          },
+          {
+            "source": "info",
+            "key": "Producer",
+            "value": "Lekto example documents"
+          }
+        ]
+      }
+    },
+    "archive": {
+      "size": 14843,
+      "sha256": "b60aa1fe744d959cb1904347b417f59d9318b9eab41e297051cc931c7e77296f",
+      "metadata": {
+        "format": "PDF",
+        "pdf_version": "1.7",
+        "pdfa": "2B",
+        "pages": 1,
+        "width": null,
+        "height": null,
+        "dpi": null,
+        "entries": [
+          {
+            "source": "info",
+            "key": "CreationDate",
+            "value": "D:20260111114151+01'00"
+          },
+          {
+            "source": "info",
+            "key": "Creator",
+            "value": "OCRmyPDF 17.14.1 / OCRmyPDF fpdf2 + Tesseract OCR 5.5.0"
+          },
+          {
+            "source": "info",
+            "key": "ModDate",
+            "value": "D:20261205092904+00'00"
+          },
+          {
+            "source": "info",
+            "key": "Producer",
+            "value": "pikepdf 10.18.1"
+          },
+          {
+            "source": "xmp",
+            "key": "pdf:Producer",
+            "value": "pikepdf 10.18.1"
+          },
+          {
+            "source": "xmp",
+            "key": "xmp:ModifyDate",
+            "value": "2026-12-05T09:29:04+00:00"
+          },
+          {
+            "source": "xmp",
+            "key": "xmp:CreateDate",
+            "value": "2026-01-11T11:41:51+01:00"
+          },
+          {
+            "source": "xmp",
+            "key": "xmp:MetadataDate",
+            "value": "2026-12-05T09:29:04.468710+00:00"
+          },
+          {
+            "source": "xmp",
+            "key": "xmp:CreatorTool",
+            "value": "OCRmyPDF 17.14.1 / OCRmyPDF fpdf2 + Tesseract OCR 5.5.0"
+          },
+          {
+            "source": "xmp",
+            "key": "xmpMM:DocumentID",
+            "value": "uuid:dcb28e55-28aa-11fd-0000-3d38a3c7f152"
+          },
+          {
+            "source": "xmp",
+            "key": "xmpMM:RenditionClass",
+            "value": "default"
+          },
+          {
+            "source": "xmp",
+            "key": "xmpMM:VersionID",
+            "value": "1"
+          },
+          {
+            "source": "xmp",
+            "key": "dc:format",
+            "value": "application/pdf"
+          },
+          {
+            "source": "xmp",
+            "key": "pdfaid:part",
+            "value": "2"
+          },
+          {
+            "source": "xmp",
+            "key": "pdfaid:conformance",
+            "value": "B"
+          }
+        ]
+      }
+    },
+    "versions": [
+      {
+        "number": 1,
+        "current": true,
+        "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
+        "media_type": "application/pdf",
+        "kind": "received",
+        "created_at": "2026-12-05T09:28:48.379465Z",
+        "created_by": "01a24588-a772-7390-9ead-9836b028cfca",
+        "detail": {},
+        "origin": null
+      }
+    ]
+  }
+}

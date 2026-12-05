@@ -1,0 +1,16 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/documents/{id}/relations",
+  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a/relations",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "refers_to": [],
+    "referred_by": [],
+    "suggested": [],
+    "editable": true
+  }
+}

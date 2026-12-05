@@ -1,0 +1,172 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/identifiers/open",
+  "path": "/identifiers/open",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "kind": "iban",
+        "value": "DE30250500000123456789",
+        "ref": "AXrhtvIXdRJMbGrc676is1kj6koTvuCD2EzJZS8snKPUYeh40sJj",
+        "written": "DE30 2505 0000 0123\n4567 89",
+        "source": "suggested",
+        "contacts": [],
+        "person": {
+          "id": "01a24588-a772-7390-9ead-9836b028cfca",
+          "name": "admin"
+        },
+        "documents": 14,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm_named",
+            "params": {
+              "count": 14,
+              "name": ""
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "contract_number",
+        "value": "FNV778812",
+        "ref": "AfZKhxvfwOyZVH4uPJXkk0b0fUDbtVfSFQc",
+        "written": "FN-V-778812",
+        "source": "learned",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "customer_number",
+        "value": "40012345",
+        "ref": "AWswIFe_jPutvkniDXQuXPP5nxEifyF9Lg",
+        "written": "40012345",
+        "source": "learned",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "email_domain",
+        "value": "fernnetz.example",
+        "ref": "AUlzVZ4EtB51iYZxM_SedSovASM-oo2_h05_FmX2NzoD",
+        "written": "fernnetz.example",
+        "source": "suggested",
+        "contacts": [
+          {
+            "id": "01a24588-e0d1-76ad-8a7c-d3653c0ee7bd",
+            "name": "FernNetz Telekommunikation GmbH"
+          }
+        ],
+        "person": null,
+        "documents": 9,
+        "last": "2026-08-05",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm_named",
+            "params": {
+              "count": 9,
+              "name": "FernNetz Telekommunikation GmbH"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      },
+      {
+        "kind": "email_domain",
+        "value": "sparkasse-musterstadt.example",
+        "ref": "ATW9iQ11H_ZN4A8iLmXPtJteuk1QFZqu5O85MThv-j6i-LYgJIjTRaT1Hu2Ymw",
+        "written": "sparkasse-musterstadt.example",
+        "source": "suggested",
+        "contacts": [
+          {
+            "id": "01a24588-e113-785f-ad1b-db5bcd16bbea",
+            "name": "Sparkasse Musterstadt"
+          }
+        ],
+        "person": null,
+        "documents": 8,
+        "last": "2026-09-30",
+        "recommendation": {
+          "action": "confirm",
+          "reason": {
+            "code": "recommend_confirm_named",
+            "params": {
+              "count": 8,
+              "name": "Sparkasse Musterstadt"
+            },
+            "subject": null,
+            "rule": null,
+            "field": null
+          }
+        }
+      }
+    ],
+    "total": 23,
+    "counts": {
+      "learned": 7,
+      "suggested": 16
+    },
+    "kinds": {
+      "contract_number": 2,
+      "customer_number": 5,
+      "email_domain": 15,
+      "iban": 1
+    },
+    "recommended": 15,
+    "to_confirm": 15
+  }
+}

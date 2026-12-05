@@ -1,0 +1,11 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "DELETE",
+  "operation": "/tags/{id}",
+  "path": "/tags/01a2458e-02ea-7304-baba-7a2038918f1d",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 204,
+  "body": null
+}

@@ -1,0 +1,159 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "GET",
+  "operation": "/documents/{id}",
+  "path": "/documents/01a24588-e1fc-7729-8899-839cfdaa3b4a",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 200,
+  "body": {
+    "id": "01a24588-e1fc-7729-8899-839cfdaa3b4a",
+    "title": "VHS Spanisch A2",
+    "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
+    "media_type": "application/pdf",
+    "channel": "migration",
+    "sha256": "21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da",
+    "uploaded_by": "01a24588-a772-7390-9ead-9836b028cfca",
+    "space_id": "01a24588-a775-72d1-91ac-55691d9088d7",
+    "access": "edit",
+    "contact_id": "01a24588-e132-7a3e-97a5-b8326e465c4b",
+    "document_type_id": "01a24588-e15a-79fe-a3af-1a906177bfb9",
+    "topic_id": null,
+    "tag_ids": [],
+    "document_date": "2026-01-10",
+    "fields": {
+      "01a24588-e16f-760c-8b6f-f41a3ee9b9b8": {
+        "amount": "132.00",
+        "currency": "EUR"
+      },
+      "01a24588-e17f-7867-a0ca-d50825461eb5": "VHS-2026-01877"
+    },
+    "lane": "green",
+    "first_lane": "green",
+    "page_count": 1,
+    "confirmed_at": "2026-12-05T09:31:25.793093Z",
+    "space_confirmed_at": "2026-12-05T09:31:25.793093Z",
+    "processing": {
+      "status": "completed",
+      "run": 1,
+      "nodes": [
+        {
+          "node": "receive",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:28:48.379465Z",
+          "finished_at": "2026-12-05T09:28:48.379465Z",
+          "deadline": null
+        },
+        {
+          "node": "separate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:28:50.820764Z",
+          "finished_at": "2026-12-05T09:28:50.837287Z",
+          "deadline": null
+        },
+        {
+          "node": "ocr",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:29:03.273203Z",
+          "finished_at": "2026-12-05T09:29:04.551424Z",
+          "deadline": null
+        },
+        {
+          "node": "pages",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:29:03.338049Z",
+          "finished_at": "2026-12-05T09:29:03.854460Z",
+          "deadline": null
+        },
+        {
+          "node": "parse",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:30:58.633201Z",
+          "finished_at": "2026-12-05T09:30:59.039259Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_llm",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:18.932992Z",
+          "finished_at": "2026-12-05T09:31:18.940046Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_classifier",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:18.959058Z",
+          "finished_at": "2026-12-05T09:31:18.963630Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_neighbours",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:18.977849Z",
+          "finished_at": "2026-12-05T09:31:18.986416Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_facts",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:19.013736Z",
+          "finished_at": "2026-12-05T09:31:19.033650Z",
+          "deadline": null
+        },
+        {
+          "node": "judge",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:25.782908Z",
+          "finished_at": "2026-12-05T09:31:25.793093Z",
+          "deadline": null
+        },
+        {
+          "node": "fields",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:27.724609Z",
+          "finished_at": "2026-12-05T09:31:27.729922Z",
+          "deadline": null
+        },
+        {
+          "node": "relate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:29.524489Z",
+          "finished_at": "2026-12-05T09:31:29.526230Z",
+          "deadline": null
+        },
+        {
+          "node": "apply_rules",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:31.534224Z",
+          "finished_at": "2026-12-05T09:31:31.538934Z",
+          "deadline": null
+        },
+        {
+          "node": "file",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-05T09:31:33.292900Z",
+          "finished_at": "2026-12-05T09:31:33.297480Z",
+          "deadline": null
+        }
+      ],
+      "vision": false
+    },
+    "created_at": "2026-12-05T09:28:48.379465Z",
+    "updated_at": "2026-12-05T09:31:33.297480Z"
+  }
+}

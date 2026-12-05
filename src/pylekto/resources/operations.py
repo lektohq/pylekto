@@ -15,7 +15,7 @@ from pylekto.models import (
     JobOut,
     JobPageOut,
     JobsSummaryOut,
-    PipelineOut,
+    PipelineOutAny,
     PushDeviceIn,
     PushDeviceOut,
     PushPreferencesBody,
@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
 _DEVICES = Answer(list[PushDeviceOut])
 _MODELS = Answer(list[ClassifierModelOut])
+_PIPELINE: Answer[PipelineOutAny] = Answer(PipelineOutAny)
 
 
 class PushResource(Resource):
@@ -130,7 +131,7 @@ class PushResource(Resource):
 class PipelineResource(Resource):
     """The processing graph, and running parts of it again for every document (admins)."""
 
-    async def get(self) -> PipelineOut:
+    async def get(self) -> PipelineOutAny:
         """Return the processing graph: its nodes, lanes and the steps between them.
 
         Example::
@@ -138,7 +139,7 @@ class PipelineResource(Resource):
             pipeline = await lekto.pipeline.get()
 
         """
-        return await self._http.get("/pipeline", PipelineOut)
+        return await self._http.call_as("GET", "/pipeline", _PIPELINE)
 
     async def reparse(self) -> QueuedOut:
         """Read the text of every document again, in the background.

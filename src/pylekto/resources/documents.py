@@ -30,10 +30,10 @@ from pylekto.models import (
     OriginOut,
     PagePreviews,
     PlaceOut,
-    ReadingOut,
+    ReadingOutAny,
     ReprocessRequest,
     ReviewOut,
-    RunExchangeOut,
+    RunExchangeOutAny,
     StreamOut,
 )
 from pylekto.resources._base import Resource
@@ -52,7 +52,8 @@ _CONFIRMED: Answer[DocumentDetails | DocumentOutOfReach] = Answer(
     DocumentDetails | DocumentOutOfReach
 )
 _LOG = Answer(list[LogEntry])
-_EXCHANGES = Answer(list[RunExchangeOut])
+_EXCHANGES: Answer[list[RunExchangeOutAny]] = Answer(list[RunExchangeOutAny])
+_READING: Answer[ReadingOutAny] = Answer(ReadingOutAny)
 _STRUCTURE = Answer(dict[str, Any])
 
 
@@ -402,7 +403,9 @@ class DocumentsResource(Resource):
         """
         return await self._http.call_as("GET", t"/documents/{document_id}/structure", _STRUCTURE)
 
-    async def exchanges(self, document_id: Id, node: ExchangeNode) -> builtins.list[RunExchangeOut]:
+    async def exchanges(
+        self, document_id: Id, node: ExchangeNode
+    ) -> builtins.list[RunExchangeOutAny]:
         """Return what a node sent to the language model and what came back.
 
         Args:
@@ -532,7 +535,7 @@ class DocumentsResource(Resource):
         """
         return await self._http.get(t"/documents/{document_id}/files", DocumentFilesOut)
 
-    async def reading(self, document_id: Id) -> ReadingOut:
+    async def reading(self, document_id: Id) -> ReadingOutAny:
         """Return how the text was read: the way, its confidence, the vision model's offer.
 
         Args:
@@ -543,7 +546,7 @@ class DocumentsResource(Resource):
             reading = await lekto.documents.reading(document_id)
 
         """
-        return await self._http.get(t"/documents/{document_id}/reading", ReadingOut)
+        return await self._http.call_as("GET", t"/documents/{document_id}/reading", _READING)
 
     async def review(self, document_id: Id) -> ReviewOut:
         """Return what the model proposed for the document.

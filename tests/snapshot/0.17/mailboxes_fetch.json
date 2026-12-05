@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.20.0",
+  "method": "POST",
+  "operation": "/mailboxes/{id}/fetch",
+  "path": "/mailboxes/01a2458e-1b14-7f27-b569-6fd87c24a801/fetch",
+  "params": {},
+  "json": null,
+  "data": {},
+  "status": 422,
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "the mailbox is paused; activate it to fetch",
+    "reason": {
+      "code": "mailbox_paused",
+      "params": {}
+    }
+  }
+}

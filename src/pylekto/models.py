@@ -1657,52 +1657,6 @@ A request to the language model a webhook may take over.
 """
 
 
-class ModelCallOut(BaseModel):
-    """
-    One request to the language model and its answer. A call of the signal or the fields node
-    (since `propose-6`, `extract-6`) sent `system`, `document`, `task` and, after an unfit
-    answer, `retry`, each a message in this order; a call of one message has it in `user`.
-    """
-
-    system: Annotated[str, Field(title="System")]
-    """
-    The system message, the same for every call.
-    """
-    user: Annotated[str, Field(title="User")]
-    """
-    The one message of a call that sent one: a page the VLM read, the context a webhook got for a model call, a call before `propose-6`; else empty.
-    """
-    document: Annotated[str, Field(title="Document")]
-    """
-    The document's text in its markers; else empty.
-    """
-    task: Annotated[str, Field(title="Task")]
-    """
-    What the call wanted, after the document; else empty.
-    """
-    retry: Annotated[str | None, Field(title="Retry")]
-    """
-    After an answer that did not fit: what was wrong, sent last.
-    """
-    request: Annotated[Literal["", "facts"] | Unknown, Field(title="Request")]
-    """
-    A further request about the document (`facts`: the facts with their role); empty for the node's first request and its attempts.
-    """
-    answer: Annotated[str, Field(title="Answer")]
-    """
-    The model's text as it came.
-    """
-    read: AnswerPartOut | None
-    """
-    The part of `answer` Lekto read where it read a part: the last JSON object of an answer that is no JSON as a whole (a model that corrected itself); the rest was discarded. Null where it read the whole answer, and for a call without a document.
-    """
-    model: Annotated[str, Field(examples=["qwen3:8b"], title="Model")]
-    usage: Annotated[dict[str, Any], Field(title="Usage")]
-    """
-    The endpoint's usage report as it sent it: `prompt_tokens`, `completion_tokens`, with some endpoints (Ollama through OpenWebUI) durations and speeds; empty if none.
-    """
-
-
 class ModelCallTask(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -2349,10 +2303,17 @@ type ReasonCode = Annotated[
         "not_pdfa",
         "archive_not_pdfa",
         "vision_read",
+        "vision_read_primary",
+        "vision_read_no_text",
+        "vision_read_poor",
+        "vision_failed",
+        "vision_disputed",
+        "vision_omitted",
         "vision_not_configured",
         "no_text",
         "only_separator_sheets",
         "answer_unfit",
+        "page_images_refused",
         "nothing_recognised",
         "master_data_changed",
         "metadata_unfit",
@@ -2893,18 +2854,6 @@ class RulePatch(BaseModel):
 type RuleScope = Annotated[Literal["global", "space"] | Unknown, Field(title="RuleScope")]
 
 
-class RunExchangeOut(BaseModel):
-    """
-    What a node sent to the language model in one processing run.
-    """
-
-    run: Annotated[int, Field(title="Run")]
-    calls: Annotated[list[ModelCallOut], Field(title="Calls")]
-    """
-    One call, or two after an answer that did not fit the schema; then those of a further request (`request`).
-    """
-
-
 class SearchIn(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -3019,6 +2968,25 @@ class SentDocument(BaseModel):
     link: Annotated[str | None, Field(title="Link")]
     """
     Into the web UI (`LEKTO_PUBLIC_URL`); null without a public URL.
+    """
+
+
+class SentImageOut(BaseModel):
+    """
+    A page image that went with a call: its page and size, not its content.
+    """
+
+    page: Annotated[int, Field(title="Page")]
+    """
+    The page, from 1.
+    """
+    width: Annotated[int, Field(title="Width")]
+    """
+    Pixels, as sent.
+    """
+    height: Annotated[int, Field(title="Height")]
+    """
+    Pixels, as sent.
     """
 
 
@@ -3263,7 +3231,7 @@ class SpanOut(BaseModel):
     """
     locations: Annotated[list[LocationOut], Field(title="Locations")]
     """
-    Where it stands on the archive's pages, a box per line; empty where the words of the text have no boxes (a text parsed before 0.2).
+    Where it stands on the archive's pages, a box per line; empty where the words of the text have no boxes.
     """
 
 
@@ -3695,12 +3663,17 @@ text recognition made it red or yellow.
 """
 
 
-class VisionOut(BaseModel):
-    model: Annotated[str, Field(title="Model")]
-    endpoint: Annotated[str, Field(title="Endpoint")]
-    """
-    Where the page images go: host and port.
-    """
+type VisionRead = Annotated[
+    Literal["request", "fallback", "primary"] | Unknown, Field(title="VisionRead")
+]
+"""
+When the vision language model reads a document's pages without being asked
+(`LEKTO_VLM_READ`; Tobi, 04.12.2026,
+`.knowledge/decisions/2026-12-04-vlm-read-and-page-images.md`). It reads only where OCR
+reads (a scan, a photo, a layer read again), never the text of a digital PDF or a mail, and
+never in a migration (`Processing.vision_by_setting`). A person can have every page read in
+any case (`Document.read_with_vision`). The names say the model's part beside Tesseract.
+"""
 
 
 type BodyTemplate = Annotated[str, Field(max_length=10000, title="Body Template")]
@@ -4095,7 +4068,7 @@ class BulkActionIn(BaseModel):
     """
     from_node: ReprocessNode | None = None
     """
-    `reprocess`: process again from this node on.
+    `reprocess`: process again from this node on. From `ocr`, the vision language model reads pages by itself where `LEKTO_VLM_READ` says so (`read` in `GET /pipeline`).
     """
 
 
@@ -4846,7 +4819,7 @@ class GraphNodeOut(BaseModel):
     """
     waits_for: Annotated[list[Node] | None, Field(title="Waits For")] = []
     """
-    Nodes this node also waits for without needing their results; processing again from one of them leaves this node alone.
+    Nodes this node also waits for besides those it requires (the model's node for the page images, which go to a webhook as links and with `LEKTO_LLM_PAGE_IMAGES` to the model); processing again from one of them leaves this node alone.
     """
 
 
@@ -5544,6 +5517,59 @@ class MetadataEntryOut(BaseModel):
     """
 
 
+class ModelCallOutV0_16(BaseModel):
+    """
+    One request to the language model and its answer. A call of the signal or the fields node
+    (since `propose-6`, `extract-6`) sent `system`, `document`, `task` and, after an unfit
+    answer, `retry`, each a message in this order; a call of one message has it in `user`.
+    """
+
+    system: Annotated[str, Field(title="System")]
+    """
+    The system message, the same for every call.
+    """
+    user: Annotated[str, Field(title="User")]
+    """
+    The one message of a call that sent one: a page the VLM read, the context a webhook got for a model call, a call before `propose-6`; else empty.
+    """
+    document: Annotated[str, Field(title="Document")]
+    """
+    The document's text in its markers; else empty.
+    """
+    task: Annotated[str, Field(title="Task")]
+    """
+    What the call wanted, after the document; else empty.
+    """
+    retry: Annotated[str | None, Field(title="Retry")]
+    """
+    After an answer that did not fit: what was wrong, sent last.
+    """
+    request: Annotated[Literal["", "facts"] | Unknown, Field(title="Request")]
+    """
+    A further request about the document (`facts`: the facts with their role); empty for the node's first request and its attempts.
+    """
+    answer: Annotated[str, Field(title="Answer")]
+    """
+    The model's text as it came.
+    """
+    read: AnswerPartOut | None
+    """
+    The part of `answer` Lekto read where it read a part: the last JSON object of an answer that is no JSON as a whole (a model that corrected itself); the rest was discarded. Null where it read the whole answer, and for a call without a document.
+    """
+    model: Annotated[str, Field(examples=["qwen3:8b"], title="Model")]
+    usage: Annotated[dict[str, Any], Field(title="Usage")]
+    """
+    The endpoint's usage report as it sent it: `prompt_tokens`, `completion_tokens`, with some endpoints (Ollama through OpenWebUI) durations and speeds; empty if none.
+    """
+
+
+class ModelCallOut(ModelCallOutV0_16):
+    images: Annotated[list[SentImageOut], Field(title="Images")]
+    """
+    The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without.
+    """
+
+
 class NamedContactOut(BaseModel):
     contact_id: Annotated[UUID, Field(title="Contact Id")]
     name: Annotated[str, Field(title="Name")]
@@ -5663,25 +5689,6 @@ class OutcomeOut(BaseModel):
     """
 
 
-class PipelineOut(BaseModel):
-    nodes: Annotated[list[GraphNodeOut], Field(title="Nodes")]
-    """
-    In graph order: every node after its needs.
-    """
-    vision: VisionOut | None
-    """
-    The vision language model a person can have documents read with (`POST /documents/{id}/vision`); none if it is not configured.
-    """
-    logo_fetch: Annotated[bool, Field(title="Logo Fetch")]
-    """
-    Whether Lekto fetches the logos of contacts from their websites (`LEKTO_LOGO_FETCH`; `POST /contacts/{id}/logo/fetch`).
-    """
-    meaning_search: Annotated[bool, Field(title="Meaning Search")]
-    """
-    Whether the search takes the meaning into account besides the words (a search index and embeddings are set up): only then does a client say how a search searched (`mode`, `reason`) and warm the model (`POST /documents/search/warm`).
-    """
-
-
 class Processing(BaseModel):
     status: ProcessingStatus
     """
@@ -5776,7 +5783,7 @@ class PushDeviceIn(BaseModel):
     """
 
 
-class ReadingOut(BaseModel):
+class ReadingOutV0_16(BaseModel):
     vision: Annotated[bool, Field(title="Vision")]
     """
     The archive's text was read by the vision language model.
@@ -5788,6 +5795,13 @@ class ReadingOut(BaseModel):
     advice: VisionAdvice | None
     """
     Why reading the document with the vision language model is advised, if it is: `no_text`, the OCR found no text (red); `nothing_recognised`, classification recognised nothing in the text read (red); `poor_page`, it waits for a person and a page was read poorly. None once the model has read it.
+    """
+
+
+class ReadingOut(ReadingOutV0_16):
+    asked: Annotated[bool, Field(title="Asked")]
+    """
+    A person asked the model for that reading (`POST /documents/{id}/vision`): it read every page. False where the model read by itself as `LEKTO_VLM_READ` says (`read` in `GET /pipeline`), and where it did not read.
     """
 
 
@@ -5931,6 +5945,30 @@ class RuleSendBody(BaseModel):
     document: SentDocument | None = None
     """
     Body `full` only.
+    """
+
+
+class RunExchangeOutV0_16(BaseModel):
+    """
+    What a node sent to the language model in one processing run.
+    """
+
+    run: Annotated[int, Field(title="Run")]
+    calls: Annotated[list[ModelCallOutV0_16], Field(title="Calls")]
+    """
+    One call, or two after an answer that did not fit the schema; then those of a further request (`request`).
+    """
+
+
+class RunExchangeOut(BaseModel):
+    """
+    What a node sent to the language model in one processing run.
+    """
+
+    run: Annotated[int, Field(title="Run")]
+    calls: Annotated[list[ModelCallOut], Field(title="Calls")]
+    """
+    One call, or two after an answer that did not fit the schema; then those of a further request (`request`).
     """
 
 
@@ -6162,6 +6200,21 @@ class VisibilityOut(BaseModel):
     members: Annotated[list[MemberOut], Field(title="Members")]
     """
     The space's members with their roles; readers see the document once green.
+    """
+
+
+class VisionOutV0_16(BaseModel):
+    model: Annotated[str, Field(title="Model")]
+    endpoint: Annotated[str, Field(title="Endpoint")]
+    """
+    Where the page images go: host and port.
+    """
+
+
+class VisionOut(VisionOutV0_16):
+    read: VisionRead
+    """
+    When the model reads pages without being asked (`LEKTO_VLM_READ`): `request` never; `fallback` where Tesseract read a page poorly or found no text; `primary` wherever OCR reads (a scan, a photo, the pages of a PDF without text of their own), Tesseract only to check it. Never a digital PDF's text or a mail, never in a migration.
     """
 
 
@@ -6903,7 +6956,7 @@ class FoundIdentifierOut(BaseModel):
     """
     holder: HolderOut | None = None
     """
-    Whose an IBAN, a creditor ID, a VAT ID or an e-mail domain is; null for other kinds and until the facts signal ran again after 0.8 (`read-facts`).
+    Whose an IBAN, an e-mail domain or a customer number in a booking is; null for other kinds.
     """
     other_contacts: Annotated[int | None, Field(title="Other Contacts")]
     """
@@ -7186,6 +7239,56 @@ class OpenNodeOut(BaseModel):
     fields: Annotated[list[FieldCheckOut], Field(title="Fields")]
     """
     Uncertain fields of classification, field extraction and the rules (also `space`, `title`, `review`), and of filing (`space`); of a failed node only where classification recognised nothing (reason `nothing_recognised`): a person decides them and confirms, repeating it would fail again.
+    """
+
+
+class GraphNodeOutV0_16(BaseModel):
+    node: Node
+    requires: Annotated[list[Node], Field(title="Requires")]
+    """
+    The nodes whose results this node needs.
+    """
+    waits_for: Annotated[list[Node] | None, Field(title="Waits For")] = []
+    """
+    Nodes this node also waits for without needing their results; processing again from one of them leaves this node alone.
+    """
+
+
+class PipelineOutV0_16(BaseModel):
+    nodes: Annotated[list[GraphNodeOutV0_16], Field(title="Nodes")]
+    """
+    In graph order: every node after its needs.
+    """
+    vision: VisionOutV0_16 | None
+    """
+    The vision language model a person can have documents read with (`POST /documents/{id}/vision`); none if it is not configured.
+    """
+    logo_fetch: Annotated[bool, Field(title="Logo Fetch")]
+    """
+    Whether Lekto fetches the logos of contacts from their websites (`LEKTO_LOGO_FETCH`; `POST /contacts/{id}/logo/fetch`).
+    """
+    meaning_search: Annotated[bool, Field(title="Meaning Search")]
+    """
+    Whether the search takes the meaning into account besides the words (a search index and embeddings are set up): only then does a client say how a search searched (`mode`, `reason`) and warm the model (`POST /documents/search/warm`).
+    """
+
+
+class PipelineOut(BaseModel):
+    nodes: Annotated[list[GraphNodeOut], Field(title="Nodes")]
+    """
+    In graph order: every node after its needs.
+    """
+    vision: VisionOut | None
+    """
+    The vision language model a person can have documents read with (`POST /documents/{id}/vision`), and when it reads by itself; none if it is not configured.
+    """
+    logo_fetch: Annotated[bool, Field(title="Logo Fetch")]
+    """
+    Whether Lekto fetches the logos of contacts from their websites (`LEKTO_LOGO_FETCH`; `POST /contacts/{id}/logo/fetch`).
+    """
+    meaning_search: Annotated[bool, Field(title="Meaning Search")]
+    """
+    Whether the search takes the meaning into account besides the words (a search index and embeddings are set up): only then does a client say how a search searched (`mode`, `reason`) and warm the model (`POST /documents/search/warm`).
     """
 
 
@@ -7908,3 +8011,10 @@ AnyGroupConditionSchemaInput.model_rebuild()
 AnyGroupConditionSchemaOutput.model_rebuild()
 AnyGroupMailConditionBodyInput.model_rebuild()
 AnyGroupMailConditionBodyOutput.model_rebuild()
+
+
+type ModelCallOutAny = ModelCallOut | ModelCallOutV0_16
+type PipelineOutAny = PipelineOut | PipelineOutV0_16
+type ReadingOutAny = ReadingOut | ReadingOutV0_16
+type RunExchangeOutAny = RunExchangeOut | RunExchangeOutV0_16
+type VisionOutAny = VisionOut | VisionOutV0_16
