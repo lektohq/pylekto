@@ -1186,7 +1186,7 @@ def _requests(description: dict[str, Any]) -> dict[str, dict[str, Place]]:
             for media in body.get("content", {}).values():
                 needed = body.get("required", False)
                 _below(media.get("schema", {}), schemas, "", sent, required=needed)
-            found[variants.operation_key(method, path)] = sent
+            found[_versions.operation(method, path)] = sent
     return found
 
 

@@ -35,6 +35,9 @@ if TYPE_CHECKING:
 
 # ASCII and bounded: int() refuses over 4300 digits, and \d also takes other scripts.
 _VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
+# Where Lekto's REST API lives: its description's paths start with it, pylekto's lie below it.
+API_PATH = "/api/v1"
+_VALUE = re.compile(r"\{[^}]*\}")
 
 
 def version_key(api: str | None) -> tuple[int, int] | None:
@@ -108,10 +111,21 @@ def read_as[T](content: bytes | str, answer: Answer[T], api: str | None) -> T:
 
 
 def operation(method: str, path: str | Template) -> str:
-    """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``."""
+    """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``.
+
+    The generator names the description's operations here too: one name for both sides.
+    """
+    return f"{method.upper()} {operation_path(path)}"
+
+
+def operation_path(path: str | Template) -> str:
+    """Return a path as ``_apis`` names it: below ``API_PATH``, each value as ``{}``.
+
+    pylekto's (a template where it holds values) or the description's (``/api/v1/contacts/{id}``).
+    """
     if isinstance(path, Template):
         path = "".join(part if isinstance(part, str) else "{}" for part in path)
-    return f"{method.upper()} {path}"
+    return _VALUE.sub("{}", path.removeprefix(API_PATH))
 
 
 def refuse_unless_taken(

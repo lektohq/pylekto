@@ -91,6 +91,7 @@ from typing import Any
 import httpx2
 
 from pylekto import API_VERSION, LEKTO_VERSION
+from pylekto._http import FILE_TYPE, file_part
 from pylekto._sse import text_lines
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,8 +101,6 @@ TESTS_URL = "https://lekto.example.com"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 # Secrets in answers are written as these made-up values (a webhook's signing secret).
 REDACTED = {"secret": "whsec_TWFkZSB1cCBmb3IgdGhlIHNuYXBzaG90IQ=="}
-# Lekto recognises a file by its content, not by the type a client names.
-FILE_TYPE = "application/octet-stream"
 # The headers of an answer pylekto reads; the tests answer with them.
 HEADERS = ("Content-Type", "Location", "Retry-After")
 # A new stream still gets an event the worker committed before it opened: Lekto's API looks for
@@ -156,6 +155,17 @@ class Recording:
     status: int | None = None
 
 
+def parts(fields: dict[str, str], file: tuple[str, bytes] | None) -> list[tuple[str, Any]]:
+    """Return form fields and a file as the parts of a multipart body, the fields first.
+
+    Lekto reads form fields only as parts; the file goes as pylekto sends one.
+    """
+    found: list[tuple[str, Any]] = [(name, (None, text)) for name, text in fields.items()]
+    if file is not None:
+        found.append(file_part(file[1], file[0]))
+    return found
+
+
 class Recorder:
     """Sends the recordings to an instance and writes their answers."""
 
@@ -192,10 +202,9 @@ class Recorder:
             return {key: self.fill(item) for key, item in value.items()}
         return value
 
-    def upload(self, filename: str, content: bytes) -> str:
-        """Upload a file as a new document; return the document's id."""
-        files = [("file", (filename, content, FILE_TYPE))]
-        return str(self.call("POST", "/documents", files=files)["id"])
+    def upload(self, filename: str, content: bytes, **fields: str) -> str:
+        """Upload a file as a new document, with form fields; return the document's id."""
+        return str(self.call("POST", "/documents", files=parts(fields, (filename, content)))["id"])
 
     def settle(self, document_id: str) -> None:
         """Wait until Lekto has processed a document (at most five minutes)."""
@@ -252,11 +261,8 @@ class Recorder:
             return self.write(recording, path, params, status, headers, text=text)
         body = self.fill(recording.json)
         data = self.fill(recording.data)
-        # Form fields go as parts of a multipart body, as Lekto reads them.
-        parts: list[tuple[str, Any]] = [(name, (None, text)) for name, text in data.items()]
         files = []
         if recording.upload is not None:
-            parts.append(("file", (*recording.upload, FILE_TYPE)))
             filename = recording.upload[0]
             files.append({"name": "file", "filename": filename, "content_type": FILE_TYPE})
         headers = {} if recording.token is None else {"Authorization": f"Bearer {recording.token}"}
@@ -270,7 +276,7 @@ class Recorder:
                 path,
                 params=params,
                 json=body,
-                files=parts or None,
+                files=parts(data, recording.upload) or None,
                 headers=headers,
             ) as response:
                 if held and response.status_code == HTTPStatus.OK:
@@ -594,9 +600,18 @@ def _answer(name: str) -> Lookup:
     """Look up the id in the answer of an earlier recording."""
 
     def lookup(recorder: Recorder) -> str:
-        return str(recorder.answers[name]["id"])
+        return str(_earlier(recorder, name)["id"])
 
     return lookup
+
+
+def _earlier(recorder: Recorder, name: str) -> dict[str, Any]:
+    """Return the answer of an earlier recording, which a run of some recordings may lack."""
+    answer = recorder.answers.get(name)
+    if not isinstance(answer, dict):
+        message = f"record {name} in the same run first"
+        raise SystemExit(message)
+    return answer
 
 
 def _created(name: str, path: str, key: str, value: str) -> Lookup:
@@ -654,12 +669,12 @@ def _yellow(recorder: Recorder) -> str:
     for item in page["items"]:
         if item["document"]["title"] == YELLOW["title"]:
             return str(item["document"]["id"])
-    files = [
-        ("channel", (None, "migration")),
-        ("metadata", (None, json.dumps(YELLOW))),
-        ("file", ("review.pdf", pdf("Muster Rueckfrage 2025"), FILE_TYPE)),
-    ]
-    document = str(recorder.call("POST", "/documents", files=files)["id"])
+    document = recorder.upload(
+        "review.pdf",
+        pdf("Muster Rueckfrage 2025"),
+        channel="migration",
+        metadata=json.dumps(YELLOW),
+    )
     recorder.settle(document)
     return document
 
@@ -692,10 +707,7 @@ def _cursor(name: str) -> Lookup:
     """Look up the cursor to the page after an earlier recording's."""
 
     def lookup(recorder: Recorder) -> str:
-        answer = recorder.answers.get(name)
-        if not isinstance(answer, dict):
-            message = f"record {name} in the same run first"
-            raise SystemExit(message)
+        answer = _earlier(recorder, name)
         if answer["next_cursor"] is None:
             message = f"{name} has no page after it"
             raise SystemExit(message)

@@ -3,14 +3,16 @@
 import ast
 import importlib
 import json
-import re
 import typing
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import variants
+
+from pylekto import _versions
 from pylekto import types as handwritten
 
-from .conftest import API, DESCRIPTION, ROOT, SNAPSHOT
+from .conftest import DESCRIPTION, ROOT, SNAPSHOT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -59,11 +61,6 @@ _SENDS = {"call", "call_as", "call_empty", "request"}
 _BODIES = {"application/json": "json", "multipart/form-data": "files"}
 
 
-def template(path: str) -> str:
-    """Return a path below ``/api/v1`` with every parameter written as ``{}``."""
-    return re.sub(r"\{[^}]*\}", "{}", path.removeprefix(API))
-
-
 def description() -> set[Operation]:
     """Return the operations a token, a task's token or a file's signature reaches."""
     found: set[Operation] = set()
@@ -72,7 +69,7 @@ def description() -> set[Operation]:
             if method not in METHODS:
                 continue
             schemes = {name for need in operation.get("security", []) for name in need}
-            key = (method.upper(), template(path))
+            key = (method.upper(), _versions.operation_path(path))
             if schemes & CREDENTIALS or (not schemes and key not in SIGN_IN):
                 found.add(key)
     return found
@@ -124,7 +121,7 @@ def resources() -> set[Operation]:
 def request_bodies() -> dict[Operation, dict[str, Any]]:
     """Return the schema of the request body of each operation that takes one, by media type."""
     return {
-        (method.upper(), template(path)): {
+        (method.upper(), _versions.operation_path(path)): {
             media: content.get("schema")
             for media, content in operation["requestBody"]["content"].items()
         }
@@ -236,7 +233,7 @@ def _described_query(operation: Operation) -> set[str]:
     return {
         parameter["name"]
         for raw, item in PATHS.items()
-        if template(raw) == path and method.lower() in item
+        if _versions.operation_path(raw) == path and method.lower() in item
         for parameter in item[method.lower()].get("parameters", [])
         if parameter["in"] == "query"
     }
@@ -257,14 +254,14 @@ def recorded() -> set[Operation]:
     found: set[Operation] = set()
     for path in SNAPSHOT.glob("*.json"):
         recording = json.loads(path.read_text(encoding="utf-8"))
-        found.add((recording["method"], template(recording["operation"])))
+        found.add((recording["method"], _versions.operation_path(recording["operation"])))
     return found
 
 
 def test_sign_in_is_what_needs_no_credential() -> None:
     """Only the sign-in and the health check need no credential; the sign-in stays out."""
     open_ = {
-        (method.upper(), template(path))
+        (method.upper(), _versions.operation_path(path))
         for path, item in PATHS.items()
         for method, operation in item.items()
         if method in METHODS and operation.get("security") == []
@@ -276,6 +273,21 @@ def test_every_operation_has_a_method() -> None:
     """A method of a resource sends each operation, but those at an address from a webhook."""
     assert description() >= BY_URL
     assert resources() == description() - BY_URL
+
+
+def test_the_generator_and_the_check_before_sending_name_an_operation_alike() -> None:
+    """``_apis`` names what an older API lacks as the generator does; pylekto looks it up so.
+
+    Named apart, the check before sending would find nothing and refuse nothing.
+    """
+    named = {
+        _versions.operation(method, path)
+        for path, item in PATHS.items()
+        for method in item
+        if method in METHODS
+    }
+    assert set(variants.taken(DESCRIPTION)) == named
+    assert {_versions.operation(method, path) for method, path in resources()} <= named
 
 
 def test_every_body_is_the_described_one() -> None:

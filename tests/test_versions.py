@@ -178,10 +178,11 @@ def test_methods_return_a_models_union_where_it_has_variants() -> None:
 
 
 def test_a_request_is_named_by_its_operation() -> None:
-    """Each value of the path as ``{}``, as the generator names the operations of the API."""
+    """Each value of the path as ``{}``, the description's path below ``/api/v1`` as pylekto's."""
     contact_id = "c"
     assert operation("patch", t"/contacts/{contact_id}/merge") == "PATCH /contacts/{}/merge"
     assert operation("GET", "/version") == "GET /version"
+    assert operation("patch", "/api/v1/contacts/{id}/merge") == "PATCH /contacts/{}/merge"
 
 
 @pytest.mark.parametrize(

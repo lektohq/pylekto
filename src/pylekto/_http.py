@@ -26,7 +26,7 @@ from pydantic import BaseModel, SecretBytes, SecretStr, TypeAdapter, ValidationE
 
 from pylekto._apis import VARIANTS
 from pylekto._sse import LineTooLongError, text_lines
-from pylekto._versions import Answer, read_as, refuse_unless_taken
+from pylekto._versions import API_PATH, Answer, read_as, refuse_unless_taken
 from pylekto.exceptions import (
     LektoApiError,
     LektoAuthenticationError,
@@ -42,7 +42,6 @@ from pylekto.exceptions import (
 )
 from pylekto.models import Problem
 
-API_PATH = "/api/v1"
 # Only for the clients pylekto makes itself; a client passed in keeps its own settings.
 TIMEOUT = httpx2.Timeout(30.0, connect=10.0)
 # Also on a client passed in: twice the 15 s after which Lekto sends a comment (": ping").

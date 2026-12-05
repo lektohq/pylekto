@@ -34,6 +34,8 @@ from typing import TYPE_CHECKING, Any, TypeGuard
 
 from datamodel_code_generator.reference import ModelResolver
 
+from pylekto import _versions
+
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
@@ -640,17 +642,8 @@ def variants(
     return _Merger(modules, descriptions).merge()
 
 
-def operation_key(method: str, path: str) -> str:
-    """Return an operation as pylekto names it: ``PATCH /contacts/{}``.
-
-    Without the API's path and the names of its values: the description says ``{id}``, pylekto
-    ``{contact_id}``.
-    """
-    return f"{method.upper()} {re.sub(r'\{[^}]*\}', '{}', path.removeprefix('/api/v1'))}"
-
-
 def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
-    """Return the operations of an API (by :func:`operation_key`), each with what it takes.
+    """Return the operations of an API, as ``_versions.operation`` names them, with what they take.
 
     What a client may send to it: its query parameters (``?name``) and the fields at the top of
     its body (JSON or the form fields of a multipart one), behind a reference and in every member
@@ -662,7 +655,7 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
         for method, operation in item.items():
             if method not in _METHODS:
                 continue
-            sent = found.setdefault(operation_key(method, path), set())
+            sent = found.setdefault(_versions.operation(method, path), set())
             sent |= {
                 f"?{parameter['name']}"
                 for parameter in operation.get("parameters", [])

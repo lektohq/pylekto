@@ -15,7 +15,7 @@ from pylekto import LEKTO_VERSION
 from .conftest import SNAPSHOT
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
 URL = "http://127.0.0.1:18000"
@@ -362,6 +362,28 @@ def test_a_recording_holds_the_form_it_sent_without_the_file(tmp_path: Path) -> 
     ]
     assert "PDF-1.4" not in text
     assert written["headers"] == {"Content-Type": "application/json"}
+
+
+def test_an_upload_sends_its_form_fields_and_the_file(tmp_path: Path) -> None:
+    """A lookup uploads as a recording does: the fields as parts, then the file with its type."""
+    lekto = Answers(202, {}, {"id": "0199a3c4-0000-7000-8000-000000000042"})
+    uploaded = answered(lekto).upload("muster.pdf", b"%PDF-1.4 made up", channel="migration")
+    assert uploaded == "0199a3c4-0000-7000-8000-000000000042"
+    assert lekto.sent is not None
+    content = lekto.sent.content
+    assert content.index(b'name="channel"\r\n\r\nmigration') < content.index(b"%PDF-1.4 made up")
+    assert b'filename="muster.pdf"\r\nContent-Type: application/octet-stream' in content
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("lookup", [record_snapshot._answer, record_snapshot._cursor])
+def test_a_lookup_of_a_recording_not_made_in_this_run_names_it(
+    lookup: Callable[[str], record_snapshot.Lookup],
+) -> None:
+    """A run of some recordings stops on one that needs an answer of another, and says which."""
+    found = answered(Answers(200, {}, {}))
+    with pytest.raises(SystemExit, match=r"^record documents_upload in the same run first$"):
+        lookup("documents_upload")(found)
 
 
 def test_a_duplicate_that_is_none_stops_the_run(tmp_path: Path) -> None:
