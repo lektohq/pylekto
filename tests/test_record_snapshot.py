@@ -16,6 +16,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 URL = "http://127.0.0.1:18000"
+# httpx2's own client, which a test of the script's main replaces by one on a made-up Lekto.
+CLIENT = httpx2.Client
 DOCUMENT = "/documents/0199a3c4-0000-7000-8000-000000000020"
 TITLES = ("Muster Rechnung 2024", "Muster Rechnung 2025")
 EVENT = (
@@ -51,6 +53,7 @@ class Lekto:
         self.ready = ready
         self.more = more
         self.keeps = keeps
+        self.kept = 0
         self.changed = threading.Event()
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
@@ -85,6 +88,7 @@ class Lekto:
             yield EARLIER.encode()
         for _ in range(self.keeps):
             time.sleep(0.1)
+            self.kept += 1
             yield KEEP_ALIVE.encode()
 
 
@@ -163,27 +167,19 @@ def test_an_event_more_than_its_own_stops_the_run(tmp_path: Path) -> None:
     assert not list(tmp_path.iterdir())
 
 
-def test_a_stream_whose_trigger_fails_is_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_stream_whose_trigger_fails_is_closed() -> None:
     """The stream's thread ends with the next line once its trigger failed: none comes after."""
     lekto = Lekto(keeps=3)
-    opened: list[record_snapshot.Arriving] = []
-
-    class Kept(record_snapshot.Arriving):
-        def __init__(self, *arguments: Any) -> None:
-            super().__init__(*arguments)
-            opened.append(self)
 
     def fails(_: record_snapshot.Recorder) -> None:
         lekto.changed.set()
         message = "the trigger failed"
         raise RuntimeError(message)
 
-    monkeypatch.setattr(record_snapshot, "Arriving", Kept)
     failing = record_snapshot.Recording("events_listen", "GET", "/events", "/events", trigger=fails)
     with pytest.raises(RuntimeError, match="the trigger failed"):
         recorder(lekto).listen(failing, "/events", {})
-    assert KEEP_ALIVE.rstrip() not in opened[0].within(2)
-    assert opened[0].ended
+    assert lekto.kept <= 1
 
 
 def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> list[httpx2.Request]:
@@ -194,25 +190,31 @@ def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> list[httpx2.Request
         sent.append(request)
         return httpx2.Response(200, json={"lekto_version": LEKTO_VERSION})
 
-    real = httpx2.Client
-
     def client(**options: Any) -> httpx2.Client:
-        return real(**options, transport=httpx2.MockTransport(handle))
+        return CLIENT(**options, transport=httpx2.MockTransport(handle))
 
     monkeypatch.setattr(httpx2, "Client", client)
     monkeypatch.setenv("PYLEKTO_SNAPSHOT_TOKEN", "made-up-token")
+    monkeypatch.setenv("PYLEKTO_SNAPSHOT_SECOND_TOKEN", "made-up-second-token")
     monkeypatch.setattr("sys.argv", ["record_snapshot.py", *arguments, "auth_me"])
     record_snapshot.main()
     return sent
 
 
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("--url", "https://dms.example.com"),
+        ("--url", "http://127.0.0.1:18000", "--second", "https://dms.example.com"),
+    ],
+)
 def test_an_instance_on_another_machine_is_refused(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, arguments: tuple[str, ...]
 ) -> None:
     """Only a Lekto on this machine is recorded without more: nothing goes elsewhere."""
     sent: list[httpx2.Request] = []
     with pytest.raises(SystemExit):
-        sent = run(monkeypatch, "--url", "https://dms.example.com")
+        sent = run(monkeypatch, *arguments)
     assert not sent
     assert not list(tmp_path.iterdir())
 
@@ -293,3 +295,138 @@ def test_a_recording_holds_the_form_it_sent_without_the_file(tmp_path: Path) -> 
     ]
     assert "PDF-1.4" not in text
     assert written["headers"] == {"Content-Type": "application/json"}
+
+
+def test_a_recording_sends_the_token_it_names() -> None:
+    """A token Lekto never issued goes in place of the recorder's."""
+    lekto = Answers(401, {}, {"title": "Unauthorized", "status": 401})
+    recording = record_snapshot.Recording(
+        "auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token="made-up-unknown"
+    )
+    assert answered(lekto).record(recording) == 401
+    assert lekto.sent is not None
+    assert lekto.sent.headers["Authorization"] == "Bearer made-up-unknown"
+
+
+class Crowded:
+    """A made-up Lekto that refuses a stream while ten are open, as Lekto does."""
+
+    def __init__(self) -> None:
+        """Start with no stream open."""
+        self.opened = 0
+        self.asked = threading.Event()
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        """Open a stream while fewer than ten are; refuse the eleventh."""
+        assert request.url.path.endswith("/events")
+        if self.opened == record_snapshot.STREAMS:
+            self.asked.set()
+            problem = {"title": "Too Many Requests", "status": 429}
+            return httpx2.Response(429, json=problem, headers={"Retry-After": "30"})
+        self.opened += 1
+        headers = {"Content-Type": "text/event-stream"}
+        return httpx2.Response(200, content=self.stream(), headers=headers)
+
+    def stream(self) -> Iterator[bytes]:
+        """Send ``: ready``, and a keep-alive once the eleventh was asked for."""
+        yield b": ready\n\n"
+        self.asked.wait(5)
+        yield KEEP_ALIVE.encode()
+
+
+def test_a_recording_beside_open_streams_holds_them_until_it_is_answered(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Ten streams are open while the request is sent; each has ended once it is recorded."""
+    lekto = Crowded()
+    opened: list[record_snapshot.Arriving] = []
+
+    class Kept(record_snapshot.Arriving):
+        def __init__(self, *arguments: Any) -> None:
+            super().__init__(*arguments)
+            opened.append(self)
+
+    monkeypatch.setattr(record_snapshot, "Arriving", Kept)
+    found = record_snapshot.Recorder(URL, "made-up-token")
+    found.client = httpx2.Client(
+        base_url=f"{URL}/api/v1", transport=httpx2.MockTransport(lekto.handle)
+    )
+    recording = record_snapshot.Recording(
+        "events_listen_refused", "GET", "/events", "/events", beside=record_snapshot.STREAMS
+    )
+    assert found.record(recording) == 429
+    assert len(opened) == record_snapshot.STREAMS
+    assert all(stream.ended for stream in opened)
+    written = json.loads((tmp_path / "events_listen_refused.json").read_text())
+    assert written["headers"] == {"Content-Type": "application/json", "Retry-After": "30"}
+
+
+def test_a_recording_of_the_second_instance_is_sent_there(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``--second`` takes the recordings of the second instance; without it they are skipped."""
+    second = "http://127.0.0.1:18001"
+    sent = run(monkeypatch, "--url", URL, "--second", second, "pipeline_get_vision")
+    assert [str(request.url) for request in sent] == [
+        f"{URL}/api/v1/auth/me",
+        f"{second}/api/v1/auth/me",
+        f"{URL}/api/v1/auth/me",
+        f"{second}/api/v1/pipeline",
+    ]
+    assert sent[-1].headers["Authorization"] == "Bearer made-up-second-token"
+    assert (tmp_path / "pipeline_get_vision.json").exists()
+    (tmp_path / "pipeline_get_vision.json").unlink()
+    sent = run(monkeypatch, "--url", URL, "pipeline_get_vision")
+    assert [request.url.path for request in sent] == ["/api/v1/auth/me"] * 2
+    assert not (tmp_path / "pipeline_get_vision.json").exists()
+
+
+def test_an_answer_of_nulls_takes_what_the_schema_allows() -> None:
+    """Null where a value may be null; an object with each property; an empty list."""
+    schema = {
+        "type": "object",
+        "properties": {
+            "sender": {
+                "type": "object",
+                "properties": {"value": {"type": ["string", "null"]}},
+            },
+            "document_type": {
+                "anyOf": [{"type": "string", "enum": ["Rechnung"]}, {"type": "null"}]
+            },
+            "tags": {"type": "array", "items": {"type": "string"}},
+            "language": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
+            "pages": {"type": "integer"},
+            "share": {"type": "number"},
+            "checked": {"type": "boolean"},
+        },
+    }
+    assert record_snapshot.nulls(schema) == {
+        "sender": {"value": None},
+        "document_type": None,
+        "tags": [],
+        "language": "",
+        "pages": 0,
+        "share": 0,
+        "checked": False,
+    }
+
+
+def test_a_task_is_answered_as_its_signed_body_names_it() -> None:
+    """The callback and the token of the body; the headers ``lekto-*`` are not read."""
+    task = {"id": "t1", "callback": f"{URL}/api/v1/external/tasks/t1/result", "token": "lkt_body"}
+    request = {
+        "headers": {"lekto-callback": "https://elsewhere.example.com/", "lekto-task-token": "x"},
+        "body": json.dumps({"type": "rule.ask", "task": task}),
+    }
+    lekto = Answers(204, {}, None)
+    result = {"status": "ok", "producer": "pylekto snapshot", "answer": {}}
+    assert (
+        record_snapshot._answer_task(answered(lekto), record_snapshot._task(request), result) == 204
+    )
+    assert lekto.sent is not None
+    assert str(lekto.sent.url) == task["callback"]
+    assert lekto.sent.headers["Authorization"] == "Bearer lkt_body"
+    event = {"headers": {"lekto-task-id": "t2"}, "body": json.dumps({"type": "document.filed"})}
+    assert record_snapshot._task(event) is None
+    with pytest.raises(SystemExit, match="names no task"):
+        record_snapshot._answer_task(answered(lekto), None, result)
