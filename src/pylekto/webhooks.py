@@ -139,7 +139,8 @@ def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
         message = f"older APIs send {model.__name__} otherwise: read {model.__name__}Any"
         raise TypeError(message)
     try:
-        return model.model_validate_json(content)
+        # The bodies forbid unknown fields; a newer Lekto may add one, which an answer ignores too.
+        return model.model_validate_json(content, extra="ignore")
     except ValidationError as error:
         message = f"the webhook's body is no {model.__name__}"
         raise LektoResponseError(message) from error

@@ -24,6 +24,8 @@ from pylekto.models import TaskAnswer
 from .conftest import SNAPSHOTS
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pydantic import BaseModel
 
 EVERY_API = sorted(
@@ -226,6 +228,42 @@ BODIES: dict[str, type[BaseModel]] = {
 def test_bodies_hold_only_listed_values(api: str, name: str) -> None:
     """What a Lekto of each API sent holds only values it lists: it reads strictly, no Unknown."""
     BODIES[name].model_validate_json(recorded(name, api)["body"], strict=True)
+
+
+READERS: dict[str, Callable[[bytes | str], BaseModel]] = {
+    "document_filed": webhooks.read_event,
+    "rule_send": webhooks.read_rule_send,
+    "rule_ask": webhooks.read_rule_ask,
+    "external_propose": webhooks.read_propose,
+}
+
+
+@pytest.mark.parametrize("name", sorted(READERS))
+def test_a_body_with_fields_pylekto_does_not_know(name: str) -> None:
+    """A field a newer Lekto adds, at the top or in a nested model, is ignored, as in an answer."""
+    content = json.loads(recorded(name)["body"])
+    content["added_by_a_newer_lekto"] = True
+    content["document"]["added_by_a_newer_lekto"] = {"made": "up"}
+    read = READERS[name](json.dumps(content))
+    assert read == READERS[name](recorded(name)["body"])
+
+
+@pytest.mark.parametrize(
+    ("name", "required"),
+    [
+        ("document_filed", "id"),
+        ("rule_send", "rule"),
+        ("rule_ask", "task"),
+        ("external_propose", "document"),
+    ],
+)
+def test_a_body_without_a_required_field(name: str, required: str) -> None:
+    """A body that lacks a field its model requires stays no body of its kind."""
+    content = json.loads(recorded(name)["body"])
+    content["added_by_a_newer_lekto"] = True
+    del content[required]
+    with pytest.raises(LektoResponseError, match="body is no"):
+        READERS[name](json.dumps(content))
 
 
 def test_extract_reads_as_its_model() -> None:

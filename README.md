@@ -93,6 +93,9 @@ async def receive(headers: dict[str, str], body: bytes) -> None:
         await webhooks.answer(task, TaskAnswer(status="ok", answer={"paid": True}))
 ```
 
+A body reads as an answer does: a field this pylekto does not know (one a newer Lekto adds) is
+ignored, and a body that lacks a field its model requires raises `LektoResponseError`.
+
 ## Requirements
 
 Python 3.14 or newer.
