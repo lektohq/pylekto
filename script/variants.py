@@ -460,7 +460,8 @@ class _Merger:
     def _runs(self) -> dict[str, list[list[str]]]:
         """Return each read model of the newest API with its runs of equal shape, if several.
 
-        By the name of its class, which is not always the component's (``RuleOut-Output``).
+        By the name of its class, which is not always the component's (``RuleOut-Output``). Over
+        the APIs that have the model: one in between that lacks it answers it never.
         """
         runs: dict[str, list[list[str]]] = {}
         for component in sorted(self.read & set(self.shaped[self.newest_api])):
@@ -472,12 +473,8 @@ class _Merger:
             if not isinstance(self.newest.defined[name], ast.ClassDef):
                 continue
             groups: list[list[str]] = []
-            for api in self.apis:
-                if component not in self.shaped[api]:
-                    groups = []  # an API without the model: its runs start after it
-                elif (
-                    groups and self.shaped[api][component] == self.shaped[groups[-1][-1]][component]
-                ):
+            for api in (api for api in self.apis if component in self.shaped[api]):
+                if groups and self.shaped[api][component] == self.shaped[groups[-1][-1]][component]:
                     groups[-1].append(api)
                 else:
                     groups.append([api])

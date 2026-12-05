@@ -699,8 +699,8 @@ def test_a_model_only_a_webhook_reads_gets_a_variant() -> None:
     assert '    models.EventOut: (("0.16", models.EventOutV0_16),),\n' in registry
 
 
-def test_a_model_an_api_lacks_starts_its_runs_anew() -> None:
-    """0.17 lacks the contact: its shape in 0.16 is no variant of the one 0.18 brings."""
+def test_a_model_an_api_in_between_lacks_keeps_the_variant_before(tmp_path: Path) -> None:
+    """0.17 lacks the contact: Lekto 0.16 still answers it without the ``version`` of 0.18."""
     newest = newer(ContactOut=add_version)
     without = {name: schema for name, schema in OLD_SCHEMAS.items() if name == "ContactPatch"}
     apis = {
@@ -709,8 +709,12 @@ def test_a_model_an_api_lacks_starts_its_runs_anew() -> None:
         "0.18": description("0.18", newest),
     }
     source, registry = generate_models.build(apis)
-    assert "V0_16" not in source
-    assert "= {}" in registry
+    models = loaded(source, tmp_path / "merged_gap.py")
+    assert '    models.ContactOut: (("0.16", models.ContactOutV0_16),),\n' in registry
+    old = {"id": CONTACT_ID, "name": "Muster GmbH"}
+    assert models.ContactOutV0_16.model_validate(old).name == "Muster GmbH"
+    with pytest.raises(ValidationError, match="version"):
+        models.ContactOut.model_validate(old)
 
 
 def test_a_form_field_an_older_api_lacks_is_registered(tmp_path: Path) -> None:
