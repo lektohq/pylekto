@@ -35,6 +35,8 @@ class Listing:
     order: dict[str, str] = field(default_factory=dict)
     # The query values of the filters the call passes, sent with every page.
     filters: dict[str, list[str]] = field(default_factory=dict)
+    # The body of every request: the words of a search, none for a GET.
+    body: Callable[[Snapshot], dict[str, Any] | None] = lambda _: None
 
 
 LISTS: dict[str, Listing] = {
@@ -84,6 +86,7 @@ LISTS: dict[str, Listing] = {
             r.json["q"], page_size=PAGE_SIZE, kind="iban"
         ),
         filters={"kind": ["iban"]},
+        body=lambda r: {"q": r.json["q"]},
     ),
     "RulesResource.preview_apply": Listing(
         "rules_preview_apply",
@@ -102,6 +105,7 @@ LISTS: dict[str, Listing] = {
         ),
         {"sort": "-document_date", "semantic_ratio": "0.5"},
         {"contact_id": [CONTACT_ID]},
+        lambda r: {"q": r.json["q"]},
     ),
     "WebhooksResource.deliveries": Listing(
         "webhooks_deliveries_page",
@@ -180,6 +184,8 @@ async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
         }
         assert {key: params.get(key) for key in listing.order} == listing.order
         assert {key: params.get_list(key) for key in listing.filters} == listing.filters
+        sent = json.loads(request.content) if request.content else None
+        assert sent == listing.body(recorded)
 
 
 @pytest.mark.parametrize("page_size", [PAGE_SIZE, None])
