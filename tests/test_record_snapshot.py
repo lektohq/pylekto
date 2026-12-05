@@ -36,6 +36,30 @@ EARLIER = (
 )
 
 
+class Held:
+    """The streams a made-up Lekto holds open, counted as Lekto counts them."""
+
+    def __init__(self) -> None:
+        """Start with no stream open."""
+        self.open = 0
+        self.lock = threading.Lock()
+
+    def serve(self, lines: Iterator[bytes]) -> Iterator[bytes]:
+        """Send ``lines`` as a stream that counts as open until its reader closes it.
+
+        It counts only after a short pause, before ``: ready``: a client that does not wait for
+        it gets ahead of the count.
+        """
+        time.sleep(0.1)
+        with self.lock:
+            self.open += 1
+        try:
+            yield from lines
+        finally:
+            with self.lock:
+                self.open -= 1
+
+
 class Lekto:
     """A made-up Lekto whose stream tells the change of a document's title."""
 
@@ -47,6 +71,7 @@ class Lekto:
         ready: bool = True,
         more: bool = False,
         keeps: int = 0,
+        alive: bool = False,
     ) -> None:
         """Hold the first title; what the stream sends besides the change, see :meth:`stream`."""
         self.title = TITLES[0]
@@ -56,8 +81,10 @@ class Lekto:
         self.ready = ready
         self.more = more
         self.keeps = keeps
+        self.alive = alive
         self.kept = 0
         self.changed = threading.Event()
+        self.held = Held()
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         """Answer the check that no job runs, the document, its change and the stream."""
@@ -70,13 +97,14 @@ class Lekto:
         if request.url.path.endswith(DOCUMENT):
             return httpx2.Response(200, json={"title": self.title})
         headers = {"Content-Type": "text/event-stream"}
-        return httpx2.Response(200, content=self.stream(), headers=headers)
+        return httpx2.Response(200, content=self.held.serve(self.stream()), headers=headers)
 
     def stream(self) -> Iterator[bytes]:
         """Send ``: ready``, maybe an event of before it, and the event of the change.
 
         Without ``ready`` the stream ends at once; ``more`` sends another event after the
-        change, ``keeps`` so many keep-alive comments a tenth of a second apart.
+        change, ``keeps`` so many keep-alive comments a tenth of a second apart, ``alive`` one
+        each third of a second until the stream is closed (longer than a quiet stream lasts).
         """
         if not self.ready:
             return
@@ -92,6 +120,9 @@ class Lekto:
         for _ in range(self.keeps):
             time.sleep(0.1)
             self.kept += 1
+            yield KEEP_ALIVE.encode()
+        while self.alive:
+            time.sleep(0.3)
             yield KEEP_ALIVE.encode()
 
 
@@ -128,6 +159,14 @@ def test_a_recorded_stream_holds_the_lines_lekto_sent() -> None:
     assert status == 200
     assert headers == {"Content-Type": "text/event-stream"}
     assert text == ": ready\n\n" + EVENT
+
+
+def test_a_recorded_stream_is_closed_once_it_is_recorded() -> None:
+    """Lekto counts a stream as open until it is closed, and refuses an eleventh: none is."""
+    lekto = Lekto(alive=True)
+    _, _, text = recorder(lekto).listen(LISTEN, "/events", {})
+    assert text == ": ready\n\n" + EVENT
+    assert lekto.held.open == 0
 
 
 def test_a_recorded_stream_leaves_out_what_came_before_its_trigger() -> None:
@@ -183,6 +222,7 @@ def test_a_stream_whose_trigger_fails_is_closed() -> None:
     with pytest.raises(RuntimeError, match="the trigger failed"):
         recorder(lekto).listen(failing, "/events", {})
     assert lekto.kept <= 1
+    assert lekto.held.open == 0
 
 
 def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> list[httpx2.Request]:
@@ -353,19 +393,22 @@ class Crowded:
 
     def __init__(self) -> None:
         """Start with no stream open."""
-        self.opened = 0
+        self.held = Held()
+        self.requests = 0
         self.asked = threading.Event()
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
-        """Open a stream while fewer than ten are; refuse the eleventh."""
+        """Open a stream while fewer than ten are open; refuse one more."""
         assert request.url.path.endswith("/events")
-        if self.opened == record_snapshot.STREAMS:
+        with self.held.lock:
+            self.requests += 1
+        if self.requests > record_snapshot.STREAMS:
             self.asked.set()
+        if self.held.open >= record_snapshot.STREAMS:
             problem = {"title": "Too Many Requests", "status": 429}
             return httpx2.Response(429, json=problem, headers={"Retry-After": "30"})
-        self.opened += 1
         headers = {"Content-Type": "text/event-stream"}
-        return httpx2.Response(200, content=self.stream(), headers=headers)
+        return httpx2.Response(200, content=self.held.serve(self.stream()), headers=headers)
 
     def stream(self) -> Iterator[bytes]:
         """Send ``: ready``, and a keep-alive once the eleventh was asked for."""
@@ -402,6 +445,7 @@ def test_a_recording_beside_open_streams_holds_them_until_it_is_answered(
     assert found.record(recording) == 429
     assert len(opened) == record_snapshot.STREAMS
     assert all(stream.ended for stream in opened)
+    assert lekto.held.open == 0
     written = json.loads((tmp_path / "events_listen_refused.json").read_text())
     assert written["headers"] == {"Content-Type": "application/json", "Retry-After": "30"}
 
