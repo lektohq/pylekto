@@ -122,6 +122,16 @@ async def test_error_with_other_json_keeps_its_text(api: Api, lekto: LektoClient
     assert raised.value.reason is None
 
 
+async def test_an_error_page_of_deeply_nested_json_is_a_server_error(
+    api: Api, lekto: LektoClient
+) -> None:
+    """JSON nested deeper than Python reads gives the status alone, as any page without details."""
+    api.answer("GET", "/auth/me", 502, content=b"[" * 100_000 + b"]" * 100_000)
+    with pytest.raises(LektoServerError) as raised:
+        await lekto.auth.me()
+    assert str(raised.value) == "502 Bad Gateway"
+
+
 @pytest.mark.parametrize(
     ("header", "seconds"),
     [

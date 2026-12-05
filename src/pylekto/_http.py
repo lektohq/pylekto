@@ -376,15 +376,22 @@ def _problem(response: httpx2.Response) -> Problem:
     except ValidationError:
         pass
     title = response.reason_phrase or "Error"
-    detail = None
-    try:
-        body = json.loads(response.content)
-    except ValueError:
-        body = None
-    if isinstance(body, dict):
-        title = body["title"] if isinstance(body.get("title"), str) else title
-        detail = body["detail"] if isinstance(body.get("detail"), str) else None
+    body = json_object(response.content)
+    title = body["title"] if isinstance(body.get("title"), str) else title
+    detail = body["detail"] if isinstance(body.get("detail"), str) else None
     return Problem(title=title, status=response.status_code, detail=detail)
+
+
+def json_object(content: bytes) -> dict[str, Any]:
+    """Return the JSON object in a body; an empty one for anything else.
+
+    JSON nested deeper than Python's limit raises :class:`RecursionError`, no ``ValueError``.
+    """
+    try:
+        body = json.loads(content)
+    except ValueError, RecursionError:
+        return {}
+    return body if isinstance(body, dict) else {}
 
 
 def _retry_after(header: str | None) -> float | None:

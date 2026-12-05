@@ -32,6 +32,16 @@ async def test_connect_reads_the_versions(api: Api, http: httpx2.AsyncClient) ->
             assert lekto.api_version == API_VERSION
 
 
+async def test_connect_to_an_answer_of_deeply_nested_json(api: Api, lekto: LektoClient) -> None:
+    """An answer nested deeper than Python reads is no Me: a response error, as any other."""
+    api.answer("GET", "/auth/me", content=b"[" * 100_000 + b"]" * 100_000)
+    with (
+        pytest.warns(LektoVersionWarning, match=r"no API version"),
+        pytest.raises(LektoResponseError),
+    ):
+        await lekto.connect()
+
+
 async def test_another_lekto_with_the_same_api_warns_nothing(api: Api, lekto: LektoClient) -> None:
     """Another Lekto release that speaks the same API needs no warning."""
     api.answer("GET", "/auth/me", json=me(lekto_version="0.99.0"))

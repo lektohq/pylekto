@@ -1,12 +1,11 @@
 """The client of one Lekto instance."""
 
-import json
 import os
 import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
 
-from pylekto._http import Http, new_client, parse
+from pylekto._http import Http, json_object, new_client, parse
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
 from pylekto._versions import version_key
 from pylekto.exceptions import LektoResponseError, LektoVersionWarning
@@ -186,12 +185,7 @@ class LektoClient:
 
 def _texts(response: httpx2.Response) -> dict[str, str]:
     """Return the text fields of a JSON answer; none of an answer that is no object."""
-    try:
-        body = json.loads(response.content)
-    except ValueError:
-        return {}
-    if not isinstance(body, dict):
-        return {}
+    body = json_object(response.content)
     return {name: value for name, value in body.items() if isinstance(value, str)}
 
 
