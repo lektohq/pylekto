@@ -506,11 +506,11 @@ def taken(description: Mapping[str, Any]) -> dict[str, set[str]]:
 def since(
     descriptions: Mapping[str, Mapping[str, Any]],
 ) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
-    """Return what the oldest API pylekto speaks lacks, with the first API that has it.
+    """Return what the older APIs pylekto speaks lack, with the first API that has it.
 
-    The operations (``PATCH /contacts/{}``) and, per operation, what a client sends to it: a
-    query parameter (``?via``) or a field of its body (``version``). An operation new itself
-    names nothing it is sent.
+    The operations (``PATCH /contacts/{}``) and, per operation, what a client sends to it that
+    the operation's own first API lacks: a query parameter (``?via``) or a field of its body
+    (``version``).
     """
     apis = sorted(descriptions, key=key)
     first_operation: dict[str, str] = {}
@@ -525,7 +525,6 @@ def since(
     sent = {
         name: dict(sorted(later.items()))
         for name, values in sorted(first_sent.items())
-        if (later := {item: api for item, api in values.items() if api != oldest})
-        and name not in operations
+        if (later := {item: api for item, api in values.items() if api != first_operation[name]})
     }
     return operations, sent

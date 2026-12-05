@@ -186,6 +186,29 @@ def test_what_an_older_api_lacks_of_the_requests_is_registered(tmp_path: Path) -
     assert module.SENT == {"GET /contacts": {"?q": "0.17"}, "PATCH /contacts/{}": {"tag": "0.17"}}
 
 
+def merging(*fields: str, query: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Return an operation that merges contacts, taking ``fields`` and the query ``query``."""
+    body = {"type": "object", "properties": {name: {"type": "string"} for name in fields}}
+    return {
+        "post": {
+            "parameters": [{"name": name, "in": "query"} for name in query],
+            "requestBody": {"content": {"application/json": {"schema": body}}},
+            "responses": {},
+        }
+    }
+
+
+def test_what_an_operation_gains_after_its_first_api_is_registered(tmp_path: Path) -> None:
+    """The merge comes with 0.17 and gains a field and a query value in 0.18: 0.17 takes neither."""
+    apis = {api: description(api, OLD_SCHEMAS) for api in ("0.16", "0.17", "0.18")}
+    apis["0.17"]["paths"]["/contacts/{id}/merge"] = merging("into")
+    apis["0.18"]["paths"]["/contacts/{id}/merge"] = merging("into", "keep", query=("dry_run",))
+    _, registry = generate_models.build(apis)
+    module = loaded(registry, tmp_path / "apis_three.py")
+    assert module.OPERATIONS == {"POST /contacts/{}/merge": "0.17"}
+    assert module.SENT == {"POST /contacts/{}/merge": {"?dry_run": "0.18", "keep": "0.18"}}
+
+
 def answering(api: str, schemas: dict[str, Any], *names: str) -> dict[str, Any]:
     """Return an API with an operation that answers each of ``names``."""
     return {
