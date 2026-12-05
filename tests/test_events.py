@@ -402,12 +402,12 @@ async def test_listen_to_an_event_with_a_separator_in_its_data(
 
 
 async def test_a_stream_may_start_with_data() -> None:
-    """Data keeps its trailing space; the first event, with no name, is a message with no id."""
-    assert await read(["data: a ", ""]) == [ServerSentEvent("message", "a ", None)]
+    """Data keeps its trailing space; the first event, with no name, is a message."""
+    assert await read(["data: a ", ""]) == [ServerSentEvent("message", "a ")]
 
 
 async def test_events_are_read_as_the_standard_says() -> None:
-    """Comments are skipped, data lines joined, the id kept, an event without data dropped."""
+    """Comments are skipped, data lines joined, an event without data dropped."""
     events = await read(
         [
             ": ready",
@@ -415,14 +415,11 @@ async def test_events_are_read_as_the_standard_says() -> None:
             "event: one",
             "data: first",
             "data:second",
-            "id: 1",
             "",
             "event: empty",
             "",
             "data: third",
             "",
-            "id: bad\0id",
-            "retry: 1000",
             "data: fourth",
             "",
             "data:  fifth",
@@ -431,8 +428,17 @@ async def test_events_are_read_as_the_standard_says() -> None:
         ]
     )
     assert events == [
-        ServerSentEvent("one", "first\nsecond", "1"),
-        ServerSentEvent("message", "third", "1"),
-        ServerSentEvent("message", "fourth", "1"),
-        ServerSentEvent("message", " fifth", "1"),
+        ServerSentEvent("one", "first\nsecond"),
+        ServerSentEvent("message", "third"),
+        ServerSentEvent("message", "fourth"),
+        ServerSentEvent("message", " fifth"),
     ]
+
+
+async def test_the_fields_id_and_retry_are_passed_over() -> None:
+    """Lekto sends no ``id`` and nothing resumes with it: it is skipped like ``retry``."""
+    plain = await read(["event: one", "data: first", ""])
+    assert plain == [ServerSentEvent("one", "first")]
+    assert (
+        await read(["id: 7", "event: one", "retry: 3", "id: bad\0id", "data: first", ""]) == plain
+    )

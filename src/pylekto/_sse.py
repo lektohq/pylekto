@@ -17,11 +17,10 @@ class LineTooLongError(Exception):
 
 @dataclass(frozen=True)
 class ServerSentEvent:
-    """One event of a stream: its type, its data and the id the server gave it."""
+    """One event of a stream: its type and its data."""
 
     event: str
     data: str
-    id: str | None
 
 
 async def text_lines(chunks: AsyncIterable[str], *, limit: int | None = None) -> AsyncIterator[str]:
@@ -67,14 +66,15 @@ async def server_sent_events(lines: AsyncIterable[str]) -> AsyncIterator[ServerS
     """Yield the events the lines of a stream make, as the HTML standard reads them.
 
     A blank line ends an event; lines that start with ``:`` are comments; several ``data`` lines
-    join with line breaks; an event without data is no event.
+    join with line breaks; an event without data is no event. Other fields (``id``, ``retry``) are
+    skipped: nothing resumes a stream with them.
     """
-    event, last_id = "", None
+    event = ""
     data: list[str] = []
     async for line in lines:
         if not line:
             if data:
-                yield ServerSentEvent(event or "message", "\n".join(data), last_id)
+                yield ServerSentEvent(event or "message", "\n".join(data))
             event, data = "", []
             continue
         if line.startswith(":"):
@@ -85,8 +85,6 @@ async def server_sent_events(lines: AsyncIterable[str]) -> AsyncIterator[ServerS
             event = value
         elif name == "data":
             data.append(value)
-        elif name == "id" and "\0" not in value:
-            last_id = value
 
 
 def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
