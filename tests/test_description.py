@@ -2,20 +2,23 @@
 
 import ast
 import importlib
+import importlib.util
 import json
+import sys
 import typing
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import variants
 
-from pylekto import _versions
+from pylekto import API_VERSION, _versions
 from pylekto import types as handwritten
 
 from .conftest import DESCRIPTION, ROOT, SNAPSHOT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from types import ModuleType
 
 PATHS = DESCRIPTION["paths"]
 SCHEMAS = DESCRIPTION["components"]["schemas"]
@@ -310,14 +313,49 @@ def test_every_operation_is_recorded_or_listed() -> None:
 
 
 def _replays(function: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.expr]:
-    """Yield the name given to each ``replay`` in a test, as it is written."""
+    """Yield the name given to each ``replay`` in a test, as it is written.
+
+    A recording of an older API, named by a constant, is no replay of the newest one's.
+    """
     for call in ast.walk(function):
         if (
             isinstance(call, ast.Call)
             and isinstance(call.func, ast.Attribute)
             and call.func.attr == "replay"
         ):
-            yield call.args[0]
+            older = [*call.args[1:], *(keyword.value for keyword in call.keywords)]
+            fixed = [
+                api.value
+                for api in older
+                if isinstance(api, ast.Constant) and api.value != API_VERSION
+            ]
+            if not fixed:
+                yield call.args[0]
+
+
+def replayed_in(source: str, module: ModuleType) -> set[str]:
+    """Return the recordings the tests of ``module``, written as ``source``, replay.
+
+    Only functions pytest collects count: a helper that no test calls replays nothing.
+    """
+    names: set[str] = set()
+    for function in ast.parse(source).body:
+        if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+            continue
+        if not function.name.startswith("test_"):
+            continue
+        marks = getattr(getattr(module, function.name), "pytestmark", [])
+        for given in _replays(function):
+            if isinstance(given, ast.Constant) and isinstance(given.value, str):
+                names.add(given.value)
+                continue
+            names |= {
+                value
+                for mark in marks
+                if mark.name == "parametrize" and mark.args[0] == ast.unparse(given)
+                for value in mark.args[1]
+            }
+    return names
 
 
 def replayed() -> set[str]:
@@ -329,21 +367,58 @@ def replayed() -> set[str]:
     names: set[str] = set()
     for path in Path(__file__).parent.glob("test_*.py"):
         module = importlib.import_module(f"tests.{path.stem}")
-        for function in ast.parse(path.read_text(encoding="utf-8")).body:
-            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
-                continue
-            marks = getattr(getattr(module, function.name), "pytestmark", [])
-            for given in _replays(function):
-                if isinstance(given, ast.Constant) and isinstance(given.value, str):
-                    names.add(given.value)
-                    continue
-                names |= {
-                    value
-                    for mark in marks
-                    if mark.name == "parametrize" and mark.args[0] == ast.unparse(given)
-                    for value in mark.args[1]
-                }
+        names |= replayed_in(path.read_text(encoding="utf-8"), module)
     return names
+
+
+def test_a_replay_counts_only_in_a_test_pytest_collects_for_the_newest_api(
+    tmp_path: Path,
+) -> None:
+    """A helper nobody calls, and a replay of a fixed older API, replay nothing of the newest."""
+    source = """
+import pytest
+
+
+def test_the_newest(api):
+    api.replay("one")
+
+
+async def test_a_parameter(api, name):
+    api.replay(name)
+
+
+def helper(api):
+    api.replay("two")
+
+
+def test_an_older_api(api):
+    api.replay("three", "0.16")
+    api.replay("four", api="0.16")
+
+
+def test_the_newest_by_name(api):
+    api.replay("five", API_VERSION)
+    api.replay("six", api=API_VERSION)
+
+
+def test_any_api(api, speaks):
+    api.replay("seven", speaks)
+
+
+test_a_parameter.pytestmark = [pytest.mark.parametrize("name", ["eight", "nine"])]
+"""
+    path = tmp_path / "test_made_up.py"
+    path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("test_made_up", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["test_made_up"] = module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        del sys.modules["test_made_up"]
+    assert replayed_in(source, module) == {"one", "five", "six", "seven", "eight", "nine"}
 
 
 def test_every_recording_is_replayed() -> None:
