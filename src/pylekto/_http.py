@@ -50,7 +50,7 @@ STREAM = httpx2.Timeout(None, connect=10.0, read=30.0)
 _JSON: TypeAdapter[Any] = TypeAdapter(Any)
 # Lekto recognises a file by its content, not by the type a client names.
 FILE_TYPE = "application/octet-stream"
-# The longest open line of an event stream, in decoded characters (each is at least one byte).
+# The longest open line, and the most data of one event, in decoded characters (>= 1 byte each).
 STREAM_LIMIT = 1024 * 1024
 EVENT_STREAM = "text/event-stream"
 
