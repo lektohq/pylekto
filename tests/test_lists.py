@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Literal, get_args
 import httpx2
 import pytest
 
-from pylekto import LektoClient, models
+from pylekto import LektoClient, LektoResponseError, models
 from pylekto.resources._base import Resource
 
 from .conftest import API, TOKEN, URL, Api, Snapshot, snapshot
@@ -217,6 +217,43 @@ async def test_a_list_with_its_position_in_the_body_asks_for_each_page(
     assert len(found) == 2 * len(recorded.body["items"])
     sizes = {} if page_size is None else {"limit": page_size}
     assert bodies == [sizes, {"cursor": CURSOR, **sizes}]
+
+
+async def test_a_preview_whose_rule_changes_between_pages_ends() -> None:
+    """Pages of two versions are no one preview: the first page's items come, then it raises."""
+    recorded = snapshot(LISTS["RulesResource.preview_apply"].recording)
+    pages = [
+        {**recorded.body, "version": 2, "next_cursor": CURSOR},
+        {**recorded.body, "version": 3, "next_cursor": None},
+    ]
+
+    def answer(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json=pages.pop(0))
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(answer)) as http:
+        preview = LektoClient(URL, TOKEN, client=http).rules.preview_apply(recorded.segment(2))
+        found = [await anext(preview) for _ in recorded.body["items"]]
+        with pytest.raises(LektoResponseError, match=r"version 2 .* version 3") as raised:
+            await anext(preview)
+    assert len(found) == len(recorded.body["items"])
+    assert "changed while" in str(raised.value)
+
+
+async def test_a_preview_of_one_version_runs_through() -> None:
+    """Pages that name the same version are one preview."""
+    recorded = snapshot(LISTS["RulesResource.preview_apply"].recording)
+    pages = [
+        {**recorded.body, "version": 2, "next_cursor": CURSOR},
+        {**recorded.body, "version": 2, "next_cursor": None},
+    ]
+
+    def answer(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json=pages.pop(0))
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(answer)) as http:
+        lekto = LektoClient(URL, TOKEN, client=http)
+        found = [item async for item in lekto.rules.preview_apply(recorded.segment(2))]
+    assert len(found) == 2 * len(recorded.body["items"])
 
 
 def answers_a_page(method: Callable[..., object]) -> bool:

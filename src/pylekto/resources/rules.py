@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import body, cursor_items, query
 from pylekto._versions import Answer
+from pylekto.exceptions import LektoResponseError
 from pylekto.models import (
     ApplyPreviewItemOut,
     ApplyPreviewOut,
@@ -165,6 +166,11 @@ class RulesResource(Resource):
     ) -> AsyncIterator[ApplyPreviewItemOut]:
         """Iterate over every document a rule would change, page after page.
 
+        It yields the items only. The version and the totals stand on the page
+        (:meth:`preview_apply_page`), and the version :meth:`apply` needs comes from there. If
+        the rule changes while its pages are read, a page names another version than the first
+        and the iterator raises :class:`~pylekto.LektoResponseError`.
+
         Args:
             rule_id: The rule.
             page_size: How many documents each request looks at; Lekto's default if omitted.
@@ -175,13 +181,22 @@ class RulesResource(Resource):
                 print(item.title, item.changes)
 
         """
+        versions: set[int] = set()
 
         async def fetch(cursor: str | None) -> ApplyPreviewOut:
             values = {"cursor": cursor, "limit": page_size}
             request = ApplyPreviewRequest.model_validate(
                 {key: value for key, value in values.items() if value is not None}
             )
-            return await self.preview_apply_page(rule_id, request)
+            page = await self.preview_apply_page(rule_id, request)
+            if versions and page.version not in versions:
+                text = (
+                    f"The rule changed while its preview was read: version {min(versions)} "
+                    f"on the first page, version {page.version} on a later one"
+                )
+                raise LektoResponseError(text)
+            versions.add(page.version)
+            return page
 
         return cursor_items(fetch)
 
