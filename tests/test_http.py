@@ -3,6 +3,7 @@
 import copy
 from dataclasses import dataclass
 from datetime import date
+from typing import TYPE_CHECKING
 
 import httpx2
 import pytest
@@ -27,6 +28,9 @@ from pylekto._http import _reveal, body, cursor_items, offset_items
 from pylekto.models import DocumentPatch, MailboxPatch, Problem
 
 from .conftest import DOCUMENT_ID, TOKEN, URL, Api
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @pytest.mark.parametrize(
@@ -158,15 +162,18 @@ async def test_rate_limit_says_how_long_to_wait(
 
 
 @pytest.mark.parametrize(
-    "error",
+    "make",
     [
-        LektoApiError(Problem(title="Refused", status=400, detail="No")),
-        LektoConflictError(Problem(title="Conflict", status=409)),
-        LektoRateLimitError(Problem(title="Too Many Requests", status=429), 7.0),
+        lambda: LektoApiError(Problem(title="Refused", status=400, detail="No")),
+        lambda: LektoConflictError(Problem(title="Conflict", status=409)),
+        lambda: LektoRateLimitError(Problem(title="Too Many Requests", status=429), 7.0),
     ],
+    ids=["api", "conflict", "rate limit"],
 )
-def test_an_error_survives_a_copy(error: LektoApiError) -> None:
+def test_an_error_survives_a_copy(make: Callable[[], LektoApiError]) -> None:
     """A refusal copies (pickling goes the same way) with its problem details and its notes."""
+    # Built in the test: a note on an error of the parameters would stay for the next run.
+    error = make()
     error.add_note("made up")
     for other in (copy.copy(error), copy.deepcopy(error)):
         assert other.__notes__ == ["made up"]
