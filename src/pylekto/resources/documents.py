@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Sequence
 
     from pylekto.models import IdentifierKind, ImportedMetadataIn
-    from pylekto.types import DocumentFilter, EditPart, Id, ListedFilter
+    from pylekto.types import BulkFilter, DocumentFilter, EditPart, Id, ListedFilter
 
 _CHANGED: Answer[DocumentChanged | DocumentOutOfReach] = Answer(
     DocumentChanged | DocumentOutOfReach
@@ -697,14 +697,13 @@ class DocumentsResource(Resource):
             "POST", t"/documents/{document_id}/edit", EditedDocuments, files=fields
         )
 
-    async def bulk(
-        self, request: BulkRequest, **filters: Unpack[DocumentFilter]
-    ) -> BulkOperationOut:
+    async def bulk(self, request: BulkRequest, **filters: Unpack[BulkFilter]) -> BulkOperationOut:
         """Change many documents at once, in the background.
 
         Args:
             request: The action, and the documents by id or by a search.
-            **filters: Which documents, if ``request`` names none by id.
+            **filters: Which documents, if ``request`` names none by id
+                (:class:`pylekto.types.BulkFilter`).
 
         Example::
 

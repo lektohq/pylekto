@@ -4,6 +4,7 @@ from typing import get_type_hints
 
 from pylekto.types import (
     AutomationFilter,
+    BulkFilter,
     DeliveryFilter,
     DocumentCounts,
     DocumentFilter,
@@ -27,14 +28,21 @@ def query_names(path: str, method: str = "get") -> set[str]:
     return {parameter["name"] for parameter in parameters if parameter["in"] == "query"}
 
 
-def test_document_filter_is_the_filter_of_each_list() -> None:
-    """``DocumentFilter`` holds what stream and bulk take, ``ListedFilter`` what a list takes."""
+def test_each_document_filter_is_the_filter_of_its_operations() -> None:
+    """``DocumentFilter`` is what stream and search take, ``BulkFilter`` adds ``ids``."""
     keys = set(get_type_hints(DocumentFilter))
-    assert keys == query_names("/documents/bulk", "post")
-    assert keys - {"ids"} == query_names("/documents/stream")
-    assert keys - {"ids"} <= query_names("/documents/search", "post")
+    assert keys == query_names("/documents/stream")
+    assert keys == query_names("/documents/search", "post") - {
+        "limit",
+        "offset",
+        "semantic_ratio",
+        "sort",
+    }
+    bulk = set(get_type_hints(BulkFilter))
+    assert bulk - keys == {"ids"}
+    assert bulk == query_names("/documents/bulk", "post")
     listed = set(get_type_hints(ListedFilter))
-    assert listed - keys == {"in_inbox"}
+    assert listed - bulk == {"in_inbox"}
     assert listed == query_names("/documents/count")
     assert listed == query_names("/documents/facets")
     assert query_names("/documents") - listed == {

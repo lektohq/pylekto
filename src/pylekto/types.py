@@ -27,10 +27,11 @@ type Id = UUID | str
 
 
 class DocumentFilter(TypedDict, total=False):
-    """Which documents the stream, a search or a change of many documents takes.
+    """Which documents the stream or a search takes.
 
-    Every key narrows the documents; values in a list mean any of them. A list, its count and
-    its facets take a :class:`ListedFilter`, which adds to it.
+    Every key narrows the documents; values in a list mean any of them. A change of many
+    documents takes a :class:`BulkFilter`, which adds ``ids``; a list, its count and its facets
+    a :class:`ListedFilter`, which adds ``in_inbox`` as well.
 
     Example::
 
@@ -41,8 +42,6 @@ class DocumentFilter(TypedDict, total=False):
 
     all_users: bool
     """Every user's documents instead of the caller's reach (admins)."""
-    ids: Sequence[str]
-    """Documents by id: the whole id, or its end of at least 8 characters."""
     contact_id: Sequence[Id]
     document_type_id: Sequence[Id]
     tag_id: Sequence[Id]
@@ -65,8 +64,23 @@ class DocumentFilter(TypedDict, total=False):
     """Facts the document has, as ``kind:ref:role`` (``ref`` from ``identifiers.ref``)."""
 
 
-class ListedFilter(DocumentFilter, total=False):
-    """Which documents a list, its count or its facets take: a :class:`DocumentFilter` and more.
+class BulkFilter(DocumentFilter, total=False):
+    """Which documents a change of many documents takes: a :class:`DocumentFilter` and ``ids``.
+
+    The stream and the search do not take ``ids``.
+
+    Example::
+
+        operation = await lekto.documents.bulk(request, ids=["0b3c7a5e"], lane=["red"])
+
+    """
+
+    ids: Sequence[str]
+    """Documents by id: the whole id, or its end of at least 8 characters."""
+
+
+class ListedFilter(BulkFilter, total=False):
+    """Which documents a list, its count or its facets take: a :class:`BulkFilter` and more.
 
     The stream, the search and a change of many documents do not take ``in_inbox``.
 
