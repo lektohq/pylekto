@@ -52,7 +52,7 @@ _JSON: TypeAdapter[Any] = TypeAdapter(Any)
 # Lekto recognises a file by its content, not by the type a client names.
 FILE_TYPE = "application/octet-stream"
 # The longest open line of an event stream, in decoded characters (each is at least one byte).
-STREAM_LINE_LIMIT = 1024 * 1024
+STREAM_LIMIT = 1024 * 1024
 EVENT_STREAM = "text/event-stream"
 
 _TOKEN = re.compile(r"[!-~]+")
@@ -151,7 +151,7 @@ class Http:
         Lekto may send no event for long but keeps the stream alive with comments: after 30 s
         without a byte it raises :class:`LektoTimeoutError`. An answer that is no event stream,
         such as the page of a proxy, raises :class:`LektoResponseError`; so does a line that grows
-        past :data:`STREAM_LINE_LIMIT`.
+        past :data:`STREAM_LIMIT` characters.
         """
         refuse_unless_taken("GET", path, _sent({"params": params or {}}), self.api, self.lekto)
         target = address(path)
@@ -165,14 +165,11 @@ class Http:
                 if not _is_event_stream(response):
                     text = f"Lekto's answer to GET {target} is no event stream"
                     raise LektoResponseError(text)
-                async for line in text_lines(
-                    _utf_8(response.aiter_bytes()), limit=STREAM_LINE_LIMIT
-                ):
+                async for line in text_lines(_utf_8(response.aiter_bytes()), limit=STREAM_LIMIT):
                     yield line
         except LineTooLongError as error:
             text = (
-                f"A line of Lekto's answer to GET {target} is longer than "
-                f"{STREAM_LINE_LIMIT} characters"
+                f"A line of Lekto's answer to GET {target} is longer than {STREAM_LIMIT} characters"
             )
             raise LektoResponseError(text) from error
         except httpx2.InvalidURL as error:

@@ -17,8 +17,14 @@ from pylekto import (
     LektoResponseError,
     LektoTimeoutError,
 )
-from pylekto._http import STREAM_LINE_LIMIT
-from pylekto._sse import LineTooLongError, ServerSentEvent, server_sent_events, text_lines
+from pylekto._http import STREAM_LIMIT
+from pylekto._sse import (
+    EventTooLongError,
+    LineTooLongError,
+    ServerSentEvent,
+    server_sent_events,
+    text_lines,
+)
 
 from .conftest import Api, assert_sent
 
@@ -335,35 +341,35 @@ async def test_listen_ends_a_line_that_never_ends(api: Api, lekto: LektoClient) 
         [event async for event in lekto.events.listen()]
     assert "GET /events" in str(raised.value)
     assert "x" * 10 not in str(raised.value)
-    assert STREAM_LINE_LIMIT < stream.read <= STREAM_LINE_LIMIT + 4096
+    assert STREAM_LIMIT < stream.read <= STREAM_LIMIT + 4096
 
 
 async def test_listen_takes_a_line_of_exactly_the_limit(api: Api, lekto: LektoClient) -> None:
     """The limit counts the characters of a line: one of exactly that many goes through."""
-    stream = Endless(STREAM_LINE_LIMIT, end=b"\n\n")
+    stream = Endless(STREAM_LIMIT, end=b"\n\n")
     api.answer("GET", "/events", stream=stream, headers=STREAM)
     assert [event async for event in lekto.events.listen()] == []
-    assert stream.read == STREAM_LINE_LIMIT
+    assert stream.read == STREAM_LIMIT
 
 
 @pytest.mark.parametrize("over", [1, 100])
 async def test_a_line_just_over_the_limit_that_ends_in_its_chunk(over: int) -> None:
     """A line that passes the limit in the chunk that ends it is too long, not read through."""
-    chunks = ["x" * STREAM_LINE_LIMIT, "x" * over + "\n"]
+    chunks = ["x" * STREAM_LIMIT, "x" * over + "\n"]
     with pytest.raises(LineTooLongError):
-        [line async for line in text_lines(lines(chunks), limit=STREAM_LINE_LIMIT)]
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LIMIT)]
 
 
 async def test_a_line_one_over_the_limit_in_one_chunk() -> None:
     """One character over the limit is too long, also when the line comes whole."""
-    chunks = ["x" * (STREAM_LINE_LIMIT + 1) + "\n"]
+    chunks = ["x" * (STREAM_LIMIT + 1) + "\n"]
     with pytest.raises(LineTooLongError):
-        [line async for line in text_lines(lines(chunks), limit=STREAM_LINE_LIMIT)]
+        [line async for line in text_lines(lines(chunks), limit=STREAM_LIMIT)]
 
 
 async def test_listen_refuses_a_line_one_over_the_limit(api: Api, lekto: LektoClient) -> None:
     """One character over the limit ends the stream through ``listen`` as a response error."""
-    content = b"x" * (STREAM_LINE_LIMIT + 1) + b"\n\n"
+    content = b"x" * (STREAM_LIMIT + 1) + b"\n\n"
     api.answer("GET", "/events", content=content, headers=STREAM)
     with pytest.raises(LektoResponseError, match=r"longer than"):
         [event async for event in lekto.events.listen()]
@@ -371,9 +377,66 @@ async def test_listen_refuses_a_line_one_over_the_limit(api: Api, lekto: LektoCl
 
 async def test_listen_counts_characters_not_bytes(api: Api, lekto: LektoClient) -> None:
     """A two-byte character is one character: the line stays below the limit."""
-    content = "ä".encode() * STREAM_LINE_LIMIT + b"\n\n"
+    content = "ä".encode() * STREAM_LIMIT + b"\n\n"
     api.answer("GET", "/events", content=content, headers=STREAM)
     assert [event async for event in lekto.events.listen()] == []
+
+
+class ManyDataLines(httpx2.AsyncByteStream):
+    """One event whose short data lines never end it; fails the test past eight limits."""
+
+    line = b"data: " + b"x" * 1000 + b"\n"
+
+    def __init__(self) -> None:
+        """Count what was read."""
+        self.read = 0
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        """Yield data lines without the blank line that would end the event."""
+        while True:
+            if self.read > 8 * STREAM_LIMIT:
+                pytest.fail(f"read {self.read} bytes into one event, no limit stopped it")
+            self.read += len(self.line)
+            yield self.line
+
+
+async def test_listen_ends_an_event_of_many_short_lines(api: Api, lekto: LektoClient) -> None:
+    """The data of one event count together: the limit stops it while it is collected."""
+    stream = ManyDataLines()
+    api.answer("GET", "/events", stream=stream, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than 1048576 characters") as raised:
+        [event async for event in lekto.events.listen()]
+    assert "GET /events" in str(raised.value)
+    assert "xxxxxxxxxx" not in str(raised.value)
+    assert STREAM_LIMIT < stream.read <= STREAM_LIMIT + 16384
+
+
+async def test_listen_takes_the_data_of_exactly_the_limit(api: Api, lekto: LektoClient) -> None:
+    """Data of two lines that together (with the line break) are the limit go through."""
+    half = STREAM_LIMIT // 2
+    opening = BAKERY[:-1] + " " * (half - len(BAKERY) + 1)
+    closing = " " * (STREAM_LIMIT - half - 2) + "}"
+    content = f"data: {opening}\ndata: {closing}\n\n".encode()
+    assert len(opening) + 1 + len(closing) == STREAM_LIMIT
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
+async def test_listen_refuses_the_data_one_over_the_limit(api: Api, lekto: LektoClient) -> None:
+    """One character more in the data of two lines ends the stream as a response error."""
+    half = STREAM_LIMIT // 2
+    content = f"data: {'x' * half}\ndata: {'x' * (STREAM_LIMIT - half)}\n\n".encode()
+    api.answer("GET", "/events", content=content, headers=STREAM)
+    with pytest.raises(LektoResponseError, match=r"longer than"):
+        [event async for event in lekto.events.listen()]
+
+
+async def test_the_data_of_an_event_count_their_line_breaks() -> None:
+    """Empty data lines are no free memory: each one adds the break that joins it."""
+    empty = ["data"] * (STREAM_LIMIT + 2)
+    with pytest.raises(EventTooLongError):
+        [event async for event in server_sent_events(lines(empty), limit=STREAM_LIMIT)]
 
 
 def cut(content: bytes, *places: int) -> list[bytes]:
