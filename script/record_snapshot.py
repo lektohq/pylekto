@@ -4,7 +4,9 @@ r"""Record the answers of a Lekto instance as the snapshot the tests replay.
 
 The token comes from the environment variable ``PYLEKTO_SNAPSHOT_TOKEN``: an admin's API token
 with the preset ``read_write`` (every right). Without names, every recording is made again, in
-their order.
+their order. A whole run needs the instance below with that token, the receiver of webhooks
+(``script/receiver.py``) and a second instance; without the last two, their recordings are
+skipped.
 
 Never point it at an instance with real documents: the snapshot is public. Use a throwaway Lekto
 of the release ``LEKTO_VERSION`` names, filled with the synthetic documents of Lekto's
@@ -15,6 +17,9 @@ description came from, with that version (in Lekto's repository:
 ``docker build --target runtime --build-arg LEKTO_VERSION=0.20.0 -t lekto:0.20.0 .``), and run it
 in place of ``ghcr.io/lektohq/lekto:0.20.0``::
 
+    # the push key, made before the instance starts: the value its first line sets
+    docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
+      ghcr.io/lektohq/lekto:0.20.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
@@ -24,9 +29,8 @@ in place of ``ghcr.io/lektohq/lekto:0.20.0``::
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
       -e LEKTO_UPLOAD_MAX_SIZE=1MiB ghcr.io/lektohq/lekto:0.20.0
-    # the push key: docker exec lekto-snapshot lekto-run lekto vapid-key (the value its first
-    # line sets); tasks need the public URL, the address the script answers them at; an upload
-    # larger than 1 MiB is refused (413), the synthetic documents are smaller
+    # tasks need the public URL, the address the script answers them at; an upload larger
+    # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
     python <lekto>/examples/mcp-eval/seed.py --url http://127.0.0.1:18000 --token ... \
       --documents 100
@@ -35,12 +39,13 @@ in place of ``ghcr.io/lektohq/lekto:0.20.0``::
     # (POST /api/v1/classifier/train) and wait again, else no recording holds a model or a
     # learned identifier
 
-For what Lekto sends to a webhook, a server on the same network writes every request it gets
-(path, headers and body as one JSON line) to a file the script reads, such as ``receiver.py``
-in a container: ``--receiver http://<its name>:8080/hook --receiver-log <that file>``. A
-webhook there also serves the model call that proposes: the script answers it with ``ok`` and
-an answer of nulls and records the exchange that leaves (``documents_exchanges_model_call``).
-The script answers each task as the signed body names it, never from the headers ``lekto-*``.
+For what Lekto sends to a webhook, ``script/receiver.py`` runs in a container on the same
+network (its docstring says how) and writes every request it gets (path, headers and body as one
+JSON line) to a file the script reads: ``--receiver http://<its name>:8080/hook --receiver-log
+<that file>``. A webhook there also serves the model call that proposes: the script answers it
+with ``ok`` and an answer of nulls and records the exchange that leaves
+(``documents_exchanges_model_call``). The script answers each task as the signed body names it,
+never from the headers ``lekto-*``.
 
 Two recordings come from a second instance of the image, empty, without
 ``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (push is off: 409) and with a vision language model that never

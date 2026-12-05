@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 import httpx2
 import pytest
+import receiver
 import record_snapshot
 
 from pylekto import LEKTO_VERSION
@@ -650,3 +651,33 @@ def test_a_task_is_answered_as_its_signed_body_names_it() -> None:
     assert record_snapshot._task(event) is None
     with pytest.raises(SystemExit, match="names no task"):
         record_snapshot._answer_task(answered(lekto), None, result)
+
+
+def test_the_receiver_writes_each_request_as_the_script_reads_it(tmp_path: Path) -> None:
+    """Path, headers in their own case and the body as text, a line each; every answer is 200."""
+    log = tmp_path / "requests.jsonl"
+    task = {"id": "t", "callback": f"{URL}/api/v1/external/tasks/t/result", "token": "made-up"}
+    bodies = [{"type": "rule.ask", "task": task}, {"type": "document.filed", "title": "Muster"}]
+    with receiver.Receiver(("127.0.0.1", 0), log) as server:
+        serving = threading.Thread(target=server.serve_forever)
+        serving.start()
+        try:
+            address = f"http://127.0.0.1:{server.server_address[1]}/hook"
+            answers = [
+                httpx2.post(address, json=body, headers={"webhook-id": f"msg_{index}"})
+                for index, body in enumerate(bodies)
+            ]
+        finally:
+            server.shutdown()
+            serving.join()
+    assert [(answer.status_code, answer.content) for answer in answers] == [(200, b"")] * 2
+    requests = record_snapshot._requests(log)
+    assert [request["path"] for request in requests] == ["/hook"] * 2
+    assert [request["headers"]["webhook-id"] for request in requests] == ["msg_0", "msg_1"]
+    assert requests[0]["headers"]["Content-Type"] == "application/json"
+    assert [json.loads(request["body"]) for request in requests] == bodies
+    assert record_snapshot._task(requests[0]) == task
+    assert [record_snapshot._kind(request) for request in requests] == [
+        "rule.ask",
+        "document.filed",
+    ]
