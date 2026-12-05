@@ -213,3 +213,86 @@ def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None
     assert type(page.items[0]).__name__ == "ContactOutV0_16"
     assert source.index("type ContactKind") < source.index("class ContactOutV0_16")
     assert source.index("class ContactOutV0_16") < source.index("class ContactPageV0_16")
+
+
+def answering(api: str, schemas: dict[str, Any], *names: str) -> dict[str, Any]:
+    """Return an API with an operation that answers each of ``names``."""
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "Lekto", "version": api, "x-lekto-version": f"0.{api}.0"},
+        "paths": {f"/{name}": {"get": {"responses": answer(ref(name))}} for name in names},
+        "components": {"schemas": schemas},
+    }
+
+
+def strict(**properties: Any) -> dict[str, Any]:
+    """Return an object whose ``properties`` are all required."""
+    return {"type": "object", "properties": properties, "required": list(properties)}
+
+
+def reading(
+    tmp_path: Path, old: dict[str, Any], new: dict[str, Any], *names: str
+) -> tuple[ModuleType, str]:
+    """Return the merged models of APIs 0.16 (``old``) and 0.17 (``new``) that answer ``names``."""
+    source, _ = generate_models.build(
+        {"0.16": answering("0.16", old, *names), "0.17": answering("0.17", new, *names)}
+    )
+    return loaded(source, tmp_path / f"merged_{id(new)}.py"), source
+
+
+def action(kind: str, **properties: Any) -> dict[str, Any]:
+    """Return an action of a rule: its ``type`` is ``kind``."""
+    return strict(type={"type": "string", "const": kind}, **properties)
+
+
+RULE_SCHEMAS: dict[str, Any] = {
+    "SetTitleAction": action("set_title", title={"type": "string"}),
+    "AddTagsAction": action("add_tags", tag_ids={"type": "array", "items": {"type": "string"}}),
+    "RuleOut": strict(
+        name={"type": "string"},
+        actions={
+            "type": "array",
+            "items": {
+                "oneOf": [ref("SetTitleAction"), ref("AddTagsAction")],
+                "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                        "set_title": "#/components/schemas/SetTitleAction",
+                        "add_tags": "#/components/schemas/AddTagsAction",
+                    },
+                },
+            },
+        },
+    ),
+}
+
+
+def test_a_changed_member_of_a_union_changes_the_union(tmp_path: Path) -> None:
+    """An action gains a required field: the rule's union of actions holds the older one."""
+    new = deepcopy(RULE_SCHEMAS)
+    new["SetTitleAction"]["properties"]["pattern"] = {"type": "boolean"}
+    new["SetTitleAction"]["required"].append("pattern")
+    models, _ = reading(tmp_path, RULE_SCHEMAS, new, "RuleOut")
+    rule = {"name": "Muster", "actions": [{"type": "set_title", "title": "Muster Rechnung"}]}
+    first = models.RuleOutV0_16.model_validate(rule).actions[0]
+    assert type(first) is models.SetTitleActionV0_16
+    assert first.title == "Muster Rechnung"
+
+
+def test_a_model_changed_two_levels_down_changes_those_above(tmp_path: Path) -> None:
+    """The totals in a report's summary gain a field: the summary comes along as it was."""
+    old = {
+        "ReportOut": strict(
+            name={"type": "string"}, summary=strict(totals=strict(count={"type": "integer"}))
+        )
+    }
+    new = deepcopy(old)
+    totals = new["ReportOut"]["properties"]["summary"]["properties"]["totals"]
+    totals["properties"]["sum"] = {"type": "integer"}
+    totals["required"].append("sum")
+    models, _ = reading(tmp_path, old, new, "ReportOut")
+    report = models.ReportOutV0_16.model_validate(
+        {"name": "Muster", "summary": {"totals": {"count": 3}}}
+    )
+    assert type(report.summary).__name__ == "SummaryV0_16"
+    assert type(report.summary.totals).__name__ == "TotalsV0_16"

@@ -113,22 +113,19 @@ def _comparable(schema: Any) -> Any:
     """Return a JSON schema as a variant must keep it.
 
     Titles and the order of required fields aside, and the names of the models it holds without
-    their suffix: a variant holds the variants of the API it is for.
+    their suffix, in each reference too (a discriminator's mapping holds some): a variant holds
+    the variants of the API it is for.
     """
     if isinstance(schema, dict):
         return {
-            _unsuffixed(item_key): (
-                sorted(item)
-                if item_key == "required"
-                else _unsuffixed(item)
-                if item_key == "$ref"
-                else _comparable(item)
-            )
+            _unsuffixed(item_key): sorted(item) if item_key == "required" else _comparable(item)
             for item_key, item in schema.items()
             if item_key != "title"
         }
     if isinstance(schema, list):
         return [_comparable(item) for item in schema]
+    if isinstance(schema, str) and schema.startswith(REFERENCE):
+        return _unsuffixed(schema)
     return schema
 
 
@@ -138,6 +135,7 @@ def _unsuffixed(name: str) -> str:
 
 
 SUFFIX = re.compile(r"V[0-9]+_[0-9]+$")
+REFERENCE = "#/$defs/"
 
 
 def loaded(source: str, path: Path) -> Any:

@@ -15,8 +15,8 @@ older class as generated, not the newest with optional fields.
   class inherits from the older one and declares the new fields alone
   (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
 - **Names an older class uses** (its aliases, the classes it names) are the newest module's where
-  they read the same there; else they come along with the same suffix, before the first
-  variant that uses them.
+  they read the same there and so does every name they use, all the way down; else they come
+  along with the same suffix, before the first variant that uses them.
 - ``variants()`` also returns the registry: for each newest class, its variants with the last API
   each answers.
 """
@@ -220,7 +220,26 @@ class _Merger:
             for group in groups[:-1]
             for api in group
         }
+        self.kept = {api: self._kept(api) for api in self.apis[:-1]}
         self.copied: dict[str, str] = {}
+
+    def _kept(self, api: str) -> set[str]:
+        """Return the names of ``api``'s module that are the newest module's in the merged one.
+
+        Those that read the same there and use only names kept too: a name that holds a changed
+        one changes with it, and the names of a cycle stay or go together.
+        """
+        module = self.parsed[api]
+        kept = {
+            name
+            for name in module.defined
+            if (name, api) not in self.in_api
+            and name in self.newest.defined
+            and module.text(name) == self.newest.text(name)
+        }
+        while dropped := {name for name in kept if not module.uses(name) <= kept}:
+            kept -= dropped
+        return kept
 
     def _runs(self) -> dict[str, list[list[str]]]:
         """Return each read model of the newest API with its runs of equal shape, if several."""
@@ -244,9 +263,9 @@ class _Merger:
         """Return the name that ``name`` of ``api``'s module has in the merged one."""
         if (name, api) in self.in_api:
             return self.in_api[name, api]
-        module = self.parsed[api]
-        if name in self.newest.defined and self.newest.text(name) == module.text(name):
+        if name in self.kept[api]:
             return name
+        module = self.parsed[api]
         new_name = name + suffix(api)
         if new_name not in self.copied:
             self.copied[new_name] = ""  # taken before its uses, which may lead back to it
