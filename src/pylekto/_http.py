@@ -430,14 +430,18 @@ async def cursor_items[T](
     fetch: Callable[[str | None], Awaitable[CursorPage[T]]],
 ) -> AsyncIterator[T]:
     """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first)."""
-    async for page in _pages(None, fetch, lambda _, page: page.next_cursor):
+    async for page in _pages(
+        None, fetch, lambda _, page: page.next_cursor, lambda before, after: before != after
+    ):
         for item in page.items:
             yield item
 
 
 async def offset_items[T](fetch: Callable[[int], Awaitable[OffsetPage[T]]]) -> AsyncIterator[T]:
     """Every item of a list, page after page; ``fetch`` gets the offset (0 for the first)."""
-    async for page in _pages(0, fetch, lambda _, page: page.next_offset):
+    async for page in _pages(
+        0, fetch, lambda _, page: page.next_offset, lambda before, after: after > before
+    ):
         for item in page.items:
             yield item
 
@@ -459,9 +463,15 @@ def _offset_below_total(offset: int, page: TotalPage[Any]) -> int | None:
 
 
 async def _pages[P, G](
-    start: P, fetch: Callable[[P], Awaitable[G]], following: Callable[[P, G], P | None]
+    start: P,
+    fetch: Callable[[P], Awaitable[G]],
+    following: Callable[[P, G], P | None],
+    advances: Callable[[P, P], bool] | None = None,
 ) -> AsyncIterator[G]:
-    """Yield page after page from ``start``; ``following`` names the next position, or None."""
+    """Yield page after page from ``start``; ``following`` names the next position, or None.
+
+    A next position that ``advances`` does not accept would repeat a page for ever: it raises.
+    """
     position = start
     while True:
         page = await fetch(position)
@@ -469,4 +479,7 @@ async def _pages[P, G](
         after = following(position, page)
         if after is None:
             return
+        if advances is not None and not advances(position, after):
+            message = "Lekto's list does not move on: its next position is not past this one"
+            raise LektoResponseError(message)
         position = after

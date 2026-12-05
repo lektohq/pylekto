@@ -303,6 +303,32 @@ async def test_offset_items() -> None:
     assert asked == [0, 2]
 
 
+async def test_a_cursor_that_stays_ends_the_list() -> None:
+    """A page that names its own cursor as the next one would be asked for for ever."""
+    fetched: list[str | None] = []
+
+    async def fetch(cursor: str | None) -> CursorPage:
+        fetched.append(cursor)
+        return CursorPage([1, 2], "same")
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in cursor_items(fetch)]
+    assert fetched == [None, "same"]
+
+
+async def test_an_offset_that_does_not_advance_ends_the_list() -> None:
+    """A ``next_offset`` no larger than the offset asked for ends the list as well."""
+    fetched: list[int] = []
+
+    async def fetch(offset: int) -> OffsetPage:
+        fetched.append(offset)
+        return OffsetPage([1], offset)
+
+    with pytest.raises(LektoResponseError, match=r"does not move on"):
+        [item async for item in offset_items(fetch)]
+    assert fetched == [0]
+
+
 def test_body_sends_secrets_and_only_what_was_set() -> None:
     """A body holds the values set, secrets as they are, ids and dates as JSON."""
     mailbox = MailboxPatch(password=SecretStr("made-up-password"), interval_minutes=60)
