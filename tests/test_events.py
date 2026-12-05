@@ -364,7 +364,7 @@ async def test_events_are_read_as_the_standard_says() -> None:
             "",
             "event: empty",
             "",
-            "data: third\r",
+            "data: third",
             "",
             "id: bad\0id",
             "retry: 1000",

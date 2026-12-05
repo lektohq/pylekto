@@ -100,8 +100,8 @@ def read_as[T](content: bytes | str, answer: Answer[T], api: str | None) -> T:
     spoken = in_api(answer.answer, api)
     if spoken == answer.answer:
         return answer.adapter.validate_json(content)
-    # Read in the API's shape, then as the union, which keeps the variant as it is.
-    return answer.adapter.validate_python(adapted(spoken).validate_json(content))
+    read: T = adapted(spoken).validate_json(content)
+    return read
 
 
 def operation(method: str, path: str | Template) -> str:

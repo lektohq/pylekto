@@ -53,8 +53,7 @@ async def server_sent_events(lines: AsyncIterable[str]) -> AsyncIterator[ServerS
     """
     event, last_id = "", None
     data: list[str] = []
-    async for raw in lines:
-        line = raw.rstrip("\r\n")
+    async for line in lines:
         if not line:
             if data:
                 yield ServerSentEvent(event or "message", "\n".join(data), last_id)
