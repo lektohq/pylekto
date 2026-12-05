@@ -1,5 +1,6 @@
 """Requests to Lekto's REST API: the token, problem details as exceptions, pages of items."""
 
+import codecs
 import json
 from collections.abc import (
     AsyncGenerator,
@@ -158,12 +159,23 @@ class Http:
                 if not _is_event_stream(response):
                     text = f"Lekto's answer to GET {target} is no event stream"
                     raise LektoResponseError(text)
-                async for line in text_lines(response.aiter_text()):
+                async for line in text_lines(_utf_8(response.aiter_bytes())):
                     yield line
         except httpx2.InvalidURL as error:
             raise _no_url(error) from error
         except httpx2.RequestError as error:
             raise _request_error(error, "GET", target) from error
+
+
+async def _utf_8(chunks: AsyncIterator[bytes]) -> AsyncIterator[str]:
+    """Decode a stream as the HTML standard says: UTF-8, one leading BOM stripped.
+
+    httpx2 would follow the ``charset`` of the header, which a proxy may change.
+    """
+    decoder = codecs.getincrementaldecoder("utf-8-sig")(errors="replace")
+    async for chunk in chunks:
+        yield decoder.decode(chunk)
+    yield decoder.decode(b"", final=True)
 
 
 def _sent(send: Send) -> set[str]:

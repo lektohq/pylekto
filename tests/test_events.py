@@ -260,6 +260,31 @@ async def test_listen_to_a_stream_that_cannot_be_decoded(api: Api, lekto: LektoC
     assert isinstance(raised.value.__cause__, httpx2.DecodingError)
 
 
+BAKERY = (
+    '{"type": "search.meaning_ready", "id": "0199a3c4-0000-7000-8000-000000000009", '
+    '"occurred_at": "2026-11-19T08:00:00Z", "query": "Muster Bäckerei"}'
+)
+
+
+@pytest.mark.parametrize(
+    ("prefix", "content_type"),
+    [
+        (b"\xef\xbb\xbf", "text/event-stream"),
+        (b"", "text/event-stream; charset=iso-8859-1"),
+        (b"", "text/event-stream; charset=utf-16"),
+    ],
+    ids=["a BOM", "latin-1", "utf-16"],
+)
+async def test_listen_decodes_the_stream_as_utf_8(
+    api: Api, lekto: LektoClient, prefix: bytes, content_type: str
+) -> None:
+    """A stream is UTF-8 whatever its type says, with one leading BOM stripped."""
+    content = prefix + f"data: {BAKERY}\n\n".encode()
+    api.answer("GET", "/events", content=content, headers={"Content-Type": content_type})
+    events = [event async for event in lekto.events.listen()]
+    assert [event.model_extra for event in events] == [{"query": "Muster Bäckerei"}]
+
+
 @pytest.mark.parametrize(
     "data",
     ["{broken", '{"type": "document.received", "occurred_at": "2026-11-19T08:00:00Z"}'],
