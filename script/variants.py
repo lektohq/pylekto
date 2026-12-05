@@ -71,14 +71,16 @@ def suffix(api: str) -> str:
 def _outline(value: Any, *, names: bool = False) -> Any:
     """Return ``value`` without what only explains it and the values of a choice.
 
-    Property names stay, and so does data (a default) as it is. A choice is an enum of strings,
-    which reads any value (``Unknown``).
+    Property names stay, and so does data (a default) as it is; the order of required fields
+    goes. A choice is an enum of strings, which reads any value (``Unknown``).
     """
     if isinstance(value, dict):
         choice = not names and value.get("type") == "string"
         return {
             item_key: item
             if item_key in DATA and not names
+            else sorted(item)
+            if item_key == "required" and not names
             else _outline(item, names=item_key == "properties" and not names)
             for item_key, item in value.items()
             if names or (item_key not in ASIDE and not (choice and item_key == "enum"))

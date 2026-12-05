@@ -158,6 +158,20 @@ def test_texts_alone_make_no_variant(tmp_path: Path) -> None:
     assert not hasattr(models, "ContactOutV0_16")
 
 
+@pytest.mark.parametrize("required", [True, False], ids=["as Lekto lists them", "properties alone"])
+def test_fields_that_only_move_make_no_variant(tmp_path: Path, *, required: bool) -> None:
+    """0.17 lists the name before the id, in ``required`` too: Lekto 0.16 answers alike."""
+
+    def move(schema: dict[str, Any]) -> None:
+        schema["properties"] = dict(reversed(schema["properties"].items()))
+        if required:
+            schema["required"] = list(reversed(schema["required"]))
+
+    models, registry = built(tmp_path, newer(ContactOut=move))
+    assert not hasattr(models, "ContactOutV0_16")
+    assert "models.ContactOut:" not in registry
+
+
 def test_one_api_is_its_module_as_it_is() -> None:
     """With a single API nothing is merged and nothing registered."""
     single = {"0.16": description("0.16", OLD_SCHEMAS)}
