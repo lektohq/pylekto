@@ -509,7 +509,7 @@ async def test_events_are_read_as_the_standard_says() -> None:
 
 
 async def test_the_fields_id_and_retry_are_passed_over() -> None:
-    """Lekto sends no ``id`` and nothing resumes with it: it is skipped like ``retry``."""
+    """Lekto sends an ``id``, but nothing resumes a stream with it: it is skipped like ``retry``."""
     plain = await read(["event: one", "data: first", ""])
     assert plain == [ServerSentEvent("one", "first")]
     assert (
