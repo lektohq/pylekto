@@ -5,11 +5,12 @@ variant of a model for it (``_versions.variant``).
 """
 
 import json
+import sys
 from http import HTTPStatus
 from typing import Any, get_args
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, create_model
 
 from pylekto import API_VERSION, APIS, models, webhooks
 from pylekto._apis import VARIANTS
@@ -267,7 +268,8 @@ def test_every_model_with_variants_is_recorded() -> None:
     """Each model an older API answers otherwise comes in a recording of the newest API.
 
     So the fields that make its variants are checked against what Lekto answers, and so are the
-    models those fields name, but for the ones in ``UNREAD``.
+    models those fields name (a field the older API lacks, or has with another type), but for the
+    ones in ``UNREAD``, each of which must stand behind such a field.
     """
     found: set[type[BaseModel]] = set()
     for path in SNAPSHOT.glob("*.json"):
@@ -285,10 +287,51 @@ def test_every_model_with_variants_is_recorded() -> None:
             for _, older in variants
             for name, field in model.model_fields.items()
             if name not in older.model_fields
+            or field.annotation != older.model_fields[name].annotation
         )
     )
     assert sorted(model.__name__ for model in behind - found - set(UNREAD)) == []
     assert sorted(model.__name__ for model in set(UNREAD) & found) == []
+    assert sorted(model.__name__ for model in set(UNREAD) - behind) == []
+
+
+def test_the_guard_of_the_variants_asks_for_the_model_of_a_field_the_older_api_lacks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control: without its entry in ``UNREAD`` a model behind a field 0.16 lacks is named."""
+    monkeypatch.setattr(sys.modules[__name__], "UNREAD", {})
+    with pytest.raises(AssertionError, match="SentImageOut"):
+        test_every_model_with_variants_is_recorded()
+
+
+def test_the_guard_of_the_variants_asks_for_the_model_of_a_field_that_changed_its_type(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A field both APIs have, with another type, makes the variant as well."""
+    older = create_model(
+        "ModelCallOutV0_16", __base__=models.ModelCallOutV0_16, images=(list[str], ...)
+    )
+    variants: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
+        **VARIANTS,
+        models.ModelCallOut: (("0.16", older),),
+    }
+    monkeypatch.setattr(sys.modules[__name__], "VARIANTS", variants)
+    monkeypatch.setattr(sys.modules[__name__], "UNREAD", {})
+    with pytest.raises(AssertionError, match="SentImageOut"):
+        test_every_model_with_variants_is_recorded()
+
+
+def test_the_guard_of_the_variants_names_a_gap_no_field_asks_for_any_longer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An entry of ``UNREAD`` behind no field of a variant is stale."""
+    variants: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
+        **VARIANTS,
+        models.ModelCallOut: (),
+    }
+    monkeypatch.setattr(sys.modules[__name__], "VARIANTS", variants)
+    with pytest.raises(AssertionError, match="SentImageOut"):
+        test_every_model_with_variants_is_recorded()
 
 
 def test_every_recording_of_the_newest_api_holds_headers_and_form() -> None:
