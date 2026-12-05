@@ -99,9 +99,10 @@ webhook's `body_template` makes) carries no task; `read_task(headers)` reads it 
 `answer(task, result, lekto="https://lekto.example.com")` refuses a callback to another scheme,
 host or port before anything is sent.
 
-`verify` also passes a request that Lekto repeats or that someone replays, within the tolerance
-of five minutes, with the same `webhook-id` header: whoever must not handle a request twice
-keeps the `webhook-id` of those it handled.
+`verify` passes a request that someone replays within the tolerance of five minutes. A request
+Lekto repeats is signed anew and passes whenever it comes. Both carry the same `webhook-id`
+header: whoever must not handle a request twice keeps the `webhook-id` of those it handled, as
+long as Lekto may repeat (for a task, until its deadline).
 
 A body reads as an answer does: a field this pylekto does not know (one a newer Lekto adds) is
 ignored, and a body that lacks a field its model requires raises `LektoResponseError`.

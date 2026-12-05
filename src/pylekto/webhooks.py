@@ -63,9 +63,10 @@ def verify(
 
     Raises :class:`pylekto.WebhookVerificationError` if not: then do not trust the request.
     A ``secret`` that is no webhook secret raises a ``ValueError``, whatever the request.
-    A request Lekto repeats, or that someone replays, passes again within the tolerance, with the
-    same ``webhook-id``: whoever must not handle one twice keeps the ``webhook-id`` of those it
-    handled.
+    A request that someone replays passes within the tolerance; one Lekto repeats is signed anew
+    and passes whenever it comes. Both carry the same ``webhook-id``: whoever must not handle one
+    twice keeps the ids of those it handled, as long as Lekto may repeat (for a task, until its
+    deadline).
 
     Args:
         headers: The request's headers (any case).
