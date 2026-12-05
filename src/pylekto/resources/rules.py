@@ -46,7 +46,8 @@ class RulesResource(Resource):
         Args:
             scope: Only global rules, or only those of spaces.
             space_id: Only the rules of this space.
-            include_disabled: Also the disabled rules.
+            include_disabled: Whether the disabled rules are listed too; Lekto's default is that
+                they are.
             all_users: The rules of every space (admins).
 
         Example::

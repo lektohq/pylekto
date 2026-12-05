@@ -416,7 +416,7 @@ class FieldsResource(Resource):
 
         Example::
 
-            amount = await lekto.fields.create(FieldCreate(name="Amount", data_type="money"))
+            amount = await lekto.fields.create(FieldCreate(name="Amount", data_type="amount"))
 
         """
         return await self._http.call("POST", "/fields", FieldOut, json=body(field))

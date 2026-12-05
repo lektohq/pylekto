@@ -121,7 +121,7 @@ class ExpectedResource(Resource):
         Example::
 
             for expected in await lekto.expected.list(tz="Europe/Berlin"):
-                print(expected.title, expected.due)
+                print(expected.document_type.name, expected.next_date)
 
         """
         return await self._http.call_as(

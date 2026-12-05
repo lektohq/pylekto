@@ -166,7 +166,7 @@ class DocumentsResource(Resource):
         Example::
 
             stream = await lekto.documents.stream()
-            print([lane.lane for lane in stream.lanes])
+            print([lane.kind for lane in stream.lanes])
 
         """
         return await self._http.get("/documents/stream", StreamOut, params=query(**filters))
@@ -415,7 +415,7 @@ class DocumentsResource(Resource):
         Example::
 
             for exchange in await lekto.documents.exchanges(document_id, "fields"):
-                print(exchange.model)
+                print([call.model for call in exchange.calls])
 
         """
         return await self._http.call_as(

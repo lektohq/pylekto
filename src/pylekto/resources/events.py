@@ -45,7 +45,7 @@ class EventsResource(Resource):
         Example::
 
             async for event in lekto.events.listen(on_connected=lambda: print("listening")):
-                if event.type == "document.filed":
+                if event.type == "document.filed" and event.document_id is not None:
                     document = await lekto.documents.get(event.document_id)
 
         """

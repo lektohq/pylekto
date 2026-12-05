@@ -139,7 +139,7 @@ class WebhooksResource(Resource):
         Example::
 
             delivery = await lekto.webhooks.test(webhook_id)
-            print(delivery.outcome, delivery.status)
+            print(delivery.outcome, delivery.status_code)
 
         """
         return await self._http.call("POST", t"/webhooks/{webhook_id}/test", DeliveryOut)
