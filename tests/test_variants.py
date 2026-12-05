@@ -555,7 +555,10 @@ def test_a_variant_names_what_only_its_own_api_imports(tmp_path: Path) -> None:
 
 
 def test_a_variant_names_an_import_the_newest_module_names_otherwise(tmp_path: Path) -> None:
-    """0.17 has a field named ``date``: its module imports ``date as date_aliased``."""
+    """0.17 has a field named ``date``: its module imports ``date as date_aliased``.
+
+    The variant of 0.16 keeps its plain ``date``, imported beside it.
+    """
     old = {
         "PeriodOut": strict(start={"type": "string", "format": "date"}),
         "DayOut": strict(count={"type": "integer"}),
@@ -566,7 +569,35 @@ def test_a_variant_names_an_import_the_newest_module_names_otherwise(tmp_path: P
     new["DayOut"]["required"].append("date")
     models, source, _ = reading(tmp_path, old, new, "PeriodOut", "DayOut")
     assert str(models.PeriodOutV0_16.model_validate({"start": "2025-03-14"}).start) == "2025-03-14"
-    assert "start: date_aliased" in source
+    assert "\nfrom datetime import date\n" in source
+    assert "    start: date\n" in source
+
+
+@pytest.mark.parametrize("optional", [True, False])
+def test_a_variant_keeps_its_alias_of_an_import_the_newest_names_plainly(
+    tmp_path: Path, *, optional: bool
+) -> None:
+    """0.16 has a field named ``date`` and imports ``date as date_aliased``; 0.17 renamed it.
+
+    Renamed to the newest module's ``date``, the field's default would stand for its type.
+    """
+    day = {"type": "string", "format": "date"}
+    field = {"anyOf": [day, {"type": "null"}], "default": None} if optional else day
+    old = {
+        "DayOut": {
+            "type": "object",
+            "properties": {"date": field, "count": {"type": "integer"}},
+            "required": ["count"] if optional else ["date", "count"],
+        },
+        "PeriodOut": strict(start=day),
+    }
+    new = deepcopy(old)
+    new["DayOut"]["properties"]["day"] = new["DayOut"]["properties"].pop("date")
+    new["DayOut"]["required"] = ["count"] if optional else ["day", "count"]
+    models, source, _ = reading(tmp_path, old, new, "DayOut", "PeriodOut")
+    found = models.DayOutV0_16.model_validate({"date": "2025-03-14", "count": 2})
+    assert str(found.date) == "2025-03-14"
+    assert "\nfrom datetime import date as date_aliased\n" in source
 
 
 def test_a_copy_renames_names_alone_and_keeps_its_docstring(tmp_path: Path) -> None:

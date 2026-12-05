@@ -382,32 +382,30 @@ class _Merger:
         }
         self.kept = {api: self._kept(api) for api in self.apis[:-1]}
         self.copied: dict[str, str] = {}
-        # Each import of the newest module, by whence, with the name it binds.
-        self.newest_imports = {target: local for local, target in self.newest.imported.items()}
         self.aliased = {api: self._aliased(api) for api in self.apis[:-1]}
         # What the merged module imports beyond the newest module, by the name it binds.
         self.importing: dict[str, tuple[str, str]] = {}
 
     def _aliased(self, api: str) -> dict[str, str]:
-        """Return the names ``api``'s module imports that the merged one binds otherwise.
+        """Return the names ``api``'s module imports that the newest one binds otherwise.
 
-        The newest module may import the same under another name (``date as date_aliased``,
-        beside a field named ``date``), or the same name from elsewhere.
+        The same name from elsewhere, or a definition of its own. An import the newest module
+        binds under another name (``date`` beside ``date as date_aliased``) keeps its own: the
+        newest one may be the name of a field in the copy (``date``).
         """
-        found: dict[str, str] = {}
-        for local, target in self.parsed[api].imported.items():
-            if target in self.newest_imports:
-                found[local] = self.newest_imports[target]
-            elif local in self.newest.imported or local in self.newest.defined:
-                found[local] = local + suffix(api)
-        return {local: merged for local, merged in found.items() if merged != local}
+        return {
+            local: local + suffix(api)
+            for local, target in self.parsed[api].imported.items()
+            if self.newest.imported.get(local, target) != target or local in self.newest.defined
+        }
 
     def _note_imports(self, api: str, name: str) -> None:
-        """Note what the definition ``name`` of ``api``'s module imports that the newest lacks."""
+        """Note what the definition ``name`` of ``api``'s module imports beyond the newest."""
         module = self.parsed[api]
         for local in module.imports(name):
-            if module.imported[local] not in self.newest_imports:
-                self.importing[self.aliased[api].get(local, local)] = module.imported[local]
+            merged = self.aliased[api].get(local, local)
+            if self.newest.imported.get(merged) != module.imported[local]:
+                self.importing[merged] = module.imported[local]
 
     def _kept(self, api: str) -> set[str]:
         """Return the names of ``api``'s module that are the newest module's in the merged one.
