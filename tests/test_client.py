@@ -145,7 +145,31 @@ async def test_an_answer_of_the_same_api_that_is_no_me_warns_nothing(
         warnings.simplefilter("error")
         with pytest.raises(LektoResponseError):
             await lekto.connect()
+    assert lekto.api_version == API_VERSION
+    assert lekto.lekto_version == "0.99.0"
+
+
+async def test_a_newer_lekto_whose_me_changed_is_told_as_newer(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The versions Lekto named stay after the failure, so ``api_fit`` still tells the direction."""
+    answer = {"api_version": "0.99", "lekto_version": "0.99.0", "user": None}
+    api.answer("GET", "/auth/me", json=answer)
+    with pytest.warns(LektoVersionWarning, match=r"newer"), pytest.raises(LektoResponseError):
+        await lekto.connect()
+    assert api_fit(lekto.api_version) == "newer"
+    assert lekto.lekto_version == "0.99.0"
+
+
+async def test_a_name_of_a_version_that_is_no_text_is_not_kept(
+    api: Api, lekto: LektoClient
+) -> None:
+    """Only text counts as a version: the failed connect keeps nothing else."""
+    api.answer("GET", "/auth/me", json={"api_version": 0.99, "lekto_version": ["0.99.0"]})
+    with pytest.warns(LektoVersionWarning), pytest.raises(LektoResponseError):
+        await lekto.connect()
     assert lekto.api_version is None
+    assert lekto.lekto_version is None
 
 
 def test_the_versions_are_read_only(lekto: LektoClient) -> None:

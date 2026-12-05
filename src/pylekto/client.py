@@ -111,12 +111,20 @@ class LektoClient:
 
     @property
     def lekto_version(self) -> str | None:
-        """The version of the Lekto that answered :meth:`connect`; None before."""
+        """The version of the Lekto that answered :meth:`connect`; None before.
+
+        Also set when the answer was no :class:`~pylekto.models.Me` and connecting failed, if it
+        named the version as text.
+        """
         return self._lekto_version
 
     @property
     def api_version(self) -> str | None:
-        """The version of the API that Lekto speaks (see :func:`pylekto.api_fit`); None before."""
+        """The version of the API that Lekto speaks (see :func:`pylekto.api_fit`); None before.
+
+        Also set when the answer was no :class:`~pylekto.models.Me` and connecting failed, if it
+        named the version as text; answers are still read in the shapes of the newest API then.
+        """
         return self._api_version
 
     async def __aenter__(self) -> Self:
@@ -159,7 +167,9 @@ class LektoClient:
         except LektoResponseError:
             # A Lekto without an API version does not fit the model: warn from what it sent.
             sent = _texts(response)
-            _warn_unless_fit(sent.get("api_version"), sent.get("lekto_version"))
+            self._api_version = sent.get("api_version")
+            self._lekto_version = sent.get("lekto_version")
+            _warn_unless_fit(self._api_version, self._lekto_version)
             raise
         _warn_unless_fit(me.api_version, me.lekto_version)
         self._lekto_version = me.lekto_version
