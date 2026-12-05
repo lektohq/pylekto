@@ -330,6 +330,21 @@ def test_a_held_model_whose_choice_alone_changes_is_the_newest_in_a_variant(
     assert type(page.items[0]) is models.ContactOut
 
 
+def test_a_held_choice_of_one_value_that_gains_another_is_the_newest_in_a_variant(
+    tmp_path: Path,
+) -> None:
+    """The contact's kind has one value in 0.16 and two in 0.17; the page gains a field.
+
+    pydantic writes a choice of one value as a constant: the self-check sets it aside as well.
+    """
+    old = contacts("person", tags=[], versioned=False)
+    new = contacts("person", "company", tags=[], versioned=True)
+    models, source, _ = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert "ContactOutV0_16" not in source
+    page = models.ContactPageV0_16.model_validate({"items": [{"id": "c1", "kind": "person"}]})
+    assert type(page.items[0]) is models.ContactOut
+
+
 def test_a_held_model_whose_field_alone_is_deprecated_is_the_newest_in_a_variant(
     tmp_path: Path,
 ) -> None:
@@ -402,6 +417,21 @@ def test_a_default_is_taken_as_it_is_and_a_property_named_default_is_a_schema() 
         assert outline(titled) == outline({"properties": {"default": {"type": "boolean"}}})
 
 
+def turning(*angles: int) -> dict[str, Any]:
+    """Return an object turned by one of ``angles``, a closed choice of numbers."""
+    return strict(angle={"type": "integer", "enum": list(angles)})
+
+
+def test_a_choice_of_numbers_that_loses_one_makes_a_variant(tmp_path: Path) -> None:
+    """0.17 no longer turns a page by 180: only a choice of strings reads any value."""
+    old, new = {"TurnOut": turning(0, 90, 180)}, {"TurnOut": turning(0, 90)}
+    models, _, registry = reading(tmp_path, old, new, "TurnOut")
+    assert '    models.TurnOut: (("0.16", models.TurnOutV0_16),),\n' in registry
+    assert models.TurnOutV0_16.model_validate({"angle": 180}).angle == 180
+    with pytest.raises(ValidationError, match="angle"):
+        models.TurnOut.model_validate({"angle": 180})
+
+
 def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
     """A copy of an older model stands after the enumeration it names.
 
@@ -421,6 +451,20 @@ def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None
     assert type(found.items[0]).__name__ == "ItemV0_16"
     assert source.index("type ContactKind") < source.index("class ItemV0_16")
     assert source.index("class ItemV0_16") < source.index("class ContactPageV0_16")
+
+
+def test_a_held_item_whose_choice_of_numbers_changes_comes_along(tmp_path: Path) -> None:
+    """The items of a page, no component of their own, lose an angle; the page gains a field.
+
+    A closed choice counts where names are kept, too: the page of 0.16 holds the older item.
+    """
+    old = {"PageOut": strict(items={"type": "array", "items": turning(0, 90, 180)})}
+    new = {"PageOut": strict(items={"type": "array", "items": turning(0, 90)})}
+    add_version(new["PageOut"])
+    models, _, _ = reading(tmp_path, old, new, "PageOut")
+    assert models.PageOutV0_16.model_validate({"items": [{"angle": 180}]}).items[0].angle == 180
+    with pytest.raises(ValidationError, match="angle"):
+        models.PageOut.model_validate({"items": [{"angle": 180}], "version": 2})
 
 
 def action(kind: str, **properties: Any) -> dict[str, Any]:
@@ -663,6 +707,17 @@ def test_a_form_that_only_stops_forbidding_other_fields_stands_alone(tmp_path: P
         models.RuleOutV0_16.model_validate({"id": "r1", "name": "Muster"})
 
 
+def test_an_older_form_that_allows_other_fields_keeps_them_to_itself(tmp_path: Path) -> None:
+    """0.16 keeps other fields, 0.17 adds one and says nothing of others: it stands alone."""
+    old = {"RuleOut": {**strict(id={"type": "string"}), "additionalProperties": True}}
+    new = {"RuleOut": strict(id={"type": "string"}, version={"type": "integer"})}
+    models, _, _ = reading(tmp_path, old, new, "RuleOut")
+    older = models.RuleOutV0_16.model_validate({"id": "r1", "name": "Muster"})
+    assert older.model_extra == {"name": "Muster"}
+    newest = models.RuleOut.model_validate({"id": "r1", "version": 2, "name": "Muster"})
+    assert newest.model_extra is None
+
+
 @pytest.mark.parametrize("forbids", [False, True])
 def test_a_form_without_fields_keeps_its_config_and_docstring(
     tmp_path: Path, *, forbids: bool
@@ -759,6 +814,16 @@ def test_a_variant_keeps_its_alias_of_an_import_the_newest_names_plainly(
     found = models.DayOutV0_16.model_validate({"date": "2025-03-14", "count": 2})
     assert str(found.date) == "2025-03-14"
     assert "\nfrom datetime import date as date_aliased\n" in source
+
+
+def test_a_variant_renames_an_import_the_newest_module_defines(tmp_path: Path) -> None:
+    """0.16 imports ``UUID``, 0.17 defines a component of that name, which its job's id now is."""
+    old = {"JobOut": strict(id={"type": "string", "format": "uuid"})}
+    new = {"UUID": strict(value={"type": "string"}), "JobOut": strict(id=ref("UUID"))}
+    models, source, _ = reading(tmp_path, old, new, "JobOut")
+    assert "\nfrom uuid import UUID as UUIDV0_16\n" in source
+    assert str(models.JobOutV0_16.model_validate({"id": CONTACT_ID}).id) == CONTACT_ID
+    assert models.JobOut.model_validate({"id": {"value": "Muster"}}).id.value == "Muster"
 
 
 def test_a_copy_renames_names_alone_and_keeps_its_docstring(tmp_path: Path) -> None:
