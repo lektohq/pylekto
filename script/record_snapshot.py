@@ -52,6 +52,7 @@ the instance is a throwaway one. Uploads send a small PDF the script makes itsel
 """
 
 import argparse
+import asyncio
 import json
 import os
 import queue
@@ -61,7 +62,7 @@ import sys
 import threading
 import time
 import zlib
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -69,7 +70,7 @@ from typing import Any
 import httpx2
 
 from pylekto import API_VERSION, LEKTO_VERSION
-from pylekto._sse import iter_text_lines
+from pylekto._sse import text_lines
 
 ROOT = Path(__file__).resolve().parent.parent
 # The recordings of the newest API; those of older ones stay as they were recorded.
@@ -316,6 +317,30 @@ class Arriving:
     def close(self) -> None:
         """Have the thread close the stream with the next line it reads (a keep-alive at last)."""
         self.closing.set()
+
+
+def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
+    """Yield the lines pylekto's ``text_lines`` makes of chunks read without awaiting them.
+
+    So a recording holds the lines pylekto reads; the thread that reads a stream has no event
+    loop of its own.
+    """
+
+    async def given() -> AsyncIterator[str]:
+        for chunk in chunks:
+            yield chunk
+
+    async def following() -> str:
+        return await anext(lines)
+
+    lines = text_lines(given())
+    with asyncio.Runner() as runner:
+        while True:
+            try:
+                line = runner.run(following())
+            except StopAsyncIteration:
+                return
+            yield line
 
 
 def event_types(text: str) -> list[str]:
