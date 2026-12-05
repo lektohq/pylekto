@@ -315,6 +315,24 @@ def test_a_held_model_whose_choice_alone_changes_is_the_newest_in_a_variant(
     assert type(page.items[0]) is models.ContactOut
 
 
+def test_a_held_model_whose_field_alone_is_deprecated_is_the_newest_in_a_variant(
+    tmp_path: Path,
+) -> None:
+    """The page gains a field, the contact deprecates its kind: no copy of the contact.
+
+    A deprecation reads alike; Lekto 0.16 answers the contact alone and in a page alike.
+    """
+    old = contacts("person", "company", tags=[], versioned=False)
+    new = contacts("person", "company", tags=[], versioned=True)
+    new["ContactOut"]["properties"]["kind"]["deprecated"] = True
+    models, source, registry = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert "deprecated=True" in source
+    assert "ContactOutV0_16" not in source
+    assert "models.ContactOut:" not in registry
+    page = models.ContactPageV0_16.model_validate({"items": [{"id": "c1", "kind": "company"}]})
+    assert type(page.items[0]) is models.ContactOut
+
+
 def test_a_default_alone_makes_a_variant(tmp_path: Path) -> None:
     """The contact's tags are ``inbox`` by default in 0.17: Lekto 0.16 means none, everywhere."""
     old = contacts("person", "company", tags=[], versioned=False)

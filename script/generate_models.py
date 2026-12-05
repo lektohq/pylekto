@@ -21,7 +21,7 @@ from typing import Any
 from datamodel_code_generator.__main__ import Exit, main
 from pydantic import BaseModel
 
-from variants import TEXTS, key, since, variants
+from variants import ASIDE, key, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
 # models.py imports it from where it does not import models.py back.
@@ -117,11 +117,11 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
 def _comparable(schema: Any, *, names: bool = False) -> Any:
     """Return a JSON schema as a variant must keep it.
 
-    Texts (titles, descriptions, examples), the values of a choice and the order of required
-    fields aside, and the names of the models it holds without their suffix, in each reference
-    too (a discriminator's mapping holds some): a variant holds the variants of the API it is
-    for. With ``names``, the keys of ``schema`` are the names of properties, which stay whatever
-    they are.
+    Texts (titles, descriptions, examples), a deprecation, the values of a choice and the order of
+    required fields aside, and the names of the models it holds without their suffix, in each
+    reference too (a discriminator's mapping holds some): a variant holds the variants of the API
+    it is for. With ``names``, the keys of ``schema`` are the names of properties, which stay
+    whatever they are.
     """
     if isinstance(schema, dict):
         if not names and "anyOf" in schema:
@@ -135,7 +135,7 @@ def _comparable(schema: Any, *, names: bool = False) -> Any:
                 else _comparable(item, names=item_key == "properties" and not names)
             )
             for item_key, item in schema.items()
-            if names or item_key not in TEXTS
+            if names or item_key not in ASIDE
         }
     if isinstance(schema, list):
         return [_comparable(item) for item in schema]

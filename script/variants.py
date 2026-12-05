@@ -8,9 +8,9 @@ shape, that shape as a class of its own, named for the last API that answers it 
 older class as generated, not the newest with optional fields.
 
 - **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
-  differs: their schema without texts, examples and the values of choices (pylekto reads values
-  it does not know as ``Unknown``), defaults included, with the shapes of the models they name. A
-  model that holds a changed one changes with it.
+  differs: their schema without texts, examples, deprecations and the values of choices (pylekto
+  reads values it does not know as ``Unknown``), defaults included, with the shapes of the models
+  they name. A model that holds a changed one changes with it.
 - **Inheritance:** where a newer shape only adds fields and keeps the others and its
   configuration as they were, its class inherits from the older one and declares the new fields
   alone (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
@@ -38,9 +38,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 SCHEMAS = "#/components/schemas/"
-# What only explains a field: the keywords of ``Field``, the keys of its JSON schema.
-TEXTS = frozenset({"title", "description", "examples"})
-_ASIDE = TEXTS | {"summary", "example", "deprecated"}
+# What only explains a field: aside in the description, pydantic's schema and ``Field`` alike.
+ASIDE = frozenset({"title", "description", "examples", "summary", "example", "deprecated"})
 _METHODS = frozenset({"get", "put", "post", "delete", "patch"})
 _RESOLVER = ModelResolver()
 
@@ -77,7 +76,7 @@ def _outline(value: Any, *, names: bool = False) -> Any:
         return {
             item_key: _outline(item, names=item_key == "properties" and not names)
             for item_key, item in value.items()
-            if names or (item_key not in _ASIDE and not (choice and item_key == "enum"))
+            if names or (item_key not in ASIDE and not (choice and item_key == "enum"))
         }
     if isinstance(value, list):
         return [_outline(item) for item in value]
@@ -234,14 +233,15 @@ class Module:
     def outline(self, name: str) -> str:
         """Return the definition ``name`` without its texts and the values of its choices.
 
-        Its texts are docstrings, titles and examples; a choice is ``Literal[...] | Unknown``.
+        Its texts are docstrings and what ``Field`` takes of ``ASIDE`` (titles, examples, a
+        deprecation); a choice is ``Literal[...] | Unknown``.
         """
         node = deepcopy(self.defined[name])
         for item in ast.walk(node):
             if isinstance(item, ast.ClassDef):
                 item.body = [statement for statement in item.body if not _docstring(statement)]
             elif _field(item):
-                item.keywords = [word for word in item.keywords if word.arg not in TEXTS]
+                item.keywords = [word for word in item.keywords if word.arg not in ASIDE]
             for choice in _choices(item):
                 choice.slice = ast.Tuple(elts=[], ctx=ast.Load())
         for item in ast.walk(node):
