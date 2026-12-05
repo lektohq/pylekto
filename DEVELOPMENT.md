@@ -1,0 +1,164 @@
+# Developing pylekto
+
+How pylekto is built, tested and released, and the rules for its code. What it does for its
+users: [README.md](README.md).
+
+## Setup and checks
+
+Open the repository in its devcontainer (`.devcontainer/`, `Dockerfile.dev`: Python 3.14, uv,
+gh, Claude Code; the virtual environment lives in `/home/vscode/.local/dev-venv`). It runs
+`script/setup` once (dependencies, Git hooks) and `script/bootstrap` at every start
+(dependencies). Outside the devcontainer, `script/setup` creates a local `.venv` first.
+
+```sh
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run mypy
+uv run pytest                    # with coverage; fails below 95 %
+uv run typos
+uv run yamllint .
+uv run prek run --all-files      # every hook at once, as before each commit
+python3 -m unittest discover -s .github/scripts   # the next version, the pins of the actions
+```
+
+Run all checks before every commit; `script/setup` installs them as a Git hook (`prek install`).
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `src/pylekto/` | The package (typed: `py.typed`): `client.py` (`LektoClient`), `_http.py` (requests, problem details as exceptions, pages), `_versions.py` (answers in the shapes of the API Lekto speaks, the check before sending), `exceptions.py`, `resources/` (one module per area of the API) |
+| `src/pylekto/webhooks.py` | Receiving webhooks: `verify` (Standard Webhooks), `read_*` for each body and for the task in the headers (`read_task`), `answer`, `download` |
+| `src/pylekto/models.py`, `src/pylekto/_apis.py` | The models of the newest API with the variants of the older ones, and their registry (`VARIANTS`) with what the older APIs lack of the requests (`OPERATIONS`, `SENT`); generated from `apis/` by `script/generate_models.py` (datamodel-codegen per API, settings in `pyproject.toml`; `script/variants.py` merges them); never edited by hand |
+| `apis/<API>.json`, `src/pylekto/_lekto.py` | Lekto's OpenAPI description of each API pylekto speaks, with the Lekto release that brought it (`info.x-lekto-version`); `APIS` (each API with its release), the newest (`API_VERSION`, whose MAJOR.MINOR is pylekto's own) and its release (`LEKTO_VERSION`) |
+| `tests/` | pytest; `tests/ruff.toml` adjusts the rules for tests; `tests/snapshot/<API>/` the recorded answers of a Lekto of each API, one JSON file per request |
+| `script/` | `setup`, `bootstrap`, `generate_models.py` and `variants.py` (the models), `update_openapi.py` (the description of another Lekto release), `record_snapshot.py` (the snapshot) |
+| `.github/` | Workflows (`ci.yml`, `release.yml`, `site.yml` (rebuilds lekto.dev on a release), Release Drafter, labels, stale, lock), labels, templates, `scripts/` (the version of the next release, the test of the action pins) |
+
+## The APIs pylekto speaks
+
+pylekto speaks every API of Lekto from 0.16 on, up to 1.0, which drops those of the beta
+(`.knowledge/decisions/2026-12-03-client-compatibility.md`). pylekto X.Y.Z speaks the APIs up to
+X.Y (`API_VERSION`, the newest); Z counts its releases for that API
+(`.knowledge/decisions/2026-11-21-pylekto-version.md`).
+
+```sh
+uv run python script/generate_models.py              # the models from apis/ again
+uv run python script/update_openapi.py v0.16.0       # a published Lekto release
+uv run python script/update_openapi.py main 0.17.4   # Lekto's main as its next release
+```
+
+`update_openapi.py` adds an API beside the others and drops one older than `OLDEST` (with its
+recordings); the newest always stays. A pylekto of a new API comes before the Lekto release that
+brings it (`.knowledge/decisions/2026-11-24-pylekto-before-lekto.md`), so that release's
+migration client speaks its own API: take the description from Lekto's `main` with the version
+its release draft names (`update_openapi.py main 0.17.4`), record the snapshot from an image of
+that commit, release pylekto; Lekto raises its pin and is then published.
+
+## Rules for the code
+
+- The client sends requests and reads the answers, nothing else: no repetitions, no waiting, no
+  caching. Errors raise a subclass of `LektoError`; whether to try again is the caller's logic.
+- Only API tokens: no sign-in with a password, no session. Endpoints that need a session stay out.
+- Every area of the API is a class in `resources/` with explicit methods (`get`, `list`, `create`,
+  …) that take and return the generated models under their OpenAPI names. A list that comes in
+  pages has `page(...)` (one page, as Lekto answers it) and `list(...)` (an async iterator over
+  every item: `_http.cursor_items`, `_http.offset_items`, or `_http.total_items` for a page that
+  gives only its total). A body that is a single required value (`SearchIn.q`,
+  `MoveRequest.space_id`, `RelateIn.document_id`) is passed as that value. Path ids are named for
+  what they are (`document_id`, not `id`) and take `UUID` or `str` (`types.Id`).
+- A path with values is a template string (`t"/documents/{document_id}"`, never an f-string,
+  which a test refuses): `_http.address` percent-encodes each value and raises `ValueError` for
+  one no encoding keeps in its segment: an empty one, `.`, `..`, one with `/` (Lekto's server
+  decodes `%2F` before it finds the operation) or `\`.
+- Query filters the description gives no model are `TypedDict`s in `types.py` (`DocumentFilter`),
+  taken as keyword arguments; tests keep them equal to the description's. A choice the
+  description names (`IdentifierKind`, `TagScope`, `JobState`) is a type alias in `models.py`,
+  written once, for requests and answers alike. Form fields always go as parts of a multipart
+  body (`(None, text)`): Lekto reads them nowhere else.
+- Streams (`GET /events`) are read line by line (`Http.lines`) with a read timeout of 30 s
+  (`STREAM`), twice the 15 s after which Lekto sends a keep-alive comment, and parsed by `_sse.py`
+  as the HTML standard says, its lines too (`text_lines`: only CR, LF and CRLF end one, where
+  httpx2's `aiter_lines` also breaks at U+2028 and its kin, which may stand in an event's data).
+  `events.listen(on_connected=...)` calls back once, when the first line of the stream arrives,
+  whichever it is (Lekto sends `: ready` right away): only a line shows that the stream flows,
+  because a proxy may answer 200 and hold the stream back. An answer that is no 200 of the type
+  `text/event-stream` (a proxy's page) is no stream: `LektoResponseError`, as the HTML standard
+  has a client fail such a connection.
+- `models.py` and `_apis.py` are generated; a test fails if they differ from what
+  `script/generate_models.py` writes from `apis/`. Ruff and typos leave `models.py` out; mypy
+  checks it.
+- Older APIs: a model an older API answers otherwise gets a variant named for the last API that
+  answers so (`ContactOutV0_16`), generated from that API's description: Lekto decides what is
+  required, never pylekto. Where the newer shape only adds fields it inherits from the variant;
+  after a break it stands alone. The generator checks each variant against the class
+  datamodel-codegen writes for its API. A method that answers such a model returns `<Model>Any`
+  (the union) through `_versions.Answer` (`call_as`), which reads it in the shape of the API the
+  client connected to (`Http.api`); a test fails on a method that names the newest alone.
+  Requests have one shape: one an older Lekto does not take (an operation, a query value, a body
+  field; `_apis.OPERATIONS`, `_apis.SENT`) raises `LektoUnsupportedError` before sending. A test
+  fails on a request the newest API lacks.
+- Every choice (an `enum` of strings, in the models) is `Literal[...] | Unknown`: a value a newer
+  Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`) instead of failing,
+  and goes back to Lekto as a filter. A plain `str` is no `Unknown`, so type checkers keep
+  requests to the known values. Unions with a discriminator stay closed.
+- Connecting compares the version of Lekto's API (`api_version` of `GET /auth/me`) with `APIS`
+  and warns (`LektoVersionWarning`) when it may not fit, in Lekto versions: one older than the
+  oldest (update Lekto), one newer than the newest (update pylekto; read as the newest), from
+  `1.0` on not a newer MINOR of the same MAJOR; a Lekto without an API version as well. Lekto's
+  own version is not compared. The rule is public as `api_fit(api_version)`: `"fits"`,
+  `"newer"`, `"older"` or `"unknown"` (no or an unreadable version), so callers such as Home
+  Assistant need not catch the warning.
+- Ruff (`select = ["ALL"]`) and mypy (`strict`) report nothing on new or changed code.
+- No suppressions (`# noqa`, `# type: ignore` and the like): fix the cause. Only `# noqa: F401` on
+  a re-export in an `__init__.py` is allowed without asking.
+- Dependencies state lower bounds only (`httpx2>=2.14`); `uv.lock` pins the development
+  environment. The library must install beside Home Assistant, which pins its own versions.
+- Keep try clauses minimal: wrap only the statement that can raise, catch only the expected
+  exceptions. An `@asynccontextmanager` always uses `try`/`finally`.
+- Docstrings and comments say briefly what the code does and may point to a note of the vault
+  (`.knowledge/<folder>/<name>.md`); why, who and when stand there. A comment is one short line
+  or none; no section or divider comments. Public APIs have a one-line summary, Google-style
+  `Args:` and an `Example::` block (reStructuredText, no Markdown fences); private `_` symbols
+  one or two lines.
+
+## Tests
+
+Tests run against a snapshot of the API, never against a live instance:
+`tests/snapshot/<API>/<name>.json` holds a request and Lekto's answer; the tests replay those of
+the newest API, the older ones stay as they were recorded.
+
+- `script/record_snapshot.py` records the newest's from a throwaway Lekto of the release
+  `LEKTO_VERSION` (an image built from Lekto's `main` with that version, before the release)
+  filled with the synthetic documents of `lekto/examples/documents` (its docstring says how); a
+  new area adds its `Recording`s there. A recording of a stream holds its text
+  (`Recording.listen`, with a request that triggers events).
+- What Lekto sends to a webhook is recorded as it came (`tests/snapshot/<API>/webhooks/`):
+  `record_snapshot.py --receiver <url Lekto reaches> --receiver-log <file a receiving server
+  writes>`; the tests verify Lekto's real signatures. These recordings keep the signing secret
+  and task tokens of a webhook deleted at the end, on a throwaway instance, and its address
+  `127.0.0.1`, because the signature covers the body; every other value in the repository is
+  made up.
+- In a test, `api.replay(name)` answers the request as Lekto did; `tests/test_snapshot.py` checks
+  every recording of every API against the model its description names for its answer, in the
+  variant for that API.
+- `tests/test_description.py` fails when an operation a token may use has no method, or neither a
+  recording nor an entry in its `UNRECORDED` with the reason (a new Lekto release adds one), or
+  when a method sends another body than its operation takes (another model, or other fields).
+- `tests/test_one_home.py` fails on who and when in the repository: they stand in the vault.
+
+## Releases
+
+The repository carries the version `0.0.0`. The Release Drafter gets the version from
+`.github/scripts/release_version.py`: one past the highest tag vX.Y.* (a small `v`), so 0.3.0 and
+0.4.0, which PyPI holds for the APIs 0.2 and 0.3 and which are withdrawn, are skipped. The
+version follows the API, not the labels: a pull request that brings another `API_VERSION` starts
+the next release line, every other release counts Z on; the labels sort the release notes.
+
+Publishing a release on GitHub runs `.github/workflows/release.yml`: it stops unless the tag
+names `API_VERSION`, sets the version from the tag, builds the package (`uv build`) and uploads
+it to PyPI by Trusted Publishing (environment `release`, no token).
+
+Every action in a workflow is pinned to its commit with the version in a comment
+(`uses: actions/checkout@<sha> # v7.0.1`, which Renovate updates); a test in `.github/scripts`
+fails on a tag.
