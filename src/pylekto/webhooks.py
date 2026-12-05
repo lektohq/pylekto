@@ -23,7 +23,7 @@ import base64
 import binascii
 import hashlib
 import hmac
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -224,7 +224,7 @@ class Task:
 
     id: str
     callback: str
-    token: str
+    token: str = field(repr=False)
     deadline: datetime | None
 
 

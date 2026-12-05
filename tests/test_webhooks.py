@@ -190,6 +190,13 @@ def test_a_body_of_another_kind() -> None:
         webhooks.read_rule_ask(recorded("document_filed")["body"])
 
 
+def test_the_token_is_not_in_the_repr() -> None:
+    """The one-time token stays out of a log line or a traceback that shows the task."""
+    task = webhooks.read_task(recorded("rule_ask")["headers"])
+    assert task is not None
+    assert task.token not in repr(task)
+
+
 def test_task_from_the_headers() -> None:
     """A request that asks names its task in the headers; one that does not, none."""
     asked = recorded("rule_ask")
