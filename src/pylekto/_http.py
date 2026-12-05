@@ -16,7 +16,7 @@ from datetime import date
 from http import HTTPStatus
 from math import isfinite
 from string.templatelib import Template
-from typing import IO, Any, Protocol, TypedDict, Unpack
+from typing import IO, Any, ClassVar, Protocol, TypedDict, Unpack
 from urllib.parse import quote
 from uuid import UUID
 
@@ -279,6 +279,26 @@ def _segment(value: object) -> str:
         message = f"no path value: {text!r}"
         raise ValueError(message)
     return quote(text, safe="")
+
+
+class _Typed(Protocol):
+    """What a ``TypedDict`` class knows of its keys, inherited ones included."""
+
+    __required_keys__: ClassVar[frozenset[str]]
+    __optional_keys__: ClassVar[frozenset[str]]
+
+
+def refuse_unknown(filters: Mapping[str, object], kind: type[_Typed]) -> None:
+    """Raise ``TypeError`` for a filter ``kind`` does not name, before it is sent.
+
+    Only the type checker reads ``**filters: Unpack[...]``, and Lekto ignores a query value it does
+    not know, so a typo or a filter of another operation would silently take every document.
+    """
+    known = kind.__required_keys__ | kind.__optional_keys__
+    for name in filters:
+        if name not in known:
+            message = f"{kind.__name__} has no filter {name!r}"
+            raise TypeError(message)
 
 
 def query(**values: object) -> dict[str, str | list[str]]:

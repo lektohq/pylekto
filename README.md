@@ -45,7 +45,8 @@ asyncio.run(main())
   problem details with a reason code. pylekto repeats nothing: whether to try again is up to you.
   An id that is no part of an address (empty, `.`, `..`, with a slash) raises `ValueError` before
   anything is sent, and so does an empty list as a filter (Lekto would see no filter and take
-  every document): leave the filter out.
+  every document): leave the filter out. A filter the method does not take (a typo, `ids` for a
+  search) raises `TypeError` before anything is sent, as Python does for a keyword argument.
 - **A stream says when it flows.** `lekto.events.listen(on_connected=...)` calls back once, when
   the first line of the stream arrives (Lekto sends one right away), before any event. Listening
   again after an error is up to you; the callback tells you that it worked. An answer that is

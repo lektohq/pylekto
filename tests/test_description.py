@@ -314,6 +314,35 @@ def test_every_query_is_the_described_one() -> None:
         )
 
 
+def _unpacked() -> Iterator[tuple[ast.FunctionDef | ast.AsyncFunctionDef, str, str]]:
+    """Yield each method with ``**name: Unpack[Type]``: the method, ``name`` and ``Type``."""
+    for module in (ROOT / "src" / "pylekto" / "resources").glob("*.py"):
+        for function in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
+            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            annotation = function.args.kwarg and function.args.kwarg.annotation
+            if isinstance(annotation, ast.Subscript) and ast.unparse(annotation.value) == "Unpack":
+                assert function.args.kwarg, function.name
+                yield function, function.args.kwarg.arg, ast.unparse(annotation.slice)
+
+
+def test_every_filter_is_checked_against_its_type() -> None:
+    """A method that takes filters as ``Unpack[Type]`` refuses any key of another type itself."""
+    unchecked = [
+        function.name
+        for function, name, kind in _unpacked()
+        if not any(
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and ast.unparse(node.value.func) == "refuse_unknown"
+            and [ast.unparse(argument) for argument in node.value.args] == [name, kind]
+            for node in function.body
+        )
+    ]
+    assert not unchecked
+    assert len(list(_unpacked())) > 0
+
+
 def test_every_form_is_the_described_one() -> None:
     """A method sends the parts of the form its operation takes, and no other."""
     for function, call, operation in sends():

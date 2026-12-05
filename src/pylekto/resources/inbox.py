@@ -2,16 +2,16 @@
 
 from typing import TYPE_CHECKING, Unpack
 
-from pylekto._http import cursor_items, query
+from pylekto._http import cursor_items, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import ExpectedOut, InboxItemOut, InboxPage, InboxSeenOut, InboxSummaryOut
 from pylekto.resources._base import Resource
+from pylekto.types import InboxFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator
 
-    from pylekto.types import InboxFilter
 
 _EXPECTED = Answer(list[ExpectedOut])
 
@@ -39,6 +39,7 @@ class InboxResource(Resource):
                 print(item.group, item.document.title)
 
         """
+        refuse_unknown(filters, InboxFilter)
 
         async def fetch(cursor: str | None) -> InboxPage:
             return await self.page(cursor=cursor, limit=page_size, **filters)
@@ -68,6 +69,8 @@ class InboxResource(Resource):
             page = await lekto.inbox.page(tab="new", limit=10)
 
         """
+        refuse_unknown(filters, InboxFilter)
+
         params = query(cursor=cursor, limit=limit, **filters)
         return await self._http.get("/inbox", InboxPage, params=params)
 

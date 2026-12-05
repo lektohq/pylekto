@@ -3,6 +3,7 @@
 import json
 from collections.abc import Awaitable, Callable
 from datetime import date
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -309,6 +310,41 @@ async def test_bulk_with_no_ids_is_refused_before_sending(api: Api, lekto: Lekto
     request = BulkRequest.model_validate({"action": {"kind": "delete"}})
     with pytest.raises(ValueError, match="leave ids out"):
         await lekto.documents.bulk(request, ids=[])
+    assert api.requests == []
+
+
+async def test_stream_refuses_ids_before_sending(api: Api, lekto: LektoClient) -> None:
+    """``ids`` is a filter of ``bulk`` alone: the stream would answer for every document."""
+    wrong: dict[str, Any] = {"ids": [DOCUMENT_ID]}
+    with pytest.raises(TypeError, match="DocumentFilter has no filter 'ids'"):
+        await lekto.documents.stream(**wrong)
+    assert api.requests == []
+
+
+async def test_search_refuses_ids_before_sending(api: Api, lekto: LektoClient) -> None:
+    """Lekto ignores a query value it does not know, so a search among ids would search all."""
+    wrong: dict[str, Any] = {"ids": [DOCUMENT_ID]}
+    with pytest.raises(TypeError, match="DocumentFilter has no filter 'ids'"):
+        await lekto.search.page("Muster", **wrong)
+    assert api.requests == []
+
+
+async def test_bulk_refuses_a_misspelled_filter_before_sending(
+    api: Api, lekto: LektoClient
+) -> None:
+    """A typo in a filter of ``bulk`` would leave it without one, and change every document."""
+    request = BulkRequest.model_validate({"action": {"kind": "delete"}})
+    wrong: dict[str, Any] = {"contact_ids": [DOCUMENT_ID]}
+    with pytest.raises(TypeError, match="BulkFilter has no filter 'contact_ids'"):
+        await lekto.documents.bulk(request, **wrong)
+    assert api.requests == []
+
+
+def test_a_list_refuses_an_unknown_filter_when_called(api: Api, lekto: LektoClient) -> None:
+    """An iterator refuses at the call, not at the first item."""
+    wrong: dict[str, Any] = {"contact_ids": [DOCUMENT_ID]}
+    with pytest.raises(TypeError, match="ListedFilter has no filter 'contact_ids'"):
+        lekto.documents.list(**wrong)
     assert api.requests == []
 
 

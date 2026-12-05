@@ -3,7 +3,7 @@
 import json
 from typing import TYPE_CHECKING, Any, Literal, Unpack
 
-from pylekto._http import Part, Upload, body, cursor_items, file_part, query
+from pylekto._http import Part, Upload, body, cursor_items, file_part, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
     BulkOperationOut,
@@ -37,13 +37,14 @@ from pylekto.models import (
     StreamOut,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import BulkFilter, DocumentFilter, ListedFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator, Sequence
 
     from pylekto.models import IdentifierKind, ImportedMetadataIn
-    from pylekto.types import BulkFilter, DocumentFilter, EditPart, Id, ListedFilter
+    from pylekto.types import EditPart, Id
 
 _CHANGED: Answer[DocumentChanged | DocumentOutOfReach] = Answer(
     DocumentChanged | DocumentOutOfReach
@@ -82,6 +83,7 @@ class DocumentsResource(Resource):
                 print(document.id, document.title)
 
         """
+        refuse_unknown(filters, ListedFilter)
 
         async def fetch(cursor: str | None) -> DocumentPage:
             return await self.page(
@@ -120,6 +122,8 @@ class DocumentsResource(Resource):
             more = await lekto.documents.page(cursor=page.next_cursor, limit=20, in_inbox=True)
 
         """
+        refuse_unknown(filters, ListedFilter)
+
         params = query(
             cursor=cursor,
             offset=offset,
@@ -142,6 +146,8 @@ class DocumentsResource(Resource):
             print(red.total)
 
         """
+        refuse_unknown(filters, ListedFilter)
+
         return await self._http.get("/documents/count", DocumentCountOut, params=query(**filters))
 
     async def facets(self, **filters: Unpack[ListedFilter]) -> DocumentFacetsOut:
@@ -155,6 +161,8 @@ class DocumentsResource(Resource):
             facets = await lekto.documents.facets(lane=["yellow"])
 
         """
+        refuse_unknown(filters, ListedFilter)
+
         return await self._http.get("/documents/facets", DocumentFacetsOut, params=query(**filters))
 
     async def stream(self, **filters: Unpack[DocumentFilter]) -> StreamOut:
@@ -169,6 +177,8 @@ class DocumentsResource(Resource):
             print([lane.kind for lane in stream.lanes])
 
         """
+        refuse_unknown(filters, DocumentFilter)
+
         return await self._http.get("/documents/stream", StreamOut, params=query(**filters))
 
     async def get(self, document_id: Id) -> DocumentDetails:
@@ -711,6 +721,8 @@ class DocumentsResource(Resource):
             progress = await lekto.documents.bulk_progress(operation.id)
 
         """
+        refuse_unknown(filters, BulkFilter)
+
         return await self._http.call(
             "POST", "/documents/bulk", BulkOperationOut, params=query(**filters), json=body(request)
         )

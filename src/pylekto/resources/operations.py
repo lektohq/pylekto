@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Literal, Unpack
 
-from pylekto._http import body, offset_items, query
+from pylekto._http import body, offset_items, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
     AutomationOut,
@@ -25,13 +25,14 @@ from pylekto.models import (
     SignalsOut,
 )
 from pylekto.resources._base import Resource
+from pylekto.types import AutomationFilter, JobFilter
 
 if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator
 
     from pylekto.models import IdentifierKind
-    from pylekto.types import AutomationFilter, Id, JobFilter
+    from pylekto.types import Id
 
 _DEVICES = Answer(list[PushDeviceOut])
 _MODELS = Answer(list[ClassifierModelOut])
@@ -210,6 +211,7 @@ class JobsResource(Resource):
                 print(job.kind, job.error)
 
         """
+        refuse_unknown(filters, JobFilter)
 
         async def fetch(offset: int) -> JobPageOut:
             return await self.page(offset=offset, limit=page_size, **filters)
@@ -235,6 +237,8 @@ class JobsResource(Resource):
             page = await lekto.jobs.page(state=["failed"], limit=20)
 
         """
+        refuse_unknown(filters, JobFilter)
+
         params = query(offset=offset, limit=limit, **filters)
         return await self._http.get("/jobs", JobPageOut, params=params)
 
@@ -276,6 +280,8 @@ class AutomationResource(Resource):
             report = await lekto.automation.get(period="30d", tz="Europe/Berlin")
 
         """
+        refuse_unknown(filters, AutomationFilter)
+
         return await self._http.get("/automation", AutomationOut, params=query(**filters))
 
     async def signals(self, **filters: Unpack[AutomationFilter]) -> SignalsOut:
@@ -289,6 +295,8 @@ class AutomationResource(Resource):
             signals = await lekto.automation.signals(period="12m")
 
         """
+        refuse_unknown(filters, AutomationFilter)
+
         return await self._http.get("/automation/signals", SignalsOut, params=query(**filters))
 
     async def holders(self) -> HoldersOut:
