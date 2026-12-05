@@ -203,12 +203,20 @@ def strict(**properties: Any) -> dict[str, Any]:
 
 def reading(
     tmp_path: Path, old: dict[str, Any], new: dict[str, Any], *names: str
-) -> tuple[ModuleType, str]:
-    """Return the merged models of APIs 0.16 (``old``) and 0.17 (``new``) that answer ``names``."""
-    source, _ = generate_models.build(
+) -> tuple[ModuleType, str, str]:
+    """Return the merged models of APIs 0.16 (``old``) and 0.17 (``new``) that answer ``names``.
+
+    With their source and the registry's.
+    """
+    source, registry = generate_models.build(
         {"0.16": answering("0.16", old, *names), "0.17": answering("0.17", new, *names)}
     )
-    return loaded(source, tmp_path / f"merged_{id(new)}.py"), source
+    return loaded(source, tmp_path / f"merged_{id(new)}.py"), source, registry
+
+
+def first(name: str, schemas: dict[str, Any]) -> dict[str, Any]:
+    """Return copies of ``schemas`` with ``name`` listed first."""
+    return {key: deepcopy(schemas[key]) for key in sorted(schemas, key=lambda key: key != name)}
 
 
 def test_a_model_that_differs_in_its_texts_alone_is_the_newest_in_a_variant(
@@ -241,7 +249,7 @@ def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None
             "ContactPage": strict(items={"type": "array", "items": item}),
         }
 
-    models, source = reading(tmp_path, page(), page("nickname"), "ContactPage")
+    models, source, _ = reading(tmp_path, page(), page("nickname"), "ContactPage")
     found = models.ContactPageV0_16.model_validate({"items": [{"kind": "company"}]})
     assert type(found.items[0]).__name__ == "ItemV0_16"
     assert source.index("type ContactKind") < source.index("class ItemV0_16")
@@ -280,7 +288,7 @@ def test_a_changed_member_of_a_union_changes_the_union(tmp_path: Path) -> None:
     new = deepcopy(RULE_SCHEMAS)
     new["SetTitleAction"]["properties"]["pattern"] = {"type": "boolean"}
     new["SetTitleAction"]["required"].append("pattern")
-    models, _ = reading(tmp_path, RULE_SCHEMAS, new, "RuleOut")
+    models, _, _ = reading(tmp_path, RULE_SCHEMAS, new, "RuleOut")
     rule = {"name": "Muster", "actions": [{"type": "set_title", "title": "Muster Rechnung"}]}
     first = models.RuleOutV0_16.model_validate(rule).actions[0]
     assert type(first) is models.SetTitleActionV0_16
@@ -298,7 +306,7 @@ def test_a_model_changed_two_levels_down_changes_those_above(tmp_path: Path) -> 
     totals = new["ReportOut"]["properties"]["summary"]["properties"]["totals"]
     totals["properties"]["sum"] = {"type": "integer"}
     totals["required"].append("sum")
-    models, _ = reading(tmp_path, old, new, "ReportOut")
+    models, _, _ = reading(tmp_path, old, new, "ReportOut")
     report = models.ReportOutV0_16.model_validate(
         {"name": "Muster", "summary": {"totals": {"count": 3}}}
     )
@@ -317,3 +325,59 @@ def test_a_variant_that_holds_the_newest_beside_its_copy_stops_the_run() -> None
     }
     with pytest.raises(SystemExit, match="the variant holds Group and GroupV0_17"):
         generate_models._comparable(merged)
+
+
+FOLDER_SCHEMAS: dict[str, Any] = {
+    "FolderOut": strict(id={"type": "string"}, entries={"type": "array", "items": ref("EntryOut")}),
+    "EntryOut": strict(
+        name={"type": "string"}, folder={"anyOf": [ref("FolderOut"), {"type": "null"}]}
+    ),
+}
+
+
+@pytest.mark.parametrize("listed", ["FolderOut", "EntryOut"])
+def test_read_models_that_hold_each_other_change_together(tmp_path: Path, listed: str) -> None:
+    """A folder holds entries, an entry its folder; the folder gains a field.
+
+    Both get a variant whichever the description lists first, and the one that names the other
+    before it is defined is finished once its module is.
+    """
+    old = first(listed, FOLDER_SCHEMAS)
+    new = first(listed, FOLDER_SCHEMAS)
+    add_version(new["FolderOut"])
+    models, _, registry = reading(tmp_path, old, new, "FolderOut")
+    assert '    models.EntryOut: (("0.16", models.EntryOutV0_16),),\n' in registry
+    entry = models.EntryOutV0_16.model_validate(
+        {"name": "Muster", "folder": {"id": "f1", "entries": [{"name": "Muster", "folder": None}]}}
+    )
+    assert type(entry.folder) is models.FolderOutV0_16
+    assert type(entry.folder.entries[0]) is models.EntryOutV0_16
+
+
+GROUP_SCHEMAS: dict[str, Any] = {
+    "ConditionOut": strict(field={"type": "string"}),
+    "AllGroup": strict(all=ref("GroupItems")),
+    "AnyGroup": strict(any=ref("GroupItems")),
+    "GroupItems": {
+        "type": "array",
+        "items": {"anyOf": [ref("ConditionOut"), ref("AllGroup"), ref("AnyGroup")]},
+    },
+    "FilterOut": strict(conditions={"anyOf": [ref("AllGroup"), ref("AnyGroup")]}),
+}
+
+
+@pytest.mark.parametrize("listed", ["AllGroup", "AnyGroup"])
+def test_a_changed_recursive_group_changes_its_items(tmp_path: Path, listed: str) -> None:
+    """A group of conditions gains a field: every group, also one inside a group, is the older."""
+    old = first(listed, GROUP_SCHEMAS)
+    new = first(listed, GROUP_SCHEMAS)
+    new["AllGroup"]["properties"]["negate"] = {"type": "boolean"}
+    new["AllGroup"]["required"].append("negate")
+    models, _, registry = reading(tmp_path, old, new, "FilterOut")
+    assert '    models.AnyGroup: (("0.16", models.AnyGroupV0_16),),\n' in registry
+    inner = {"all": [{"field": "title"}]}
+    found = models.FilterOutV0_16.model_validate({"conditions": {"any": [inner]}})
+    assert type(found.conditions) is models.AnyGroupV0_16
+    assert type(found.conditions.any[0]) is models.AllGroupV0_16
+    found = models.FilterOutV0_16.model_validate({"conditions": {"all": [inner]}})
+    assert type(found.conditions.all[0]) is models.AllGroupV0_16

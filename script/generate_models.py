@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from datamodel_code_generator.__main__ import Exit, main
+from pydantic import BaseModel
 
 from variants import key, since, variants
 
@@ -164,14 +165,30 @@ TEXTS = frozenset({"title", "description", "examples"})
 
 
 def loaded(source: str, path: Path) -> Any:
-    """Return ``source`` imported as a module from ``path``."""
+    """Return ``source`` imported as a module from ``path``, each of its models finished.
+
+    pydantic finishes a model that names one defined below it from the module in
+    ``sys.modules``, which holds this one only while it loads.
+    """
     path.write_text(source, encoding="utf-8")
-    spec = importlib.util.spec_from_file_location(f"_generated_{path.parent.name}", path)
+    name = f"_generated_{path.parent.name}"
+    spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         message = f"cannot load {path}"
         raise SystemExit(message)
     loaded_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(loaded_module)
+    sys.modules[name] = loaded_module
+    try:
+        spec.loader.exec_module(loaded_module)
+        for value in vars(loaded_module).values():
+            if (
+                isinstance(value, type)
+                and issubclass(value, BaseModel)
+                and value.__module__ == name
+            ):
+                value.model_rebuild()
+    finally:
+        del sys.modules[name]
     return loaded_module
 
 

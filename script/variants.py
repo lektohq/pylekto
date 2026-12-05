@@ -83,19 +83,30 @@ def _refs(value: Any) -> set[str]:
 
 
 def shapes(description: Mapping[str, Any]) -> dict[str, str]:
-    """Return each component's shape: its outline with the shapes of what it names, as text."""
+    """Return each component's shape: its outline with the shapes of what it names, as text.
+
+    A cycle ends at the name it comes back to. A shape that ends so at a name above it holds
+    that name alone, which a shape of its own does not: it is not kept for the next one.
+    """
     schemas = description.get("components", {}).get("schemas", {})
     done: dict[str, str] = {}
 
-    def shape(name: str, seen: frozenset[str]) -> str:
+    def shape(name: str, seen: frozenset[str]) -> tuple[str, frozenset[str]]:
         if name in done:
-            return done[name]
-        if name in seen or name not in schemas:
-            return name
-        inner = {ref: shape(ref, seen | {name}) for ref in sorted(_refs(schemas[name]))}
+            return done[name], frozenset()
+        if name in seen:
+            return name, frozenset({name})
+        if name not in schemas:
+            return name, frozenset()
+        inner: dict[str, str] = {}
+        ends: frozenset[str] = frozenset()
+        for ref in sorted(_refs(schemas[name])):
+            inner[ref], below = shape(ref, seen | {name})
+            ends |= below
         text = json.dumps([_outline(schemas[name]), inner], sort_keys=True)
-        done[name] = text
-        return text
+        if not ends - {name}:
+            done[name] = text
+        return text, ends - {name}
 
     for name in schemas:
         shape(name, frozenset())
