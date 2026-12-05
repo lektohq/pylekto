@@ -15,8 +15,8 @@ older class as generated, not the newest with optional fields.
   class inherits from the older one and declares the new fields alone
   (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
 - **Names an older class uses** (its aliases, the classes it names) are the newest module's where
-  they read the same there and so does every name they use, all the way down; else they come
-  along with the same suffix, before the first variant that uses them.
+  they have the same shape there, texts aside, and so does every name they use, all the way
+  down; else they come along with the same suffix, before the first variant that uses them.
 - ``variants()`` also returns the registry: for each newest class, its variants with the last API
   each answers.
 """
@@ -24,8 +24,9 @@ older class as generated, not the newest with optional fields.
 import ast
 import json
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeGuard
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -35,6 +36,8 @@ _ASIDE = frozenset(
     {"description", "summary", "example", "examples", "title", "enum", "default", "deprecated"}
 )
 _METHODS = frozenset({"get", "put", "post", "delete", "patch"})
+# The keywords of ``Field`` that only explain a field.
+_TEXTS = frozenset({"title", "description", "examples"})
 
 
 def key(api: str) -> tuple[int, int]:
@@ -156,6 +159,57 @@ class Module:
             if isinstance(node, ast.Name) and node.id in self.defined and node.id != name
         }
 
+    def outline(self, name: str) -> str:
+        """Return the definition ``name`` without its texts: docstrings, titles and examples."""
+        node = deepcopy(self.defined[name])
+        for item in ast.walk(node):
+            if isinstance(item, ast.ClassDef):
+                item.body = [statement for statement in item.body if not _docstring(statement)]
+            elif _field(item):
+                item.keywords = [word for word in item.keywords if word.arg not in _TEXTS]
+        for item in ast.walk(node):
+            for key, value in ast.iter_fields(item):
+                if isinstance(value, list):
+                    setattr(item, key, [_plain(element) for element in value])
+                else:
+                    setattr(item, key, _plain(value))
+        return ast.dump(node)
+
+
+def _field(node: object) -> TypeGuard[ast.Call]:
+    """Whether ``node`` calls ``Field``, where datamodel-codegen puts the texts of a field."""
+    return (
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "Field"
+    )
+
+
+def _plain(node: Any) -> Any:
+    """Return ``node`` without an ``Annotated`` that holds nothing but empty fields.
+
+    datamodel-codegen writes a field with nothing but texts as ``Annotated[str, Field(...)]``, one
+    without any as ``str``.
+    """
+    if (
+        isinstance(node, ast.Subscript)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "Annotated"
+        and isinstance(node.slice, ast.Tuple)
+        and all(
+            _field(extra) and not extra.args and not extra.keywords for extra in node.slice.elts[1:]
+        )
+    ):
+        return node.slice.elts[0]
+    return node
+
+
+def _docstring(node: ast.AST | None) -> TypeGuard[ast.Expr]:
+    """Whether ``node`` is a docstring, as datamodel-codegen writes a schema's description."""
+    return (
+        isinstance(node, ast.Expr)
+        and isinstance(node.value, ast.Constant)
+        and isinstance(node.value.value, str)
+    )
+
 
 def _renamed(text: str, names: Mapping[str, str]) -> str:
     """Return ``text`` with every whole name of ``names`` replaced."""
@@ -173,11 +227,7 @@ def _fields(cls: ast.ClassDef, lines: list[str]) -> dict[str, str]:
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             end = node.end_lineno or node.lineno
             following = body[index + 1] if index + 1 < len(body) else None
-            if (
-                isinstance(following, ast.Expr)
-                and isinstance(following.value, ast.Constant)
-                and isinstance(following.value.value, str)
-            ):
+            if _docstring(following):
                 end = following.end_lineno or end
             found[node.target.id] = "\n".join(lines[node.lineno - 1 : end])
     return found
@@ -226,8 +276,8 @@ class _Merger:
     def _kept(self, api: str) -> set[str]:
         """Return the names of ``api``'s module that are the newest module's in the merged one.
 
-        Those that read the same there and use only names kept too: a name that holds a changed
-        one changes with it, and the names of a cycle stay or go together.
+        Those of the same shape there, texts aside, that use only names kept too: a name that
+        holds a changed one changes with it, and the names of a cycle stay or go together.
         """
         module = self.parsed[api]
         kept = {
@@ -235,7 +285,7 @@ class _Merger:
             for name in module.defined
             if (name, api) not in self.in_api
             and name in self.newest.defined
-            and module.text(name) == self.newest.text(name)
+            and module.outline(name) == self.newest.outline(name)
         }
         while dropped := {name for name in kept if not module.uses(name) <= kept}:
             kept -= dropped

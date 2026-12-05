@@ -186,35 +186,6 @@ def test_what_an_older_api_lacks_of_the_requests_is_registered(tmp_path: Path) -
     assert module.SENT == {"GET /contacts": {"?q": "0.17"}, "PATCH /contacts/{}": {"tag": "0.17"}}
 
 
-def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
-    """A copy of an older model stands after the enumeration it names.
-
-    The page gains a field, the contact only a text: the page's variant holds the older contact
-    as a copy, which names the kind defined further down in the newest module.
-    """
-
-    def with_kind(schemas: dict[str, Any]) -> dict[str, Any]:
-        schemas["ContactKind"] = {"type": "string", "enum": ["person", "company"]}
-        schemas["ContactOut"]["properties"]["kind"] = ref("ContactKind")
-        schemas["ContactOut"]["required"].append("kind")
-        return schemas
-
-    def describe(schema: dict[str, Any]) -> None:
-        schema["properties"]["name"]["description"] = "The contact's name."
-
-    old = with_kind(deepcopy(OLD_SCHEMAS))
-    new = with_kind(newer(ContactOut=describe, ContactPage=add_version))
-    source, _ = generate_models.build(
-        {"0.16": description("0.16", old), "0.17": description("0.17", new)}
-    )
-    models = loaded(source, tmp_path / "merged_copied.py")
-    contact = {"id": CONTACT_ID, "name": "Muster GmbH", "kind": "company"}
-    page = models.ContactPageV0_16.model_validate({"items": [contact]})
-    assert type(page.items[0]).__name__ == "ContactOutV0_16"
-    assert source.index("type ContactKind") < source.index("class ContactOutV0_16")
-    assert source.index("class ContactOutV0_16") < source.index("class ContactPageV0_16")
-
-
 def answering(api: str, schemas: dict[str, Any], *names: str) -> dict[str, Any]:
     """Return an API with an operation that answers each of ``names``."""
     return {
@@ -238,6 +209,43 @@ def reading(
         {"0.16": answering("0.16", old, *names), "0.17": answering("0.17", new, *names)}
     )
     return loaded(source, tmp_path / f"merged_{id(new)}.py"), source
+
+
+def test_a_model_that_differs_in_its_texts_alone_is_the_newest_in_a_variant(
+    tmp_path: Path,
+) -> None:
+    """The page gains a field, the contact only texts: the page's variant holds the newest."""
+
+    def describe(schema: dict[str, Any]) -> None:
+        schema["description"] = "A person or a company."
+        schema["properties"]["name"]["description"] = "The contact's name."
+        schema["properties"]["name"]["examples"] = ["Muster GmbH"]
+
+    models, _ = built(tmp_path, newer(ContactOut=describe, ContactPage=add_version))
+    page = models.ContactPageV0_16.model_validate({"items": [{"id": CONTACT_ID, "name": "x"}]})
+    assert type(page.items[0]) is models.ContactOut
+    assert not hasattr(models, "ContactOutV0_16")
+
+
+def test_a_copied_older_model_stands_after_what_it_names(tmp_path: Path) -> None:
+    """A copy of an older model stands after the enumeration it names.
+
+    The items of a page, no component of their own, gain a field: the page's variant holds the
+    older item as a copy, which names the kind the newest module defines.
+    """
+
+    def page(*added: str) -> dict[str, Any]:
+        item = strict(kind=ref("ContactKind"), **{name: {"type": "string"} for name in added})
+        return {
+            "ContactKind": {"type": "string", "enum": ["person", "company"]},
+            "ContactPage": strict(items={"type": "array", "items": item}),
+        }
+
+    models, source = reading(tmp_path, page(), page("nickname"), "ContactPage")
+    found = models.ContactPageV0_16.model_validate({"items": [{"kind": "company"}]})
+    assert type(found.items[0]).__name__ == "ItemV0_16"
+    assert source.index("type ContactKind") < source.index("class ItemV0_16")
+    assert source.index("class ItemV0_16") < source.index("class ContactPageV0_16")
 
 
 def action(kind: str, **properties: Any) -> dict[str, Any]:

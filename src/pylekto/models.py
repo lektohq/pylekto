@@ -7242,20 +7242,8 @@ class OpenNodeOut(BaseModel):
     """
 
 
-class GraphNodeOutV0_16(BaseModel):
-    node: Node
-    requires: Annotated[list[Node], Field(title="Requires")]
-    """
-    The nodes whose results this node needs.
-    """
-    waits_for: Annotated[list[Node] | None, Field(title="Waits For")] = []
-    """
-    Nodes this node also waits for without needing their results; processing again from one of them leaves this node alone.
-    """
-
-
 class PipelineOutV0_16(BaseModel):
-    nodes: Annotated[list[GraphNodeOutV0_16], Field(title="Nodes")]
+    nodes: Annotated[list[GraphNodeOut], Field(title="Nodes")]
     """
     In graph order: every node after its needs.
     """

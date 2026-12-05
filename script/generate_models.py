@@ -109,18 +109,23 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
     return source, registry_module(registry, *since(descriptions))
 
 
-def _comparable(schema: Any) -> Any:
+def _comparable(schema: Any, *, names: bool = False) -> Any:
     """Return a JSON schema as a variant must keep it.
 
-    Titles and the order of required fields aside, and the names of the models it holds without
-    their suffix, in each reference too (a discriminator's mapping holds some): a variant holds
-    the variants of the API it is for.
+    Texts (titles, descriptions, examples) and the order of required fields aside, and the names
+    of the models it holds without their suffix, in each reference too (a discriminator's mapping
+    holds some): a variant holds the variants of the API it is for. With ``names``, the keys of
+    ``schema`` are the names of properties, which stay whatever they are.
     """
     if isinstance(schema, dict):
         return {
-            _unsuffixed(item_key): sorted(item) if item_key == "required" else _comparable(item)
+            _unsuffixed(item_key): (
+                sorted(item)
+                if item_key == "required" and not names
+                else _comparable(item, names=item_key == "properties" and not names)
+            )
             for item_key, item in schema.items()
-            if item_key != "title"
+            if names or item_key not in TEXTS
         }
     if isinstance(schema, list):
         return [_comparable(item) for item in schema]
@@ -136,6 +141,7 @@ def _unsuffixed(name: str) -> str:
 
 SUFFIX = re.compile(r"V[0-9]+_[0-9]+$")
 REFERENCE = "#/$defs/"
+TEXTS = frozenset({"title", "description", "examples"})
 
 
 def loaded(source: str, path: Path) -> Any:
