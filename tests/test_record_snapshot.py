@@ -273,8 +273,8 @@ def test_an_instance_on_another_machine_is_refused(
     """Only a Lekto on this machine is recorded without more: nothing goes elsewhere."""
     sent: list[httpx2.Request] = []
     with pytest.raises(SystemExit):
-        sent = run(monkeypatch, *arguments)
-    assert not sent
+        run(monkeypatch, *arguments, sent=sent)
+    assert sent == []
     assert not list(tmp_path.iterdir())
 
 
