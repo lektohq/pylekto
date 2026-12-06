@@ -61,8 +61,9 @@ in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
       ghcr.io/lektohq/lekto:0.20.1
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
-does not have (404), the uploaded file again (409), a file over its limit (413), a page size over
-its limit (422), an eleventh stream of events while ten are open (429, ``Retry-After``).
+does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
+type Lekto does not take (415), an empty file and a page size over its limit (422), an eleventh
+stream of events while ten are open (429, ``Retry-After``).
 
 A stream of events is recorded from its trigger on (what Lekto hands it before stays out), and
 the trigger gives a document the one of two titles it does not have: every run brings the event,
@@ -992,6 +993,22 @@ RECORDINGS: list[Recording] = [
         "/documents",
         upload=("documents_upload_too_large.pdf", pdf("Muster Versicherung") + bytes(TOO_LARGE)),
         status=413,
+    ),
+    Recording(
+        "documents_upload_empty",
+        "POST",
+        "/documents",
+        "/documents",
+        upload=("documents_upload_empty.pdf", b""),
+        status=422,
+    ),
+    Recording(
+        "documents_upload_unsupported",
+        "POST",
+        "/documents",
+        "/documents",
+        upload=("documents_upload_unsupported.txt", b"Muster Versicherung 12345\n"),
+        status=415,
     ),
     Recording(
         "documents_add_version",
