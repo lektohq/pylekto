@@ -27,7 +27,7 @@ CREDENTIALS = {"token", "taskToken", "fileSignature"}
 
 type Operation = tuple[str, str]
 
-# pylekto signs in with nothing but an API token.
+# The operations of signing in, for which pylekto has no method.
 SIGN_IN: set[Operation] = {
     ("POST", "/auth/login"),
     ("GET", "/auth/oidc"),
@@ -81,8 +81,7 @@ def description() -> set[Operation]:
 def _path(node: ast.expr) -> str:
     """Return a path as the code writes it, with ``{}`` for each value put in.
 
-    A path with values is a template string, whose values the HTTP layer encodes; an f-string
-    would put them in as they are.
+    A path with values is a template string, whose values the HTTP layer encodes.
     """
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value
@@ -279,10 +278,7 @@ def test_every_operation_has_a_method() -> None:
 
 
 def test_the_generator_and_the_check_before_sending_name_an_operation_alike() -> None:
-    """``_apis`` names what an older API lacks as the generator does; pylekto looks it up so.
-
-    Named apart, the check before sending would find nothing and refuse nothing.
-    """
+    """``_apis`` names what an older API lacks as the generator does; pylekto looks it up so."""
     named = {
         _versions.operation(method, path)
         for path, item in PATHS.items()

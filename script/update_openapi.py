@@ -3,9 +3,9 @@
     uv run python script/update_openapi.py v0.16.0
     uv run python script/update_openapi.py main 0.17.4 [--replace]
 
-pylekto is released before the Lekto release whose API it speaks, so the description usually
-comes from Lekto's ``main`` (or one of its commits), with the version of the release it will be:
-the one its release draft names. A tag of a published release names its version itself.
+The description comes from the tag of a published release, which names its version itself, or from
+Lekto's ``main`` (or one of its commits) with the version of the release it will be: the one its
+release draft names.
 
 Writes ``apis/<API>.json`` (with the release's version as ``info.x-lekto-version``;
 ``info.version`` is the version of the API) beside those of the other APIs pylekto speaks, every
@@ -14,6 +14,8 @@ leaves with its recordings (``tests/snapshot/<API>/``), the newest always stays.
 ``src/pylekto/_lekto.py`` and, through ``generate_models.py``, the models; nothing if the models
 do not build. Another release for an API ``apis/`` holds takes ``--replace``. A new API needs its
 recordings (``script/record_snapshot.py``) before the tests pass.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-generator.md.
 """
 
 import json
@@ -67,9 +69,9 @@ def fetch(ref: str) -> dict[str, Any]:
 def update(description: dict[str, Any], version: str, *, replace: bool = False) -> None:
     """Write the files from ``description``; ``version`` is the Lekto release it is or will be.
 
-    Stops before it changes the release that brought an API in ``apis/`` (``APIS`` names it, and
-    Home Assistant's minimum follows), unless ``replace``, and before it adds an API older than
-    ``OLDEST`` beside a newer one. Builds the models before it changes any file.
+    Stops before it changes the release that brought an API in ``apis/`` unless ``replace``, and
+    before it adds an API older than ``OLDEST`` beside a newer one. Builds the models before it
+    changes any file.
     """
     # The file of a release carries the version of the repository (0.0.0.dev0), not its own.
     description = {**description, "info": {**description["info"], "x-lekto-version": version}}

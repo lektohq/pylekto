@@ -21,9 +21,9 @@ type Run = Callable[[Sequence[str]], str]
 
 
 def gh(args: Sequence[str]) -> str:
-    """Run `gh` and return what it prints; a failure raises, so the job fails.
+    """Run `gh` and return what it prints; a failure raises.
 
-    Its stderr goes through to the log, where the reason of a failure belongs.
+    Its stderr goes through to the log.
     """
     return subprocess.run(["gh", *args], check=True, stdout=subprocess.PIPE, text=True).stdout
 
@@ -31,7 +31,7 @@ def gh(args: Sequence[str]) -> str:
 def check(label: dict[str, Any]) -> tuple[str, str, str]:
     """Return name, description and color of a label of the file, or raise `ValueError`.
 
-    A missing or empty description is `""`, as the action it replaces read it.
+    A missing or empty description is `""`.
     """
     name = label.get("name")
     if not isinstance(name, str) or not name:

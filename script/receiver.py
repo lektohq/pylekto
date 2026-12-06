@@ -16,6 +16,8 @@ throwaway instance: keep it out of the repository, as here::
       ghcr.io/lektohq/lekto:0.20.0 -I /app/receiver.py /log/requests.jsonl
     # then: record_snapshot.py --receiver http://lekto-snapshot-hook:8080/hook \
     #   --receiver-log /tmp/lekto-hook/requests.jsonl
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-recording.md.
 """
 
 import argparse
@@ -63,7 +65,7 @@ def main() -> None:
     parser.add_argument("log", type=Path, help="the file record_snapshot.py reads")
     parser.add_argument("--port", type=int, default=8080)
     arguments = parser.parse_args()
-    # Every address: Lekto reaches it from another container.
+    # Listens on every address.
     with Receiver(("", arguments.port), arguments.log) as server:
         server.serve_forever()
 

@@ -835,10 +835,7 @@ def test_a_variant_names_an_import_the_newest_module_names_otherwise(tmp_path: P
 def test_a_variant_keeps_its_alias_of_an_import_the_newest_names_plainly(
     tmp_path: Path, *, optional: bool
 ) -> None:
-    """0.16 has a field named ``date`` and imports ``date as date_aliased``; 0.17 renamed it.
-
-    Renamed to the newest module's ``date``, the field's default would stand for its type.
-    """
+    """0.16 has a field named ``date`` and imports ``date as date_aliased``; 0.17 renamed it."""
     day = {"type": "string", "format": "date"}
     field = {"anyOf": [day, {"type": "null"}], "default": None} if optional else day
     old = {
@@ -1131,7 +1128,7 @@ class Place(NamedTuple):
     values: set[object]
 
 
-# Not a place's own shape; a discriminator says again what its members' values say.
+# A discriminator is no shape of its own.
 _NO_SHAPE = frozenset(
     {
         *("$ref", "properties", "anyOf", "oneOf", "allOf", "contentSchema"),

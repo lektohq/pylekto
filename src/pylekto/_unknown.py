@@ -1,4 +1,7 @@
-"""A value of a choice that a newer Lekto sends and this pylekto does not know yet."""
+"""A value of a choice that a newer Lekto sends and this pylekto does not know yet.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -11,10 +14,8 @@ if TYPE_CHECKING:
 class Unknown(str):
     """A value of a choice that this pylekto does not know, as Lekto sent it.
 
-    Every choice in :mod:`pylekto.models` (``Literal[...]``) also takes an ``Unknown``: a newer
-    Lekto may send a value that did not exist when this pylekto was made, and reading it does not
-    fail. A plain ``str`` is no ``Unknown``, so a type checker still holds requests to the known
-    values.
+    Every choice in :mod:`pylekto.models` (``Literal[...]``) also takes an ``Unknown``: reading a
+    value that a newer Lekto sends does not fail. A plain ``str`` is no ``Unknown``.
 
     Example::
 

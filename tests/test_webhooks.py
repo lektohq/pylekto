@@ -271,8 +271,8 @@ def test_a_body_without_a_required_field(name: str, required: str) -> None:
 def test_extract_reads_as_its_model() -> None:
     """A model call that reads fields reads as ExtractContext.
 
-    Lekto sends it only when a proposal leaves fields open; the body is made here from the parts
-    it shares with the recorded proposal, with the name of a document type.
+    The body is made here from the parts it shares with the recorded proposal, with the name of a
+    document type.
     """
     proposal = json.loads(recorded("external_propose")["body"])
     content = {

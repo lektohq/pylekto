@@ -56,9 +56,8 @@ def component(name: str) -> dict[str, str]:
 def validate(schema: dict[str, Any], value: object, api: str) -> None:
     """Validate a value against a schema of the description of ``api``, by the models it names.
 
-    Each in its variant for ``api``. Each value of a choice is one the description of ``api``
-    lists. The newest API's models read strictly, so none may become ``Unknown`` (which takes a
-    value only in lax mode); an older API's laxly: it may list a value the newest one dropped.
+    Each in its variant for ``api``. Each value of a choice is one the description of ``api`` lists.
+    The newest API's models read strictly, an older API's laxly.
     """
     assert named(schema, value, api)
     read_by_models(schema, value, api)
@@ -190,10 +189,7 @@ def test_a_value_of_a_choice_is_named_by_the_member_of_a_union_it_fits() -> None
 
 
 def test_true_is_no_number_in_a_recording_of_an_older_api() -> None:
-    """Python counts a bool as an int, but JSON's ``true`` is no number.
-
-    The models of an older API read laxly and would take it as 1, so ``named`` has to refuse it.
-    """
+    """Python counts a bool as an int, but JSON's ``true`` is no number."""
     yes = json.loads("true")
     assert matches({"type": "boolean"}, yes)
     assert not matches({"type": "integer"}, yes)
@@ -294,9 +290,8 @@ def models_in(annotation: object) -> set[type[BaseModel]]:
 def test_every_model_with_variants_is_recorded() -> None:
     """Each model an older API answers otherwise comes in a recording of the newest API.
 
-    So the fields that make its variants are checked against what Lekto answers, and so are the
-    models those fields name (a field the older API lacks, or has with another type), but for the
-    ones in ``UNREAD``, each of which must stand behind such a field.
+    The models its changed fields name (a field the older API lacks, or has with another type) come
+    too, but for the ones in ``UNREAD``, each of which must stand behind such a field.
     """
     found: set[type[BaseModel]] = set()
     for path in SNAPSHOT.glob("*.json"):

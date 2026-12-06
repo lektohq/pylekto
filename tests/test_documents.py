@@ -315,7 +315,7 @@ def test_query_leaves_none_out_and_refuses_the_unknown() -> None:
 
 
 async def test_bulk_with_no_ids_is_refused_before_sending(api: Api, lekto: LektoClient) -> None:
-    """An empty ``ids`` would otherwise ask Lekto to change every document in reach."""
+    """An empty ``ids`` raises before anything is sent."""
     request = BulkRequest.model_validate({"action": {"kind": "delete"}})
     with pytest.raises(ValueError, match="leave ids out"):
         await lekto.documents.bulk(request, ids=[])

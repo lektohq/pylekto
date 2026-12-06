@@ -14,8 +14,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Every job runs on every change: the whole run takes a minute or two. uv takes Python from
-# .python-version.
+# Every job runs on every change. uv takes Python from .python-version.
 jobs:
   # Ruff with annotations in the pull request, then prek's other hooks (yamllint, typos, the
   # built-in checks, Renovate's configuration) and the tests of the workflow scripts.
@@ -28,7 +27,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check --output-format=github .
       - run: uv run ruff format --check .
-      # no-commit-to-branch fails on a push to main, which is no commit there.
+      # The other hooks; the jobs run Ruff, mypy and pytest themselves.
       - run: uv run prek run --all-files --show-diff-on-failure
         env:
           SKIP: mypy,pytest,ruff-check,ruff-format,no-commit-to-branch
@@ -53,8 +52,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
 
-  # The tests with the lowest versions pyproject.toml allows, as an application may install them
-  # beside pylekto (Home Assistant pins httpx2 2.14.0, the lock holds newer ones).
+  # The tests with the lowest versions pyproject.toml allows.
   lowest:
     runs-on: ubuntu-latest
     timeout-minutes: 10

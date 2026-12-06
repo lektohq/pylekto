@@ -14,6 +14,8 @@ the top of the body it does not read yet (``_apis.OPERATIONS``, ``_apis.SENT``),
 version that has it. Nothing else: a field inside a field, a value of a choice (in the body, the
 query or the path), another type, bound or requirement, also at the top, goes out, and the older
 Lekto answers 422; a test lists each such difference between the APIs pylekto speaks.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
 """
 
 import operator
@@ -33,7 +35,7 @@ from pylekto.exceptions import LektoUnsupportedError
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-# ASCII and bounded: int() refuses over 4300 digits, and \d also takes other scripts.
+# A version: ASCII digits, bounded in length.
 _VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
 # Where Lekto's REST API lives: its description's paths start with it, pylekto's lie below it.
 API_PATH = "/api/v1"
@@ -113,7 +115,7 @@ def read_as[T](content: bytes | str, answer: Answer[T], api: str | None) -> T:
 def operation(method: str, path: str | Template) -> str:
     """Return a request as ``_apis`` names it: ``PATCH /contacts/{}``, each value as ``{}``.
 
-    The generator names the description's operations here too: one name for both sides.
+    The generator names the description's operations with it too.
     """
     return f"{method.upper()} {operation_path(path)}"
 

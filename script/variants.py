@@ -2,10 +2,10 @@
 
 pylekto speaks every API of Lekto from 0.16 on
 (.knowledge/decisions/2026-12-03-client-compatibility.md). datamodel-codegen writes a module for
-each; this module merges them into one: the newest API's module as it is, and before each model
-that an older API answers in another shape, that shape as a class of its own, named for the last
-API that answers it so (``ContactOutV0_15``). Lekto, not pylekto, decides which fields are
-required: a variant is the older class as generated, not the newest with optional fields.
+each; this module merges them into one: the newest API's module as it is, and before each model that
+an older API answers in another shape, that shape as a class of its own, named for the last API that
+answers it so (``ContactOutV0_15``). A variant is the older class as generated, not the newest with
+optional fields.
 
 - **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
   differs: their schema without texts, examples, deprecations and the values of choices (pylekto
@@ -20,6 +20,8 @@ required: a variant is the older class as generated, not the newest with optiona
   check of each variant (``generate_models``) follows the rule as well.
 - ``variants()`` also returns the registry: for each newest class, its variants with the last API
   each answers.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-generator.md.
 """
 
 import ast
@@ -51,7 +53,7 @@ _RESOLVER = ModelResolver()
 def class_name(component: str) -> str:
     """Return the name datamodel-codegen gives the class of a component.
 
-    ``RuleOut-Output`` is ``RuleOutOutput``: FastAPI names so a model it reads and writes apart.
+    ``RuleOut-Output`` is ``RuleOutOutput``.
     """
     return _RESOLVER.get_class_name(component, unique=False).name
 
@@ -110,8 +112,7 @@ def _refs(value: Any) -> set[str]:
 def shapes(description: Mapping[str, Any]) -> dict[str, str]:
     """Return each component's shape: its outline with the shapes of what it names, as text.
 
-    The components of a cycle share one shape, in which they name each other: shaped once, not
-    once for each way into the cycle, which grows with every way.
+    The components of a cycle share one shape, in which they name each other.
     """
     schemas = description.get("components", {}).get("schemas", {})
     named = {name: sorted(_refs(schema)) for name, schema in schemas.items()}
@@ -321,7 +322,7 @@ def _docstring(node: ast.AST | None) -> TypeGuard[ast.Expr]:
 def _renamed(text: str, names: Mapping[str, str]) -> str:
     """Return ``text`` with every name of ``names`` replaced where it stands in the code.
 
-    Not in a string: a title or a docstring may hold the same word.
+    Not in a string.
     """
     lines = text.splitlines(keepends=True)
     found = [
@@ -352,7 +353,7 @@ def _fields(cls: ast.ClassDef, lines: list[str]) -> dict[str, str]:
 def _signature(field_source: str) -> str:
     """Return what an override must keep of a field: its type and default, not its docstring.
 
-    From the syntax: ruff wraps a long field, whose first line then names no type.
+    Read from the syntax.
     """
     match ast.parse(dedent(field_source)).body:
         case [ast.AnnAssign(annotation=annotation, value=value), *_]:
@@ -424,9 +425,8 @@ class _Merger:
     def _aliased(self, api: str) -> dict[str, str]:
         """Return the names ``api``'s module imports that the newest one binds otherwise.
 
-        The same name from elsewhere, or a definition of its own. An import the newest module
-        binds under another name (``date`` beside ``date as date_aliased``) keeps its own: the
-        newest one may be the name of a field in the copy (``date``).
+        The same name from elsewhere, or a definition of its own. An import the newest module binds
+        under another name (``date`` beside ``date as date_aliased``) keeps its own.
         """
         return {
             local: local + suffix(api)
@@ -541,11 +541,9 @@ class _Merger:
     def _assembled(self, texts: Mapping[str, list[str]]) -> str:
         """Return the newest module with each changed class replaced by its forms.
 
-        The forms stand oldest first; a name copied from an older module stands before the
-        first forms that use it, after the copies it uses itself. Not before the first
-        definition: a copy names what the newest module defines (an enumeration), and a class
-        that names one defined below it stays unfinished. What only older modules import
-        follows the newest module's imports.
+        The forms stand oldest first; a name copied from an older module stands before the first
+        forms that use it, after the copies it uses itself. Not before the first definition. What
+        only older modules import follows the newest module's imports.
         """
         replace: dict[int, tuple[int, list[str]]] = {}
         for name, blocks in texts.items():
@@ -716,10 +714,7 @@ def since(
 
 
 def _unbroken(entry: str, having: list[str], among: list[str]) -> list[str]:
-    """Return ``having``, the APIs of ``among`` with ``entry``; stop if one between lacks it.
-
-    The registry names the first API that has it alone, so it cannot tell of a gap after it.
-    """
+    """Return ``having``, the APIs of ``among`` with ``entry``; stop if one between lacks it."""
     between = among[among.index(having[0]) : among.index(having[-1]) + 1]
     if between != having:
         lacking = ", ".join(api for api in between if api not in having)

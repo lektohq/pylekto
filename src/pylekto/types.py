@@ -2,6 +2,8 @@
 
 The bodies of most requests are models in :mod:`pylekto.models`; what a request carries in its
 query, and the parts of a page edit (sent as form fields), are described here.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
 """
 
 from collections.abc import Sequence
@@ -68,8 +70,7 @@ class DocumentFilter(TypedDict, total=False):
 class BulkFilter(DocumentFilter, total=False):
     """Which documents a change of many documents takes: a :class:`DocumentFilter` and ``ids``.
 
-    The stream and the search do not take ``ids``. An empty ``ids`` is refused as well: Lekto
-    would change every document in reach.
+    The stream and the search do not take ``ids``. An empty ``ids`` is refused as well.
 
     Example::
 

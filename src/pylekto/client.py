@@ -1,4 +1,7 @@
-"""The client of one Lekto instance."""
+"""The client of one Lekto instance.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
+"""
 
 import os
 import warnings
@@ -202,9 +205,8 @@ class LektoClient:
 def _refuse_credentials(url: str) -> None:
     """Raise for an address with a user or a password, before a client of ours is made.
 
-    httpx2 sends them as Basic authentication in place of the token; the message names none. It
-    reads the address here as it will when sending; one it cannot read stays for the request,
-    which raises a LektoConnectionError.
+    The message names neither. An address httpx2 cannot read stays for the request, which raises a
+    LektoConnectionError.
     """
     try:
         userinfo = httpx2.URL(url).userinfo
@@ -274,10 +276,9 @@ def api_fit(api_version: str | None) -> ApiFit:
 
 
 def _fit(answered: str | None, spoken: Collection[str]) -> ApiFit:
-    """Compare against the APIs ``spoken``, so the tests reach the rules from 1.0 on.
+    """Compare a version against the APIs ``spoken``.
 
-    During the beta every change raises MINOR, breaking or not; from 1.0 on a breaking one raises
-    MAJOR (.knowledge/closed/api-version-fas.md), so a newer MINOR of the same MAJOR only adds.
+    The rule of the versions: .knowledge/closed/api-version-fas.md.
     """
     server = version_key(answered)
     known = sorted(key for key in map(version_key, spoken) if key is not None)

@@ -1,5 +1,5 @@
 ---
-# No version-resolver: the version follows the API (.github/scripts/release_version.py).
+# The version comes from .github/scripts/release_version.py, not from a version-resolver.
 name-template: "pylekto $RESOLVED_VERSION 🦉"
 tag-template: "v$RESOLVED_VERSION"
 
@@ -78,7 +78,7 @@ template: |
 
   $CHANGES
 
-# Not $PREVIOUS_TAG: that is the highest number (v0.4.0), not the release before.
+# The release before, not $PREVIOUS_TAG.
 footer: |
 
   ## 👋 New contributors

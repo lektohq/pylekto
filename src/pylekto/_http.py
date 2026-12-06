@@ -1,4 +1,7 @@
-"""Requests to Lekto's REST API: the token, problem details as exceptions, pages of items."""
+"""Requests to Lekto's REST API: the token, problem details as exceptions, pages of items.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
+"""
 
 import codecs
 import json
@@ -44,11 +47,11 @@ from pylekto.models import Problem
 
 # Only for the clients pylekto makes itself; a client passed in keeps its own settings.
 TIMEOUT = httpx2.Timeout(30.0, connect=10.0)
-# Also on a client passed in: twice the 15 s after which Lekto sends a comment (": ping").
+# The timeouts of a stream, also on a client passed in.
 STREAM = httpx2.Timeout(None, connect=10.0, read=30.0)
 # Writes ids, dates and the like as JSON (for request bodies).
 _JSON: TypeAdapter[Any] = TypeAdapter(Any)
-# Lekto recognises a file by its content, not by the type a client names.
+# The type every uploaded file goes with.
 FILE_TYPE = "application/octet-stream"
 # The longest open line, and the most data of one event, in decoded characters (>= 1 byte each).
 STREAM_LIMIT = 1024 * 1024
@@ -82,8 +85,7 @@ _ERRORS: dict[int, type[LektoApiError]] = {
 class Send(TypedDict, total=False):
     """What a request carries besides method and path.
 
-    ``files`` makes a ``multipart/form-data`` body; form fields go in it as ``(None, text)``,
-    because Lekto reads them only there.
+    ``files`` makes a ``multipart/form-data`` body; form fields go in it as ``(None, text)``.
     """
 
     params: Params
@@ -147,10 +149,9 @@ class Http:
     async def lines(self, path: Path, *, params: Params | None = None) -> AsyncGenerator[str]:
         """GET an event stream and yield its lines as they come, until Lekto ends it.
 
-        Lekto may send no event for long but keeps the stream alive with comments: after 30 s
-        without a byte it raises :class:`LektoTimeoutError`. An answer that is no event stream,
-        such as the page of a proxy, raises :class:`LektoResponseError`; so does a line that grows
-        past :data:`STREAM_LIMIT` characters.
+        After 30 s without a byte it raises :class:`LektoTimeoutError`. An answer that is no event
+        stream, such as the page of a proxy, raises :class:`LektoResponseError`; so does a line that
+        grows past :data:`STREAM_LIMIT` characters.
         """
         refuse_unless_taken("GET", path, _sent({"params": params or {}}), self.api, self.lekto)
         target = address(path)
@@ -178,10 +179,7 @@ class Http:
 
 
 async def _utf_8(chunks: AsyncIterator[bytes]) -> AsyncIterator[str]:
-    """Decode a stream as the HTML standard says: UTF-8, one leading BOM stripped.
-
-    httpx2 would follow the ``charset`` of the header, which a proxy may change.
-    """
+    """Decode a stream as the HTML standard says: UTF-8, one leading BOM stripped."""
     decoder = codecs.getincrementaldecoder("utf-8-sig")(errors="replace")
     async for chunk in chunks:
         yield decoder.decode(chunk)
@@ -207,8 +205,7 @@ async def exchange(
 ) -> httpx2.Response:
     """Send a request to Lekto; a failed connection, redirect or error status raises a LektoError.
 
-    A redirect is never followed (the token would go to another host) and is no answer:
-    :class:`LektoResponseError`.
+    A redirect is never followed and raises :class:`LektoResponseError`.
     """
     try:
         response = await client.request(
@@ -289,8 +286,7 @@ async def http_client(client: httpx2.AsyncClient | None) -> AsyncIterator[httpx2
 def address(path: Path) -> str:
     """Write a path with each value of its template as one segment, percent-encoded.
 
-    A value never leaves its segment: an id with ``?`` in it would add a query, one with ``/``
-    reach another operation.
+    A value never leaves its segment.
     """
     if isinstance(path, str):
         return path
@@ -300,8 +296,7 @@ def address(path: Path) -> str:
 def _segment(value: object) -> str:
     """Encode one path value, or refuse one that no encoding keeps in its segment.
 
-    An empty one names another operation; httpx2 resolves ``.`` and ``..``; Lekto's server
-    decodes ``%2F`` before it finds the operation, and a proxy may read a backslash as ``/``.
+    Refused: an empty value, ``.``, ``..``, one with ``/`` or a backslash.
     """
     text = str(value)
     if text in {"", ".", ".."} or "/" in text or "\\" in text:
@@ -318,11 +313,7 @@ class _Typed(Protocol):
 
 
 def refuse_unknown(filters: Mapping[str, object], kind: type[_Typed]) -> None:
-    """Raise ``TypeError`` for a filter ``kind`` does not name, before it is sent.
-
-    Only the type checker reads ``**filters: Unpack[...]``, and Lekto ignores a query value it does
-    not know, so a typo or a filter of another operation would silently take every document.
-    """
+    """Raise ``TypeError`` for a filter ``kind`` does not name, before it is sent."""
     known = kind.__required_keys__ | kind.__optional_keys__
     for name in filters:
         if name not in known:
@@ -333,8 +324,7 @@ def refuse_unknown(filters: Mapping[str, object], kind: type[_Typed]) -> None:
 def query(**values: object) -> dict[str, str | list[str]]:
     """Turn query values into what Lekto reads: ids, dates and flags as text; None is left out.
 
-    An empty list raises ``ValueError``: it would send no value, and Lekto, which then sees no
-    filter, takes every document.
+    An empty list raises ``ValueError``.
     """
     params: dict[str, str | list[str]] = {}
     for name, value in values.items():
@@ -363,9 +353,9 @@ def _text(value: object) -> str:
 
 
 def body(model: BaseModel) -> Any:
-    """Return the JSON of a request body: only the values set, so a change sends no others.
+    """Return the JSON of a request body: only the values set.
 
-    Secrets (a mailbox's password) go as they are: pydantic would write them as ``**********``.
+    Secrets (a mailbox's password) go as they are.
     """
     values = model.model_dump(mode="python", by_alias=True, exclude_unset=True)
     return _JSON.dump_python(_reveal(values), mode="json")
@@ -417,9 +407,7 @@ def parse_as[T](response: httpx2.Response, answer: Answer[T], api: str | None = 
 def without_input(error: ValidationError) -> ValueError:
     """Return where and how a value does not fit its model, without the value, as a cause.
 
-    pydantic's error quotes what Lekto sent (a secret, a title), some kinds in their message too
-    (``union_tag_invalid``, ``uuid_parsing``). Raise the exception it causes outside the
-    ``except``, which would keep the error as its context.
+    Raise the exception it causes outside the ``except``.
     """
     found = (
         f"{'.'.join(str(part) for part in detail['loc']) or 'the whole'}: {detail['type']}"
@@ -429,10 +417,7 @@ def without_input(error: ValidationError) -> ValueError:
 
 
 def _unfit(response: httpx2.Response, how: str) -> LektoApiError | LektoResponseError:
-    """Return the exception for an answer the models do not describe.
-
-    An error status a request accepts has a body that fits no model when a proxy answered it.
-    """
+    """Return the exception for an answer the models do not describe."""
     if response.is_error:
         return api_error(response)
     request = response.request
@@ -466,7 +451,7 @@ def _problem(response: httpx2.Response) -> Problem:
 def json_object(content: bytes) -> dict[str, Any]:
     """Return the JSON object in a body; an empty one for anything else.
 
-    JSON nested deeper than Python's limit raises :class:`RecursionError`, no ``ValueError``.
+    Also for JSON nested deeper than Python's limit.
     """
     try:
         body = json.loads(content)
@@ -531,7 +516,7 @@ async def cursor_items[T](
 ) -> AsyncIterator[T]:
     """Every item of a list, page after page; ``fetch`` gets the cursor (None for the first).
 
-    A cursor that comes back, not only one that stays, would repeat pages for ever: it raises.
+    A cursor that stays or comes back raises.
     """
     seen: set[str | None] = set()
 
@@ -556,7 +541,7 @@ async def offset_items[T](fetch: Callable[[int], Awaitable[OffsetPage[T]]]) -> A
 async def total_items[T](fetch: Callable[[int], Awaitable[TotalPage[T]]]) -> AsyncIterator[T]:
     """Every item of a list that gives its total instead of the next offset (open identifiers).
 
-    An empty page ends it too: the total may shrink while the pages are read.
+    An empty page ends it too.
     """
     async for page in _pages(0, fetch, _offset_below_total):
         for item in page.items:
@@ -577,7 +562,7 @@ async def _pages[P, G](
 ) -> AsyncIterator[G]:
     """Yield page after page from ``start``; ``following`` names the next position, or None.
 
-    A next position that ``advances`` does not accept would repeat a page for ever: it raises.
+    A next position that ``advances`` does not accept raises.
     """
     position = start
     while True:
