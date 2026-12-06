@@ -49,8 +49,7 @@ class Held:
     def serve(self, lines: Iterator[bytes]) -> Iterator[bytes]:
         """Send ``lines`` as a stream that counts as open until its reader closes it.
 
-        It counts only after a short pause, before ``: ready``: a client that does not wait for
-        it gets ahead of the count.
+        It counts only after a short pause, before ``: ready``.
         """
         time.sleep(0.1)
         with self.lock:

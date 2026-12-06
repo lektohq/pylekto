@@ -1,4 +1,7 @@
-"""Fixtures: a LektoClient whose requests the test answers, and values made up for it."""
+"""Fixtures: a LektoClient whose requests the test answers, and values made up for it.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-tests-ci.md.
+"""
 
 import json
 import traceback
@@ -211,11 +214,7 @@ TAKEN = taken(DESCRIPTION)
 
 @pytest.fixture(autouse=True)
 def requests_lekto_takes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Fail a request the newest API lacks, as the check before sending names it.
-
-    So the names pylekto gives its requests (``PATCH /contacts/{}``) are the generator's
-    (``variants.taken``), and no method sends a query value or field Lekto does not read.
-    """
+    """Fail a request the newest API lacks, as the check before sending names it."""
 
     def checked(method: str, path: _http.Path, sent: set[str], *versions: str | None) -> None:
         name = operation(method, path)
@@ -309,7 +308,7 @@ def form_fields(request: httpx2.Request) -> tuple[dict[str, str], list[dict[str,
 def told(error: BaseException) -> str:
     """Return what an exception shows: its traceback, and each chained exception's text and args.
 
-    A context it suppresses (``from None``) counts too: a debugger still shows it.
+    A context it suppresses (``from None``) counts too.
     """
     parts = ["".join(traceback.format_exception(error))]
     pending = [error]

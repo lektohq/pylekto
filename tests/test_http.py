@@ -279,7 +279,7 @@ async def test_rate_limit_says_how_long_to_wait(
 )
 def test_an_error_survives_a_copy(make: Callable[[], LektoApiError]) -> None:
     """A refusal copies (pickling goes the same way) with its problem details and its notes."""
-    # Built in the test: a note on an error of the parameters would stay for the next run.
+    # The error is built in the test, not in the parameters.
     error = make()
     error.add_note("made up")
     for other in (copy.copy(error), copy.deepcopy(error)):
@@ -440,11 +440,7 @@ async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -
 
 
 def test_an_answer_that_does_not_fit_shows_no_secret() -> None:
-    """The cause names the field and the error, not the end of the signing secret pydantic shows.
-
-    pydantic quotes the object a field is missing from, cut to its start and end, where Lekto
-    writes ``secret``.
-    """
+    """The cause names the field and the error, not the end of the signing secret pydantic shows."""
     secret = "whsec_TWFkZSB1cCBmb3IgYSByZXZpZXchIDEyMzQ1"
     recorded = snapshot("webhooks_create").body
     answer = {key: value for key, value in recorded.items() if key != "name"} | {"secret": secret}
@@ -485,7 +481,7 @@ async def test_an_error_status_whose_body_does_not_fit_shows_none_of_it(
     assert "ValidationError" not in told(raised.value)
 
 
-# A list that does not end is cut off after this many requests, so a test fails instead of hanging.
+# A list that does not end is cut off after this many requests.
 FETCH_LIMIT = 20
 
 

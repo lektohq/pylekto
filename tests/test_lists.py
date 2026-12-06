@@ -164,7 +164,7 @@ async def test_a_list_asks_for_each_page(api: Api, name: str) -> None:
         api.answer(recorded.method, recorded.path, json=page, when=when)
 
     def two_pages(request: httpx2.Request) -> httpx2.Response:
-        # A position that went missing would ask for the first page again, without end.
+        # A request after the last page fails the test.
         if len(api.requests) == len(answered):
             pytest.fail(f"a request after the last page: {request.url}")
         return api(request)
@@ -288,7 +288,7 @@ def test_a_page_with_a_variant_counts_as_a_page(monkeypatch: pytest.MonkeyPatch)
     async def not_a_page() -> object:
         raise NotImplementedError
 
-    # The names are set as text, as the guard reads them, so no import of the alias is needed.
+    # The names are set as text, as the guard reads them.
     page.__annotations__ = {"return": "JobPageOut"}
     page_any.__annotations__ = {"return": "JobPageOutAny"}
     page_alone.__annotations__ = {"return": "JobPageOutAlone"}

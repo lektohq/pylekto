@@ -530,7 +530,7 @@ async def test_a_long_line_is_read_in_linear_time() -> None:
     read = [text async for text in text_lines(lines([*chunks, "\n"]))]
     took = time.perf_counter() - started
     assert read == [line]
-    # Timing is the only way to see the cost: the result is the same either way.
+    # The time taken shows the cost.
     assert took < 2
 
 

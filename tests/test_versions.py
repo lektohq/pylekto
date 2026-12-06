@@ -152,11 +152,7 @@ def _models_in(annotation: object) -> set[type[BaseModel]]:
 
 
 def _returns(method: collections.abc.Callable[..., object]) -> object:
-    """Return what a method returns as the type checker sees it.
-
-    The resources import ``builtins``, ``AsyncIterator`` and ``Id`` only for type checking;
-    unresolved, ``builtins.list[...]`` would be one forward reference that names no model.
-    """
+    """Return what a method returns as the type checker sees it."""
     names = {**vars(collections.abc), **vars(models), **vars(types), "builtins": builtins}
     names |= vars(sys.modules[method.__module__])
     forward = annotationlib.Format.FORWARDREF

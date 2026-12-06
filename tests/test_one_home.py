@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parents[1]
-# The digest of the maintainer's name in lower case, so that the test does not spell it out.
+# The digest of the maintainer's name in lower case.
 NAME = "cd6f33ab869d39460147064d5c5a72f182f7bb9502ed73f8e239a5a62ff69d42"
 WORD = re.compile(r"[^\W\d_]+")
 # An issue, a pull request, or a day written as `DD.MM.YYYY`, as a decision's.
