@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/jobs/summary",
   "path": "/jobs/summary",
@@ -105,9 +105,9 @@
         "kind": "search.index",
         "running": 0,
         "due": 0,
-        "planned": 1,
+        "planned": 2,
         "failed": 0,
-        "done": 227
+        "done": 226
       },
       {
         "kind": "search.rebuild",
@@ -134,8 +134,8 @@
         "done": 1
       }
     ],
-    "last_started_at": "2026-12-06T11:13:48.003853Z",
-    "now": "2026-12-06T11:13:51.931513Z",
-    "kept_since": "2026-11-29T11:13:51.931513Z"
+    "last_started_at": "2026-12-06T21:54:08.501134Z",
+    "now": "2026-12-06T21:54:11.673963Z",
+    "kept_since": "2026-11-29T21:54:11.673963Z"
   }
 }

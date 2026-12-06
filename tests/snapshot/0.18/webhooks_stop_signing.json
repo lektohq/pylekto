@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "DELETE",
   "operation": "/webhooks/{id}/secret",
-  "path": "/webhooks/01a24b0f-6b1b-7f39-a3c8-b74a892526f7/secret",
+  "path": "/webhooks/01a24d59-a6a4-72c1-bed8-9e849624c3c6/secret",
   "params": {},
   "json": null,
   "data": {},
@@ -12,8 +12,8 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a24b0f-6b1b-7f39-a3c8-b74a892526f7",
-    "owner_id": "01a24b06-44e3-7fbd-9580-981931e475d5",
+    "id": "01a24d59-a6a4-72c1-bed8-9e849624c3c6",
+    "owner_id": "01a24d54-f976-747e-b8fb-b97a998b3240",
     "name": "Muster Hook",
     "url": "https://hooks.example.com/lekto",
     "event_types": [
@@ -31,7 +31,7 @@
     "disabled_reasons": [],
     "failed_streak": 0,
     "previous_secret_valid_until": null,
-    "created_at": "2026-12-06T11:13:51.387454Z",
-    "updated_at": "2026-12-06T11:13:51.481520Z"
+    "created_at": "2026-12-06T21:54:10.725017Z",
+    "updated_at": "2026-12-06T21:54:11.115119Z"
   }
 }

@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "PATCH",
   "operation": "/tags/{id}",
-  "path": "/tags/01a24b0f-46cd-7d60-b521-e9fbe4caa6eb",
+  "path": "/tags/01a24d59-8ac8-7cd0-9164-ff2e3ca3c922",
   "params": {},
   "json": {
     "color": "#0d6b6b"
@@ -14,9 +14,9 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a24b0f-46cd-7d60-b521-e9fbe4caa6eb",
+    "id": "01a24d59-8ac8-7cd0-9164-ff2e3ca3c922",
     "name": "Muster Tag",
-    "created_at": "2026-12-06T11:13:42.093332Z",
+    "created_at": "2026-12-06T21:54:03.592497Z",
     "document_count": null,
     "scope": "document",
     "parent_id": null,

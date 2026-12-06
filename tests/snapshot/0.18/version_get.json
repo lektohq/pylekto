@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/version",
   "path": "/version",
@@ -12,10 +12,10 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "lekto_version": "0.20.1",
+    "lekto_version": "0.20.2",
     "api_version": "0.18",
     "update_check": true,
-    "checked_at": null,
+    "checked_at": "2026-12-06T21:52:04.653438Z",
     "latest": null,
     "update_available": false
   }

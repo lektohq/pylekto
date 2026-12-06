@@ -1,12 +1,12 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/document-types",
   "path": "/document-types",
   "params": {},
   "json": {
     "name": "Muster Policy",
-    "from_document_id": "01a24b06-8715-733f-8c77-ccf7541ac5eb"
+    "from_document_id": "01a24d55-33d1-7007-8947-677723b8fd12"
   },
   "data": {},
   "files": [],
@@ -15,9 +15,9 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a24b0f-4679-7f66-9194-1f696421abae",
+    "id": "01a24d59-8a58-7a42-ae16-0873d097b2bf",
     "name": "Muster Policy",
-    "created_at": "2026-12-06T11:13:42.009268Z",
+    "created_at": "2026-12-06T21:54:03.480611Z",
     "document_count": null,
     "description": null,
     "title_pattern": null,

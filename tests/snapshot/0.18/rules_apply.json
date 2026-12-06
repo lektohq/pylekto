@@ -1,13 +1,13 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/rules/{id}/apply",
-  "path": "/rules/01a24b0f-611d-7d0c-83b8-755b93c10a83/apply",
+  "path": "/rules/01a24d59-a08e-7c60-ae75-65938655421f/apply",
   "params": {},
   "json": {
     "version": 2,
     "document_ids": [
-      "01a24b06-8715-733f-8c77-ccf7541ac5eb"
+      "01a24d55-33d1-7007-8947-677723b8fd12"
     ],
     "accept_conflicts": []
   },
@@ -16,11 +16,11 @@
   "status": 202,
   "headers": {
     "Content-Type": "application/json",
-    "Location": "/api/v1/rule-applications/01a24b0f-6a33-7305-b50f-27a646a18e00"
+    "Location": "/api/v1/rule-applications/01a24d59-a395-7382-bee0-d1e3987dc13e"
   },
   "body": {
-    "id": "01a24b0f-6a33-7305-b50f-27a646a18e00",
-    "rule_id": "01a24b0f-611d-7d0c-83b8-755b93c10a83",
+    "id": "01a24d59-a395-7382-bee0-d1e3987dc13e",
+    "rule_id": "01a24d59-a08e-7c60-ae75-65938655421f",
     "version": 2,
     "status": "queued",
     "total": 1,
@@ -29,7 +29,7 @@
     "unchanged": 0,
     "skipped": [],
     "error": null,
-    "created_at": "2026-12-06T11:13:51.155112Z",
+    "created_at": "2026-12-06T21:54:09.941701Z",
     "finished_at": null
   }
 }

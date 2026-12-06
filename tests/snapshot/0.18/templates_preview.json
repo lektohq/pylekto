@@ -1,12 +1,12 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/templates/preview",
   "path": "/templates/preview",
   "params": {},
   "json": {
     "template": "{{ title }} ({{ document_date }})",
-    "document_id": "01a24b06-8715-733f-8c77-ccf7541ac5eb"
+    "document_id": "01a24d55-33d1-7007-8947-677723b8fd12"
   },
   "data": {},
   "files": [],

@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/documents/{id}/places/{kind}/{ref}",
-  "path": "/documents/01a24b06-8715-733f-8c77-ccf7541ac5eb/places/customer_number/AVlMnln1fTWqeZOx-eVkGUcPFXg0wP1K",
+  "path": "/documents/01a24d55-33d1-7007-8947-677723b8fd12/places/customer_number/AfMmJcGDSg0CAwRhbpdpMqLDUZ--zOop",
   "params": {},
   "json": null,
   "data": {},
@@ -12,7 +12,7 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "document_id": "01a24b06-8715-733f-8c77-ccf7541ac5eb",
+    "document_id": "01a24d55-33d1-7007-8947-677723b8fd12",
     "title": "VHS Spanisch A2",
     "date": "2026-01-10",
     "role": "contact",
