@@ -75,6 +75,8 @@ type, without their content) and the answer (status, the headers a client reads,
 address of the instance is replaced by the one the tests use.
 Many recordings change the instance (they create, change or delete), so the order matters and
 the instance is a throwaway one. Uploads send a small PDF the script makes itself.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-recording.md.
 """
 
 import argparse
@@ -109,8 +111,7 @@ PLACEHOLDER = re.compile(r"\{(\w+)\}")
 REDACTED = {"secret": "whsec_TWFkZSB1cCBmb3IgdGhlIHNuYXBzaG90IQ=="}
 # The headers of an answer pylekto reads; the tests answer with them.
 HEADERS = ("Content-Type", "Location", "Retry-After")
-# A new stream still gets an event the worker committed before it opened: Lekto's API looks for
-# them every 5 s at the longest (on SQLite). What comes until it is quiet so long stays out.
+# How many seconds a new stream must be quiet before its recording starts.
 QUIET = 6.0
 # Lekto opens a stream with ``: ready`` at once.
 READY = 30.0
@@ -121,7 +122,7 @@ MISSING = "0199a3c4-0000-7000-8000-000000000404"
 NOT_ISSUED = "lekto_made_up_and_never_issued"
 # Lekto keeps at most so many streams of events of a user open.
 STREAMS = 10
-# The addresses of this machine: an instance there is the developer's own, any other may be real.
+# The addresses of this machine.
 HERE = {"127.0.0.1", "localhost", "::1"}
 
 type Lookup = Callable[["Recorder"], str]
@@ -164,7 +165,7 @@ class Recording:
 def parts(fields: dict[str, str], file: tuple[str, bytes] | None) -> list[tuple[str, Any]]:
     """Return form fields and a file as the parts of a multipart body, the fields first.
 
-    Lekto reads form fields only as parts; the file goes as pylekto sends one.
+    The file goes as pylekto sends one.
     """
     found: list[tuple[str, Any]] = [(name, (None, text)) for name, text in fields.items()]
     if file is not None:
@@ -235,13 +236,12 @@ class Recorder:
     ) -> tuple[int, dict[str, str], str]:
         """Record a stream of events from its trigger on; return status, headers and text.
 
-        The stream opens once Lekto is idle: jobs still at work (a classifier trained just
-        before re-files every document) would fill it with events of their own. What it brings
-        after ``: ready`` until it is quiet for ``QUIET`` seconds stays out.
+        The stream opens once Lekto is idle. What it brings after ``: ready`` until it is quiet for
+        ``QUIET`` seconds stays out.
         """
         self.idle()
         stream = Arriving(self.client, path, params)
-        # Lekto keeps at most ten streams of a user open; a failed one must not hold one.
+        # A stream that failed is closed.
         try:
             ready = stream.ready()
             stream.within(QUIET)
@@ -276,7 +276,7 @@ class Recorder:
         try:
             for stream in held:
                 stream.ready()
-            # Sent as a stream: a stream Lekto takes beside the held ones would never end.
+            # Sent as a stream.
             with self.client.stream(
                 recording.method,
                 path,
@@ -357,10 +357,7 @@ class Recorder:
 
 
 class Arriving:
-    """The lines of a stream of events, read in a thread of their own as they arrive.
-
-    httpx2 cannot wait for the next line for a while without ending the stream.
-    """
+    """The lines of a stream of events, read in a thread of their own as they arrive."""
 
     def __init__(self, client: httpx2.Client, path: str, params: Any) -> None:
         """Open the stream at ``path``."""
@@ -378,7 +375,7 @@ class Arriving:
             with client.stream("GET", path, params=params, timeout=timeout) as response:
                 self.status = response.status_code
                 self.headers = read_headers(response.headers)
-                # As pylekto ends lines: httpx2's also end at U+2028, which data may hold.
+                # The lines end as pylekto ends them.
                 for line in iter_text_lines(response.iter_text()):
                     if self.closing.is_set():
                         return
@@ -419,20 +416,13 @@ class Arriving:
         self.closing.set()
 
     def end(self) -> None:
-        """Close the stream and wait until the thread let go of it.
-
-        Lekto counts a stream as open until then, and refuses an eleventh.
-        """
+        """Close the stream and wait until the thread let go of it."""
         self.close()
         self.within(READY)
 
 
 def iter_text_lines(chunks: Iterable[str]) -> Iterator[str]:
-    """Yield the lines pylekto's ``text_lines`` makes of chunks read without awaiting them.
-
-    So a recording holds the lines pylekto reads; the thread that reads a stream has no event
-    loop of its own.
-    """
+    """Yield the lines pylekto's ``text_lines`` makes of chunks read without awaiting them."""
 
     async def given() -> AsyncIterator[str]:
         for chunk in chunks:
@@ -464,10 +454,7 @@ def event_types(text: str) -> list[str]:
 
 
 def retitle(document: str, *titles: str) -> Trigger:
-    """Return a trigger that gives a document the first of ``titles`` it does not have.
-
-    So each run changes the title, also of a recording made again on its own.
-    """
+    """Return a trigger that gives a document the first of ``titles`` it does not have."""
 
     def trigger(recorder: Recorder) -> None:
         path = recorder.fill(document)
@@ -1133,7 +1120,7 @@ RECORDINGS: list[Recording] = [
         "/identifiers/open/recommended",
         "/identifiers/open/recommended",
     ),
-    # Users (a token cannot delete one: on a run again, creating Jane Doe answers 409).
+    # Users; on a run again, creating Jane Doe answers 409.
     Recording("users_list", "GET", "/users", "/users"),
     Recording(
         "users_create",
@@ -1193,8 +1180,7 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("spaces_delete", "DELETE", "/spaces/{new_space}", "/spaces/{id}"),
     Recording("contacts_list", "GET", "/contacts", "/contacts", params={"document_counts": "true"}),
-    # Lekto does not check the document from_document_id names (here and below); the yellow one
-    # comes only later.
+    # Any document's id serves as from_document_id, here and below.
     Recording(
         "contacts_create",
         "POST",
@@ -1287,7 +1273,7 @@ RECORDINGS: list[Recording] = [
         "/document-types/{id}/fields",
         json={"fields": [{"field_id": "{new_field}", "required": False}]},
     ),
-    # A document type a field belongs to is in use: the field goes first.
+    # The field goes before its document type.
     Recording("fields_delete", "DELETE", "/fields/{new_field}", "/fields/{id}"),
     Recording(
         "document_types_delete", "DELETE", "/document-types/{new_type}", "/document-types/{id}"
@@ -1302,7 +1288,7 @@ RECORDINGS: list[Recording] = [
     Recording("tags_get", "GET", "/tags/{new_tag}", "/tags/{id}"),
     Recording("tags_update", "PATCH", "/tags/{new_tag}", "/tags/{id}", json={"color": "#0d6b6b"}),
     Recording("tags_delete", "DELETE", "/tags/{new_tag}", "/tags/{id}"),
-    # The names of a scope are unique: on a run again, creating the tag below answers 409.
+    # On a run again, creating the tag below answers 409.
     Recording(
         "tags_create_child",
         "POST",
@@ -1311,7 +1297,7 @@ RECORDINGS: list[Recording] = [
         json={"name": "Muster Receipts 2025", "scope": "document", "parent_id": "{season_tag}"},
     ),
     Recording("tags_close", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": True}),
-    # Listed while closed, so that the list shows a closed tag and one below it.
+    # Listed while closed: the list shows a closed tag and one below it.
     Recording("tags_list", "GET", "/tags", "/tags", params={"scope": "document"}),
     Recording("tags_get_closed_child", "GET", "/tags/{season_child}", "/tags/{id}"),
     Recording("tags_reopen", "PATCH", "/tags/{season_tag}", "/tags/{id}", json={"closed": False}),
@@ -1323,8 +1309,7 @@ RECORDINGS: list[Recording] = [
         json={"closed": True},
         status=422,
     ),
-    # Inbox and expected documents. The yellow document comes only now, so that no change of
-    # many documents before reaches it.
+    # Inbox and expected documents; the yellow document comes only now.
     Recording("inbox_page", "GET", "/inbox", "/inbox", params={"tab": "intervene", "limit": 5}),
     Recording(
         "inbox_page_review",
@@ -1552,8 +1537,8 @@ RECORDINGS: list[Recording] = [
         "/webhooks/{id}/secret",
     ),
     Recording("webhooks_delete", "DELETE", "/webhooks/{new_webhook}", "/webhooks/{id}"),
-    # Push notifications: the device is the example of Lekto's description. Adding and removing
-    # it send nothing to the push service; a test notification would, so it is not recorded.
+    # Push notifications: the device is the example of Lekto's description; no test notification is
+    # recorded.
     Recording("push_settings", "GET", "/push", "/push"),
     Recording("push_add_device", "POST", "/push/devices", "/push/devices", json=PUSH_DEVICE),
     Recording(
@@ -1721,7 +1706,7 @@ def record_webhook_requests(recorder: Recorder, receiver: str, log: Path) -> Non
             ensure_ascii=False,
         )
         name = kind.replace(".", "_")
-        # As it came: the signature covers the body, so not even the address is replaced.
+        # Written as it came, the address too.
         (folder / f"{name}.json").write_text(written + "\n", encoding="utf-8")
         sys.stdout.write(f"recorded {kind}\n")
 
@@ -1768,7 +1753,7 @@ def _requests(log: Path) -> list[dict[str, Any]]:
 def _task(request: dict[str, Any]) -> dict[str, str] | None:
     """Return the task the signed body of a request names, or None for a body without one.
 
-    No signature covers the headers ``lekto-*``: they are not read.
+    The headers ``lekto-*`` are not read.
     """
     task: dict[str, str] | None = json.loads(request["body"]).get("task")
     return task
@@ -1800,7 +1785,7 @@ def _answer_tasks(recorder: Recorder, log: Path, answered: set[str]) -> None:
 def answer_model_call(request: dict[str, Any]) -> dict[str, Any]:
     """Return the result of a model call that found nothing: ``ok`` and an answer of nulls.
 
-    The answer takes the schema of the request's signed body, so Lekto accepts it.
+    The answer follows the schema of the request's signed body.
     """
     schema = json.loads(request["body"])["answer_schema"]
     return {"status": "ok", "producer": "pylekto snapshot", "answer": nulls(schema)}
@@ -1809,7 +1794,7 @@ def answer_model_call(request: dict[str, Any]) -> dict[str, Any]:
 def nulls(schema: dict[str, Any]) -> Any:
     """Return the answer a JSON schema takes with as little as it allows: null where it may be.
 
-    An object has each of its properties, a list is empty; a model that found nothing answers so.
+    An object has each of its properties, a list is empty.
     """
     options = schema.get("anyOf", [])
     kinds = schema.get("type", [])

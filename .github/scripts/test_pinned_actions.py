@@ -1,9 +1,7 @@
 """Every action the workflows use is pinned to a commit.
 
-Run with `python3 -m unittest discover -s .github/scripts`. A tag can be moved to other code
-after the fact, a commit cannot; `release.yml` uploads to PyPI with `id-token: write`. The
-version stands in a comment beside the commit (`@<sha> # v6.1.0`): Renovate reads it to update
-both, and leaves a commit without one alone.
+Run with `python3 -m unittest discover -s .github/scripts`. An action stands with its commit and its
+version in a comment beside it (`@<sha> # v6.1.0`).
 """
 
 import re

@@ -7,6 +7,8 @@ datamodel-codegen writes ``src/pylekto/models.py`` from ``apis/`` with the setti
 :class:`pylekto.Unknown` (``Literal[...] | Unknown``): a newer Lekto may send a value this
 pylekto does not know (.knowledge/closed/pylekto-tolerant-enums-fas.md). ``--check`` changes
 nothing and fails if ``models.py`` differs.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-generator.md.
 """
 
 import contextlib
@@ -25,7 +27,7 @@ from pydantic import BaseModel
 from variants import ASIDE, DATA, key, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
-# models.py imports it from where it does not import models.py back.
+# The schema of ``Unknown``, by the module models.py imports it from.
 UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
 # Secrets Lekto hands out unmarked (``format: password`` makes a SecretStr), signed links too.
 HIDDEN = frozenset(
@@ -92,7 +94,7 @@ def module(description: dict[str, Any], directory: Path) -> str:
     output = directory / "models.py"
     source.write_text(json.dumps(opened(hidden(description))), encoding="utf-8")
     arguments = ["--input", str(source), "--output", str(output), *REPR]
-    # datamodel-codegen reads its settings from the pyproject.toml of the working directory.
+    # Run in the repository, where the settings of datamodel-codegen stand.
     with contextlib.chdir(ROOT):
         result = main(arguments)
     if result != Exit.OK:
@@ -110,7 +112,7 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
     each variant reads as the class datamodel-codegen wrote for its API, and each newest class
     with variants as the newest API's.
     """
-    # Inside the repository: datamodel-codegen's ruff formats with the settings of pyproject.toml.
+    # The modules are written inside the repository.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".generate-") as directory:
         modules = {}
         for api, description in descriptions.items():
