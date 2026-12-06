@@ -12,7 +12,7 @@ class HealthResource(Resource):
     async def get(self) -> Health:
         """Return the state of the API and of each service it needs.
 
-        A Lekto that is not healthy answers 503 with the same body, so this returns it as well.
+        A Lekto that is not healthy answers 503 with the same body; this returns it as well.
 
         Example::
 

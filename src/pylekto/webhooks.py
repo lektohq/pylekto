@@ -15,6 +15,7 @@ Example::
     asked = webhooks.read_rule_ask(request.body)
     await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
 
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
 """
 
 import base64
@@ -80,7 +81,7 @@ def verify(
         webhooks.verify(request.headers, await request.body(), secret)
 
     """
-    # First, so that a secret that is none shows with any request, a signed one or not.
+    # The secret is read first, whatever the request.
     keys = [_key(key) for key in ([secret] if isinstance(secret, str) else secret)]
     named = _named(headers)
     message_id = named.get("webhook-id")
@@ -126,7 +127,7 @@ def _key(secret: str) -> bytes:
         message = "not a webhook secret: no base64 after whsec_"
         raise ValueError(message) from None
     if not key:
-        # The empty key signs for anyone who knows no secret at all.
+        # An empty key is no secret.
         message = "not a webhook secret: no key after whsec_"
         raise ValueError(message)
     return key
@@ -142,7 +143,7 @@ def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
         message = f"older APIs send {model.__name__} otherwise: read {model.__name__}Any"
         raise TypeError(message)
     try:
-        # The bodies forbid unknown fields; a newer Lekto may add one, which an answer ignores too.
+        # Fields the model does not know are ignored.
         return model.model_validate_json(content, extra="ignore")
     except ValidationError as error:
         cause = without_input(error)

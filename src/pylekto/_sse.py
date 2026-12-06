@@ -1,4 +1,7 @@
-"""Server-sent events: the lines of a ``text/event-stream`` as events."""
+"""Server-sent events: the lines of a ``text/event-stream`` as events.
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
+"""
 
 import re
 from dataclasses import dataclass
@@ -29,12 +32,10 @@ class ServerSentEvent:
 async def text_lines(chunks: AsyncIterable[str], *, limit: int | None = None) -> AsyncIterator[str]:
     """Yield the lines of a stream's text, ended by CR, LF or CRLF alone, as the standard says.
 
-    httpx2 ends a line wherever ``str.splitlines`` does, so also at U+2028, U+2029 and U+0085,
-    which may stand in the data of an event and would tear it apart. A line longer than
-    ``limit`` characters raises :class:`LineTooLongError` as soon as it grows past it; without a
-    limit a line has none.
+    A line longer than ``limit`` characters raises :class:`LineTooLongError` as soon as it grows
+    past it; without a limit a line has none.
     """
-    # Pieces of the open line: joined at its end, so a long line is not copied with each chunk.
+    # The pieces of the open line, joined at its end.
     pieces: list[str] = []
     size = 0
     after_cr = False
@@ -72,9 +73,8 @@ async def server_sent_events(
 
     A blank line ends an event; lines that start with ``:`` are comments; several ``data`` lines
     join with line breaks; an event without data is no event. Other fields (``id``, ``retry``) are
-    skipped: nothing resumes a stream with them. Data of more than ``limit`` characters (the
-    joined text) raise :class:`EventTooLongError` as soon as they grow past it, as many short
-    lines fill memory like one long one.
+    skipped. Data of more than ``limit`` characters (the joined text) raise
+    :class:`EventTooLongError` as soon as they grow past it.
     """
     event = ""
     data: list[str] = []

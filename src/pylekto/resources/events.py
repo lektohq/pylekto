@@ -1,4 +1,7 @@
-"""``/events``: what happens to documents, as it happens (server-sent events)."""
+"""``/events``: what happens to documents, as it happens (server-sent events).
+
+Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
+"""
 
 from contextlib import aclosing
 from typing import TYPE_CHECKING
@@ -25,15 +28,13 @@ class EventsResource(Resource):
     ) -> AsyncGenerator[EventMessage]:
         """Yield the events as they happen, until Lekto ends the stream.
 
-        The events are thin: fetch the document for its state. There is no replay: after
-        listening again, fetch the current state. Lekto ends the stream when the token is no
-        longer valid; a connection silent for 30 s (Lekto keeps a living one busy) raises
-        :class:`~pylekto.LektoTimeoutError`, an answer that is no event stream (the page of a
-        proxy), a line or the data of an event over 1 MiB of characters
-        :class:`~pylekto.LektoResponseError`. Whether and when to listen again is up to
-        the caller. To stop before the stream ends, close it (``aclose()``, or
-        ``contextlib.aclosing``): leaving the loop alone keeps the connection open until the
-        garbage collector finds it.
+        The events are thin: fetch the document for its state. There is no replay: after listening
+        again, fetch the current state. Lekto ends the stream when the token is no longer valid; a
+        connection silent for 30 s raises :class:`~pylekto.LektoTimeoutError`, an answer that is no
+        event stream (the page of a proxy), a line or the data of an event over 1 MiB of characters
+        :class:`~pylekto.LektoResponseError`. Whether and when to listen again is up to the caller.
+        To stop before the stream ends, close it (``aclose()``, or ``contextlib.aclosing``): leaving
+        the loop alone keeps the connection open until the garbage collector finds it.
 
         Args:
             document_id: Only the events of this document.
@@ -50,7 +51,7 @@ class EventsResource(Resource):
                     document = await lekto.documents.get(event.document_id)
 
         """
-        # Closed here, not when the garbage collector finds it: a raise would leave it open.
+        # The stream is closed here.
         async with aclosing(
             self._http.lines("/events", params=query(document_id=document_id))
         ) as lines:
