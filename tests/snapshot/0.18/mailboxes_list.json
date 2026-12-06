@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/mailboxes",
   "path": "/mailboxes",
@@ -13,7 +13,7 @@
   },
   "body": [
     {
-      "id": "01a24b0f-6a7c-706b-8c61-3b4b28641c3a",
+      "id": "01a24d59-a455-7b13-b094-6c907c30c4ab",
       "name": "Muster Mailbox",
       "host": "imap.example.com",
       "port": 993,
@@ -42,8 +42,8 @@
         "keywords": [],
         "own_keywords": null
       },
-      "created_at": "2026-12-06T11:13:51.227571Z",
-      "updated_at": "2026-12-06T11:13:51.227571Z"
+      "created_at": "2026-12-06T21:54:10.132914Z",
+      "updated_at": "2026-12-06T21:54:10.132914Z"
     }
   ]
 }

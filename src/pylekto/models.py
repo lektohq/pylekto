@@ -425,7 +425,7 @@ type DocumentListSort = Annotated[
 ]
 """
 The keys of `DocumentSort`, and `field`: by the value of the field `sort_field_id`.
-Only the list sorts by a field; the search index holds no field values.
+Only the list sorts by a field.
 """
 
 
@@ -712,7 +712,7 @@ type Description2 = Annotated[
     ),
 ]
 """
-What belongs in the field, for the language model (the field's name is often an internal one no document shows); empty removes it.
+What belongs in the field, for the language model; empty removes it.
 """
 
 
@@ -1199,8 +1199,7 @@ type LensSort = Annotated[
 ]
 """
 The sort of a lens: by relevance (only with words), or a key of the documents list,
-descending with a `-`; `field` sorts by `Lens.sort_field_id` (not with words: the search
-index holds no field values).
+descending with a `-`; `field` sorts by `Lens.sort_field_id` (not with words).
 """
 
 
@@ -1289,7 +1288,7 @@ class ListedSpace(BaseModel):
 
 class LocationOut(BaseModel):
     """
-    Where something stands on a page of the archive PDF: a quote, a code, a fact (RA-12).
+    Where something stands on a page of the archive PDF: a quote, a code, a fact.
     """
 
     page: Annotated[int, Field(title="Page")]
@@ -1698,7 +1697,7 @@ class Named(BaseModel):
 
 class NamedOut(BaseModel):
     """
-    Something by its id and its name (RA-12).
+    Something by its id and its name.
     """
 
     id: Annotated[UUID, Field(title="Id")]
@@ -2102,7 +2101,7 @@ class PushPreferencesBody(BaseModel):
     """
     titles: Annotated[bool, Field(title="Titles")]
     """
-    Whether a notification names the documents' titles (it may show on a locked screen).
+    Whether a notification names the documents' titles.
     """
 
 
@@ -3260,7 +3259,7 @@ type Color = Annotated[
     ),
 ]
 """
-One of the twelve colours of the palette, which clients tune for light and dark themes, or an own colour as `#rrggbb` (stored in lower case; clients mix it with their background and text colours so the text stays readable). Null removes it.
+One of the twelve colours of the palette, which clients tune for light and dark themes, or an own colour as `#rrggbb` (stored in lower case; clients mix it with their background and text colours). Null removes it.
 """
 
 
@@ -3293,11 +3292,11 @@ type TagScope = Annotated[
     Literal["document", "contact", "document_type", "topic"] | Unknown, Field(title="TagScope")
 ]
 """
-What a tag describes, fixed when it is made: a document (`document`, as tags were
-before 0.3), contacts (`contact`: a contact group, "insurance"), document types
-(`document_type`: a type group, "invoice" over "medical bill") or what a document is about
-with its contact (`topic`: "work", "health insurance"; a global catalogue, enabled at
-contacts, at most one per document). Names are unique per scope.
+What a tag describes, fixed when it is made: a document (`document`), contacts
+(`contact`: a contact group, "insurance"), document types (`document_type`: a type group,
+"invoice" over "medical bill") or what a document is about with its contact (`topic`:
+"work", "health insurance"; a global catalogue, enabled at contacts, at most one per
+document). Names are unique per scope.
 """
 
 
@@ -3480,9 +3479,8 @@ type TokenScope = Annotated[
 ]
 """
 A preset of rights for an API token (`rights`): read, read and write, or only upload
-documents (a shortcut on a phone that sends shared files; it reads nothing, not even what it
-uploaded). What a token may is its rights; the scope is how they were chosen, or the preset
-they match.
+documents (it reads nothing, not even what it uploaded). What a token may is its rights; the
+scope is how they were chosen, or the preset they match.
 """
 
 
@@ -4126,7 +4124,7 @@ class CandidateSourceOut(BaseModel):
     """
     score: Annotated[float | None, Field(title="Score")] = None
     """
-    `signal_llm`: how well the name the model read matches the contact (the model gives no probability of its own); `signal_classifier`: the probability; `signal_neighbours`: the share of the voting similar documents that carry the value.
+    `signal_llm`: how well the name the model read matches the contact, not a probability of the model; `signal_classifier`: the probability; `signal_neighbours`: the share of the voting similar documents that carry the value.
     """
     threshold: Annotated[float | None, Field(title="Threshold")] = None
     """
@@ -4297,7 +4295,7 @@ class ConfirmRequest(BaseModel):
     """
     resume_at: ResumeNode | None = "apply_rules"
     """
-    `fields` after correcting the document type, so the fields of the new type are read.
+    `fields` after correcting the document type: the fields of the new type are read.
     """
     space_id: Annotated[UUID | None, Field(title="Space Id")] = None
     """
@@ -4398,7 +4396,7 @@ class DeliveryOut(BaseModel):
     duration_ms: Annotated[int, Field(title="Duration Ms")]
     outcome: DeliveryOutcome
     """
-    `delivered`: answered with 2xx. `retrying`: failed, another attempt follows at `next_attempt_at`. `gave_up`: failed for good. `dropped`: not sent, because the owner may no longer see the document or the webhook is off.
+    `delivered`: answered with 2xx. `retrying`: failed, another attempt follows at `next_attempt_at`. `gave_up`: failed for good. `dropped`: not sent: the owner may no longer see the document, or the webhook is off.
     """
     status_code: Annotated[int | None, Field(title="Status Code")]
     """
@@ -5025,7 +5023,7 @@ class IdentifierIn(BaseModel):
 
 class IdentifierKeyOut(BaseModel):
     """
-    An identifier by its kind and its value (RA-12).
+    An identifier by its kind and its value.
     """
 
     kind: IdentifierKind
@@ -6948,7 +6946,7 @@ class FieldCheckOut(BaseModel):
     """
     unseen_by: Annotated[list[UUID] | None, Field(title="Unseen By")] = None
     """
-    `space` only: the users the document names (by an identifier, their birth date or as the model's recipient) who would not see it where the check leads: the suggestion, the space it moves to, or the one it lies in. A warning, it changes no outcome; ids only, as names are the users' own.
+    `space` only: the users the document names (by an identifier, their birth date or as the model's recipient) who would not see it where the check leads: the suggestion, the space it moves to, or the one it lies in. A warning, it changes no outcome; ids only.
     """
 
 
@@ -7305,7 +7303,7 @@ class OpenNodeOut(BaseModel):
     """
     fields: Annotated[list[FieldCheckOut], Field(title="Fields")]
     """
-    Uncertain fields of classification, field extraction and the rules (also `space`, `title`, `review`), and of filing (`space`); of a failed node only where classification recognised nothing (reason `nothing_recognised`): a person decides them and confirms, repeating it would fail again.
+    Uncertain fields of classification, field extraction and the rules (also `space`, `title`, `review`), and of filing (`space`); of a failed node only where classification recognised nothing (reason `nothing_recognised`): a person decides them and confirms.
     """
 
 
@@ -7572,7 +7570,7 @@ class FactsOut(BaseModel):
     """
     persons: Annotated[list[FoundPersonOut] | None, Field(title="Persons")] = None
     """
-    The users the document names, the surest first: for the editors of its space and admins; null for readers. What is private about a person (aliases, birth date, identifiers, a contact's number that names them) finds them only for admins and that person: anyone else sees another user only where the text has their display name (that a number is Erika's tax ID is Erika's).
+    The users the document names, the surest first: for the editors of its space and admins; null for readers. What is private about a person (aliases, birth date, identifiers, a contact's number that names them) finds them only for admins and that person: anyone else sees another user only where the text has their display name.
     """
 
 
@@ -7938,7 +7936,7 @@ class RuleChange(BaseModel):
     """
     enabled: Annotated[bool | None, Field(title="Enabled")] = None
     """
-    Switched on or off with the change, in one transaction (the editor saves a change switched off, to try it first); left out: as it was.
+    Switched on or off with the change, in one transaction; left out: as it was.
     """
 
 
@@ -7977,7 +7975,7 @@ class RuleCreate(BaseModel):
     """
     enabled: Annotated[bool | None, Field(title="Enabled")] = True
     """
-    false: saved switched off (to try it first); it never runs before it is switched on.
+    false: saved switched off; it never runs before it is switched on.
     """
 
 

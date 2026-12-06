@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/lenses",
   "path": "/lenses",
@@ -13,7 +13,7 @@
   },
   "body": [
     {
-      "id": "01a24b0f-609f-7e8a-b263-d3b67f66de93",
+      "id": "01a24d59-9fb1-7212-a5b6-3c3742f4604f",
       "name": "Muster Lens",
       "position": 0,
       "filter": {
@@ -39,8 +39,8 @@
       "layout": "grid",
       "card_field_ids": [],
       "due_field_id": null,
-      "created_at": "2026-12-06T11:13:48.703401Z",
-      "updated_at": "2026-12-06T11:13:48.703401Z"
+      "created_at": "2026-12-06T21:54:08.945610Z",
+      "updated_at": "2026-12-06T21:54:08.945610Z"
     }
   ]
 }

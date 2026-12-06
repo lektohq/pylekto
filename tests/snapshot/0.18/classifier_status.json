@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/classifier",
   "path": "/classifier",
@@ -14,9 +14,9 @@
   "body": {
     "model": {
       "number": 1,
-      "trained_at": "2026-12-06T11:12:27.769644Z",
+      "trained_at": "2026-12-06T21:53:30.105487Z",
       "examples": 97,
-      "examples_until": "2026-12-06T11:09:44.290155Z",
+      "examples_until": "2026-12-06T21:51:55.351448Z",
       "classes": {
         "contact": 16,
         "document_type": 11,

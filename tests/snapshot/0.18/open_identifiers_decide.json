@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/identifiers/open/decisions",
   "path": "/identifiers/open/decisions",
@@ -10,7 +10,7 @@
         "kind": "contract_number",
         "value": "FNV778812",
         "action": "confirm",
-        "contact_id": "01a24b06-82dd-7c36-aff5-62d1089117af"
+        "contact_id": "01a24d55-324c-79c8-a3a9-a3fa5b8808cd"
       }
     ]
   },

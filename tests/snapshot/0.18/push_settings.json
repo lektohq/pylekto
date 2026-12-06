@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/push",
   "path": "/push",
@@ -13,6 +13,6 @@
   },
   "body": {
     "enabled": true,
-    "public_key": "BKQa1IMfrwDjeFefvgGS0hacAVbBJWyAaTwWjreONuvzT4FxZ2V08jT5yvJcwyRTH9pQVgjxf6Wy1UaFrgkH1fU"
+    "public_key": "BKhER7hr09MkGslg2KCGMQnYkAbvR85RkEOY5HZbmmgr7Nq433vSXu1Dw77QaBdvDqM6pQg77c2Sa2aOyXgOcfA"
   }
 }

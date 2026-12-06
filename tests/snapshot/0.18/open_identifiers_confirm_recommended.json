@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/identifiers/open/recommended",
   "path": "/identifiers/open/recommended",

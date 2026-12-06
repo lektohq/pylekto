@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/jobs/{id}/retry",
-  "path": "/jobs/01a24b0f-5da9-7c9d-980d-f69afe46b2d0/retry",
+  "path": "/jobs/01a24d59-9ddc-78f7-872b-9e4e5c16dfc0/retry",
   "params": {},
   "json": null,
   "data": {},

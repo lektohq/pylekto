@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/users",
   "path": "/users",
@@ -13,12 +13,12 @@
   },
   "body": [
     {
-      "id": "01a24b06-44e3-7fbd-9580-981931e475d5",
+      "id": "01a24d54-f976-747e-b8fb-b97a998b3240",
       "username": "admin",
-      "personal_space_id": "01a24b06-44e8-7ef3-8d10-ae6619e08088",
+      "personal_space_id": "01a24d54-f97a-795f-9e2e-df2b14d129ad",
       "role": "admin",
       "active": true,
-      "created_at": "2026-12-06T11:03:51.778370Z"
+      "created_at": "2026-12-06T21:49:04.243102Z"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "POST",
   "operation": "/rules/{id}/apply/preview",
-  "path": "/rules/01a24b0f-611d-7d0c-83b8-755b93c10a83/apply/preview",
+  "path": "/rules/01a24d59-a08e-7c60-ae75-65938655421f/apply/preview",
   "params": {},
   "json": {
     "limit": 5
@@ -14,28 +14,28 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "rule_id": "01a24b0f-611d-7d0c-83b8-755b93c10a83",
+    "rule_id": "01a24d59-a08e-7c60-ae75-65938655421f",
     "version": 2,
     "items": [
       {
-        "document_id": "01a24b0f-4793-7392-a4b9-f533c62855d9",
+        "document_id": "01a24d59-8cfb-77e1-b96a-3ebe332ee0e2",
         "title": "Muster Review",
-        "contact_id": "01a24b06-8453-7799-9175-3e302baac435",
-        "document_type_id": "01a24b06-84f3-70a7-9c69-ece4df9782b3",
+        "contact_id": "01a24d55-32b1-783f-8dca-e2a604f71402",
+        "document_type_id": "01a24d55-32de-7578-972e-56291f7163cd",
         "document_date": "2025-03-14",
-        "created_at": "2026-12-06T11:13:42.286804Z",
+        "created_at": "2026-12-06T21:54:04.154168Z",
         "page_count": 1,
         "changes": [
           {
             "field": "tags",
             "old": null,
-            "new": "01a24b0f-610f-79bb-915f-0f7c5ae2e49f"
+            "new": "01a24d59-a087-72fc-9a2a-0ace450b0004"
           }
         ],
         "conflicts": [],
         "notes": [],
         "outcome": {
-          "space_id": "01a24b06-44e8-7ef3-8d10-ae6619e08088",
+          "space_id": "01a24d54-f97a-795f-9e2e-df2b14d129ad",
           "chain": []
         },
         "accepted": null,
@@ -43,24 +43,24 @@
         "sends_refused": []
       },
       {
-        "document_id": "01a24b06-8af8-707f-a935-e6dbd6a6f8b5",
+        "document_id": "01a24d55-35e7-778c-b739-f95760dce499",
         "title": "Werbung Gewinnspiel",
-        "contact_id": "01a24b06-830f-7a49-a987-4c7ec39ea003",
-        "document_type_id": "01a24b06-851b-712a-b802-c614b147f83a",
+        "contact_id": "01a24d55-3259-7f03-8680-0986b0acf1e5",
+        "document_type_id": "01a24d55-32e7-7081-adc6-dab64df497aa",
         "document_date": "2025-10-14",
-        "created_at": "2026-12-06T11:04:09.715005Z",
+        "created_at": "2026-12-06T21:49:19.718359Z",
         "page_count": 1,
         "changes": [
           {
             "field": "tags",
             "old": null,
-            "new": "01a24b0f-610f-79bb-915f-0f7c5ae2e49f"
+            "new": "01a24d59-a087-72fc-9a2a-0ace450b0004"
           }
         ],
         "conflicts": [],
         "notes": [],
         "outcome": {
-          "space_id": "01a24b06-44e8-7ef3-8d10-ae6619e08088",
+          "space_id": "01a24d54-f97a-795f-9e2e-df2b14d129ad",
           "chain": []
         },
         "accepted": null,

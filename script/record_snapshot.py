@@ -14,12 +14,12 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.20.1 -t lekto:0.20.1 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.20.1``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.20.2 -t lekto:0.20.2 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.20.2``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.20.1 vapid-key
+      ghcr.io/lektohq/lekto:0.20.2 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
@@ -28,7 +28,7 @@ in place of ``ghcr.io/lektohq/lekto:0.20.1``::
       -e LEKTO_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_UPLOAD_MAX_SIZE=1MiB ghcr.io/lektohq/lekto:0.20.1
+      -e LEKTO_UPLOAD_MAX_SIZE=1MiB ghcr.io/lektohq/lekto:0.20.2
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -58,7 +58,7 @@ in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
       -e LEKTO_ADMIN_PASSWORD=... -e LEKTO_COOKIE_SECURE=false \
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
       -e LEKTO_VLM_BASE_URL=http://<the receiver's name>:8080/v1 -e LEKTO_VLM_MODEL=muster-vlm \
-      ghcr.io/lektohq/lekto:0.20.1
+      ghcr.io/lektohq/lekto:0.20.2
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a

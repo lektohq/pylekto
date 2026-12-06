@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "GET",
   "operation": "/identifiers/open/{kind}/{ref}",
-  "path": "/identifiers/open/contract_number/AeyDjqy9M6JqC7VTp6lY1CEcR6JCLivf3Aw",
+  "path": "/identifiers/open/contract_number/AfVbpbWFGQJGBrtS72jPJUYu86tuSlfEzOE",
   "params": {},
   "json": null,
   "data": {},
@@ -15,12 +15,12 @@
     "identifier": {
       "kind": "contract_number",
       "value": "FNV778812",
-      "ref": "AeyDjqy9M6JqC7VTp6lY1CEcR6JCLivf3Aw",
+      "ref": "AfVbpbWFGQJGBrtS72jPJUYu86tuSlfEzOE",
       "written": "FN-V-778812",
       "source": "learned",
       "contacts": [
         {
-          "id": "01a24b06-82dd-7c36-aff5-62d1089117af",
+          "id": "01a24d55-324c-79c8-a3a9-a3fa5b8808cd",
           "name": "FernNetz Telekommunikation GmbH"
         }
       ],
@@ -43,7 +43,7 @@
     },
     "places": [
       {
-        "document_id": "01a24b06-9422-7354-a726-c969690a97d5",
+        "document_id": "01a24d55-39a9-7f2f-bc5d-6cf0bf255ee5",
         "title": "Telefonrechnung August 2026",
         "date": "2026-08-05",
         "role": "target",
@@ -72,7 +72,7 @@
         ]
       },
       {
-        "document_id": "01a24b06-93f5-7d8a-bc23-165e9c0e8bce",
+        "document_id": "01a24d55-3996-72ad-989e-4a8b75cc8ebe",
         "title": "Telefonrechnung April 2026",
         "date": "2026-04-05",
         "role": "target",
@@ -101,7 +101,7 @@
         ]
       },
       {
-        "document_id": "01a24b06-93d3-7646-8e1b-47fdb7c2a3fd",
+        "document_id": "01a24d55-3981-7ad2-9221-3af7c5972099",
         "title": "Telefonrechnung November 2025",
         "date": "2025-11-05",
         "role": "target",
@@ -130,7 +130,7 @@
         ]
       },
       {
-        "document_id": "01a24b06-93af-7ce3-8faa-a7697dfd6009",
+        "document_id": "01a24d55-3968-7b2d-a1d9-bf7bc7a230e8",
         "title": "Telefonrechnung Juli 2025",
         "date": "2025-07-05",
         "role": "target",
@@ -159,7 +159,7 @@
         ]
       },
       {
-        "document_id": "01a24b06-9388-7074-bb2f-0abcc3f7201c",
+        "document_id": "01a24d55-394d-7219-b1e1-e2d707b99042",
         "title": "Telefonrechnung April 2025",
         "date": "2025-04-05",
         "role": "target",

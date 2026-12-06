@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.1",
+  "lekto_version": "0.20.2",
   "method": "PATCH",
   "operation": "/users/{id}/profile",
-  "path": "/users/01a24b0f-44d4-7f8c-8f69-228d9d61cebc/profile",
+  "path": "/users/01a24d59-862b-7800-a9bd-4dadee0480de/profile",
   "params": {},
   "json": {
     "birth_date": "1990-05-04"
