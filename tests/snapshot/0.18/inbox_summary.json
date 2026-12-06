@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/inbox/summary",
+  "path": "/inbox/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "new": 0,
+    "review": 1,
+    "intervene": 3,
+    "processing": 0,
+    "done": 0,
+    "open": 4,
+    "worst_lane": "red",
+    "groups": {
+      "intervene": 3,
+      "contact": 1,
+      "document_type": 1
+    }
+  }
+}

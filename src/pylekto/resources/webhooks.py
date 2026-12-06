@@ -57,7 +57,8 @@ class WebhooksResource(Resource):
             created = await lekto.webhooks.create(
                 WebhookCreate(name="n8n", url="https://n8n.example.com/webhook/lekto")
             )
-            store(created.secret)
+            if created.secret is not None:  # None for an unsigned webhook
+                store(created.secret.get_secret_value())
 
         """
         return await self._http.call("POST", "/webhooks", WebhookCreated, json=body(webhook))

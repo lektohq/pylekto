@@ -29,11 +29,16 @@ from variants import ASIDE, DATA, key, since, variants
 ROOT = Path(__file__).resolve().parent.parent
 # The schema of ``Unknown``, by the module models.py imports it from.
 UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
-# Secrets Lekto hands out unmarked (``format: password`` makes a SecretStr), signed links too.
+# The signed links Lekto hands out: kept off the repr of their model.
 HIDDEN = frozenset(
     {
         ("ModelCallDocument", "page_images"),
         ("ModelCallDocument", "structure"),
+    }
+)
+# The secrets an API before 0.18 hands out unmarked: read as a password in each API.
+PASSWORDS = frozenset(
+    {
         ("ModelCallTask", "token"),
         ("SentTask", "token"),
         ("TokenCreated", "token"),
@@ -68,7 +73,7 @@ def _keyword(key: str, value: object) -> object:
 def hidden(description: dict[str, Any]) -> dict[str, Any]:
     """Return ``description`` with each field of ``HIDDEN`` kept off its model's repr.
 
-    The field stays text (.knowledge/open/secrets-without-password-format.md).
+    The field stays text or a list of texts.
     """
     found = deepcopy(description)
     schemas = found.get("components", {}).get("schemas", {})
@@ -77,6 +82,30 @@ def hidden(description: dict[str, Any]) -> dict[str, Any]:
         if name in fields:
             fields[name] = {**fields[name], "x-repr": False}
     return found
+
+
+def marked(description: dict[str, Any]) -> dict[str, Any]:
+    """Return ``description`` with each field of ``PASSWORDS`` marked ``format: password``.
+
+    The newest API marks them so itself; marked, an older one reads them as the same
+    ``SecretStr``, and the field needs no variant.
+    """
+    found = deepcopy(description)
+    schemas = found.get("components", {}).get("schemas", {})
+    for component, name in PASSWORDS:
+        fields = schemas.get(component, {}).get("properties", {})
+        if name in fields:
+            fields[name] = _password(fields[name])
+    return found
+
+
+def _password(field: dict[str, Any]) -> dict[str, Any]:
+    """Return the schema of a field with its text marked as a password, in an ``anyOf`` too."""
+    if field.get("type") == "string":
+        return {**field, "format": "password"}
+    if "anyOf" in field:
+        return {**field, "anyOf": [_password(member) for member in field["anyOf"]]}
+    return field
 
 
 def apis() -> dict[str, dict[str, Any]]:
@@ -112,6 +141,7 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
     each variant reads as the class datamodel-codegen wrote for its API, and each newest class
     with variants as the newest API's.
     """
+    descriptions = {api: marked(description) for api, description in descriptions.items()}
     # The modules are written inside the repository.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".generate-") as directory:
         modules = {}

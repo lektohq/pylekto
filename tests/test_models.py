@@ -126,9 +126,9 @@ def _is_secret(annotation: object) -> bool:
 def test_every_text_named_like_a_secret_is_hidden_or_public() -> None:
     """A token, secret or password is a ``SecretStr``, kept off the repr, or listed as public.
 
-    Lekto marks a password as ``format: password``, which makes a ``SecretStr``; the secrets it
-    hands out it does not (.knowledge/open/secrets-without-password-format.md): the generator
-    keeps those (``HIDDEN``) off a model's repr.
+    Lekto marks a secret as ``format: password``, which makes a ``SecretStr``; the generator marks
+    those an older API leaves unmarked (``PASSWORDS``) and keeps the signed links (``HIDDEN``)
+    off a model's repr.
     """
     hidden = GENERATOR["HIDDEN"]
     found = set()
@@ -179,29 +179,85 @@ def test_every_hidden_field_is_a_text_lekto_does_not_mark() -> None:
             schemas = description(api)["components"]["schemas"]
             field = schemas.get(component, {}).get("properties", {}).get(name)
             if field is not None:
-                formats = {text.get("format") for text in _texts(field, schemas)}
-                assert "password" not in formats, f"{component}.{name} of the API {api}"
+                assert not _marked(field, schemas), f"{component}.{name} of the API {api}"
 
 
-def test_a_secret_lekto_hands_out_stays_off_the_repr() -> None:
-    """The token of a task reads and goes back as before, but no repr or str shows it."""
+def _marked(field: dict[str, Any], schemas: dict[str, Any]) -> bool:
+    """Whether Lekto marks every text of a field as a password."""
+    texts = _texts(field, schemas)
+    return bool(texts) and all(text.get("format") == "password" for text in texts)
+
+
+def test_every_password_is_a_secret_an_older_api_leaves_unmarked() -> None:
+    """An entry of ``PASSWORDS`` is marked by the newest API and unmarked by an older one.
+
+    One the newest API does not mark is none of Lekto's passwords; one every API marks is a
+    ``SecretStr`` by itself: drop it. Each is a ``SecretStr`` in every API that has it.
+    """
+    for component, name in GENERATOR["PASSWORDS"]:
+        where = f"{component}.{name}"
+        marks = {}
+        for api in APIS:
+            schemas = description(api)["components"]["schemas"]
+            field = schemas.get(component, {}).get("properties", {}).get(name)
+            if field is None:
+                continue
+            marks[api] = _marked(field, schemas)
+            model = _versions.variant(getattr(models, class_name(component)), api)
+            assert _is_secret(model.model_fields[name].annotation), f"{where} of the API {api}"
+        assert marks.get(API_VERSION), f"the API {API_VERSION} does not mark {where}"
+        assert not all(marks.values()), f"every API marks {where}"
+
+
+def test_a_password_needs_no_variant() -> None:
+    """A field of ``PASSWORDS`` reads as one type in every API: its model has no variant for it."""
+    for component, name in GENERATOR["PASSWORDS"]:
+        model = getattr(models, class_name(component))
+        for _, variant in VARIANTS.get(model, ()):
+            assert variant.model_fields[name].annotation == model.model_fields[name].annotation
+
+
+def test_the_generator_marks_a_password_in_a_union_too() -> None:
+    """``marked`` sets ``format: password`` on the text of a field, beside ``null`` as well."""
+    schemas: dict[str, Any] = {
+        "TokenCreated": {"properties": {"token": {"type": "string", "title": "Token"}}},
+        "WebhookCreated": {
+            "properties": {"secret": {"anyOf": [{"type": "string"}, {"type": "null"}]}, "id": {}}
+        },
+        "ContactOut": {"properties": {"name": {"type": "string"}}},
+    }
+    found = GENERATOR["marked"]({"components": {"schemas": schemas}})["components"]["schemas"]
+    assert found["TokenCreated"]["properties"]["token"] == {
+        "type": "string",
+        "title": "Token",
+        "format": "password",
+    }
+    assert found["WebhookCreated"]["properties"]["secret"] == {
+        "anyOf": [{"type": "string", "format": "password"}, {"type": "null"}]
+    }
+    assert found["ContactOut"] == schemas["ContactOut"]
+    assert "format" not in schemas["TokenCreated"]["properties"]["token"]
+
+
+def test_a_secret_lekto_hands_out_is_a_secret_in_each_api() -> None:
+    """The token of a task reads as a ``SecretStr`` whatever the API: nothing shows it unasked."""
     token = "lkt_made-up-token-of-a-task"
-    task = models.ModelCallTask.model_validate(
-        {
-            "id": "0199a3c4-0000-7000-8000-000000000004",
-            "callback": "https://lekto.example.com/api/v1/tasks/0199a3c4-0000-7000-8000-000000000004",
-            "token": token,
-            "deadline": "2026-12-05T12:00:00Z",
-            "kind": "external.propose",
-            "document_id": "0199a3c4-0000-7000-8000-000000000002",
-            "run": 1,
-        }
-    )
-    assert token not in repr(task)
-    assert token not in str(task)
-    assert task.token == token
-    assert task.model_dump()["token"] == token
-    assert json.loads(task.model_dump_json())["token"] == token
+    content = {
+        "id": "0199a3c4-0000-7000-8000-000000000004",
+        "callback": "https://lekto.example.com/api/v1/tasks/0199a3c4-0000-7000-8000-000000000004",
+        "token": token,
+        "deadline": "2026-12-05T12:00:00Z",
+        "kind": "external.propose",
+        "document_id": "0199a3c4-0000-7000-8000-000000000002",
+        "run": 1,
+    }
+    for api in APIS:
+        task = _versions.variant(models.ModelCallTask, api).model_validate(content)
+        read = getattr(task, "token", None)
+        assert isinstance(read, SecretStr), api
+        assert read.get_secret_value() == token
+        for shown in (repr(task), str(task), task.model_dump_json(), str(task.model_dump())):
+            assert token not in shown, api
 
 
 def test_the_body_of_a_model_call_shows_no_signed_link() -> None:
@@ -216,16 +272,17 @@ def test_the_body_of_a_model_call_shows_no_signed_link() -> None:
     assert body.document.page_images == [page]
     for shown in (repr(body), str(body), repr(body.document)):
         assert "signature=" not in shown
-        assert body.task.token not in shown
+        assert body.task.token.get_secret_value() not in shown
 
 
 def test_the_body_of_a_task_shows_no_token() -> None:
     """A recorded body that asks holds a task whose token its repr leaves out."""
     recorded = json.loads((SNAPSHOT / "webhooks" / "rule_ask.json").read_text(encoding="utf-8"))
     body = webhooks.read_rule_ask(recorded["body"])
-    assert body.task.token
-    assert body.task.token not in repr(body)
-    assert body.task.token not in str(body)
+    token = body.task.token.get_secret_value()
+    assert token
+    assert token not in repr(body)
+    assert token not in str(body)
 
 
 def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> None:

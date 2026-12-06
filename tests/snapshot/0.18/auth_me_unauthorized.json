@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/auth/me",
+  "path": "/auth/me",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 401,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unauthorized",
+    "status": 401,
+    "detail": "the token is invalid or has expired",
+    "reason": {
+      "code": "token_invalid",
+      "params": {}
+    }
+  }
+}

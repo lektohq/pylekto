@@ -1,0 +1,31 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/identifiers/open/decisions",
+  "path": "/identifiers/open/decisions",
+  "params": {},
+  "json": {
+    "decisions": [
+      {
+        "kind": "contract_number",
+        "value": "FNV778812",
+        "action": "confirm",
+        "contact_id": "01a24b06-82dd-7c36-aff5-62d1089117af"
+      }
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "kind": "contract_number",
+      "value": "FNV778812",
+      "done": true,
+      "reason": null
+    }
+  ]
+}

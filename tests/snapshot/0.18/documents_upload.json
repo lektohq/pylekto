@@ -1,0 +1,25 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload.pdf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Location": "/api/v1/documents/01a24b0e-ed2f-7c1a-87f9-b799e4148d92"
+  },
+  "body": {
+    "id": "01a24b0e-ed2f-7c1a-87f9-b799e4148d92",
+    "status_url": "/api/v1/documents/01a24b0e-ed2f-7c1a-87f9-b799e4148d92"
+  }
+}

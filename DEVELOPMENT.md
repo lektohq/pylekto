@@ -102,6 +102,12 @@ that commit, release pylekto; Lekto raises its pin and is then published.
   Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`) instead of failing,
   and goes back to Lekto as a filter. A plain `str` is no `Unknown`, so type checkers keep
   requests to the known values. Unions with a discriminator stay closed.
+- A secret Lekto hands out (a new token, a signing secret, a TOTP secret, the token of a task) is
+  a `SecretStr`: the description marks it `format: password`. Where an API before 0.18 leaves one
+  unmarked, the generator marks it (`PASSWORDS` in `script/generate_models.py`), so the field has
+  one type in every API. The signed links of a model call stay text, off the repr of their model
+  (`HIDDEN`). Tests fail on a field named like a secret that is neither a `SecretStr`, hidden nor
+  listed as public, and on an entry of either list that no longer belongs there.
 - Connecting compares the version of Lekto's API (`api_version` of `GET /auth/me`) with `APIS`
   and warns (`LektoVersionWarning`) when it may not fit, in Lekto versions: one older than the
   oldest (update Lekto), one newer than the newest (update pylekto; read as the newest), from

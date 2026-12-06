@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/push",
+  "path": "/push",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "enabled": true,
+    "public_key": "BKQa1IMfrwDjeFefvgGS0hacAVbBJWyAaTwWjreONuvzT4FxZ2V08jT5yvJcwyRTH9pQVgjxf6Wy1UaFrgkH1fU"
+  }
+}

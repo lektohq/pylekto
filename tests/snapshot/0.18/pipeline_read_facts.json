@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/pipeline/read-facts",
+  "path": "/pipeline/read-facts",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "queued": 98
+  }
+}

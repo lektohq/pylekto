@@ -1,0 +1,13 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "DELETE",
+  "operation": "/push/devices/{id}",
+  "path": "/push/devices/01a24b0f-6b90-70fe-96bf-5e65611a0334",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {},
+  "body": null
+}

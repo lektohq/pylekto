@@ -1,0 +1,23 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/push/preferences",
+  "path": "/push/preferences",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kinds": [
+      "job_failed",
+      "mailbox_failed",
+      "waiting",
+      "webhook_disabled"
+    ],
+    "titles": true
+  }
+}

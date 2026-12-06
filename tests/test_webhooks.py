@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx2
 import pytest
+from pydantic import SecretStr
 
 from pylekto import (
     API_VERSION,
@@ -213,7 +214,7 @@ def test_bodies_read_as_their_models() -> None:
     sent = webhooks.read_rule_send(recorded("rule_send")["body"].encode())
     assert sent.rule.name == "Muster Question"
     asked = webhooks.read_rule_ask(recorded("rule_ask")["body"])
-    assert asked.task.token.startswith("lkt_")
+    assert asked.task.token.get_secret_value().startswith("lkt_")
     proposal = webhooks.read_propose(recorded("external_propose")["body"])
     assert proposal.task.kind == "external.propose"
 
@@ -313,7 +314,7 @@ def test_the_token_is_not_in_the_repr() -> None:
     """The one-time token stays out of a log line or a traceback that shows the task."""
     task = webhooks.read_task(recorded("rule_ask")["headers"])
     assert task is not None
-    assert task.token not in repr(task)
+    assert task.token.get_secret_value() not in repr(task)
 
 
 def test_task_from_the_headers() -> None:
@@ -358,7 +359,7 @@ def test_task_without_a_deadline() -> None:
 TASK = webhooks.Task(
     id="0199a3c4-0000-7000-8000-0000000000aa",
     callback="https://lekto.example.com/api/v1/external/tasks/0199a3c4-0000-7000-8000-0000000000aa/result",
-    token="lkt_made-up-token",
+    token=SecretStr("lkt_made-up-token"),
     deadline=None,
 )
 
@@ -432,7 +433,7 @@ async def test_a_changed_header_does_not_change_the_task() -> None:
             asked.task, TaskAnswer(status="ok"), lekto=origin(asked.task.callback), client=client
         )
     assert [str(request.url) for request in sent] == [asked.task.callback]
-    assert sent[0].headers["Authorization"] == f"Bearer {asked.task.token}"
+    assert sent[0].headers["Authorization"] == f"Bearer {asked.task.token.get_secret_value()}"
 
 
 async def test_a_callback_elsewhere_from_the_headers_is_refused() -> None:
@@ -447,7 +448,7 @@ async def test_a_callback_elsewhere_from_the_headers_is_refused() -> None:
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(WebhookVerificationError, match=r"elsewhere\.example\.com,") as raised:
             await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
-    assert task.token not in str(raised.value)
+    assert task.token.get_secret_value() not in str(raised.value)
 
 
 @pytest.mark.parametrize(
@@ -468,7 +469,9 @@ async def test_a_callback_to_lekto_is_answered(lekto: str, callback: str) -> Non
         sent.append(request)
         return httpx2.Response(204)
 
-    task = webhooks.Task(id="1", callback=callback, token="lkt_made-up-token", deadline=None)
+    task = webhooks.Task(
+        id="1", callback=callback, token=SecretStr("lkt_made-up-token"), deadline=None
+    )
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(answering)) as client:
         await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
     assert len(sent) == 1
@@ -487,7 +490,9 @@ async def test_a_callback_to_lekto_is_answered(lekto: str, callback: str) -> Non
 )
 async def test_a_callback_elsewhere_is_refused(callback: str, message: str) -> None:
     """Another scheme, host or port than Lekto's is refused before anything is sent."""
-    task = webhooks.Task(id="1", callback=callback, token="lkt_made-up-token", deadline=None)
+    task = webhooks.Task(
+        id="1", callback=callback, token=SecretStr("lkt_made-up-token"), deadline=None
+    )
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(WebhookVerificationError, match=re.escape(message)) as raised:
             await webhooks.answer(
@@ -523,7 +528,7 @@ async def test_lekto_that_is_no_address(lekto: str) -> None:
 )
 async def test_a_task_token_a_header_cannot_carry(token: str) -> None:
     """A token no header can carry, as a framework may read one, is refused unsent."""
-    task = webhooks.Task(id="1", callback=TASK.callback, token=token, deadline=None)
+    task = webhooks.Task(id="1", callback=TASK.callback, token=SecretStr(token), deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(ValueError, match="is empty or holds a character other than") as raised:
             await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
@@ -533,7 +538,7 @@ async def test_a_task_token_a_header_cannot_carry(token: str) -> None:
 
 async def test_an_empty_task_token_is_refused() -> None:
     """A token of no character is no token a header carries."""
-    task = webhooks.Task(id="1", callback=TASK.callback, token="", deadline=None)
+    task = webhooks.Task(id="1", callback=TASK.callback, token=SecretStr(""), deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(ValueError, match="is empty or holds a character other than"):
             await webhooks.answer(task, TaskAnswer(status="ok"), client=client)

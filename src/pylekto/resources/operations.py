@@ -7,7 +7,7 @@ from pylekto._versions import Answer
 from pylekto.models import (
     AutomationOut,
     ClassifierModelOut,
-    ClassifierStatusOut,
+    ClassifierStatusOutAny,
     HolderCasesOut,
     HolderOutcome,
     HoldersOut,
@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 
 _DEVICES = Answer(list[PushDeviceOut])
 _MODELS = Answer(list[ClassifierModelOut])
+_CLASSIFIER: Answer[ClassifierStatusOutAny] = Answer(ClassifierStatusOutAny)
 _PIPELINE: Answer[PipelineOutAny] = Answer(PipelineOutAny)
 
 
@@ -330,15 +331,18 @@ class AutomationResource(Resource):
 class ClassifierResource(Resource):
     """The classifier that proposes contact and document type from the text."""
 
-    async def status(self) -> ClassifierStatusOut:
+    async def status(self) -> ClassifierStatusOutAny:
         """Return the classifier's state: its model, accuracy and whether it trains.
+
+        A Lekto of the API 0.18 or newer names a threshold per field (``thresholds``); an older
+        one answers with the one ``threshold`` of all fields.
 
         Example::
 
             status = await lekto.classifier.status()
 
         """
-        return await self._http.get("/classifier", ClassifierStatusOut)
+        return await self._http.call_as("GET", "/classifier", _CLASSIFIER)
 
     async def models(self) -> builtins.list[ClassifierModelOut]:
         """Return every model trained.

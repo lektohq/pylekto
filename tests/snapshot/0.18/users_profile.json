@@ -1,0 +1,23 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/users/{id}/profile",
+  "path": "/users/01a24b0f-44d4-7f8c-8f69-228d9d61cebc/profile",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "user_id": "01a24b0f-44d4-7f8c-8f69-228d9d61cebc",
+    "display_name": "Jane Doe",
+    "aliases": [],
+    "birth_date": null,
+    "email": null,
+    "identifiers": [],
+    "numbers": []
+  }
+}
