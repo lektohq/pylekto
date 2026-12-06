@@ -19,8 +19,9 @@ NAME = "cd6f33ab869d39460147064d5c5a72f182f7bb9502ed73f8e239a5a62ff69d42"
 WORD = re.compile(r"[^\W\d_]+")
 # An issue, a pull request, or a day written as `DD.MM.YYYY`, as a decision's.
 MARK = re.compile(r"\b(?:issue|PR) #\d+|\b\d{1,2}\.\d{1,2}\.20\d\d\b", re.IGNORECASE)
-# What Lekto wrote: its descriptions, the models generated from them and its recorded answers.
-LEKTO = ("apis/", "src/pylekto/models.py", "tests/snapshot/")
+# What Lekto wrote and keeps as it was: the descriptions of its older APIs, which still name who
+# and when, and its recorded answers, whose documents carry dates.
+LEKTO = ("apis/0.16.json", "apis/0.17.json", "tests/snapshot/")
 
 
 def _texts() -> Iterator[tuple[str, str]]:
