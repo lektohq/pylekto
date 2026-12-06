@@ -5,7 +5,7 @@ FROM mcr.microsoft.com/devcontainers/python:3-3.14
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# The image's own linters and type checker would shadow the versions the project locks.
+# Without the image's own linters and type checker.
 RUN pipx uninstall pydocstyle \
     && pipx uninstall pycodestyle \
     && pipx uninstall mypy
@@ -19,16 +19,15 @@ COPY --from=uv /uv /uvx /usr/local/bin/
 
 USER vscode
 
-# The virtual environment lives outside the bind-mounted workspace, so that a `.venv` made on the
-# host (e.g. macOS) does not clash with it. uv uses the image's Python and never downloads one.
+# The virtual environment lives outside the bind-mounted workspace. uv uses the image's Python and
+# never downloads one.
 ENV VIRTUAL_ENV=/home/vscode/.local/dev-venv \
     UV_PROJECT_ENVIRONMENT=/home/vscode/.local/dev-venv \
     UV_PYTHON_DOWNLOADS=never \
     UV_LINK_MODE=copy \
     PATH="/home/vscode/.local/dev-venv/bin:/home/vscode/.local/bin:$PATH"
 
-# Mount targets of the volumes in devcontainer.json, created as vscode: a fresh named volume takes
-# over their owner, otherwise Docker creates them for root and Claude Code and uv cannot write.
+# The mount targets of the volumes in devcontainer.json, created as vscode.
 RUN mkdir -p /home/vscode/.claude /home/vscode/.cache/uv
 
 # Claude Code CLI for the terminal (~/.local/bin/claude); the VS Code extension brings its own

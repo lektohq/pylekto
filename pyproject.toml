@@ -66,7 +66,7 @@ ignore = [
     "ISC001",
 ]
 
-# pydantic reads the annotations of a model at run time; get_type_hints those of a TypedDict.
+# Base classes whose annotations are read at run time.
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel", "typing.TypedDict"]
 
@@ -86,7 +86,7 @@ files = ["src", "tests", "script"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The scripts import each other as a script run them, from their own folder; so do the tests.
+# The scripts import each other from their own folder; so do the tests.
 pythonpath = ["script"]
 addopts = "--cov --cov-report=term --cov-report=xml"
 asyncio_mode = "auto"
