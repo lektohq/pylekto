@@ -109,7 +109,9 @@ that commit, release pylekto; Lekto raises its pin and is then published.
   own version is not compared. The rule is public as `api_fit(api_version)`: `"fits"`,
   `"newer"`, `"older"` or `"unknown"` (no or an unreadable version), so callers such as Home
   Assistant need not catch the warning.
-- Ruff (`select = ["ALL"]`) and mypy (`strict`) report nothing on new or changed code.
+- Ruff (`select = ["ALL"]`) and mypy (`strict`) report nothing on new or changed code. The scripts
+  of the workflows follow Ruff's rules too, for the Python 3.12 of the runners
+  (`.github/scripts/ruff.toml`).
 - No suppressions (`# noqa`, `# type: ignore` and the like): fix the cause. Only `# noqa: F401` on
   a re-export in an `__init__.py` is allowed without asking.
 - Dependencies state lower bounds only (`httpx2>=2.14`); `uv.lock` pins the development
