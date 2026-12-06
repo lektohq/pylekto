@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/identifiers/open/summary",
+  "path": "/identifiers/open/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "learned": 7,
+    "suggested": 16
+  }
+}

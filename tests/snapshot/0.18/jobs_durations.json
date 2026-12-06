@@ -1,0 +1,123 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/jobs/durations",
+  "path": "/jobs/durations",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kinds": [
+      {
+        "kind": "classifier.check",
+        "count": 1,
+        "wait_median_ms": 544.0,
+        "wait_p90_ms": 544.0,
+        "run_median_ms": 8.5,
+        "run_p90_ms": 8.5
+      },
+      {
+        "kind": "classifier.train",
+        "count": 1,
+        "wait_median_ms": 4991.8,
+        "wait_p90_ms": 4991.8,
+        "run_median_ms": 649.7,
+        "run_p90_ms": 649.7
+      },
+      {
+        "kind": "documents.bulk",
+        "count": 1,
+        "wait_median_ms": 3151.4,
+        "wait_p90_ms": 3151.4,
+        "run_median_ms": 18.3,
+        "run_p90_ms": 18.3
+      },
+      {
+        "kind": "documents.remove_files",
+        "count": 1,
+        "wait_median_ms": 1538.0,
+        "wait_p90_ms": 1538.0,
+        "run_median_ms": 45.6,
+        "run_p90_ms": 45.6
+      },
+      {
+        "kind": "maintenance.cleanup",
+        "count": 1,
+        "wait_median_ms": 40.8,
+        "wait_p90_ms": 40.8,
+        "run_median_ms": 22.7,
+        "run_p90_ms": 22.7
+      },
+      {
+        "kind": "pipeline.facts",
+        "count": 97,
+        "wait_median_ms": 30882.0,
+        "wait_p90_ms": 53832.2,
+        "run_median_ms": 1147.4,
+        "run_p90_ms": 1329.9
+      },
+      {
+        "kind": "pipeline.node",
+        "count": 1325,
+        "wait_median_ms": 20818.2,
+        "wait_p90_ms": 135302.2,
+        "run_median_ms": 37.1,
+        "run_p90_ms": 1128.7
+      },
+      {
+        "kind": "pipeline.rejudge",
+        "count": 72,
+        "wait_median_ms": 2244.2,
+        "wait_p90_ms": 3161.1,
+        "run_median_ms": 19.2,
+        "run_p90_ms": 61.2
+      },
+      {
+        "kind": "pipeline.relate",
+        "count": 3,
+        "wait_median_ms": 309.6,
+        "wait_p90_ms": 1360.0,
+        "run_median_ms": 11.8,
+        "run_p90_ms": 16.2
+      },
+      {
+        "kind": "search.index",
+        "count": 227,
+        "wait_median_ms": 50367.6,
+        "wait_p90_ms": 355801.1,
+        "run_median_ms": 77.8,
+        "run_p90_ms": 100.8
+      },
+      {
+        "kind": "search.rebuild",
+        "count": 1,
+        "wait_median_ms": 3288.4,
+        "wait_p90_ms": 3288.4,
+        "run_median_ms": 3487.3,
+        "run_p90_ms": 3487.3
+      },
+      {
+        "kind": "search.reconcile",
+        "count": 2,
+        "wait_median_ms": 111.0,
+        "wait_p90_ms": 185.8,
+        "run_median_ms": 273.7,
+        "run_p90_ms": 349.5
+      },
+      {
+        "kind": "updates.check",
+        "count": 1,
+        "wait_median_ms": 313349.7,
+        "wait_p90_ms": 313349.7,
+        "run_median_ms": 5.8,
+        "run_p90_ms": 5.8
+      }
+    ],
+    "since": "2026-11-29T11:13:51.969058Z"
+  }
+}

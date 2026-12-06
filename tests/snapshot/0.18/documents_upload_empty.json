@@ -1,0 +1,30 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload_empty.pdf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "the file is empty",
+    "reason": {
+      "code": "file_empty",
+      "params": {}
+    }
+  }
+}

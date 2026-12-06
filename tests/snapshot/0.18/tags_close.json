@@ -1,0 +1,35 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "PATCH",
+  "operation": "/tags/{id}",
+  "path": "/tags/01a24b0f-470e-7b43-9382-5e87dc3f5f4d",
+  "params": {},
+  "json": {
+    "closed": true
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a24b0f-470e-7b43-9382-5e87dc3f5f4d",
+    "name": "Muster Season 2025",
+    "created_at": "2026-12-06T11:13:42.158035Z",
+    "document_count": null,
+    "scope": "document",
+    "parent_id": null,
+    "path": [
+      "Muster Season 2025"
+    ],
+    "assignment": "auto",
+    "shown": true,
+    "icon": null,
+    "color": null,
+    "closed_at": "2026-12-06T11:13:42.188672Z",
+    "closed": true,
+    "contact_count": null,
+    "document_type_count": null
+  }
+}

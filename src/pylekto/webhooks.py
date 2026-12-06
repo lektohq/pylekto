@@ -22,12 +22,12 @@ import base64
 import binascii
 import hashlib
 import hmac
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import httpx2
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, SecretStr, ValidationError
 
 from pylekto._apis import VARIANTS
 from pylekto._http import body, exchange, http_client, refuse_token, without_input
@@ -226,11 +226,14 @@ def read_extract(content: bytes | str) -> ExtractContext:
 
 @dataclass(frozen=True)
 class Task:
-    """A task from the headers ``lekto-*``: where and with which one-time token to answer it."""
+    """A task from the headers ``lekto-*``: where and with which one-time token to answer it.
+
+    The token is a ``SecretStr``, as the one of a task in a signed body.
+    """
 
     id: str
     callback: str
-    token: str = field(repr=False)
+    token: SecretStr
     deadline: datetime | None
 
 
@@ -258,7 +261,7 @@ def read_task(headers: Mapping[str, str]) -> Task | None:
     token = named.get("lekto-task-token")
     if not task_id or not callback or not token:
         return None
-    return Task(task_id, callback, token, _deadline(named.get("lekto-deadline")))
+    return Task(task_id, callback, SecretStr(token), _deadline(named.get("lekto-deadline")))
 
 
 def _deadline(header: str | None) -> datetime | None:
@@ -307,8 +310,9 @@ async def answer(
     """
     if lekto is not None:
         _refuse_elsewhere(task.callback, lekto)
-    refuse_token(task.token, "The task's token")
-    headers = {"Authorization": f"Bearer {task.token}"}
+    token = task.token.get_secret_value()
+    refuse_token(token, "The task's token")
+    headers = {"Authorization": f"Bearer {token}"}
     async with http_client(client) as http:
         await exchange(http, "POST", task.callback, headers, json=body(result))
 

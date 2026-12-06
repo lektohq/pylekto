@@ -245,33 +245,6 @@ class ClassifierModelOut(BaseModel):
     ]
 
 
-class ClassifierStatusOut(BaseModel):
-    model: ClassifierModelOut | None
-    """
-    The latest model; null before any.
-    """
-    confirmed: Annotated[int, Field(title="Confirmed")]
-    """
-    Documents a person confirmed (the training examples).
-    """
-    since: Annotated[int, Field(title="Since")]
-    """
-    Of them, confirmed after the latest model's examples.
-    """
-    min_examples: Annotated[int, Field(title="Min Examples")]
-    """
-    Confirmed documents the first model needs.
-    """
-    retrain_after: Annotated[int, Field(title="Retrain After")]
-    """
-    Confirmations after which it is trained again.
-    """
-    threshold: Annotated[float, Field(title="Threshold")]
-    """
-    How sure a prediction must be to name its class.
-    """
-
-
 class CodeIn(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -371,7 +344,7 @@ type DecidedVia = Annotated[Literal["session", "token"] | Unknown, Field(title="
 """
 How the verdicts statistics count were made: in Lekto itself, with a session, or over an
 API token (an agent through MCP, a script), to tell the automation against a person from it
-against an agent (Tobi, 02.12.2026, `.knowledge/closed/mcp-token-filter.md`).
+against an agent.
 """
 
 
@@ -668,7 +641,7 @@ type FactRole = Annotated[
     Field(title="FactRole"),
 ]
 """
-What a fact is to the document that shows it (`.knowledge/architecture/fact-roles.md`).
+What a fact is to the document that shows it.
 """
 
 
@@ -943,8 +916,7 @@ type IdentifierKind = Annotated[
     Field(title="IdentifierKind"),
 ]
 """
-The kinds of identifiers, which are the kinds of facts too (`domain.document_facts`;
-`.knowledge/architecture/fact-roles.md`).
+The kinds of identifiers, which are the kinds of facts too (`domain.document_facts`).
 """
 
 
@@ -1385,9 +1357,9 @@ type MailAction = Annotated[
     Field(title="MailAction"),
 ]
 """
-A step on a mail on the server once Lekto has taken it (Tobi, 05.11.2026: an ordered
-list of them): marked read or unread, flagged in a colour or not, a keyword added or
-removed; then at most one that ends it, moved to a folder or to the trash.
+A step on a mail on the server once Lekto has taken it (an ordered list of them): marked
+read or unread, flagged in a colour or not, a keyword added or removed; then at most one that
+ends it, moved to a folder or to the trash.
 """
 
 
@@ -1663,7 +1635,7 @@ class ModelCallTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(repr=False, title="Token")]
+    token: Annotated[SecretStr, Field(title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -1763,7 +1735,7 @@ reads its pages (`services.separating`).
 The signals each propose metadata from one source: the language model, the trained
 classifier, similar confirmed documents, facts in the text (names, identifiers). `judge`
 decides from all of them, `fields` reads the fields of the decided type, `relate` finds the
-documents it refers to and those that refer to it (issue #145), before the rules see them.
+documents it refers to and those that refer to it, before the rules see them.
 """
 
 
@@ -2356,6 +2328,14 @@ type ReasonCode = Annotated[
         "input_unknown",
         "input_pattern",
         "input_invalid",
+        "cursor_invalid",
+        "body_too_large",
+        "upload_too_large",
+        "file_empty",
+        "file_type_unsupported",
+        "mail_pages_not_editable",
+        "sign_in_as_json",
+        "webhook_tests_too_many",
         "in_use",
         "name_taken",
         "topic_carried",
@@ -2485,6 +2465,9 @@ type ReasonCode = Annotated[
         "rule_asks_on_arrival",
         "rule_asks_without_public_url",
         "task_no_public_url",
+        "task_token_invalid",
+        "task_link_invalid",
+        "task_over",
         "skip_changed_meanwhile",
         "skip_not_available",
         "bulk_too_many",
@@ -3009,7 +2992,7 @@ class SentTask(BaseModel):
     )
     id: Annotated[UUID, Field(title="Id")]
     callback: Annotated[str, Field(title="Callback")]
-    token: Annotated[str, Field(repr=False, title="Token")]
+    token: Annotated[SecretStr, Field(title="Token")]
     """
     One-time token (`lkt_…`).
     """
@@ -3078,7 +3061,7 @@ class SetTitleAction(BaseModel):
         ),
     ]
     """
-    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://github.com/lektohq/lekto/blob/main/docs/templates.md
+    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/
     """
 
 
@@ -3351,7 +3334,7 @@ class TemplatePreviewIn(BaseModel):
     )
     template: Annotated[str, Field(max_length=10000, title="Template")]
     """
-    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://github.com/lektohq/lekto/blob/main/docs/templates.md At most 500 characters, a webhook's body 10000.
+    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000.
     """
     document_id: Annotated[UUID | None, Field(title="Document Id")] = None
     """
@@ -3433,6 +3416,22 @@ class TextHitsOut(BaseModel):
     """
 
 
+class ThresholdsOut(BaseModel):
+    """
+    How sure a prediction must be to name its class, by field
+    (`LEKTO_CLASSIFIER_THRESHOLD_*`).
+    """
+
+    contact: Annotated[float, Field(title="Contact")]
+    document_type: Annotated[float, Field(title="Document Type")]
+    topic: Annotated[float, Field(title="Topic")]
+    space: Annotated[float, Field(title="Space")]
+    tags: Annotated[float, Field(title="Tags")]
+    """
+    Each tag's own probability.
+    """
+
+
 class TimesOut(BaseModel):
     count: Annotated[int, Field(title="Count")]
     """
@@ -3502,15 +3501,14 @@ class TotpSetupOut(BaseModel):
     Shown once. Confirm with a code to turn TOTP on.
     """
 
-    secret: Annotated[str, Field(examples=["JBSWY3DPEHPK3PXP"], repr=False, title="Secret")]
+    secret: Annotated[SecretStr, Field(examples=["JBSWY3DPEHPK3PXP"], title="Secret")]
     otpauth_uri: Annotated[
-        str,
-        Field(
-            examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"],
-            repr=False,
-            title="Otpauth Uri",
-        ),
+        SecretStr,
+        Field(examples=["otpauth://totp/Lekto:alice?secret=JBSWY3DPEHPK3PXP"], title="Otpauth Uri"),
     ]
+    """
+    The same secret as an address for an authenticator app.
+    """
 
 
 type Trigger = Annotated[Literal["ingest", "change"] | Unknown, Field(title="Trigger")]
@@ -3672,8 +3670,7 @@ type VisionRead = Annotated[
 ]
 """
 When the vision language model reads a document's pages without being asked
-(`LEKTO_VLM_READ`; Tobi, 04.12.2026,
-`.knowledge/decisions/2026-12-04-vlm-read-and-page-images.md`). It reads only where OCR
+(`LEKTO_VLM_READ`). It reads only where OCR
 reads (a scan, a photo, a layer read again), never the text of a digital PDF or a mail, and
 never in a migration (`Processing.vision_by_setting`). A person can have every page read in
 any case (`Document.read_with_vision`). The names say the model's part beside Tesseract.
@@ -3989,7 +3986,7 @@ class Problem(BaseModel):
     """
     reason: ReasonOut | None = None
     """
-    `detail` with its code, where the error has one (issue #83): a client translates `code` with `params`; without it, `detail` stands as it is.
+    `detail` with its code, where the error has one: a client translates `code` with `params`; without it, `detail` stands as it is.
     """
     errors: Annotated[list[InputErrorOut] | None, Field(title="Errors")] = None
     """
@@ -4129,11 +4126,11 @@ class CandidateSourceOut(BaseModel):
     """
     score: Annotated[float | None, Field(title="Score")] = None
     """
-    `signal_llm`: how well the name the model read matches the contact (the model gives no probability of its own); `signal_classifier`: the probability; `signal_neighbours`: the share of the similar documents that carry the value.
+    `signal_llm`: how well the name the model read matches the contact (the model gives no probability of its own); `signal_classifier`: the probability; `signal_neighbours`: the share of the voting similar documents that carry the value.
     """
     threshold: Annotated[float | None, Field(title="Threshold")] = None
     """
-    The score from which the signal names a value (`signal_llm`: `LEKTO_CONFIDENCE_THRESHOLD`; `signal_classifier`: `LEKTO_CLASSIFIER_THRESHOLD`). The similar documents name a value by their votes instead.
+    The score from which the signal names a value (`signal_llm`: `LEKTO_CONFIDENCE_THRESHOLD`; `signal_classifier`: the field's `LEKTO_CLASSIFIER_THRESHOLD_*`). The similar documents name a value by their votes instead.
     """
     similarity: Annotated[float | None, Field(title="Similarity")] = None
     """
@@ -4141,11 +4138,11 @@ class CandidateSourceOut(BaseModel):
     """
     votes: Annotated[int | None, Field(title="Votes")] = None
     """
-    `signal_neighbours`: similar documents that carry it.
+    `signal_neighbours`: voting similar documents that carry it.
     """
     found: Annotated[int | None, Field(title="Found")] = None
     """
-    `signal_neighbours`: similar documents found.
+    `signal_neighbours`: similar documents found that vote (at least `LEKTO_NEIGHBOURS_MIN_SIMILARITY` similar).
     """
     quote: Annotated[str | None, Field(title="Quote")] = None
     """
@@ -4166,6 +4163,60 @@ class CandidateSourceOut(BaseModel):
     recipient: Annotated[bool | None, Field(title="Recipient")] = False
     """
     `signal_llm`, a space: the model proposes the personal space of another user, and its recipient is that user by their display name (the judge suggests the hand-over).
+    """
+
+
+class ClassifierStatusOutV0_17(BaseModel):
+    model: ClassifierModelOut | None
+    """
+    The latest model; null before any.
+    """
+    confirmed: Annotated[int, Field(title="Confirmed")]
+    """
+    Documents a person confirmed (the training examples).
+    """
+    since: Annotated[int, Field(title="Since")]
+    """
+    Of them, confirmed after the latest model's examples.
+    """
+    min_examples: Annotated[int, Field(title="Min Examples")]
+    """
+    Confirmed documents the first model needs.
+    """
+    retrain_after: Annotated[int, Field(title="Retrain After")]
+    """
+    Confirmations after which it is trained again.
+    """
+    threshold: Annotated[float, Field(title="Threshold")]
+    """
+    How sure a prediction must be to name its class.
+    """
+
+
+class ClassifierStatusOut(BaseModel):
+    model: ClassifierModelOut | None
+    """
+    The latest model; null before any.
+    """
+    confirmed: Annotated[int, Field(title="Confirmed")]
+    """
+    Documents a person confirmed (the training examples).
+    """
+    since: Annotated[int, Field(title="Since")]
+    """
+    Of them, confirmed after the latest model's examples.
+    """
+    min_examples: Annotated[int, Field(title="Min Examples")]
+    """
+    Confirmed documents the first model needs.
+    """
+    retrain_after: Annotated[int, Field(title="Retrain After")]
+    """
+    Confirmations after which it is trained again.
+    """
+    thresholds: ThresholdsOut
+    """
+    How sure a prediction must be to name its class, by field.
     """
 
 
@@ -5574,9 +5625,13 @@ class ModelCallOut(ModelCallOutV0_16):
     answer, `retry`, each a message in this order; a call of one message has it in `user`.
     """
 
+    user: Annotated[str, Field(title="User")]
+    """
+    The one message of a call that sent one: a page the VLM read, the context a webhook got for a model call (without the task and the links; its `document.page_images` is how many page images were offered), a call before `propose-6`; else empty.
+    """
     images: Annotated[list[SentImageOut], Field(title="Images")]
     """
-    The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without.
+    The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without, and for a webhook, which fetches them itself (see `user`).
     """
 
 
@@ -6182,7 +6237,7 @@ class TokenCreated(BaseModel):
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     expires_at: Annotated[AwareDatetime | None, Field(title="Expires At")]
     last_used_at: Annotated[AwareDatetime | None, Field(title="Last Used At")]
-    token: Annotated[str, Field(examples=["lekto_<token shown once>"], repr=False, title="Token")]
+    token: Annotated[SecretStr, Field(examples=["lekto_<token shown once>"], title="Token")]
     """
     The token itself; shown only now.
     """
@@ -6325,7 +6380,7 @@ class WebhookCreated(BaseModel):
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
     secret: Annotated[
-        str | None, Field(examples=["whsec_<secret shown once>"], repr=False, title="Secret")
+        SecretStr | None, Field(examples=["whsec_<secret shown once>"], title="Secret")
     ]
     """
     The signing secret (`whsec_…`); shown only now. Receivers verify the `webhook-signature` header with it. null for a webhook created without one.
@@ -6475,7 +6530,7 @@ class ContactCreate(BaseModel):
         list[IdentifierIn] | None, Field(max_length=100, title="Identifiers")
     ] = None
     """
-    Values the contact's documents carry: IBAN, VAT number, customer (or contract) number, the personnel number at an employer (without leading zeros), the domain of its e-mail and web addresses. Unique across contacts; found in a document, they are evidence for the contact. The identifiers entered by hand: a learned one given here becomes one entered by hand.
+    Values the contact's documents carry: a customer or contract number, the personnel number at an employer (without leading zeros), the domain of its e-mail and web addresses. Unique across contacts; found in a document, they are evidence for the contact. The identifiers entered by hand: a learned one given here becomes one entered by hand.
     """
     group_ids: Annotated[list[UUID] | None, Field(max_length=100, title="Group Ids")] = None
     """
@@ -6528,7 +6583,7 @@ class ContactOut(BaseModel):
 
 type Identifiers = Annotated[list[IdentifierIn], Field(max_length=100, title="Identifiers")]
 """
-Values the contact's documents carry: IBAN, VAT number, customer (or contract) number, the personnel number at an employer (without leading zeros), the domain of its e-mail and web addresses. Unique across contacts; found in a document, they are evidence for the contact. The identifiers entered by hand: a learned one given here becomes one entered by hand.
+Values the contact's documents carry: a customer or contract number, the personnel number at an employer (without leading zeros), the domain of its e-mail and web addresses. Unique across contacts; found in a document, they are evidence for the contact. The identifiers entered by hand: a learned one given here becomes one entered by hand.
 """
 
 
@@ -6720,7 +6775,7 @@ class DocumentNumberOut(BaseModel):
     A fact kept for the document: a number that is no contact's identifier nor a person's
     alone, its own (invoice, credit note, order number), a strand's (file reference, "Unser
     Zeichen", claim, ticket), another document's it refers to ("Ihre Rechnung Nr.", "Ihr
-    Zeichen") or, since #215, one that only tells the contact or a contract (VAT ID, IBAN,
+    Zeichen") or, one that only tells the contact or a contract (VAT ID, IBAN,
     licence plate); or one of another kind a person decided.
     """
 
@@ -8013,6 +8068,7 @@ AnyGroupMailConditionBodyInput.model_rebuild()
 AnyGroupMailConditionBodyOutput.model_rebuild()
 
 
+type ClassifierStatusOutAny = ClassifierStatusOut | ClassifierStatusOutV0_17
 type ModelCallOutAny = ModelCallOut | ModelCallOutV0_16
 type PipelineOutAny = PipelineOut | PipelineOutV0_16
 type ReadingOutAny = ReadingOut | ReadingOutV0_16

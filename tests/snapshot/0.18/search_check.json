@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/search/check",
+  "path": "/search/check",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "current": 100,
+    "missing": 0,
+    "outdated": 0,
+    "other_model": 0,
+    "extra": 0,
+    "took_ms": 21.7
+  }
+}

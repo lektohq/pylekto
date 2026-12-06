@@ -1112,6 +1112,15 @@ UNCHECKED: dict[tuple[str, str], str] = {
             "vision_read_primary"
         ),
     ): "ReasonCode gains the reasons of the vision model (Lekto 0.20); Lekto 0.19 answers 422",
+    (
+        "0.18",
+        (
+            "POST /documents metadata.review[].code: body_too_large, cursor_invalid, file_empty, "
+            "file_type_unsupported, mail_pages_not_editable, sign_in_as_json, task_link_invalid, "
+            "task_over, task_token_invalid, upload_too_large, webhook_tests_too_many"
+        ),
+    ): "ReasonCode gains the reasons of refused files, cursors, webhook tests and tasks "
+    "(Lekto 0.20.1); Lekto 0.20.0 answers 422",
 }
 
 

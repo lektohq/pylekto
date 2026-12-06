@@ -177,10 +177,18 @@ REFUSED: dict[
         lambda lekto, _: lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf"),
         LektoConflictError,
     ),
+    "documents_upload_empty": (
+        lambda lekto, _: lekto.documents.upload(b"", "documents_upload_empty.pdf"),
+        LektoValidationError,
+    ),
     "documents_upload_too_large": (
         lambda lekto, _: lekto.documents.upload(
             b"%PDF-1.4 made up", "documents_upload_too_large.pdf"
         ),
+        LektoApiError,
+    ),
+    "documents_upload_unsupported": (
+        lambda lekto, _: lekto.documents.upload(b"made up", "documents_upload_unsupported.txt"),
         LektoApiError,
     ),
     "events_listen_refused": (lambda lekto, _: _first_event(lekto), LektoRateLimitError),
@@ -198,6 +206,24 @@ async def test_lekto_refuses(api: Api, lekto: LektoClient, name: str) -> None:
     assert type(raised.value) is error
     assert raised.value.status == recorded.status
     assert raised.value.problem.detail == recorded.body["detail"]
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("documents_upload_empty", "file_empty"),
+        ("documents_upload_too_large", "upload_too_large"),
+        ("documents_upload_unsupported", "file_type_unsupported"),
+    ],
+)
+async def test_a_refused_file_says_why(api: Api, lekto: LektoClient, name: str, code: str) -> None:
+    """Lekto refuses an empty file, one over its limit and one of another type with a reason."""
+    recorded = api.replay(name)
+    with pytest.raises(LektoApiError) as raised:
+        await REFUSED[name][0](lekto, recorded)
+    assert_sent(api, recorded)
+    assert raised.value.reason is not None
+    assert raised.value.reason.code == code
 
 
 async def test_a_refused_value_is_named(api: Api, lekto: LektoClient) -> None:

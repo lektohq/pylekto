@@ -1,0 +1,38 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload_unsupported.txt",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 415,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unsupported Media Type",
+    "status": 415,
+    "detail": "unsupported file type; supported: 'application/pdf', 'image/jpeg', 'image/png', 'image/tiff', 'message/rfc822'",
+    "reason": {
+      "code": "file_type_unsupported",
+      "params": {
+        "types": [
+          "application/pdf",
+          "image/jpeg",
+          "image/png",
+          "image/tiff",
+          "message/rfc822"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/documents/{id}/text",
+  "path": "/documents/01a24b06-8715-733f-8c77-ccf7541ac5eb/text",
+  "params": {
+    "limit": 400
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "text": "                                     Volkshochschule Musterstadt\n                                                                  Lernen ein Leben lang\n\n                                                            Kursnummer                     26F-3104\nVolkshochschule Musterstadt · Bildungszentrum, Lernweg 1 · 12345 Musterstadt  Kundennummer  T-208811\n                                             ",
+    "offset": 0,
+    "total_length": 1585,
+    "next_offset": 400
+  }
+}

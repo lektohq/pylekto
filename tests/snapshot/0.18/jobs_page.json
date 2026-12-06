@@ -1,0 +1,109 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "GET",
+  "operation": "/jobs",
+  "path": "/jobs",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "01a24b0f-6a35-711b-96f5-f95f1c73400d",
+        "kind": "rules.apply",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-06T11:13:51.157116Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": null,
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a24b0f-6bee-74f2-a24e-9015cdefc31d",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-06T11:13:51.598392Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a24b0f-4793-7392-a4b9-f533c62855d9",
+          "title": "Muster Review"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a24b0f-6bf6-7710-b309-f813ae9b7ae8",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-06T11:13:51.606674Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a24b06-9dd4-7452-b962-645214fc8262",
+          "title": "Jahresabrechnung Strom 2023/2024"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a24b0f-6bfe-7e4f-a1ca-7f1ff6887320",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-06T11:13:51.614104Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a24b06-9da0-7aa5-92f9-68b21302def7",
+          "title": "Wohnungsgeberbestätigung"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a24b0f-6bff-7fd9-8e4a-4fbf28d08467",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-06T11:13:51.615247Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a24b06-9d76-705e-9f9c-ee1b6bd1684b",
+          "title": "Beitragsrechnung 2025"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      }
+    ],
+    "total": 306,
+    "next_offset": 5
+  }
+}

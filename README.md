@@ -56,6 +56,9 @@ asyncio.run(main())
   Lekto sends and this pylekto does not know arrives as `pylekto.Unknown` (a `str`) instead of
   failing; `case Unknown():` matches it. The choices themselves (`IdentifierKind`, `JobState`, …)
   are type aliases in `pylekto.models`.
+- **Secrets stay hidden.** What Lekto hands out once (a new API token, a webhook's signing
+  secret, a TOTP secret, the one-time token of a task) is a `SecretStr`: no `repr`, log or dump
+  shows it, and `.get_secret_value()` reads it.
 - **Every API from 0.16 on.** pylekto speaks each version of Lekto's API from 0.16 on (until
   1.0, which drops those of the beta): `pylekto.APIS` names each with the Lekto release that
   brought it, `pylekto.API_VERSION` the newest, from `pylekto.LEKTO_VERSION`. Its version names

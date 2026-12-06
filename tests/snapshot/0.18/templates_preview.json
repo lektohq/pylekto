@@ -1,0 +1,51 @@
+{
+  "lekto_version": "0.20.1",
+  "method": "POST",
+  "operation": "/templates/preview",
+  "path": "/templates/preview",
+  "params": {},
+  "json": {
+    "template": "{{ title }} ({{ document_date }})",
+    "document_id": "01a24b06-8715-733f-8c77-ccf7541ac5eb"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "used": [
+      "document_date",
+      "title"
+    ],
+    "rendered": "Stromabrechnung 2023/2024 (2026-01-10)",
+    "missing": null,
+    "error": null,
+    "error_reason": null,
+    "values": {
+      "title": "Stromabrechnung 2023/2024",
+      "filename": "Anmeldebestaetigung_26F-3104",
+      "original_filename": "Anmeldebestaetigung_26F-3104.pdf",
+      "contact": "Volkshochschule Musterstadt",
+      "document_type": "Rechnung",
+      "document_date": "2026-01-10",
+      "added": "2026-12-06",
+      "tags": "",
+      "contact_groups": "",
+      "document_type_groups": "",
+      "space": "admin",
+      "uploaded_by": "admin",
+      "channel": "migration",
+      "pages": "1",
+      "field.betrag": "132,00 EUR",
+      "field.rechnungsnummer": "VHS-2026-01877",
+      "facts.customer_number": "T-208811",
+      "facts.invoice_number": "VHS-2026-01877",
+      "facts.email_domain": "vhs-musterstadt.example",
+      "facts.iban": "DE50 2505 0000 0000 1154 00"
+    },
+    "read": null,
+    "unreadable": false
+  }
+}

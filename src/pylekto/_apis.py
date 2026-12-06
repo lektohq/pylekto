@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from pydantic import BaseModel
 
 VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
+    models.ClassifierStatusOut: (("0.17", models.ClassifierStatusOutV0_17),),
     models.ModelCallOut: (("0.16", models.ModelCallOutV0_16),),
     models.PipelineOut: (("0.16", models.PipelineOutV0_16),),
     models.ReadingOut: (("0.16", models.ReadingOutV0_16),),
