@@ -1,4 +1,13 @@
-# The scripts of the workflows: the line length of the rest of the repository; the runners have
-# Python 3.12.
-line-length = 100
+# The scripts of the workflows: the rules of the project, for the Python 3.12 of the runners.
+extend = "../../pyproject.toml"
 target-version = "py312"
+
+lint.extend-ignore = [
+    "INP001", # the scripts are no package
+    "PT009",  # the runners have unittest, not pytest
+    "PT027",  # the same for assertRaises
+    "S101",   # tests assert
+    "S603",   # the scripts start gh and themselves, with the arguments they write
+    "S607",   # gh comes from the PATH of the runner
+    "T201",   # the scripts print their result for the workflow
+]

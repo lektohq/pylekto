@@ -1,9 +1,10 @@
-"""Every action the workflows use is pinned to a commit: `python3 -m unittest discover -s
-.github/scripts`.
+"""Every action the workflows use is pinned to a commit.
 
-A tag can be moved to other code after the fact, a commit cannot; `release.yml` uploads to
-PyPI with `id-token: write`. The version stands in a comment beside the commit
-(`@<sha> # v6.1.0`): Renovate reads it to update both, and leaves a commit without one alone."""
+Run with `python3 -m unittest discover -s .github/scripts`. A tag can be moved to other code
+after the fact, a commit cannot; `release.yml` uploads to PyPI with `id-token: write`. The
+version stands in a comment beside the commit (`@<sha> # v6.1.0`): Renovate reads it to update
+both, and leaves a commit without one alone.
+"""
 
 import re
 import unittest
@@ -27,10 +28,14 @@ def uses() -> list[tuple[str, str, str]]:
 
 
 class PinnedActionsTest(unittest.TestCase):
+    """The pins of the actions the workflows use."""
+
     def test_finds_the_actions(self) -> None:
+        """The workflows are found: they use more than a handful of actions."""
         self.assertGreater(len(uses()), 10)
 
     def test_every_action_is_pinned_to_a_commit_with_its_version(self) -> None:
+        """Every action stands with its commit and its version in a comment."""
         unpinned = [
             f"{where}: {target}{rest}"
             for where, target, rest in uses()
@@ -40,6 +45,7 @@ class PinnedActionsTest(unittest.TestCase):
         self.assertEqual(unpinned, [])
 
     def test_a_tag_or_a_commit_without_its_version_is_unpinned(self) -> None:
+        """A tag, a short commit and a commit without its version count as unpinned."""
         sha = "d23441a48e516b6c34aea4fa41551a30e30af803"
         for line, pinned in [
             (f"      - uses: actions/checkout@{sha} # v6.1.0", True),
