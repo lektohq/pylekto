@@ -10,11 +10,11 @@ from typing import TYPE_CHECKING, Literal, Self
 
 import httpx2
 
-from pylekto._http import Http, json_object, new_client, parse, refuse_token
+from pylekto._http import Http, json_object, new_client, parse_as, refuse_token
 from pylekto._lekto import API_VERSION, APIS, LEKTO_VERSION
-from pylekto._versions import version_key
+from pylekto._versions import Answer, version_key
 from pylekto.exceptions import LektoResponseError, LektoVersionWarning
-from pylekto.models import Me
+from pylekto.models import MeAny
 from pylekto.resources import (
     AuthResource,
     AutomationResource,
@@ -51,6 +51,8 @@ if TYPE_CHECKING:
 
 # The warning names the caller's line, also through ``async with`` (``__aenter__``).
 _PACKAGE = (str(Path(__file__).parent) + os.sep,)
+# Who calls, in the shape of the API Lekto names in the answer.
+_ME: Answer[MeAny] = Answer(MeAny)
 
 type ApiFit = Literal["fits", "newer", "older", "unknown"]
 
@@ -153,13 +155,14 @@ class LektoClient:
         """Close the client (:meth:`close`)."""
         await self.close()
 
-    async def connect(self) -> Me:
+    async def connect(self) -> MeAny:
         """Ask who calls and compare the version of Lekto's API with the one pylekto speaks.
 
         From then on the answers are read in the shapes of Lekto's API (:data:`pylekto.APIS`). A
         version of the API pylekto does not speak (:func:`pylekto.api_fit`) gives a
         :class:`pylekto.LektoVersionWarning` that says what to update; so does a Lekto that names
-        no version of its API (before 0.16).
+        no version of its API (before 0.16). The answer is in the shape of the API Lekto names:
+        a :class:`~pylekto.models.MeV0_18` without ``preferences`` from a Lekto of API 0.18.
         An address that redirects raises :class:`pylekto.LektoResponseError`, with no warning.
 
         Example::
@@ -170,11 +173,12 @@ class LektoClient:
 
         """
         response = await self._http.request("GET", "/auth/me")
+        # Read in the shape of the API the answer names (`Me` of 0.18 has no preferences).
+        sent = _texts(response)
         try:
-            me = parse(response, Me)
+            me = parse_as(response, _ME, sent.get("api_version"))
         except LektoResponseError:
             # A Lekto without an API version does not fit the model: warn from what it sent.
-            sent = _texts(response)
             self._api_version = sent.get("api_version")
             self._lekto_version = sent.get("lekto_version")
             _warn_unless_fit(self._api_version, self._lekto_version)

@@ -461,7 +461,7 @@ async def test_a_path_value_that_is_none(api: Api, lekto: LektoClient, value: st
 async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -> None:
     """An answer that does not fit the model raises a response error."""
     api.answer("GET", "/auth/me", json={"user": None})
-    with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me is no Me"):
+    with pytest.raises(LektoResponseError, match=r"GET /api/v1/auth/me does not fit"):
         await lekto.auth.me()
 
 
