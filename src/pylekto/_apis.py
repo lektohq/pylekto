@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
     models.ClassifierStatusOut: (("0.17", models.ClassifierStatusOutV0_17),),
+    models.Me: (("0.18", models.MeV0_18),),
     models.ModelCallOut: (("0.16", models.ModelCallOutV0_16),),
     models.PipelineOut: (("0.16", models.PipelineOutV0_16),),
     models.ReadingOut: (("0.16", models.ReadingOutV0_16),),
@@ -22,7 +23,9 @@ VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
 }
 
 # The operations an older API lacks: the first API that has each.
-OPERATIONS: dict[str, str] = {}
+OPERATIONS: dict[str, str] = {
+    "PUT /auth/me/preferences": "0.19",
+}
 
 # Per operation, what an older API lacks of the query (``?name``) and the body.
 SENT: dict[str, dict[str, str]] = {}

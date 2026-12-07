@@ -1,0 +1,122 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "GET",
+  "operation": "/expected",
+  "path": "/expected",
+  "params": {
+    "tz": "Europe/Berlin"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "contact": {
+        "id": "01a25058-9b32-79db-812d-d4288852b279",
+        "name": "Hansebank AG"
+      },
+      "document_type": {
+        "id": "01a25058-9bab-7b5a-9fb3-f91e69f022a7",
+        "name": "Kreditkartenabrechnung"
+      },
+      "number": {
+        "kind": "customer_number",
+        "value": "8812447100"
+      },
+      "cadence": "quarterly",
+      "interval_days": 92,
+      "spread_days": 30,
+      "documents": 4,
+      "last": {
+        "id": "01a25058-9eef-7598-ab85-b93970024f6e",
+        "title": "Kreditkarte September 2026",
+        "document_date": "2026-09-30"
+      },
+      "next_date": "2026-12-31",
+      "next_period": null,
+      "state": "soon"
+    },
+    {
+      "contact": {
+        "id": "01a25058-9b07-7607-a110-e0c3fb346082",
+        "name": "Cloudberry Hosting Inc."
+      },
+      "document_type": {
+        "id": "01a25058-9bb5-7359-855b-571c89f784c6",
+        "name": "Rechnung"
+      },
+      "number": {
+        "kind": "customer_number",
+        "value": "CBH88412"
+      },
+      "cadence": "quarterly",
+      "interval_days": 91,
+      "spread_days": 2,
+      "documents": 4,
+      "last": {
+        "id": "01a25058-a344-72f2-a8a7-2b2e9d70c9b0",
+        "title": "Cloudberry invoice June 2026",
+        "document_date": "2026-06-01"
+      },
+      "next_date": "2026-09-01",
+      "next_period": null,
+      "state": "ended"
+    },
+    {
+      "contact": {
+        "id": "01a25058-9b67-71d3-a044-fe4e595e9685",
+        "name": "Sparkasse Musterstadt"
+      },
+      "document_type": {
+        "id": "01a25058-9ba9-7e7b-9241-cf97694f9908",
+        "name": "Kontoauszug"
+      },
+      "number": {
+        "kind": "mandate_reference",
+        "value": "SWM1234567802"
+      },
+      "cadence": "quarterly",
+      "interval_days": 90,
+      "spread_days": 2,
+      "documents": 3,
+      "last": {
+        "id": "01a25058-9e5b-71cb-92cb-ab6dd335a533",
+        "title": "Kontoauszug 2/2026",
+        "document_date": "2026-02-28"
+      },
+      "next_date": "2026-05-31",
+      "next_period": null,
+      "state": "ended"
+    },
+    {
+      "contact": {
+        "id": "01a25058-9b67-71d3-a044-fe4e595e9685",
+        "name": "Sparkasse Musterstadt"
+      },
+      "document_type": {
+        "id": "01a25058-9ba9-7e7b-9241-cf97694f9908",
+        "name": "Kontoauszug"
+      },
+      "number": {
+        "kind": "mandate_reference",
+        "value": "SWM1234567801"
+      },
+      "cadence": "quarterly",
+      "interval_days": 92,
+      "spread_days": 2,
+      "documents": 5,
+      "last": {
+        "id": "01a25058-9e26-7c70-8bcd-bdabcf281f7e",
+        "title": "Kontoauszug 5/2025",
+        "document_date": "2025-05-31"
+      },
+      "next_date": "2025-08-31",
+      "next_period": null,
+      "state": "ended"
+    }
+  ]
+}

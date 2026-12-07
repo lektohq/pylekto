@@ -1,0 +1,21 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "GET",
+  "operation": "/mailboxes/{id}/mails",
+  "path": "/mailboxes/01a25065-590b-73bc-8606-c8d0c34f6745/mails",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [],
+    "total": 0,
+    "next_offset": null
+  }
+}

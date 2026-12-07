@@ -1974,6 +1974,20 @@ class PlacesOut(BaseModel):
     """
 
 
+class PreferencesBody(BaseModel):
+    """
+    The caller's preferences of the web UI.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    character_keys: Annotated[bool, Field(title="Character Keys")]
+    """
+    Whether the web UI's shortcuts of a single character key (`J`, `/`) act; those with a modifier always do. On until the user turns them off.
+    """
+
+
 type ProcessingStatus = Annotated[
     Literal["processing", "completed", "failed", "review"] | Unknown,
     Field(title="ProcessingStatus"),
@@ -5490,7 +5504,7 @@ class MailboxStatusOut(BaseModel):
     """
 
 
-class Me(BaseModel):
+class MeV0_18(BaseModel):
     user: UserOut
     authenticated_with: Annotated[
         Literal["session", "token"] | Unknown, Field(title="Authenticated With")
@@ -5526,6 +5540,13 @@ class Me(BaseModel):
     shortcut_url: Annotated[str | None, Field(title="Shortcut Url")]
     """
     The link that adds the shortcut "An Lekto senden" for iPhone, iPad and Mac (`LEKTO_SHORTCUT_URL`); null: the server offers none.
+    """
+
+
+class Me(MeV0_18):
+    preferences: PreferencesBody
+    """
+    The user's preferences of the web UI.
     """
 
 
@@ -8067,6 +8088,7 @@ AnyGroupMailConditionBodyOutput.model_rebuild()
 
 
 type ClassifierStatusOutAny = ClassifierStatusOut | ClassifierStatusOutV0_17
+type MeAny = Me | MeV0_18
 type ModelCallOutAny = ModelCallOut | ModelCallOutV0_16
 type PipelineOutAny = PipelineOut | PipelineOutV0_16
 type ReadingOutAny = ReadingOut | ReadingOutV0_16

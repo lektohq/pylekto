@@ -21,6 +21,7 @@ from pylekto import (
 )
 from pylekto._http import TIMEOUT
 from pylekto.client import _fit
+from pylekto.models import MeV0_18
 
 from .conftest import TOKEN, URL, Api, me
 
@@ -107,6 +108,21 @@ async def test_connecting_reads_answers_in_lektos_api(api: Api, lekto: LektoClie
     api.answer("GET", "/auth/me", json=me())
     await lekto.connect()
     assert lekto._http.api == API_VERSION
+
+
+async def test_a_lekto_of_api_0_18_is_read_without_preferences(
+    api: Api, lekto: LektoClient
+) -> None:
+    """``Me`` of 0.18 has no ``preferences``: connecting reads it as that, without a warning."""
+    older = me(api_version="0.18", lekto_version="0.20.2")
+    del older["preferences"]
+    api.answer("GET", "/auth/me", json=older)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        answer = await lekto.connect()
+    assert type(answer) is MeV0_18
+    api.answer("GET", "/auth/me", json=older)
+    assert type(await lekto.auth.me()) is MeV0_18
 
 
 async def test_the_warning_names_the_callers_line(api: Api, lekto: LektoClient) -> None:

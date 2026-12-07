@@ -1,0 +1,32 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload_too_large.pdf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 413,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Content Too Large",
+    "status": 413,
+    "detail": "the file is larger than 1048576 bytes",
+    "reason": {
+      "code": "upload_too_large",
+      "params": {
+        "max": 1048576
+      }
+    }
+  }
+}

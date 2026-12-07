@@ -1,0 +1,632 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "GET",
+  "operation": "/contacts",
+  "path": "/contacts",
+  "params": {
+    "document_counts": "true"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "id": "01a25058-9ae7-746a-be86-71923962debd",
+      "name": "Apotheke am Markt",
+      "created_at": "2026-12-07T11:51:53.831526Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9aec-7749-830b-907b367a1a61",
+      "name": "AutoFinanz Bank GmbH",
+      "created_at": "2026-12-07T11:51:53.836485Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9af1-7b4f-be1f-a806c232e66c",
+      "name": "Autohaus Weber GmbH & Co. KG",
+      "created_at": "2026-12-07T11:51:53.841725Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9af6-750d-829f-f9670d8a0131",
+      "name": "Baumarkt Hammer GmbH",
+      "created_at": "2026-12-07T11:51:53.846269Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9afa-7f52-9f7e-aa0688d8a254",
+      "name": "Brückner Maschinenbau GmbH",
+      "created_at": "2026-12-07T11:51:53.850662Z",
+      "document_count": 12,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9afe-729c-819b-f8b6a6952ff0",
+      "name": "Buchhandlung Seitenweise GmbH",
+      "created_at": "2026-12-07T11:51:53.854878Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b03-79f1-beeb-4ecdb90b5e06",
+      "name": "Café Lindenblüte",
+      "created_at": "2026-12-07T11:51:53.859075Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b07-7607-a110-e0c3fb346082",
+      "name": "Cloudberry Hosting Inc.",
+      "created_at": "2026-12-07T11:51:53.863100Z",
+      "document_count": 4,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "customer_number",
+          "value": "CBH88412",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        },
+        {
+          "kind": "email_domain",
+          "value": "cloudberry-hosting.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 4
+    },
+    {
+      "id": "01a25058-9b0b-7b69-a84f-77f1eb5b375a",
+      "name": "Direktbank Nord AG",
+      "created_at": "2026-12-07T11:51:53.867250Z",
+      "document_count": 3,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "email_domain",
+          "value": "direktbank-nord.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 2
+    },
+    {
+      "id": "01a25058-9b0f-7e9c-a8e8-71570baccaa3",
+      "name": "Dr. med. Jane Doe",
+      "created_at": "2026-12-07T11:51:53.871547Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b13-77ea-80cd-35e8df0f514c",
+      "name": "Drogerie Sonne e.K.",
+      "created_at": "2026-12-07T11:51:53.875771Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b17-7c96-99fb-e43ada440912",
+      "name": "Elektro Krause GmbH",
+      "created_at": "2026-12-07T11:51:53.879954Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+      "name": "FernNetz Telekommunikation GmbH",
+      "created_at": "2026-12-07T11:51:53.884564Z",
+      "document_count": 11,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "customer_number",
+          "value": "40012345",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        },
+        {
+          "kind": "email_domain",
+          "value": "fernnetz.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        },
+        {
+          "kind": "contract_number",
+          "value": "FNV778812",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 5
+    },
+    {
+      "id": "01a25058-9b20-79a0-a0a0-e5c753707643",
+      "name": "Finanzamt Musterstadt",
+      "created_at": "2026-12-07T11:51:53.888618Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b24-773e-8330-28ed2419f087",
+      "name": "Frischmarkt KG",
+      "created_at": "2026-12-07T11:51:53.892855Z",
+      "document_count": 4,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b29-7271-aebe-f25c388a418b",
+      "name": "Glücksbote Verlag GmbH",
+      "created_at": "2026-12-07T11:51:53.897264Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b2e-7b09-b8f9-42da2744d4e8",
+      "name": "Hanse Versicherung AG",
+      "created_at": "2026-12-07T11:51:53.902150Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "customer_number",
+          "value": "HV3004471",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 3
+    },
+    {
+      "id": "01a25058-9b32-79db-812d-d4288852b279",
+      "name": "Hansebank AG",
+      "created_at": "2026-12-07T11:51:53.906728Z",
+      "document_count": 4,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "customer_number",
+          "value": "8812447100",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        },
+        {
+          "kind": "email_domain",
+          "value": "hansebank.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 4
+    },
+    {
+      "id": "01a25058-9b37-70fd-8176-d5f7a1e94b6b",
+      "name": "Harbour View Hotel",
+      "created_at": "2026-12-07T11:51:53.911360Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b3b-76ea-ac23-03ff470d7afa",
+      "name": "Hauptzollamt Musterstadt",
+      "created_at": "2026-12-07T11:51:53.915866Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b40-7eb0-86e5-37d4c495ef59",
+      "name": "Hausverwaltung Klein",
+      "created_at": "2026-12-07T11:51:53.920155Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b44-7932-a4f3-6847a95e2025",
+      "name": "Kraftschutz Versicherung AG",
+      "created_at": "2026-12-07T11:51:53.924636Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b4d-7318-a7ae-d5fae75343b1",
+      "name": "Möbelhaus Wohnfreude GmbH & Co. KG",
+      "created_at": "2026-12-07T11:51:53.933760Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b49-7f2c-a7ff-81784d54356d",
+      "name": "Musikschule Klangfarbe",
+      "created_at": "2026-12-07T11:51:53.929114Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b52-7f0d-86d6-e54fc3f6985b",
+      "name": "Prüfdienst Nord e.V.",
+      "created_at": "2026-12-07T11:51:53.938453Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b58-7fe1-abd9-794ef31f4091",
+      "name": "RegioBahn Musterland GmbH",
+      "created_at": "2026-12-07T11:51:53.944649Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b5d-7259-9205-93627caedc47",
+      "name": "Rentenkasse Musterland",
+      "created_at": "2026-12-07T11:51:53.949662Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b62-769b-b0a5-6e65a43209e5",
+      "name": "SkyNord Airlines",
+      "created_at": "2026-12-07T11:51:53.954289Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b67-71d3-a044-fe4e595e9685",
+      "name": "Sparkasse Musterstadt",
+      "created_at": "2026-12-07T11:51:53.959076Z",
+      "document_count": 14,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "email_domain",
+          "value": "sparkasse-musterstadt.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 2
+    },
+    {
+      "id": "01a25058-9b6b-7f71-9801-3481d485de9f",
+      "name": "Stadt Musterstadt",
+      "created_at": "2026-12-07T11:51:53.963586Z",
+      "document_count": 5,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "email_domain",
+          "value": "musterstadt.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 2
+    },
+    {
+      "id": "01a25058-9b70-7173-85af-d9b55b6877e8",
+      "name": "Stadtwerke Musterstadt GmbH",
+      "created_at": "2026-12-07T11:51:53.968467Z",
+      "document_count": 3,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "customer_number",
+          "value": "12345678",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        },
+        {
+          "kind": "email_domain",
+          "value": "stadtwerke-musterstadt.example",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": null
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 4
+    },
+    {
+      "id": "01a25058-9b7b-767e-bc16-fd69796e7358",
+      "name": "Tankstelle Nord GmbH",
+      "created_at": "2026-12-07T11:51:53.979408Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b76-765f-bb69-e5b80079ef82",
+      "name": "TSV Musterstadt 1890 e.V.",
+      "created_at": "2026-12-07T11:51:53.974151Z",
+      "document_count": 2,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b80-70ad-8f7f-1b35e97c4372",
+      "name": "Umzüge Express Nord GmbH",
+      "created_at": "2026-12-07T11:51:53.984149Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b84-7623-9001-b371bdd1ddd9",
+      "name": "Versandhaus Bergmann GmbH",
+      "created_at": "2026-12-07T11:51:53.988887Z",
+      "document_count": 0,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
+      "name": "Volkshochschule Musterstadt",
+      "created_at": "2026-12-07T11:51:53.993789Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b8e-7baf-9e09-99e9295d7ccf",
+      "name": "Vorsorge Leben AG",
+      "created_at": "2026-12-07T11:51:53.998691Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    },
+    {
+      "id": "01a25058-9b93-79da-b2af-4f16e0f5bfb2",
+      "name": "Wohnbau Musterstadt eG",
+      "created_at": "2026-12-07T11:51:54.003398Z",
+      "document_count": 3,
+      "aliases": [],
+      "identifiers": [
+        {
+          "kind": "contract_number",
+          "value": "40871",
+          "source": "manual",
+          "topic_id": null,
+          "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0"
+        }
+      ],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 3
+    },
+    {
+      "id": "01a25058-9b98-76c3-94c2-b4537b46aa84",
+      "name": "Zahnarztpraxis Dr. Lehmann",
+      "created_at": "2026-12-07T11:51:54.008375Z",
+      "document_count": 1,
+      "aliases": [],
+      "identifiers": [],
+      "group_ids": [],
+      "topic_ids": [],
+      "logo": null,
+      "logo_failure": null,
+      "version": 1
+    }
+  ]
+}
