@@ -1,0 +1,27 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "PUT",
+  "operation": "/push/preferences",
+  "path": "/push/preferences",
+  "params": {},
+  "json": {
+    "kinds": [
+      "waiting",
+      "job_failed"
+    ],
+    "titles": false
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kinds": [
+      "job_failed",
+      "waiting"
+    ],
+    "titles": false
+  }
+}

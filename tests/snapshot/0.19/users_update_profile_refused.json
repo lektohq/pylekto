@@ -1,0 +1,26 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "PATCH",
+  "operation": "/users/{id}/profile",
+  "path": "/users/01a25065-3515-775d-9979-82f29aa1b0db/profile",
+  "params": {},
+  "json": {
+    "birth_date": "1990-05-04"
+  },
+  "data": {},
+  "files": [],
+  "status": 403,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Forbidden",
+    "status": 403,
+    "detail": "this needs a signed-in session: an API token sets only the display name, the e-mail address and the aliases",
+    "reason": {
+      "code": "session_needed_profile",
+      "params": {}
+    }
+  }
+}

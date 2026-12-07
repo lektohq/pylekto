@@ -1,0 +1,26 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/documents/{id}/confirm",
+  "path": "/documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/confirm",
+  "params": {},
+  "json": {},
+  "data": {},
+  "files": [],
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "document 01a25058-9c62-75c9-b60d-fbe3bf267f2e is not waiting for confirmation",
+    "reason": {
+      "code": "not_waiting_for_confirmation",
+      "params": {
+        "id": "01a25058-9c62-75c9-b60d-fbe3bf267f2e"
+      }
+    }
+  }
+}

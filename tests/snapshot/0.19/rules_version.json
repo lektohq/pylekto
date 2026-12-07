@@ -1,0 +1,51 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "GET",
+  "operation": "/rules/{id}/versions/{number}",
+  "path": "/rules/01a25065-52ac-71d5-b481-e45b56fef65b/versions/1",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "name": "Muster Rule",
+    "priority": 100,
+    "triggers": [
+      "change",
+      "ingest"
+    ],
+    "conditions": {
+      "all": [
+        {
+          "field": "text",
+          "op": "contains",
+          "value": "Muster",
+          "field_id": null,
+          "path": null,
+          "case_sensitive": false,
+          "fact_kind": null,
+          "fact_role": null
+        }
+      ],
+      "not": false
+    },
+    "actions": [
+      {
+        "type": "add_tags",
+        "tag_ids": [
+          "01a25065-52a2-7028-b4bc-50e35adf478a"
+        ]
+      }
+    ],
+    "rule_id": "01a25065-52ac-71d5-b481-e45b56fef65b",
+    "version": 1,
+    "scope": "global",
+    "space_id": null,
+    "created_at": "2026-12-07T12:05:47.308874Z",
+    "created_by": "01a25058-4871-72f3-b61b-1592edf27bc0"
+  }
+}

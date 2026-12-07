@@ -1,0 +1,76 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/rules/{id}/apply/preview",
+  "path": "/rules/01a25065-52ac-71d5-b481-e45b56fef65b/apply/preview",
+  "params": {},
+  "json": {
+    "limit": 5
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "rule_id": "01a25065-52ac-71d5-b481-e45b56fef65b",
+    "version": 2,
+    "items": [
+      {
+        "document_id": "01a25065-3ab6-7c33-a61b-65d7525a87ad",
+        "title": "Muster Review",
+        "contact_id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
+        "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+        "document_date": "2025-03-14",
+        "created_at": "2026-12-07T12:05:41.171020Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "tags",
+            "old": null,
+            "new": "01a25065-52a2-7028-b4bc-50e35adf478a"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+          "chain": []
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": []
+      },
+      {
+        "document_id": "01a25058-9d93-7556-aeed-09ba98cc46ab",
+        "title": "Werbung Gewinnspiel",
+        "contact_id": "01a25058-9b29-7271-aebe-f25c388a418b",
+        "document_type_id": "01a25058-9bbf-7140-a14e-ec93773a2a81",
+        "document_date": "2025-10-14",
+        "created_at": "2026-12-07T11:51:54.512893Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "tags",
+            "old": null,
+            "new": "01a25065-52a2-7028-b4bc-50e35adf478a"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+          "chain": []
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": []
+      }
+    ],
+    "next_cursor": null,
+    "looked_at": 101,
+    "total": 101,
+    "max_documents": 1000
+  }
+}

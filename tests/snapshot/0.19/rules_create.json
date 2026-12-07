@@ -1,0 +1,80 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/rules",
+  "path": "/rules",
+  "params": {},
+  "json": {
+    "name": "Muster Rule",
+    "priority": 100,
+    "scope": "global",
+    "triggers": [
+      "ingest",
+      "change"
+    ],
+    "conditions": {
+      "all": [
+        {
+          "field": "text",
+          "op": "contains",
+          "value": "Muster"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "type": "add_tags",
+        "tag_ids": [
+          "01a25065-52a2-7028-b4bc-50e35adf478a"
+        ]
+      }
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "name": "Muster Rule",
+    "priority": 100,
+    "triggers": [
+      "change",
+      "ingest"
+    ],
+    "conditions": {
+      "all": [
+        {
+          "field": "text",
+          "op": "contains",
+          "value": "Muster",
+          "field_id": null,
+          "path": null,
+          "case_sensitive": false,
+          "fact_kind": null,
+          "fact_role": null
+        }
+      ],
+      "not": false
+    },
+    "actions": [
+      {
+        "type": "add_tags",
+        "tag_ids": [
+          "01a25065-52a2-7028-b4bc-50e35adf478a"
+        ]
+      }
+    ],
+    "id": "01a25065-52ac-71d5-b481-e45b56fef65b",
+    "scope": "global",
+    "space_id": null,
+    "version": 1,
+    "enabled": true,
+    "disabled_reason": null,
+    "disabled_reasons": [],
+    "managed_by_document_type_id": null,
+    "created_at": "2026-12-07T12:05:47.308874Z",
+    "updated_at": "2026-12-07T12:05:47.308874Z"
+  }
+}

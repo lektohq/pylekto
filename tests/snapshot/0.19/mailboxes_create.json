@@ -1,0 +1,55 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/mailboxes",
+  "path": "/mailboxes",
+  "params": {},
+  "json": {
+    "name": "Muster Mailbox",
+    "host": "imap.example.com",
+    "port": 993,
+    "security": "tls",
+    "username": "jane@example.com",
+    "password": "made-up-password",
+    "enabled": false
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a25065-590b-73bc-8606-c8d0c34f6745",
+    "name": "Muster Mailbox",
+    "host": "imap.example.com",
+    "port": 993,
+    "security": "tls",
+    "username": "jane@example.com",
+    "folders": [
+      "INBOX"
+    ],
+    "interval_minutes": 5,
+    "start": "since_setup",
+    "since": null,
+    "fallback": "nothing",
+    "fallback_user_id": null,
+    "body_type_id": null,
+    "enabled": false,
+    "status": {
+      "last_attempt_at": null,
+      "last_success_at": null,
+      "error": null,
+      "mails": 0,
+      "documents": 0,
+      "skipped_at": null,
+      "skipped": null,
+      "step_failed_at": null,
+      "step_failed": null,
+      "keywords": [],
+      "own_keywords": null
+    },
+    "created_at": "2026-12-07T12:05:48.938761Z",
+    "updated_at": "2026-12-07T12:05:48.938761Z"
+  }
+}

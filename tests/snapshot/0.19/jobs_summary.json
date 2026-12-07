@@ -1,0 +1,141 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "GET",
+  "operation": "/jobs/summary",
+  "path": "/jobs/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kinds": [
+      {
+        "kind": "classifier.check",
+        "running": 0,
+        "due": 0,
+        "planned": 1,
+        "failed": 0,
+        "done": 2
+      },
+      {
+        "kind": "classifier.train",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 2
+      },
+      {
+        "kind": "documents.bulk",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 1
+      },
+      {
+        "kind": "documents.remove_files",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 1
+      },
+      {
+        "kind": "maintenance.cleanup",
+        "running": 0,
+        "due": 0,
+        "planned": 1,
+        "failed": 0,
+        "done": 1
+      },
+      {
+        "kind": "pipeline.facts",
+        "running": 0,
+        "due": 98,
+        "planned": 0,
+        "failed": 0,
+        "done": 97
+      },
+      {
+        "kind": "pipeline.node",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 3,
+        "done": 1325
+      },
+      {
+        "kind": "pipeline.rejudge",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 72
+      },
+      {
+        "kind": "pipeline.relate",
+        "running": 0,
+        "due": 101,
+        "planned": 0,
+        "failed": 0,
+        "done": 3
+      },
+      {
+        "kind": "pipeline.reparse",
+        "running": 0,
+        "due": 101,
+        "planned": 0,
+        "failed": 0,
+        "done": 0
+      },
+      {
+        "kind": "rules.apply",
+        "running": 0,
+        "due": 1,
+        "planned": 0,
+        "failed": 0,
+        "done": 0
+      },
+      {
+        "kind": "search.index",
+        "running": 0,
+        "due": 0,
+        "planned": 1,
+        "failed": 0,
+        "done": 226
+      },
+      {
+        "kind": "search.rebuild",
+        "running": 0,
+        "due": 0,
+        "planned": 0,
+        "failed": 0,
+        "done": 1
+      },
+      {
+        "kind": "search.reconcile",
+        "running": 0,
+        "due": 0,
+        "planned": 1,
+        "failed": 0,
+        "done": 2
+      },
+      {
+        "kind": "updates.check",
+        "running": 0,
+        "due": 0,
+        "planned": 1,
+        "failed": 0,
+        "done": 1
+      }
+    ],
+    "last_started_at": "2026-12-07T12:05:46.698225Z",
+    "now": "2026-12-07T12:05:50.459283Z",
+    "kept_since": "2026-11-30T12:05:50.459283Z"
+  }
+}

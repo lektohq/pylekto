@@ -1,0 +1,39 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/documents/{id}/confirm",
+  "path": "/documents/01a25064-fdee-72c9-94ed-1fde1986cd5d/confirm",
+  "params": {},
+  "json": {
+    "changes": {
+      "title": "Muster Versicherung"
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "decide the open fields first: contact, document_type, document_date",
+    "open_fields": [
+      "contact",
+      "document_type",
+      "document_date"
+    ],
+    "reason": {
+      "code": "open_fields",
+      "params": {
+        "fields": [
+          "contact",
+          "document_type",
+          "document_date"
+        ]
+      }
+    }
+  }
+}

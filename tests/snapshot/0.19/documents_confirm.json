@@ -1,0 +1,164 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "POST",
+  "operation": "/documents/{id}/confirm",
+  "path": "/documents/01a25064-fdee-72c9-94ed-1fde1986cd5d/confirm",
+  "params": {},
+  "json": {
+    "changes": {
+      "title": "Muster Versicherung",
+      "contact_id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
+      "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+      "document_date": "2026-10-01"
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a25064-fdee-72c9-94ed-1fde1986cd5d",
+    "title": "Muster Versicherung",
+    "original_filename": "documents_add_version.pdf",
+    "media_type": "application/pdf",
+    "channel": "api",
+    "sha256": "78a9e8f88bb1af14f33f91ff2be4c49588b61317c0608bd996d6034da9b41c89",
+    "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
+    "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+    "access": "edit",
+    "contact_id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
+    "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+    "topic_id": null,
+    "tag_ids": [],
+    "document_date": "2026-10-01",
+    "fields": {},
+    "lane": null,
+    "first_lane": "yellow",
+    "page_count": 1,
+    "confirmed_at": "2026-12-07T12:05:37.778236Z",
+    "space_confirmed_at": "2026-12-07T12:05:37.778236Z",
+    "processing": {
+      "status": "processing",
+      "run": 4,
+      "nodes": [
+        {
+          "node": "receive",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:25.612556Z",
+          "finished_at": "2026-12-07T12:05:25.612556Z",
+          "deadline": null
+        },
+        {
+          "node": "separate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:35.314798Z",
+          "finished_at": "2026-12-07T12:05:35.330573Z",
+          "deadline": null
+        },
+        {
+          "node": "ocr",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:35.347282Z",
+          "finished_at": "2026-12-07T12:05:36.515638Z",
+          "deadline": null
+        },
+        {
+          "node": "pages",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:35.361239Z",
+          "finished_at": "2026-12-07T12:05:35.813358Z",
+          "deadline": null
+        },
+        {
+          "node": "parse",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:36.536935Z",
+          "finished_at": "2026-12-07T12:05:36.924184Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_llm",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:36.945824Z",
+          "finished_at": "2026-12-07T12:05:36.948006Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_classifier",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:37.016030Z",
+          "finished_at": "2026-12-07T12:05:37.022373Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_neighbours",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:36.949048Z",
+          "finished_at": "2026-12-07T12:05:37.005148Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_facts",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:36.962882Z",
+          "finished_at": "2026-12-07T12:05:37.430295Z",
+          "deadline": null
+        },
+        {
+          "node": "judge",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:37.458783Z",
+          "finished_at": "2026-12-07T12:05:37.481179Z",
+          "deadline": null
+        },
+        {
+          "node": "fields",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:37.496151Z",
+          "finished_at": "2026-12-07T12:05:37.526924Z",
+          "deadline": null
+        },
+        {
+          "node": "relate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-07T12:05:37.545281Z",
+          "finished_at": "2026-12-07T12:05:37.549348Z",
+          "deadline": null
+        },
+        {
+          "node": "apply_rules",
+          "status": "waiting",
+          "outcome": null,
+          "started_at": null,
+          "finished_at": null,
+          "deadline": null
+        },
+        {
+          "node": "file",
+          "status": "waiting",
+          "outcome": null,
+          "started_at": null,
+          "finished_at": null,
+          "deadline": null
+        }
+      ],
+      "vision": false
+    },
+    "created_at": "2026-12-07T12:05:25.612556Z",
+    "updated_at": "2026-12-07T12:05:37.778236Z"
+  }
+}

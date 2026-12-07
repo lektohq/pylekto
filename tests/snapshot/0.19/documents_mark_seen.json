@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.20.3",
+  "method": "PUT",
+  "operation": "/documents/{id}/seen",
+  "path": "/documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/seen",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}
