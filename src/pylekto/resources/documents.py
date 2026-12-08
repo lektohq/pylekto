@@ -20,6 +20,7 @@ from pylekto.models import (
     DocumentPage,
     DocumentPatch,
     DocumentPreviewOut,
+    DocumentSumsOut,
     DocumentTextOut,
     EditedDocuments,
     ExchangeNode,
@@ -164,6 +165,29 @@ class DocumentsResource(Resource):
         refuse_unknown(filters, ListedFilter)
 
         return await self._http.get("/documents/facets", DocumentFacetsOut, params=query(**filters))
+
+    async def sums(
+        self, sum_field_id: Sequence[Id], **filters: Unpack[ListedFilter]
+    ) -> DocumentSumsOut:
+        """Add up amount and number fields over the documents the filters take, as a lens does.
+
+        An amount adds up per currency. A field of another data type answers 422.
+
+        Args:
+            sum_field_id: The fields to add up, one to ten.
+            **filters: Which documents (:class:`pylekto.types.ListedFilter`).
+
+        Example::
+
+            sums = await lekto.documents.sums([amount_id], lane=["green"])
+            for total in sums.sums:
+                print(total.currency, total.total, total.documents)
+
+        """
+        refuse_unknown(filters, ListedFilter)
+
+        params = query(sum_field_id=sum_field_id, **filters)
+        return await self._http.get("/documents/sums", DocumentSumsOut, params=params)
 
     async def stream(self, **filters: Unpack[DocumentFilter]) -> StreamOut:
         """Return the documents of the stream view, by lane.

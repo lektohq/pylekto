@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "POST",
   "operation": "/documents",
   "path": "/documents",
@@ -16,10 +16,10 @@
   "status": 202,
   "headers": {
     "Content-Type": "application/json",
-    "Location": "/api/v1/documents/01a25064-fdee-72c9-94ed-1fde1986cd5d"
+    "Location": "/api/v1/documents/01a25762-1579-7ea2-88ef-06b32e300358"
   },
   "body": {
-    "id": "01a25064-fdee-72c9-94ed-1fde1986cd5d",
-    "status_url": "/api/v1/documents/01a25064-fdee-72c9-94ed-1fde1986cd5d"
+    "id": "01a25762-1579-7ea2-88ef-06b32e300358",
+    "status_url": "/api/v1/documents/01a25762-1579-7ea2-88ef-06b32e300358"
   }
 }

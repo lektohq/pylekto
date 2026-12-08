@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/identifiers/open",
   "path": "/identifiers/open",
@@ -18,12 +18,12 @@
       {
         "kind": "iban",
         "value": "DE30250500000123456789",
-        "ref": "AfmYbTvm7SkjsQ-wgJWKsNv2APx8lx0y_XBX5ePJvi2NUOwz1qFz",
+        "ref": "AQ5dyx14XXTBNHkGNm2-OmvvEJrXP8SE_FynAPgYzNmwMHsIl7Fd",
         "written": "DE30 2505 0000 0123\n4567 89",
         "source": "suggested",
         "contacts": [],
         "person": {
-          "id": "01a25058-4871-72f3-b61b-1592edf27bc0",
+          "id": "01a2575e-546a-7544-a323-977ff482cb14",
           "name": "admin"
         },
         "documents": 14,
@@ -45,12 +45,12 @@
       {
         "kind": "contract_number",
         "value": "FNV778812",
-        "ref": "ActKWGYXzQKXPSrUyl3rMiHTG5Qg0puTjRY",
+        "ref": "AXNtsKpFKfloIHWJ4wxFC3v2dlzYEEf-JVM",
         "written": "FN-V-778812",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -74,12 +74,12 @@
       {
         "kind": "customer_number",
         "value": "40012345",
-        "ref": "AegV5j-bAcb1f-KPqp8r7Vn6EM-OolJcfw",
+        "ref": "AaX81GlyHL0JRhhckf-S1h5y1rVe7SwqLg",
         "written": "40012345",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -103,12 +103,12 @@
       {
         "kind": "email_domain",
         "value": "fernnetz.example",
-        "ref": "AdsYHNWoic6LAq6Y0RbXNiodJpErgb3-RK1S_cWcZ7rQ",
+        "ref": "AeWhZ4AhcimILHcPHDtFxhlOLqV0LXR9y8UNJfBGRUsG",
         "written": "fernnetz.example",
         "source": "suggested",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -132,12 +132,12 @@
       {
         "kind": "email_domain",
         "value": "sparkasse-musterstadt.example",
-        "ref": "AfnVyWvkmql3tL03OYwCOtRFcWyemPS65SDBlI2Enld1uyo4yO0ufQbrx6Oc5g",
+        "ref": "AUdqxmrOM1-_qxbu_NO3MuADfS10CAs5fIZ__hJKd6NkJEq6h9_amnWNqfznBg",
         "written": "sparkasse-musterstadt.example",
         "source": "suggested",
         "contacts": [
           {
-            "id": "01a25058-9b67-71d3-a044-fe4e595e9685",
+            "id": "01a2575e-7f84-7fa4-be38-b6ac63ca3ce0",
             "name": "Sparkasse Musterstadt"
           }
         ],

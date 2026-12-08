@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/search/status",
   "path": "/search/status",
@@ -18,7 +18,7 @@
       "embedded": 0,
       "vectors": 0,
       "indexing": false,
-      "size_bytes": 5210112
+      "size_bytes": 5140480
     },
     "running": 0,
     "queued": 0,
@@ -26,12 +26,12 @@
     "embedded_jobs": null,
     "plain_jobs": {
       "count": 197,
-      "median_ms": 45.7,
-      "p90_ms": 92.6
+      "median_ms": 44.0,
+      "p90_ms": 88.2
     },
     "per_section_ms": null,
     "model": null,
     "dimensions": null,
-    "since": "2026-11-30T12:05:24.980074Z"
+    "since": "2026-12-01T20:39:35.035291Z"
   }
 }

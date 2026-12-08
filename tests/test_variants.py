@@ -1121,6 +1121,18 @@ UNCHECKED: dict[tuple[str, str], str] = {
         ),
     ): "ReasonCode gains the reasons of refused files, cursors, webhook tests and tasks "
     "(Lekto 0.20.1); Lekto 0.20.0 answers 422",
+    ("0.19", "POST /documents metadata.review[].code: sum_field_invalid"): (
+        "ReasonCode gains the refused field of a sum (Lekto 0.21.0); Lekto 0.20.2 answers 422"
+    ),
+    ("0.19", "POST /documents/bulk action.kind: set_field"): (
+        "a change of many documents sets a field (Lekto 0.21.0); Lekto 0.20.2 answers 422"
+    ),
+    ("0.19", "POST /documents/bulk action.field_id"): (
+        "the field of set_field (Lekto 0.21.0); Lekto 0.20.2 answers 422"
+    ),
+    ("0.19", "POST /documents/bulk action.value"): (
+        "the value of set_field (Lekto 0.21.0); Lekto 0.20.2 answers 422"
+    ),
 }
 
 

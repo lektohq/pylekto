@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/events",
   "path": "/events",
@@ -12,5 +12,5 @@
     "Content-Type": "text/event-stream; charset=utf-8"
   },
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-07T12:06:36.443175+00:00\", \"id\": \"01a25066-129b-78e5-99a0-2139fa1c674b\", \"document_id\": \"01a25058-9c62-75c9-b60d-fbe3bf267f2e\", \"fields\": [\"title\"]}\nid: 01a25066-129b-78e5-99a0-2139fa1c674b\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-08T20:40:45.195871+00:00\", \"id\": \"01a25763-258c-7eeb-9ac7-f599393f1eee\", \"document_id\": \"01a2575e-80fe-7130-b5ed-68f802597920\", \"fields\": [\"title\"]}\nid: 01a25763-258c-7eeb-9ac7-f599393f1eee\n\n"
 }

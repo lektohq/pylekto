@@ -4,8 +4,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pylekto import LektoUnsupportedError
+from pylekto._apis import OPERATIONS
+from pylekto._versions import operation, version_key
+
 from . import test_documents, test_master_data, test_operations, test_rules
-from .conftest import assert_sent, expected, plain
+from .conftest import SNAPSHOTS, assert_sent, expected, plain, snapshot
 
 if TYPE_CHECKING:
     from pylekto import LektoClient
@@ -15,6 +19,9 @@ if TYPE_CHECKING:
 MODULES = (test_documents, test_master_data, test_operations, test_rules)
 ANSWERS = {name: call for module in MODULES for name, call in module.ANSWERS.items()}
 EMPTY = {name: call for module in MODULES for name, call in module.EMPTY.items()}
+# Recordings of a request an older API answers 422 to, which pylekto cannot refuse before
+# sending (``UNCHECKED`` in test_variants.py): the older API has none to replay.
+UNREFUSED = {"documents_bulk_set_field": "0.19"}
 
 
 def test_the_tables_share_no_name() -> None:
@@ -27,7 +34,21 @@ def test_the_tables_share_no_name() -> None:
 
 @pytest.mark.parametrize("name", sorted(ANSWERS))
 async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request and reads Lekto's answer in its API's shape."""
+    """The method sends the recorded request and reads Lekto's answer in its API's shape.
+
+    An operation an older API lacks is refused before sending.
+    """
+    if not (SNAPSHOTS / speaks / f"{name}.json").exists():
+        newest = snapshot(name)
+        first = OPERATIONS.get(operation(newest.method, newest.operation)) or UNREFUSED[name]
+        assert (version_key(speaks) or (0, 0)) < (version_key(first) or (0, 0))
+        if name in UNREFUSED:
+            return
+        sent = len(api.requests)
+        with pytest.raises(LektoUnsupportedError):
+            await ANSWERS[name](connected, newest)
+        assert len(api.requests) == sent
+        return
     recorded = api.replay(name, speaks)
     answer = await ANSWERS[name](connected, recorded)
     assert_sent(api, recorded)

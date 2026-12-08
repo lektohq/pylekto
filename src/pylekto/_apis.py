@@ -24,6 +24,9 @@ VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
 
 # The operations an older API lacks: the first API that has each.
 OPERATIONS: dict[str, str] = {
+    "GET /configuration": "0.19",
+    "GET /documents/sums": "0.19",
+    "GET /fields/{}/values": "0.19",
     "PUT /auth/me/preferences": "0.19",
 }
 

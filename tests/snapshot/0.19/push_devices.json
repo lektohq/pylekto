@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/push/devices",
   "path": "/push/devices",
@@ -13,11 +13,11 @@
   },
   "body": [
     {
-      "id": "01a25065-5d24-79c0-afab-a95ec526e62d",
+      "id": "01a25762-73d9-7afc-bcf8-61c2c7de5d9e",
       "name": "Muster Phone",
       "locale": "en",
       "endpoint": "https://web.push.apple.com/QGuQyavXutnMH9Byyn6xHn",
-      "created_at": "2026-12-07T12:05:49.988835Z",
+      "created_at": "2026-12-08T20:39:59.705779Z",
       "last_success_at": null
     }
   ]

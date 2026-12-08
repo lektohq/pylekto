@@ -173,6 +173,10 @@ REFUSED: dict[
         lambda lekto, recorded: lekto.documents.page(limit=recorded.params["limit"]),
         LektoValidationError,
     ),
+    "documents_sums_refused": (
+        lambda lekto, recorded: lekto.documents.sums(recorded.params["sum_field_id"]),
+        LektoValidationError,
+    ),
     "documents_upload_duplicate": (
         lambda lekto, _: lekto.documents.upload(b"%PDF-1.4 made up", "documents_upload.pdf"),
         LektoConflictError,

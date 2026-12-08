@@ -15,6 +15,7 @@ from pylekto.models import (
     FieldCreate,
     FieldOut,
     FieldPatch,
+    FieldValuesOut,
     IdentifierAttach,
     QueuedOut,
     TagCreate,
@@ -442,6 +443,24 @@ class FieldsResource(Resource):
 
         """
         return await self._http.get(t"/fields/{field_id}", FieldOut)
+
+    async def values(self, field_id: Id) -> FieldValuesOut:
+        """Return how a field's values fared in the last 90 days, and the latest of them.
+
+        ``counts`` holds how often a person took, accepted, corrected or added the automation's
+        value, over every document; ``latest`` the newest 20 within reach, each with what was
+        read, what was kept and the quoted passage.
+
+        Args:
+            field_id: The field.
+
+        Example::
+
+            values = await lekto.fields.values(field_id)
+            print(values.counts.get("corrected", 0))
+
+        """
+        return await self._http.get(t"/fields/{field_id}/values", FieldValuesOut)
 
     async def update(self, field_id: Id, changes: FieldPatch) -> FieldOut:
         """Change a field definition; only the values set in ``changes`` change.

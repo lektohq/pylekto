@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/documents/{id}/log",
-  "path": "/documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/log",
+  "path": "/documents/01a2575e-80fe-7130-b5ed-68f802597920/log",
   "params": {},
   "json": null,
   "data": {},
@@ -27,24 +27,24 @@
         "media_type": "application/pdf",
         "imported": {
           "title": "VHS Spanisch A2",
-          "contact_id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
-          "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+          "contact_id": "01a2575e-7fbb-767f-abd0-421ea4f2ab1d",
+          "document_type_id": "01a2575e-800e-7b80-898b-2a5ca32fb6db",
           "tag_ids": [],
           "document_date": "2026-01-10",
           "fields": {
-            "01a25058-9bcd-7219-a01a-0e5b5ac88674": {
+            "01a2575e-802a-7268-93e0-de08a3eff01d": {
               "amount": "132.00",
               "currency": "EUR"
             },
-            "01a25058-9bdf-7a14-851f-83be1d87021b": "VHS-2026-01877"
+            "01a2575e-8045-7476-a5e5-a960ab0e41f2": "VHS-2026-01877"
           },
           "created_at": null,
           "review": []
         }
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:51:54.202812Z",
-      "duration_ms": 6.351
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:35:40.918552Z",
+      "duration_ms": 6.746
     },
     {
       "node": "separate",
@@ -58,9 +58,9 @@
       "output": {
         "not_looked": "migration"
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:51:55.906233Z",
-      "duration_ms": 6.161
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:35:42.475649Z",
+      "duration_ms": 19.820999999999998
     },
     {
       "node": "pages",
@@ -75,12 +75,12 @@
       },
       "output": {
         "pages": 1,
-        "first_page": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/pages/1.webp",
-        "preview": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/preview.webp"
+        "first_page": "documents/01a2575e-80fe-7130-b5ed-68f802597920/pages/1.webp",
+        "preview": "documents/01a2575e-80fe-7130-b5ed-68f802597920/preview.webp"
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:52:08.376742Z",
-      "duration_ms": 516.983
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:35:55.277180Z",
+      "duration_ms": 533.029
     },
     {
       "node": "ocr",
@@ -94,13 +94,13 @@
         "original": "originals/21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da"
       },
       "output": {
-        "archive": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/archive.pdf",
+        "archive": "documents/01a2575e-80fe-7130-b5ed-68f802597920/archive.pdf",
         "pages": 1,
         "pdfa": true
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:52:08.241937Z",
-      "duration_ms": 1297.001
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:35:54.556909Z",
+      "duration_ms": 1412.791
     },
     {
       "node": "parse",
@@ -111,37 +111,17 @@
       "confidence": null,
       "model_version": "layout 1, pypdfium2 5.15.2",
       "input": {
-        "archive": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/archive.pdf"
+        "archive": "documents/01a2575e-80fe-7130-b5ed-68f802597920/archive.pdf"
       },
       "output": {
-        "text": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/content.txt",
-        "structure": "documents/01a25058-9c62-75c9-b60d-fbe3bf267f2e/content.json",
+        "text": "documents/01a2575e-80fe-7130-b5ed-68f802597920/content.txt",
+        "structure": "documents/01a2575e-80fe-7130-b5ed-68f802597920/content.json",
         "pages": 1,
         "characters": 1585
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:53:47.993006Z",
-      "duration_ms": 411.06399999999996
-    },
-    {
-      "node": "signal_classifier",
-      "run": 1,
-      "outcome": "ok",
-      "reason": null,
-      "reasons": [],
-      "confidence": null,
-      "model_version": "imported",
-      "input": {},
-      "output": {
-        "abstained": "taken over from the source system",
-        "abstained_reason": {
-          "code": "taken_over",
-          "params": {}
-        }
-      },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:23.039079Z",
-      "duration_ms": 7.282
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:36:36.632673Z",
+      "duration_ms": 403.988
     },
     {
       "node": "signal_llm",
@@ -159,29 +139,9 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:23.047835Z",
-      "duration_ms": 19.365000000000002
-    },
-    {
-      "node": "signal_facts",
-      "run": 1,
-      "outcome": "ok",
-      "reason": null,
-      "reasons": [],
-      "confidence": null,
-      "model_version": "imported",
-      "input": {},
-      "output": {
-        "abstained": "taken over from the source system",
-        "abstained_reason": {
-          "code": "taken_over",
-          "params": {}
-        }
-      },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:23.086074Z",
-      "duration_ms": 4.968
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:37:58.248460Z",
+      "duration_ms": 9.713
     },
     {
       "node": "signal_neighbours",
@@ -199,9 +159,49 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:23.062123Z",
-      "duration_ms": 46.906000000000006
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:37:58.292776Z",
+      "duration_ms": 2.348
+    },
+    {
+      "node": "signal_facts",
+      "run": 1,
+      "outcome": "ok",
+      "reason": null,
+      "reasons": [],
+      "confidence": null,
+      "model_version": "imported",
+      "input": {},
+      "output": {
+        "abstained": "taken over from the source system",
+        "abstained_reason": {
+          "code": "taken_over",
+          "params": {}
+        }
+      },
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:37:58.305951Z",
+      "duration_ms": 6.515
+    },
+    {
+      "node": "signal_classifier",
+      "run": 1,
+      "outcome": "ok",
+      "reason": null,
+      "reasons": [],
+      "confidence": null,
+      "model_version": "imported",
+      "input": {},
+      "output": {
+        "abstained": "taken over from the source system",
+        "abstained_reason": {
+          "code": "taken_over",
+          "params": {}
+        }
+      },
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:37:58.290274Z",
+      "duration_ms": 66.31099999999999
     },
     {
       "node": "judge",
@@ -223,24 +223,24 @@
       "output": {
         "imported": {
           "title": "VHS Spanisch A2",
-          "contact_id": "01a25058-9b89-7bfb-8bb6-177cefc1be99",
-          "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+          "contact_id": "01a2575e-7fbb-767f-abd0-421ea4f2ab1d",
+          "document_type_id": "01a2575e-800e-7b80-898b-2a5ca32fb6db",
           "tag_ids": [],
           "document_date": "2026-01-10",
           "fields": {
-            "01a25058-9bcd-7219-a01a-0e5b5ac88674": {
+            "01a2575e-802a-7268-93e0-de08a3eff01d": {
               "amount": "132.00",
               "currency": "EUR"
             },
-            "01a25058-9bdf-7a14-851f-83be1d87021b": "VHS-2026-01877"
+            "01a2575e-8045-7476-a5e5-a960ab0e41f2": "VHS-2026-01877"
           },
           "created_at": null,
           "review": []
         }
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:31.357963Z",
-      "duration_ms": 7.986999999999999
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:38:12.460044Z",
+      "duration_ms": 8.936
     },
     {
       "node": "fields",
@@ -262,9 +262,9 @@
       "output": {
         "fields": 2
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:34.096565Z",
-      "duration_ms": 8.17
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:38:17.619930Z",
+      "duration_ms": 4.39
     },
     {
       "node": "relate",
@@ -278,9 +278,9 @@
       "output": {
         "relations": []
       },
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:36.010428Z",
-      "duration_ms": 4.373
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:38:19.493352Z",
+      "duration_ms": 16.383000000000003
     },
     {
       "node": "apply_rules",
@@ -295,9 +295,9 @@
         "rules": []
       },
       "output": {},
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:38.013631Z",
-      "duration_ms": 6.639
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:38:21.586666Z",
+      "duration_ms": 4.438
     },
     {
       "node": "file",
@@ -309,9 +309,9 @@
       "model_version": null,
       "input": {},
       "output": {},
-      "pipeline_version": "0.20.3",
-      "started_at": "2026-12-07T11:54:39.965143Z",
-      "duration_ms": 3.226
+      "pipeline_version": "0.21.0",
+      "started_at": "2026-12-08T20:38:23.430255Z",
+      "duration_ms": 5.523
     }
   ]
 }

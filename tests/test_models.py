@@ -35,6 +35,7 @@ PUBLIC = {
         "SessionOut",
         "csrf_token",
     ): "the answer to a sign-in with a password, which pylekto never sends",
+    ("SettingValueOut", "secret_file"): "the path of the file that holds a secret, not the secret",
     ("WebhookCreated", "previous_secret_valid_until"): "a point in time",
     ("WebhookOut", "previous_secret_valid_until"): "a point in time",
 }

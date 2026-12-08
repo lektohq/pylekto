@@ -1,0 +1,19 @@
+{
+  "lekto_version": "0.21.0",
+  "method": "GET",
+  "operation": "/fields/{id}/values",
+  "path": "/fields/01a2575e-8026-70f5-b097-e58a672b3346/values",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "since": "2026-09-09T20:39:51.623615Z",
+    "counts": {},
+    "latest": []
+  }
+}
