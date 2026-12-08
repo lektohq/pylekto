@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/documents",
   "path": "/documents",
@@ -18,34 +18,34 @@
   "body": {
     "items": [
       {
-        "id": "01a25058-a479-729a-8b41-11039e8ee0d6",
+        "id": "01a2575e-8def-7e0e-822f-ca3d49b43ea6",
         "title": "Jahresabrechnung Strom 2023/2024",
         "original_filename": "scan2404020836.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "454afe248f2ac4c55ca8da8af371a1d3e9d24cdefbc3ac25f8f09aef17ec0581",
-        "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
-        "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+        "uploaded_by": "01a2575e-546a-7544-a323-977ff482cb14",
+        "space_id": "01a2575e-546c-7b64-87f0-25c06fd90a8c",
         "access": "edit",
-        "contact_id": "01a25058-9b70-7173-85af-d9b55b6877e8",
-        "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+        "contact_id": "01a2575e-7f94-78f8-806c-3867f34e4b9b",
+        "document_type_id": "01a2575e-800e-7b80-898b-2a5ca32fb6db",
         "topic_id": null,
         "tag_ids": [],
         "document_date": "2024-03-18",
         "fields": {
-          "01a25058-9bcd-7219-a01a-0e5b5ac88674": {
+          "01a2575e-802a-7268-93e0-de08a3eff01d": {
             "amount": "1297.42",
             "currency": "EUR"
           },
-          "01a25058-9bcf-7db5-8dff-632c88fa424c": "2023-03-01/2024-02-29",
-          "01a25058-9bd9-7fb6-bcd8-dda2e87a69b2": "1234 5678",
-          "01a25058-9bdf-7a14-851f-83be1d87021b": "R-2024-0277"
+          "01a2575e-802e-784f-82e2-42ab67678044": "2023-03-01/2024-02-29",
+          "01a2575e-803d-74e8-ba42-68f11af58bc5": "1234 5678",
+          "01a2575e-8045-7476-a5e5-a960ab0e41f2": "R-2024-0277"
         },
         "lane": "green",
         "first_lane": "green",
         "page_count": 1,
-        "confirmed_at": "2026-12-07T11:54:34.575174Z",
-        "space_confirmed_at": "2026-12-07T11:54:34.575174Z",
+        "confirmed_at": "2026-12-08T20:38:19.466829Z",
+        "space_confirmed_at": "2026-12-08T20:38:19.466829Z",
         "processing": {
           "status": "completed",
           "run": 1,
@@ -54,133 +54,133 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:51:56.277825Z",
-              "finished_at": "2026-12-07T11:51:56.277825Z",
+              "started_at": "2026-12-08T20:35:44.237858Z",
+              "finished_at": "2026-12-08T20:35:44.237858Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:52:16.050945Z",
-              "finished_at": "2026-12-07T11:52:16.058557Z",
+              "started_at": "2026-12-08T20:36:28.059157Z",
+              "finished_at": "2026-12-08T20:36:28.067104Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:03.588829Z",
-              "finished_at": "2026-12-07T11:54:06.955515Z",
+              "started_at": "2026-12-08T20:37:53.861903Z",
+              "finished_at": "2026-12-08T20:37:57.216431Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:04.791337Z",
-              "finished_at": "2026-12-07T11:54:05.313176Z",
+              "started_at": "2026-12-08T20:37:54.754240Z",
+              "finished_at": "2026-12-08T20:37:55.271733Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:25.268040Z",
-              "finished_at": "2026-12-07T11:54:25.702548Z",
+              "started_at": "2026-12-08T20:38:11.965686Z",
+              "finished_at": "2026-12-08T20:38:12.412847Z",
               "deadline": null
             },
             {
               "node": "signal_llm",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.374152Z",
-              "finished_at": "2026-12-07T11:54:32.385886Z",
+              "started_at": "2026-12-08T20:38:17.509912Z",
+              "finished_at": "2026-12-08T20:38:17.517297Z",
               "deadline": null
             },
             {
               "node": "signal_classifier",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.379934Z",
-              "finished_at": "2026-12-07T11:54:32.437873Z",
+              "started_at": "2026-12-08T20:38:17.483989Z",
+              "finished_at": "2026-12-08T20:38:17.492642Z",
               "deadline": null
             },
             {
               "node": "signal_neighbours",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.352833Z",
-              "finished_at": "2026-12-07T11:54:32.363258Z",
+              "started_at": "2026-12-08T20:38:17.554727Z",
+              "finished_at": "2026-12-08T20:38:17.558995Z",
               "deadline": null
             },
             {
               "node": "signal_facts",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.404484Z",
-              "finished_at": "2026-12-07T11:54:32.408914Z",
+              "started_at": "2026-12-08T20:38:17.526149Z",
+              "finished_at": "2026-12-08T20:38:17.543980Z",
               "deadline": null
             },
             {
               "node": "judge",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:34.564556Z",
-              "finished_at": "2026-12-07T11:54:34.575174Z",
+              "started_at": "2026-12-08T20:38:19.438930Z",
+              "finished_at": "2026-12-08T20:38:19.466829Z",
               "deadline": null
             },
             {
               "node": "fields",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:36.482779Z",
-              "finished_at": "2026-12-07T11:54:36.487181Z",
+              "started_at": "2026-12-08T20:38:21.553616Z",
+              "finished_at": "2026-12-08T20:38:21.600735Z",
               "deadline": null
             },
             {
               "node": "relate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:38.440335Z",
-              "finished_at": "2026-12-07T11:54:38.449603Z",
+              "started_at": "2026-12-08T20:38:23.442508Z",
+              "finished_at": "2026-12-08T20:38:23.447268Z",
               "deadline": null
             },
             {
               "node": "apply_rules",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:40.422008Z",
-              "finished_at": "2026-12-07T11:54:40.427930Z",
+              "started_at": "2026-12-08T20:38:25.149108Z",
+              "finished_at": "2026-12-08T20:38:25.158820Z",
               "deadline": null
             },
             {
               "node": "file",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:41.796563Z",
-              "finished_at": "2026-12-07T11:54:41.798423Z",
+              "started_at": "2026-12-08T20:38:26.168502Z",
+              "finished_at": "2026-12-08T20:38:26.179599Z",
               "deadline": null
             }
           ],
           "vision": false
         },
-        "created_at": "2026-12-07T11:51:56.277825Z",
-        "updated_at": "2026-12-07T11:54:41.798423Z",
+        "created_at": "2026-12-08T20:35:44.237858Z",
+        "updated_at": "2026-12-08T20:38:26.179599Z",
         "in_inbox": false
       },
       {
-        "id": "01a25058-a461-7aae-811a-a4af23897bc1",
+        "id": "01a2575e-8ddc-7bec-b93f-ceae9773abaf",
         "title": "Wohnungsgeberbestätigung",
         "original_filename": "scan2507301187.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "abd1c5673d038444bddcea693671a5ad6bb8acb8967a7f97ebc75314309295cc",
-        "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
-        "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+        "uploaded_by": "01a2575e-546a-7544-a323-977ff482cb14",
+        "space_id": "01a2575e-546c-7b64-87f0-25c06fd90a8c",
         "access": "edit",
-        "contact_id": "01a25058-9b93-79da-b2af-4f16e0f5bfb2",
-        "document_type_id": "01a25058-9ba3-7df6-9c9d-33e3f78cbd43",
+        "contact_id": "01a2575e-7fca-7963-af10-1630f8609674",
+        "document_type_id": "01a2575e-7ffa-7d35-b55b-efdd985cc4b3",
         "topic_id": null,
         "tag_ids": [],
         "document_date": "2025-07-25",
@@ -188,8 +188,8 @@
         "lane": "green",
         "first_lane": "green",
         "page_count": 1,
-        "confirmed_at": "2026-12-07T11:54:34.516435Z",
-        "space_confirmed_at": "2026-12-07T11:54:34.516435Z",
+        "confirmed_at": "2026-12-08T20:38:19.256911Z",
+        "space_confirmed_at": "2026-12-08T20:38:19.256911Z",
         "processing": {
           "status": "completed",
           "run": 1,
@@ -198,149 +198,149 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:51:56.252683Z",
-              "finished_at": "2026-12-07T11:51:56.252683Z",
+              "started_at": "2026-12-08T20:35:44.218875Z",
+              "finished_at": "2026-12-08T20:35:44.218875Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:52:14.055236Z",
-              "finished_at": "2026-12-07T11:52:14.065264Z",
+              "started_at": "2026-12-08T20:36:28.038289Z",
+              "finished_at": "2026-12-08T20:36:28.045984Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:01.793065Z",
-              "finished_at": "2026-12-07T11:54:04.769863Z",
+              "started_at": "2026-12-08T20:37:51.813887Z",
+              "finished_at": "2026-12-08T20:37:54.743417Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:02.173401Z",
-              "finished_at": "2026-12-07T11:54:02.745618Z",
+              "started_at": "2026-12-08T20:37:53.325287Z",
+              "finished_at": "2026-12-08T20:37:53.847031Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:25.024337Z",
-              "finished_at": "2026-12-07T11:54:25.444639Z",
+              "started_at": "2026-12-08T20:38:11.298546Z",
+              "finished_at": "2026-12-08T20:38:11.690879Z",
               "deadline": null
             },
             {
               "node": "signal_llm",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.195091Z",
-              "finished_at": "2026-12-07T11:54:32.255605Z",
+              "started_at": "2026-12-08T20:38:17.155407Z",
+              "finished_at": "2026-12-08T20:38:17.164945Z",
               "deadline": null
             },
             {
               "node": "signal_classifier",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.217533Z",
-              "finished_at": "2026-12-07T11:54:32.221969Z",
+              "started_at": "2026-12-08T20:38:17.213691Z",
+              "finished_at": "2026-12-08T20:38:17.272460Z",
               "deadline": null
             },
             {
               "node": "signal_neighbours",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.268568Z",
-              "finished_at": "2026-12-07T11:54:32.279581Z",
+              "started_at": "2026-12-08T20:38:17.179662Z",
+              "finished_at": "2026-12-08T20:38:17.188521Z",
               "deadline": null
             },
             {
               "node": "signal_facts",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.232749Z",
-              "finished_at": "2026-12-07T11:54:32.321217Z",
+              "started_at": "2026-12-08T20:38:17.229354Z",
+              "finished_at": "2026-12-08T20:38:17.235747Z",
               "deadline": null
             },
             {
               "node": "judge",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:34.509707Z",
-              "finished_at": "2026-12-07T11:54:34.516435Z",
+              "started_at": "2026-12-08T20:38:19.246928Z",
+              "finished_at": "2026-12-08T20:38:19.256911Z",
               "deadline": null
             },
             {
               "node": "fields",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:36.416028Z",
-              "finished_at": "2026-12-07T11:54:36.420345Z",
+              "started_at": "2026-12-08T20:38:21.294091Z",
+              "finished_at": "2026-12-08T20:38:21.308408Z",
               "deadline": null
             },
             {
               "node": "relate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:38.398681Z",
-              "finished_at": "2026-12-07T11:54:38.406771Z",
+              "started_at": "2026-12-08T20:38:23.245036Z",
+              "finished_at": "2026-12-08T20:38:23.248202Z",
               "deadline": null
             },
             {
               "node": "apply_rules",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:40.336761Z",
-              "finished_at": "2026-12-07T11:54:40.341689Z",
+              "started_at": "2026-12-08T20:38:24.999550Z",
+              "finished_at": "2026-12-08T20:38:25.003152Z",
               "deadline": null
             },
             {
               "node": "file",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:41.785221Z",
-              "finished_at": "2026-12-07T11:54:41.786859Z",
+              "started_at": "2026-12-08T20:38:26.136199Z",
+              "finished_at": "2026-12-08T20:38:26.139093Z",
               "deadline": null
             }
           ],
           "vision": false
         },
-        "created_at": "2026-12-07T11:51:56.252683Z",
-        "updated_at": "2026-12-07T11:54:41.786859Z",
+        "created_at": "2026-12-08T20:35:44.218875Z",
+        "updated_at": "2026-12-08T20:38:26.139093Z",
         "in_inbox": false
       },
       {
-        "id": "01a25058-a44b-7c03-9ff7-046692a2367a",
+        "id": "01a2575e-8dc9-7f8c-8e99-acc29cf4b3e1",
         "title": "Beitragsrechnung 2025",
         "original_filename": "scan2412160876.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "0755f7b835f06b423029161ac4406d37ffa61ecce9396e175d4f9217f294997e",
-        "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
-        "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+        "uploaded_by": "01a2575e-546a-7544-a323-977ff482cb14",
+        "space_id": "01a2575e-546c-7b64-87f0-25c06fd90a8c",
         "access": "edit",
-        "contact_id": "01a25058-9b2e-7b09-b8f9-42da2744d4e8",
-        "document_type_id": "01a25058-9bb5-7359-855b-571c89f784c6",
+        "contact_id": "01a2575e-7f25-7396-9af1-75289f9cab23",
+        "document_type_id": "01a2575e-800e-7b80-898b-2a5ca32fb6db",
         "topic_id": null,
         "tag_ids": [],
         "document_date": "2024-12-02",
         "fields": {
-          "01a25058-9bca-7269-a00f-dc8c19efa954": {
+          "01a2575e-8026-70f5-b097-e58a672b3346": {
             "amount": "196.74",
             "currency": "EUR"
           },
-          "01a25058-9bcf-7db5-8dff-632c88fa424c": "2025-01-01/2025-12-31",
-          "01a25058-9be1-7747-ba6a-d6eab401dd74": "PH-2019-0083317"
+          "01a2575e-802e-784f-82e2-42ab67678044": "2025-01-01/2025-12-31",
+          "01a2575e-8049-75a4-b2b2-7d5a72ff46ac": "PH-2019-0083317"
         },
         "lane": "green",
         "first_lane": "green",
         "page_count": 1,
-        "confirmed_at": "2026-12-07T11:54:34.436697Z",
-        "space_confirmed_at": "2026-12-07T11:54:34.436697Z",
+        "confirmed_at": "2026-12-08T20:38:19.196653Z",
+        "space_confirmed_at": "2026-12-08T20:38:19.196653Z",
         "processing": {
           "status": "completed",
           "run": 1,
@@ -349,139 +349,139 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:51:56.230501Z",
-              "finished_at": "2026-12-07T11:51:56.230501Z",
+              "started_at": "2026-12-08T20:35:44.200803Z",
+              "finished_at": "2026-12-08T20:35:44.200803Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:52:13.665206Z",
-              "finished_at": "2026-12-07T11:52:13.673066Z",
+              "started_at": "2026-12-08T20:36:28.017110Z",
+              "finished_at": "2026-12-08T20:36:28.024921Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:53:58.731523Z",
-              "finished_at": "2026-12-07T11:54:01.732546Z",
+              "started_at": "2026-12-08T20:37:50.407385Z",
+              "finished_at": "2026-12-08T20:37:53.314516Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:01.179563Z",
-              "finished_at": "2026-12-07T11:54:01.781052Z",
+              "started_at": "2026-12-08T20:37:49.873523Z",
+              "finished_at": "2026-12-08T20:37:50.393885Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:24.632688Z",
-              "finished_at": "2026-12-07T11:54:25.074319Z",
+              "started_at": "2026-12-08T20:38:11.261618Z",
+              "finished_at": "2026-12-08T20:38:11.656172Z",
               "deadline": null
             },
             {
               "node": "signal_llm",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.111820Z",
-              "finished_at": "2026-12-07T11:54:32.115872Z",
+              "started_at": "2026-12-08T20:38:17.030774Z",
+              "finished_at": "2026-12-08T20:38:17.036603Z",
               "deadline": null
             },
             {
               "node": "signal_classifier",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.079595Z",
-              "finished_at": "2026-12-07T11:54:32.172696Z",
+              "started_at": "2026-12-08T20:38:17.057809Z",
+              "finished_at": "2026-12-08T20:38:17.062879Z",
               "deadline": null
             },
             {
               "node": "signal_neighbours",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.061111Z",
-              "finished_at": "2026-12-07T11:54:32.067807Z",
+              "started_at": "2026-12-08T20:38:17.077657Z",
+              "finished_at": "2026-12-08T20:38:17.212287Z",
               "deadline": null
             },
             {
               "node": "signal_facts",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:32.130552Z",
-              "finished_at": "2026-12-07T11:54:32.136892Z",
+              "started_at": "2026-12-08T20:38:17.089111Z",
+              "finished_at": "2026-12-08T20:38:17.096104Z",
               "deadline": null
             },
             {
               "node": "judge",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:34.428058Z",
-              "finished_at": "2026-12-07T11:54:34.436697Z",
+              "started_at": "2026-12-08T20:38:19.190350Z",
+              "finished_at": "2026-12-08T20:38:19.196653Z",
               "deadline": null
             },
             {
               "node": "fields",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:36.351747Z",
-              "finished_at": "2026-12-07T11:54:36.356888Z",
+              "started_at": "2026-12-08T20:38:21.247228Z",
+              "finished_at": "2026-12-08T20:38:21.251048Z",
               "deadline": null
             },
             {
               "node": "relate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:38.333740Z",
-              "finished_at": "2026-12-07T11:54:38.340880Z",
+              "started_at": "2026-12-08T20:38:23.193164Z",
+              "finished_at": "2026-12-08T20:38:23.198784Z",
               "deadline": null
             },
             {
               "node": "apply_rules",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:40.254576Z",
-              "finished_at": "2026-12-07T11:54:40.264008Z",
+              "started_at": "2026-12-08T20:38:24.955125Z",
+              "finished_at": "2026-12-08T20:38:24.963837Z",
               "deadline": null
             },
             {
               "node": "file",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:41.781047Z",
-              "finished_at": "2026-12-07T11:54:41.807210Z",
+              "started_at": "2026-12-08T20:38:26.119069Z",
+              "finished_at": "2026-12-08T20:38:26.122944Z",
               "deadline": null
             }
           ],
           "vision": false
         },
-        "created_at": "2026-12-07T11:51:56.230501Z",
-        "updated_at": "2026-12-07T11:54:41.807210Z",
+        "created_at": "2026-12-08T20:35:44.200803Z",
+        "updated_at": "2026-12-08T20:38:26.122944Z",
         "in_inbox": false
       },
       {
-        "id": "01a25058-a433-78bd-90c2-00cfc2cd5ebc",
+        "id": "01a2575e-8db5-76c8-aa45-1a83496b172e",
         "title": "Kontoauszug 10/2024",
         "original_filename": "scan2411171079.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "fffecf3b32b23f31060c89f97c41f4a134051a7b2ceaae7c67d83e9625d980f1",
-        "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
-        "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+        "uploaded_by": "01a2575e-546a-7544-a323-977ff482cb14",
+        "space_id": "01a2575e-546c-7b64-87f0-25c06fd90a8c",
         "access": "edit",
-        "contact_id": "01a25058-9b67-71d3-a044-fe4e595e9685",
-        "document_type_id": "01a25058-9ba9-7e7b-9241-cf97694f9908",
+        "contact_id": "01a2575e-7f84-7fa4-be38-b6ac63ca3ce0",
+        "document_type_id": "01a2575e-8001-7635-beed-b496b684f54c",
         "topic_id": null,
         "tag_ids": [],
         "document_date": "2024-10-31",
         "fields": {
-          "01a25058-9bcf-7db5-8dff-632c88fa424c": "2024-10",
-          "01a25058-9bd7-7c55-8100-151d6199e739": {
+          "01a2575e-802e-784f-82e2-42ab67678044": "2024-10",
+          "01a2575e-8039-78dc-8a0c-2192595e13fa": {
             "amount": "17467.80",
             "currency": "EUR"
           }
@@ -489,8 +489,8 @@
         "lane": "green",
         "first_lane": "green",
         "page_count": 1,
-        "confirmed_at": "2026-12-07T11:54:34.402301Z",
-        "space_confirmed_at": "2026-12-07T11:54:34.402301Z",
+        "confirmed_at": "2026-12-08T20:38:19.164777Z",
+        "space_confirmed_at": "2026-12-08T20:38:19.164777Z",
         "processing": {
           "status": "completed",
           "run": 1,
@@ -499,139 +499,139 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:51:56.207297Z",
-              "finished_at": "2026-12-07T11:51:56.207297Z",
+              "started_at": "2026-12-08T20:35:44.180112Z",
+              "finished_at": "2026-12-08T20:35:44.180112Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:52:13.644888Z",
-              "finished_at": "2026-12-07T11:52:13.652097Z",
+              "started_at": "2026-12-08T20:36:27.985858Z",
+              "finished_at": "2026-12-08T20:36:27.995960Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:53:57.545174Z",
-              "finished_at": "2026-12-07T11:54:01.162519Z",
+              "started_at": "2026-12-08T20:37:48.257276Z",
+              "finished_at": "2026-12-08T20:37:51.797465Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:53:58.171630Z",
-              "finished_at": "2026-12-07T11:53:58.717188Z",
+              "started_at": "2026-12-08T20:37:49.331453Z",
+              "finished_at": "2026-12-08T20:37:49.859776Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:24.290568Z",
-              "finished_at": "2026-12-07T11:54:24.720422Z",
+              "started_at": "2026-12-08T20:38:10.880840Z",
+              "finished_at": "2026-12-08T20:38:11.284149Z",
               "deadline": null
             },
             {
               "node": "signal_llm",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.917056Z",
-              "finished_at": "2026-12-07T11:54:32.041597Z",
+              "started_at": "2026-12-08T20:38:16.946796Z",
+              "finished_at": "2026-12-08T20:38:16.954580Z",
               "deadline": null
             },
             {
               "node": "signal_classifier",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.867380Z",
-              "finished_at": "2026-12-07T11:54:31.873862Z",
+              "started_at": "2026-12-08T20:38:16.954239Z",
+              "finished_at": "2026-12-08T20:38:16.988844Z",
               "deadline": null
             },
             {
               "node": "signal_neighbours",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.904732Z",
-              "finished_at": "2026-12-07T11:54:31.916622Z",
+              "started_at": "2026-12-08T20:38:16.974596Z",
+              "finished_at": "2026-12-08T20:38:17.076501Z",
               "deadline": null
             },
             {
               "node": "signal_facts",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.941037Z",
-              "finished_at": "2026-12-07T11:54:31.945522Z",
+              "started_at": "2026-12-08T20:38:17.009705Z",
+              "finished_at": "2026-12-08T20:38:17.014002Z",
               "deadline": null
             },
             {
               "node": "judge",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:34.393271Z",
-              "finished_at": "2026-12-07T11:54:34.402301Z",
+              "started_at": "2026-12-08T20:38:19.154326Z",
+              "finished_at": "2026-12-08T20:38:19.164777Z",
               "deadline": null
             },
             {
               "node": "fields",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:36.321348Z",
-              "finished_at": "2026-12-07T11:54:36.332143Z",
+              "started_at": "2026-12-08T20:38:21.206019Z",
+              "finished_at": "2026-12-08T20:38:21.210823Z",
               "deadline": null
             },
             {
               "node": "relate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:38.310774Z",
-              "finished_at": "2026-12-07T11:54:38.315509Z",
+              "started_at": "2026-12-08T20:38:23.113030Z",
+              "finished_at": "2026-12-08T20:38:23.117448Z",
               "deadline": null
             },
             {
               "node": "apply_rules",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:40.245043Z",
-              "finished_at": "2026-12-07T11:54:40.253997Z",
+              "started_at": "2026-12-08T20:38:24.900207Z",
+              "finished_at": "2026-12-08T20:38:24.907712Z",
               "deadline": null
             },
             {
               "node": "file",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:41.746784Z",
-              "finished_at": "2026-12-07T11:54:41.748731Z",
+              "started_at": "2026-12-08T20:38:26.074132Z",
+              "finished_at": "2026-12-08T20:38:26.077420Z",
               "deadline": null
             }
           ],
           "vision": false
         },
-        "created_at": "2026-12-07T11:51:56.207297Z",
-        "updated_at": "2026-12-07T11:54:41.748731Z",
+        "created_at": "2026-12-08T20:35:44.180112Z",
+        "updated_at": "2026-12-08T20:38:26.077420Z",
         "in_inbox": false
       },
       {
-        "id": "01a25058-a419-703f-b1ab-eec7a6b58fd8",
+        "id": "01a2575e-8da0-724c-841d-07966eb0919c",
         "title": "Kontoauszug 7/2024",
         "original_filename": "scan2408130932.tif",
         "media_type": "image/tiff",
         "channel": "migration",
         "sha256": "2a603d830908835dabd47838a14fb0f2eab62cba36d6be3dfdb33afc44ee88ab",
-        "uploaded_by": "01a25058-4871-72f3-b61b-1592edf27bc0",
-        "space_id": "01a25058-4874-7288-a45a-54ab7afeb62d",
+        "uploaded_by": "01a2575e-546a-7544-a323-977ff482cb14",
+        "space_id": "01a2575e-546c-7b64-87f0-25c06fd90a8c",
         "access": "edit",
-        "contact_id": "01a25058-9b67-71d3-a044-fe4e595e9685",
-        "document_type_id": "01a25058-9ba9-7e7b-9241-cf97694f9908",
+        "contact_id": "01a2575e-7f84-7fa4-be38-b6ac63ca3ce0",
+        "document_type_id": "01a2575e-8001-7635-beed-b496b684f54c",
         "topic_id": null,
         "tag_ids": [],
         "document_date": "2024-07-31",
         "fields": {
-          "01a25058-9bcf-7db5-8dff-632c88fa424c": "2024-07",
-          "01a25058-9bd7-7c55-8100-151d6199e739": {
+          "01a2575e-802e-784f-82e2-42ab67678044": "2024-07",
+          "01a2575e-8039-78dc-8a0c-2192595e13fa": {
             "amount": "12771.76",
             "currency": "EUR"
           }
@@ -639,8 +639,8 @@
         "lane": "green",
         "first_lane": "green",
         "page_count": 1,
-        "confirmed_at": "2026-12-07T11:54:34.319148Z",
-        "space_confirmed_at": "2026-12-07T11:54:34.319148Z",
+        "confirmed_at": "2026-12-08T20:38:19.133195Z",
+        "space_confirmed_at": "2026-12-08T20:38:19.133195Z",
         "processing": {
           "status": "completed",
           "run": 1,
@@ -649,122 +649,122 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:51:56.183223Z",
-              "finished_at": "2026-12-07T11:51:56.183223Z",
+              "started_at": "2026-12-08T20:35:44.158865Z",
+              "finished_at": "2026-12-08T20:35:44.158865Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:52:12.632743Z",
-              "finished_at": "2026-12-07T11:52:12.641332Z",
+              "started_at": "2026-12-08T20:36:27.957476Z",
+              "finished_at": "2026-12-08T20:36:27.966569Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:53:54.549362Z",
-              "finished_at": "2026-12-07T11:53:58.158206Z",
+              "started_at": "2026-12-08T20:37:45.871999Z",
+              "finished_at": "2026-12-08T20:37:49.317489Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:53:54.382758Z",
-              "finished_at": "2026-12-07T11:53:54.533954Z",
+              "started_at": "2026-12-08T20:37:48.095006Z",
+              "finished_at": "2026-12-08T20:37:48.244606Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:24.167611Z",
-              "finished_at": "2026-12-07T11:54:24.594430Z",
+              "started_at": "2026-12-08T20:38:10.845158Z",
+              "finished_at": "2026-12-08T20:38:11.249531Z",
               "deadline": null
             },
             {
               "node": "signal_llm",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.819287Z",
-              "finished_at": "2026-12-07T11:54:31.887213Z",
+              "started_at": "2026-12-08T20:38:16.889658Z",
+              "finished_at": "2026-12-08T20:38:16.897120Z",
               "deadline": null
             },
             {
               "node": "signal_classifier",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.784756Z",
-              "finished_at": "2026-12-07T11:54:31.792782Z",
+              "started_at": "2026-12-08T20:38:16.893059Z",
+              "finished_at": "2026-12-08T20:38:16.934904Z",
               "deadline": null
             },
             {
               "node": "signal_neighbours",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.848603Z",
-              "finished_at": "2026-12-07T11:54:31.854843Z",
+              "started_at": "2026-12-08T20:38:16.867977Z",
+              "finished_at": "2026-12-08T20:38:16.875735Z",
               "deadline": null
             },
             {
               "node": "signal_facts",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:31.823086Z",
-              "finished_at": "2026-12-07T11:54:31.829630Z",
+              "started_at": "2026-12-08T20:38:16.911179Z",
+              "finished_at": "2026-12-08T20:38:16.915478Z",
               "deadline": null
             },
             {
               "node": "judge",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:34.311661Z",
-              "finished_at": "2026-12-07T11:54:34.319148Z",
+              "started_at": "2026-12-08T20:38:19.127480Z",
+              "finished_at": "2026-12-08T20:38:19.133195Z",
               "deadline": null
             },
             {
               "node": "fields",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:36.226893Z",
-              "finished_at": "2026-12-07T11:54:36.237905Z",
+              "started_at": "2026-12-08T20:38:21.187005Z",
+              "finished_at": "2026-12-08T20:38:21.191726Z",
               "deadline": null
             },
             {
               "node": "relate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:38.210792Z",
-              "finished_at": "2026-12-07T11:54:38.216689Z",
+              "started_at": "2026-12-08T20:38:23.096639Z",
+              "finished_at": "2026-12-08T20:38:23.099018Z",
               "deadline": null
             },
             {
               "node": "apply_rules",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:40.163223Z",
-              "finished_at": "2026-12-07T11:54:40.171310Z",
+              "started_at": "2026-12-08T20:38:24.887814Z",
+              "finished_at": "2026-12-08T20:38:24.893059Z",
               "deadline": null
             },
             {
               "node": "file",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-07T11:54:41.750293Z",
-              "finished_at": "2026-12-07T11:54:41.763007Z",
+              "started_at": "2026-12-08T20:38:26.062518Z",
+              "finished_at": "2026-12-08T20:38:26.088112Z",
               "deadline": null
             }
           ],
           "vision": false
         },
-        "created_at": "2026-12-07T11:51:56.183223Z",
-        "updated_at": "2026-12-07T11:54:41.763007Z",
+        "created_at": "2026-12-08T20:35:44.158865Z",
+        "updated_at": "2026-12-08T20:38:26.088112Z",
         "in_inbox": false
       }
     ],
-    "next_cursor": "AaJQWKQZcD-xq-7HprWP2A"
+    "next_cursor": "AaJXXo2gckyEHQeWbrCRnA"
   }
 }

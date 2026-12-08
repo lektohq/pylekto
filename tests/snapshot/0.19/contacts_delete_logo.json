@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "DELETE",
   "operation": "/contacts/{id}/logo",
-  "path": "/contacts/01a25065-36df-7067-b6ba-70e5c0159e3a/logo",
+  "path": "/contacts/01a25762-52ca-7758-8e8b-a768bf04422c/logo",
   "params": {},
   "json": null,
   "data": {},

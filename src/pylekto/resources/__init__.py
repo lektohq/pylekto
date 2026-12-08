@@ -1,6 +1,7 @@
 """The areas of Lekto's REST API, one class each; :class:`pylekto.LektoClient` holds them."""
 
 from pylekto.resources.auth import AuthResource
+from pylekto.resources.configuration import ConfigurationResource
 from pylekto.resources.documents import DocumentsResource
 from pylekto.resources.events import EventsResource
 from pylekto.resources.health import HealthResource
@@ -34,6 +35,7 @@ __all__ = [
     "AuthResource",
     "AutomationResource",
     "ClassifierResource",
+    "ConfigurationResource",
     "ContactsResource",
     "DocumentTypesResource",
     "DocumentsResource",

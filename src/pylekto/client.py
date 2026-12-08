@@ -19,6 +19,7 @@ from pylekto.resources import (
     AuthResource,
     AutomationResource,
     ClassifierResource,
+    ConfigurationResource,
     ContactsResource,
     DocumentsResource,
     DocumentTypesResource,
@@ -92,6 +93,7 @@ class LektoClient:
         self.auth = AuthResource(http)
         self.automation = AutomationResource(http)
         self.classifier = ClassifierResource(http)
+        self.configuration = ConfigurationResource(http)
         self.contacts = ContactsResource(http)
         self.document_types = DocumentTypesResource(http)
         self.documents = DocumentsResource(http)

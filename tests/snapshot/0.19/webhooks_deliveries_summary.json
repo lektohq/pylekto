@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/webhooks/{id}/deliveries/summary",
-  "path": "/webhooks/01a25065-5baf-7bb9-8d4f-bb7046f4fd84/deliveries/summary",
+  "path": "/webhooks/01a25762-717c-700a-b24a-f0b04570333f/deliveries/summary",
   "params": {},
   "json": null,
   "data": {},
@@ -19,6 +19,6 @@
     "event_types": [
       "webhook.test"
     ],
-    "kept_since": "2026-11-30T12:05:49.787273Z"
+    "kept_since": "2026-12-01T20:39:59.491476Z"
   }
 }

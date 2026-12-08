@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "PATCH",
   "operation": "/rules/{id}",
-  "path": "/rules/01a25065-52ac-71d5-b481-e45b56fef65b",
+  "path": "/rules/01a25762-6b1f-7ffb-a95d-0ca5925fc5ac",
   "params": {},
   "json": {
     "enabled": false
@@ -39,11 +39,11 @@
       {
         "type": "add_tags",
         "tag_ids": [
-          "01a25065-52a2-7028-b4bc-50e35adf478a"
+          "01a25762-6b0e-79b5-9580-e6934f0532ef"
         ]
       }
     ],
-    "id": "01a25065-52ac-71d5-b481-e45b56fef65b",
+    "id": "01a25762-6b1f-7ffb-a95d-0ca5925fc5ac",
     "scope": "global",
     "space_id": null,
     "version": 2,
@@ -51,7 +51,7 @@
     "disabled_reason": null,
     "disabled_reasons": [],
     "managed_by_document_type_id": null,
-    "created_at": "2026-12-07T12:05:47.308874Z",
-    "updated_at": "2026-12-07T12:05:48.868247Z"
+    "created_at": "2026-12-08T20:39:57.471513Z",
+    "updated_at": "2026-12-08T20:39:58.408822Z"
   }
 }

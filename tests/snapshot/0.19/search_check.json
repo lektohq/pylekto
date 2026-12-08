@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "POST",
   "operation": "/search/check",
   "path": "/search/check",
@@ -17,6 +17,6 @@
     "outdated": 0,
     "other_model": 0,
     "extra": 0,
-    "took_ms": 13.6
+    "took_ms": 11.0
   }
 }

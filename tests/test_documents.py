@@ -29,6 +29,7 @@ ANSWERS: dict[str, Call] = {
     "documents_page": lambda lekto, _: lekto.documents.page(limit=5),
     "documents_count": lambda lekto, _: lekto.documents.count(),
     "documents_facets": lambda lekto, _: lekto.documents.facets(),
+    "documents_sums": lambda lekto, r: lekto.documents.sums(r.params["sum_field_id"]),
     "documents_page_in_inbox": lambda lekto, _: lekto.documents.page(limit=5, in_inbox=True),
     "documents_page_in_inbox_all_users": lambda lekto, _: lekto.documents.page(
         limit=5, in_inbox=True, all_users=True
@@ -80,6 +81,9 @@ ANSWERS: dict[str, Call] = {
     ),
     "documents_bulk": lambda lekto, r: lekto.documents.bulk(BulkRequest.model_validate(r.json)),
     "documents_bulk_progress": lambda lekto, r: lekto.documents.bulk_progress(r.segment(3)),
+    "documents_bulk_set_field": lambda lekto, r: lekto.documents.bulk(
+        BulkRequest.model_validate(r.json)
+    ),
     "search_page": lambda lekto, r: lekto.search.page(r.json["q"], limit=5),
     "search_places": lambda lekto, r: lekto.search.places(r.segment(2), r.json["q"]),
     "search_status": lambda lekto, _: lekto.search.status(),

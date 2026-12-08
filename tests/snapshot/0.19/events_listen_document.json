@@ -1,10 +1,10 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/events",
   "path": "/events",
   "params": {
-    "document_id": "01a25058-9c62-75c9-b60d-fbe3bf267f2e"
+    "document_id": "01a2575e-80fe-7130-b5ed-68f802597920"
   },
   "json": null,
   "data": {},
@@ -14,5 +14,5 @@
     "Content-Type": "text/event-stream; charset=utf-8"
   },
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-07T12:06:57.570412+00:00\", \"id\": \"01a25066-6522-7327-acdb-a08d81688d56\", \"document_id\": \"01a25058-9c62-75c9-b60d-fbe3bf267f2e\", \"fields\": [\"title\"]}\nid: 01a25066-6522-7327-acdb-a08d81688d56\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-08T20:41:06.275293+00:00\", \"id\": \"01a25763-77e3-70b8-be6d-7d4213addb0b\", \"document_id\": \"01a2575e-80fe-7130-b5ed-68f802597920\", \"fields\": [\"title\"]}\nid: 01a25763-77e3-70b8-be6d-7d4213addb0b\n\n"
 }

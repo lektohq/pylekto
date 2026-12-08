@@ -1,8 +1,8 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "PUT",
   "operation": "/spaces/{id}/members/{user_id}",
-  "path": "/spaces/01a25065-364b-7ae0-ad2b-793e462f2bd9/members/01a25065-3515-775d-9979-82f29aa1b0db",
+  "path": "/spaces/01a25762-51e4-761d-9aef-d6cb10690e8f/members/01a25762-50af-7715-96c3-c9d8f19be903",
   "params": {},
   "json": {
     "role": "edit"
@@ -14,28 +14,28 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a25065-364b-7ae0-ad2b-793e462f2bd9",
+    "id": "01a25762-51e4-761d-9aef-d6cb10690e8f",
     "name": "Muster Household",
     "personal_of": null,
     "description": "Shared documents",
     "role": "edit",
     "members": [
       {
-        "user_id": "01a25058-4871-72f3-b61b-1592edf27bc0",
+        "user_id": "01a2575e-546a-7544-a323-977ff482cb14",
         "role": "edit",
         "username": "admin",
         "display_name": null,
         "active": true
       },
       {
-        "user_id": "01a25065-3515-775d-9979-82f29aa1b0db",
+        "user_id": "01a25762-50af-7715-96c3-c9d8f19be903",
         "role": "edit",
         "username": "jane",
         "display_name": "Jane Doe",
         "active": true
       }
     ],
-    "created_at": "2026-12-07T12:05:40.043316Z",
+    "created_at": "2026-12-08T20:39:51.012703Z",
     "version": 3
   }
 }

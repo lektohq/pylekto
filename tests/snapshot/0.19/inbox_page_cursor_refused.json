@@ -1,10 +1,10 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "GET",
   "operation": "/inbox",
   "path": "/inbox",
   "params": {
-    "cursor": "AaJQZTq2fDOmG2XXUlqHrQ"
+    "cursor": "AaJXYledc-iHRnlMQc6O9A"
   },
   "json": null,
   "data": {},

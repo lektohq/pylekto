@@ -66,3 +66,14 @@ async def test_version(api: Api, lekto: LektoClient) -> None:
     assert version.lekto_version == LEKTO_VERSION
     assert version.api_version == API_VERSION
     assert not version.update_available
+
+
+async def test_configuration(api: Api, lekto: LektoClient) -> None:
+    """``configuration.get`` reads every setting of the API, and the worker's beside it."""
+    recorded = api.replay("configuration_get")
+    configuration = await lekto.configuration.get()
+    assert_sent(api, recorded)
+    assert configuration.api.version == LEKTO_VERSION
+    secrets = [setting for setting in configuration.settings if setting.secret]
+    assert secrets
+    assert all(setting.api.value is None for setting in secrets)

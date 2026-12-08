@@ -89,6 +89,7 @@ ANSWERS: dict[str, Call] = {
     "fields_list": lambda lekto, _: lekto.fields.list(),
     "fields_create": lambda lekto, r: lekto.fields.create(FieldCreate.model_validate(r.json)),
     "fields_get": lambda lekto, r: lekto.fields.get(r.segment(2)),
+    "fields_values": lambda lekto, r: lekto.fields.values(r.segment(2)),
     "fields_update": lambda lekto, r: lekto.fields.update(
         r.segment(2), FieldPatch.model_validate(r.json)
     ),

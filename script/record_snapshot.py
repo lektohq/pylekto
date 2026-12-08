@@ -14,21 +14,21 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.20.3 -t lekto:0.20.3 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.20.3``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.21.0 -t lekto:0.21.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.21.0``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.20.3 vapid-key
+      ghcr.io/lektohq/lekto:0.21.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
     docker run -d --name lekto-snapshot --network lekto-snapshot -p 127.0.0.1:18000:8000 \
       -e LEKTO_SECRET_KEY=... -e LEKTO_ADMIN_USERNAME=admin -e LEKTO_ADMIN_PASSWORD=... \
-      -e LEKTO_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
+      -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_UPLOAD_MAX_SIZE=1MiB ghcr.io/lektohq/lekto:0.20.3
+      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.21.0
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -55,10 +55,11 @@ in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
 
     docker run -d --name lekto-snapshot-second --network lekto-snapshot \
       -p 127.0.0.1:18001:8000 -e LEKTO_SECRET_KEY=... -e LEKTO_ADMIN_USERNAME=admin \
-      -e LEKTO_ADMIN_PASSWORD=... -e LEKTO_COOKIE_SECURE=false \
+      -e LEKTO_ADMIN_PASSWORD=... -e LEKTO_SESSION_COOKIE_SECURE=false \
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
-      -e LEKTO_VLM_BASE_URL=http://<the receiver's name>:8080/v1 -e LEKTO_VLM_MODEL=muster-vlm \
-      ghcr.io/lektohq/lekto:0.20.3
+      -e LEKTO_VISION_BASE_URL=http://<the receiver's name>:8080/v1 \
+      -e LEKTO_VISION_MODEL=muster-vlm \
+      ghcr.io/lektohq/lekto:0.21.0
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
@@ -116,7 +117,7 @@ HEADERS = ("Content-Type", "Location", "Retry-After")
 QUIET = 6.0
 # Lekto opens a stream with ``: ready`` at once.
 READY = 30.0
-# The instance takes uploads of 1 MiB at most (LEKTO_UPLOAD_MAX_SIZE): this one is refused.
+# The instance takes uploads of 1 MiB at most (LEKTO_API_MAX_UPLOAD_SIZE): this one is refused.
 TOO_LARGE = 2 * 1024 * 1024
 # An id no instance holds, and a token none issued.
 MISSING = "0199a3c4-0000-7000-8000-000000000404"
@@ -626,6 +627,15 @@ def _created(name: str, path: str, key: str, value: str) -> Lookup:
     return lookup
 
 
+def _amount_field(recorder: Recorder) -> str:
+    """Look up an amount field the synthetic documents fill."""
+    for item in recorder.call("GET", "/fields"):
+        if item["data_type"] == "amount":
+            return str(item["id"])
+    message = "no amount field: seed the synthetic documents first"
+    raise SystemExit(message)
+
+
 def _job(recorder: Recorder) -> str:
     """Look up a job that is done (retrying it is refused)."""
     page = recorder.call("GET", "/jobs", params={"state": "done", "limit": 1})
@@ -730,6 +740,7 @@ LOOKUPS: dict[str, Lookup] = {
     "new_user": _created("users_create", "/users", "username", "jane"),
     "new_space": _created("spaces_create", "/spaces", "name", "Muster Household"),
     "new_contact": _created("contacts_create", "/contacts", "name", "Muster Bakery"),
+    "amount_field": _amount_field,
     "new_field": _created("fields_create", "/fields", "name", "Muster Number"),
     "new_type": _created("document_types_create", "/document-types", "name", "Muster Policy"),
     "new_tag": _created("tags_create", "/tags", "name", "Muster Tag"),
@@ -809,6 +820,7 @@ RECORDINGS: list[Recording] = [
     Recording("auth_me_unauthorized", "GET", "/auth/me", "/auth/me", token=NOT_ISSUED, status=401),
     Recording("health", "GET", "/health", "/health"),
     Recording("version_get", "GET", "/version", "/version"),
+    Recording("configuration_get", "GET", "/configuration", "/configuration"),
     Recording("documents_page", "GET", "/documents", "/documents", params={"limit": 5}),
     Recording(
         "documents_page_refused",
@@ -820,6 +832,13 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("documents_count", "GET", "/documents/count", "/documents/count"),
     Recording("documents_facets", "GET", "/documents/facets", "/documents/facets"),
+    Recording(
+        "documents_sums",
+        "GET",
+        "/documents/sums",
+        "/documents/sums",
+        params={"sum_field_id": ["{amount_field}"]},
+    ),
     Recording(
         "documents_page_in_inbox",
         "GET",
@@ -1076,6 +1095,21 @@ RECORDINGS: list[Recording] = [
         settle="uploaded",
     ),
     Recording("documents_bulk_progress", "GET", "/documents/bulk/{bulk}", "/documents/bulk/{id}"),
+    Recording(
+        "documents_bulk_set_field",
+        "POST",
+        "/documents/bulk",
+        "/documents/bulk",
+        json={
+            "document_ids": ["{uploaded}"],
+            "action": {
+                "kind": "set_field",
+                "field_id": "{amount_field}",
+                "value": {"amount": "12.50", "currency": "EUR"},
+            },
+        },
+        settle="uploaded",
+    ),
     Recording("documents_delete", "DELETE", UPLOADED, "/documents/{id}", settle="uploaded"),
     Recording("search_reindex", "POST", "/search/reindex", "/search/reindex"),
     Recording(
@@ -1256,6 +1290,15 @@ RECORDINGS: list[Recording] = [
         json={"name": "Muster Number", "data_type": "text", "document_type_ids": []},
     ),
     Recording("fields_get", "GET", "/fields/{new_field}", "/fields/{id}"),
+    Recording("fields_values", "GET", "/fields/{amount_field}/values", "/fields/{id}/values"),
+    Recording(
+        "documents_sums_refused",
+        "GET",
+        "/documents/sums",
+        "/documents/sums",
+        params={"sum_field_id": ["{new_field}"]},
+        status=422,
+    ),
     Recording(
         "fields_update",
         "PATCH",

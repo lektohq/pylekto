@@ -157,6 +157,7 @@ type BulkKind = Annotated[
         "set_contact",
         "set_document_type",
         "set_topic",
+        "set_field",
         "move",
         "confirm",
         "reprocess",
@@ -770,6 +771,22 @@ class FieldPatch(BaseModel):
     `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it).
     """
     position: Annotated[Position | None, Field(title="Position")] = None
+
+
+class FieldSumOut(BaseModel):
+    field_id: Annotated[UUID, Field(title="Field Id")]
+    currency: Annotated[str | None, Field(title="Currency")]
+    """
+    An amount's ISO 4217 code; none for a number.
+    """
+    total: Annotated[str, Field(examples=["2931.40"], title="Total")]
+    """
+    Decimal number as text, exact.
+    """
+    documents: Annotated[int, Field(title="Documents")]
+    """
+    Documents with a value.
+    """
 
 
 type FieldType = Annotated[
@@ -1887,7 +1904,7 @@ class PageReadingOut(BaseModel):
     """
     poor: Annotated[bool, Field(title="Poor")]
     """
-    The page counts as poorly read (`LEKTO_POOR_READING_THRESHOLD`): by its content words where counted, else by all.
+    The page counts as poorly read (`LEKTO_OCR_POOR_READING_THRESHOLD`): by its content words where counted, else by all.
     """
 
 
@@ -2592,6 +2609,7 @@ type ReasonCode = Annotated[
         "due_field_not_date",
         "field_filter_not_dated",
         "sort_field_invalid",
+        "sum_field_invalid",
         "pattern_invalid",
         "pattern_too_large",
         "search_no_embeddings",
@@ -3017,6 +3035,25 @@ type SeriesState = Annotated[
 ]
 
 
+class ServiceOut(BaseModel):
+    host: Annotated[str, Field(title="Host")]
+    """
+    The host name of its process (in Docker: the container).
+    """
+    version: Annotated[str, Field(title="Version")]
+    """
+    Its version of Lekto.
+    """
+    config_file: Annotated[str | None, Field(title="Config File")]
+    """
+    The configuration file it read; null: none.
+    """
+    recorded_at: Annotated[AwareDatetime | None, Field(title="Recorded At")]
+    """
+    When the worker kept its view, at its start; null for the API.
+    """
+
+
 class SessionsEnded(BaseModel):
     ended: Annotated[int, Field(title="Ended")]
 
@@ -3045,7 +3082,7 @@ class SetFieldAction(BaseModel):
     field_id: Annotated[UUID, Field(title="Field Id")]
     value: Annotated[str | bool | MoneyValue | PeriodValue, Field(title="Value")]
     """
-    Text is a template for every type, as a title's: what it renders is read as the field's type has it, first in the forms templates write (`1234.5`, `2026-03-12`, `2026-Q3`, `true`), else as a person writes it (`2.111,68 €`, `12. März 2026`, `KW 38/2026`, `ja`; an ambiguous number as `LEKTO_TEMPLATE_LOCALE` means it, an amount without currency in `LEKTO_DEFAULT_CURRENCY`); text that cannot be read sets nothing (noted, the document does not wait for it). An amount, a period or yes/no as JSON is a fixed value.
+    Text is a template for every type, as a title's: what it renders is read as the field's type has it, first in the forms templates write (`1234.5`, `2026-03-12`, `2026-Q3`, `true`), else as a person writes it (`2.111,68 €`, `12. März 2026`, `KW 38/2026`, `ja`; an ambiguous number as `LEKTO_LOCALE_CODE` means it, an amount without currency in `LEKTO_LOCALE_CURRENCY`); text that cannot be read sets nothing (noted, the document does not wait for it). An amount, a period or yes/no as JSON is a fixed value.
     """
 
 
@@ -3074,7 +3111,7 @@ class SetTitleAction(BaseModel):
         ),
     ]
     """
-    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/
+    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/
     """
 
 
@@ -3091,6 +3128,25 @@ class SetTopicAction(BaseModel):
     topic_id: Annotated[UUID, Field(title="Topic Id")]
     """
     A tag of scope `topic`.
+    """
+
+
+class SettingValueOut(BaseModel):
+    value: Annotated[str | None, Field(title="Value")]
+    """
+    The value as text, as the variable would be written (`true`, `PT30S`, `104857600`); null when not set, and always for a secret. Credentials in URLs are masked.
+    """
+    is_set: Annotated[bool, Field(title="Is Set")]
+    """
+    Whether it has a value; for a secret the only sign of it.
+    """
+    source: Annotated[Literal["environment", "file", "default"] | Unknown, Field(title="Source")]
+    """
+    Where the value came from: the environment wins over the configuration file, the file over the default.
+    """
+    secret_file: Annotated[str | None, Field(title="Secret File")]
+    """
+    The file a secret was read from (`LEKTO_<NAME>_FILE`, `<name>_file`).
     """
 
 
@@ -3347,7 +3403,7 @@ class TemplatePreviewIn(BaseModel):
     )
     template: Annotated[str, Field(max_length=10000, title="Template")]
     """
-    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000.
+    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000.
     """
     document_id: Annotated[UUID | None, Field(title="Document Id")] = None
     """
@@ -3432,7 +3488,7 @@ class TextHitsOut(BaseModel):
 class ThresholdsOut(BaseModel):
     """
     How sure a prediction must be to name its class, by field
-    (`LEKTO_CLASSIFIER_THRESHOLD_*`).
+    (`LEKTO_CLASSIFIER_*_THRESHOLD`).
     """
 
     contact: Annotated[float, Field(title="Contact")]
@@ -3616,6 +3672,14 @@ class ValueCount(BaseModel):
     count: Annotated[int, Field(title="Count")]
 
 
+type Verdict = Annotated[
+    Literal["taken", "accepted", "corrected", "added", "early"] | Unknown, Field(title="Verdict")
+]
+"""
+How a person judged what the automation set for a field (the module docstring).
+"""
+
+
 class VerdictsOut(BaseModel):
     taken: Annotated[int, Field(title="Taken")]
     """
@@ -3652,7 +3716,7 @@ class VersionOut(BaseModel):
     """
     update_check: Annotated[bool, Field(title="Update Check")]
     """
-    Whether this instance looks for releases (`LEKTO_UPDATE_CHECK`, and not a development state).
+    Whether this instance looks for releases (`LEKTO_UPDATE_CHECK_ENABLED`, and not a development state).
     """
     checked_at: Annotated[AwareDatetime | None, Field(title="Checked At")]
     """
@@ -3682,7 +3746,7 @@ type VisionRead = Annotated[
 ]
 """
 When the vision language model reads a document's pages without being asked
-(`LEKTO_VLM_READ`). It reads only where OCR
+(`LEKTO_VISION_READ`). It reads only where OCR
 reads (a scan, a photo, a layer read again), never the text of a digital PDF or a mail, and
 never in a migration (`Processing.vision_by_setting`). A person can have every page read in
 any case (`Document.read_with_vision`). The names say the model's part beside Tesseract.
@@ -4081,7 +4145,15 @@ class BulkActionIn(BaseModel):
     """
     from_node: ReprocessNode | None = None
     """
-    `reprocess`: process again from this node on. From `ocr`, the vision language model reads pages by itself where `LEKTO_VLM_READ` says so (`read` in `GET /pipeline`).
+    `reprocess`: process again from this node on. From `ocr`, the vision language model reads pages by itself where `LEKTO_VISION_READ` says so (`read` in `GET /pipeline`).
+    """
+    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    """
+    `set_field`: the field to set.
+    """
+    value: Annotated[str | bool | MoneyValue | PeriodValue | None, Field(title="Value")] = None
+    """
+    `set_field`: the value, in the form of a document's `fields`; none: remove the value. Documents whose type the field does not apply to are skipped.
     """
 
 
@@ -4142,7 +4214,7 @@ class CandidateSourceOut(BaseModel):
     """
     threshold: Annotated[float | None, Field(title="Threshold")] = None
     """
-    The score from which the signal names a value (`signal_llm`: `LEKTO_CONFIDENCE_THRESHOLD`; `signal_classifier`: the field's `LEKTO_CLASSIFIER_THRESHOLD_*`). The similar documents name a value by their votes instead.
+    The score from which the signal names a value (`signal_llm`: `LEKTO_MASTER_DATA_CONTACT_MATCH_THRESHOLD`; `signal_classifier`: the field's `LEKTO_CLASSIFIER_*_THRESHOLD`). The similar documents name a value by their votes instead.
     """
     similarity: Annotated[float | None, Field(title="Similarity")] = None
     """
@@ -4492,6 +4564,13 @@ class DocumentFacetsOut(BaseModel):
     """
 
 
+class DocumentSumsOut(BaseModel):
+    sums: Annotated[list[FieldSumOut], Field(title="Sums")]
+    """
+    By field and currency, in the order of `field_id`; a field without values in none.
+    """
+
+
 class DocumentTypeCreate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -4811,6 +4890,48 @@ class FieldOut(BaseModel):
     document_count: Annotated[int | None, Field(title="Document Count")] = None
     """
     With `document_counts`: how many documents within the caller's reach (with `all_users`, every document) have it; for a field, a value for it.
+    """
+
+
+class FieldValueOut(BaseModel):
+    """
+    A value the automation read for the field, and what a person made of it.
+    """
+
+    document_id: Annotated[UUID, Field(title="Document Id")]
+    title: Annotated[str, Field(title="Title")]
+    document_date: Annotated[date_aliased | None, Field(title="Document Date")]
+    verdict: Verdict
+    """
+    `taken`: the person kept it; `accepted`: they took the suggestion; `corrected`: they chose another or none; `added`: the automation read nothing.
+    """
+    decided_at: Annotated[AwareDatetime, Field(title="Decided At")]
+    read: Annotated[str | bool | MoneyValue | PeriodValue | None, Field(title="Read")]
+    """
+    What the automation read: its value or its suggestion; none: nothing.
+    """
+    kept: Annotated[str | bool | MoneyValue | PeriodValue | None, Field(title="Kept")]
+    """
+    What the person kept; none: no value.
+    """
+    quote: Annotated[str | None, Field(title="Quote")]
+    """
+    The passage the language model quoted for it.
+    """
+
+
+class FieldValuesOut(BaseModel):
+    since: Annotated[AwareDatetime, Field(title="Since")]
+    """
+    The values are those decided since then.
+    """
+    counts: Annotated[dict[Verdict, int], Field(title="Counts")]
+    """
+    The verdicts on the field by kind; those decided before its first run stopped left out.
+    """
+    latest: Annotated[list[FieldValueOut], Field(title="Latest")]
+    """
+    The latest values on documents within the caller's reach, newest first; verdicts older than the keeping of values have none.
     """
 
 
@@ -5544,6 +5665,10 @@ class MeV0_18(BaseModel):
 
 
 class Me(MeV0_18):
+    shortcut_url: Annotated[str | None, Field(title="Shortcut Url")]
+    """
+    The link that adds the shortcut "An Lekto senden" for iPhone, iPad and Mac (`LEKTO_UI_SHORTCUT_URL`); null: the server offers none.
+    """
     preferences: PreferencesBody
     """
     The user's preferences of the web UI.
@@ -5885,7 +6010,7 @@ class ReadingOutV0_16(BaseModel):
 class ReadingOut(ReadingOutV0_16):
     asked: Annotated[bool, Field(title="Asked")]
     """
-    A person asked the model for that reading (`POST /documents/{id}/vision`): it read every page. False where the model read by itself as `LEKTO_VLM_READ` says (`read` in `GET /pipeline`), and where it did not read.
+    A person asked the model for that reading (`POST /documents/{id}/vision`): it read every page. False where the model read by itself as `LEKTO_VISION_READ` says (`read` in `GET /pipeline`), and where it did not read.
     """
 
 
@@ -6067,6 +6192,38 @@ class SessionOut(BaseModel):
     csrf_token: Annotated[str, Field(examples=["3f5c0e…"], title="Csrf Token")]
     """
     Send as header `X-CSRF-Token` with every changing request.
+    """
+
+
+class SettingOut(BaseModel):
+    name: Annotated[str, Field(examples=["log_level"], title="Name")]
+    """
+    The key in the configuration file; the variable is `LEKTO_` and the name in upper case.
+    """
+    section: Annotated[str | None, Field(examples=["log"], title="Section")]
+    """
+    The section of the configuration file the name starts with; null for `role`, `secret_key` and `public_url`.
+    """
+    role: Annotated[Literal["api", "worker", "both"] | Unknown, Field(title="Role")]
+    """
+    Which service reads it.
+    """
+    secret: Annotated[bool, Field(title="Secret")]
+    default: Annotated[str | None, Field(title="Default")]
+    """
+    The default as text; null: none.
+    """
+    api: SettingValueOut
+    """
+    The value in the API that answers.
+    """
+    worker: SettingValueOut | None
+    """
+    The value in the worker that started last; null without its view.
+    """
+    differs: Annotated[bool, Field(title="Differs")]
+    """
+    Whether the worker's value is not the API's (a secret: set or not, its file). Never for `role`, which each service has its own of, and for a setting only the API reads; for one only the worker reads, whose value is the worker's, only where the API sets it too.
     """
 
 
@@ -6298,7 +6455,7 @@ class VisionOutV0_16(BaseModel):
 class VisionOut(VisionOutV0_16):
     read: VisionRead
     """
-    When the model reads pages without being asked (`LEKTO_VLM_READ`): `request` never; `fallback` where Tesseract read a page poorly or found no text; `primary` wherever OCR reads (a scan, a photo, the pages of a PDF without text of their own), Tesseract only to check it. Never a digital PDF's text or a mail, never in a migration.
+    When the model reads pages without being asked (`LEKTO_VISION_READ`): `request` never; `fallback` where Tesseract read a page poorly or found no text; `primary` wherever OCR reads (a scan, a photo, the pages of a PDF without text of their own), Tesseract only to check it. Never a digital PDF's text or a mail, never in a migration.
     """
 
 
@@ -6528,6 +6685,18 @@ class CodeOut(BaseModel):
     fields: Annotated[list[UUID], Field(title="Fields")]
     """
     Amount fields of the document with the GiroCode's amount as their value.
+    """
+
+
+class ConfigurationOut(BaseModel):
+    api: ServiceOut
+    worker: ServiceOut | None
+    """
+    The worker that started last; null while none has kept its view.
+    """
+    settings: Annotated[list[SettingOut], Field(title="Settings")]
+    """
+    Every setting, in the order of the reference.
     """
 
 
@@ -6919,7 +7088,7 @@ class FieldCheckOut(BaseModel):
     """
     confidence: Annotated[float, Field(title="Confidence")]
     """
-    0 to 1, the rule's summary, not a probability: 1 for a value the judge or the checks accept, just below the confidence threshold (`LEKTO_CONFIDENCE_THRESHOLD`) at most for an uncertain one. The measured values are in `candidates` (their `sources`).
+    0 to 1, the rule's summary, not a probability: 1 for a value the judge or the checks accept, just below the confidence threshold (`LEKTO_MASTER_DATA_CONTACT_MATCH_THRESHOLD`) at most for an uncertain one. The measured values are in `candidates` (their `sources`).
     """
     reason: Annotated[str | None, Field(title="Reason")]
     """
@@ -7358,7 +7527,7 @@ class PipelineOut(BaseModel):
     """
     logo_fetch: Annotated[bool, Field(title="Logo Fetch")]
     """
-    Whether Lekto fetches the logos of contacts from their websites (`LEKTO_LOGO_FETCH`; `POST /contacts/{id}/logo/fetch`).
+    Whether Lekto fetches the logos of contacts from their websites (`LEKTO_MASTER_DATA_CONTACT_LOGO_FETCH_ENABLED`; `POST /contacts/{id}/logo/fetch`).
     """
     meaning_search: Annotated[bool, Field(title="Meaning Search")]
     """
@@ -7534,7 +7703,7 @@ class ApplyPreviewOut(BaseModel):
     """
     max_documents: Annotated[int, Field(title="Max Documents")]
     """
-    Documents one application takes at most (`LEKTO_RULES_APPLY_MAX_DOCUMENTS`): applying more answers 422 `rule_apply_too_many`; apply the rest in a further run.
+    Documents one application takes at most (`LEKTO_RULE_MAX_APPLY_DOCUMENTS`): applying more answers 422 `rule_apply_too_many`; apply the rest in a further run.
     """
 
 

@@ -4,7 +4,7 @@
     "title": "Lekto DMS API",
     "description": "Lekto is a headless document management system; this API is the only way in.\n\nErrors are problem details (RFC 9457, `application/problem+json`).\n\nAuthentication: a session cookie from `POST /auth/login` (web UI; changing requests also send\nthe header `X-CSRF-Token`) or a personal API token as `Authorization: Bearer lekto_…`. Every\nendpoint needs one of them (401 without), except health, the sign-in endpoints (`POST\n/auth/login` and, below `/auth/oidc`, information, start and callback) and the answer to a task\n(`/external/tasks/{id}/result`, with the task's own token).\n\nAn API token carries rights: the read and write right of each area (`documents`,\n`master_data`, `rules`, `spaces`, `webhooks`, `lenses`, `push`, `system`), `documents:upload`,\n`documents:count` (the numbers alone), and for an admin's token the admin rights one by one\n(`admin:count_all`, `admin:documents_all`, `admin:mailboxes`, `admin:private_webhooks`,\n`admin:manage`), which count only while the user is an active admin. Each operation names the\nright it needs as `x-right` (`any`: every token; `session`: no token); without it a token gets\n403 (`token_lacks_right`). The presets `read`, `read_write` and `upload` give a token the rights\nit had as a scope (`POST /auth/tokens`).\n\nA session is needed, and a token gets 403, for the own account (profile, password, sessions,\nTOTP, API tokens, provider links) and, for admins, for creating a user with a password or the\nrole admin, resetting a user's sign-in and deleting a user. Documents and spaces the caller may\nnot see are \"not found\" (404), the same as ones that do not exist.\n\nThe same services are available to AI clients over MCP (Streamable HTTP, stateless) at\n`/api/v1/mcp`, with the same API tokens as bearer; it is not part of this OpenAPI document.\nTools are named `<area>_<verb>` (such as `documents_search` or `inbox_confirm`); each needs the\nright of its area, a tool for admins also an admin right. `tools/list` names the tools the\ncaller may use.\n",
     "version": "0.19",
-    "x-lekto-version": "0.20.3"
+    "x-lekto-version": "0.21.0"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -4379,7 +4379,7 @@
           "master data"
         ],
         "summary": "Fetch the missing logos",
-        "description": "Admins only. Only with `LEKTO_LOGO_FETCH` (503 otherwise; `GET /pipeline` tells, `logo_fetch`). The worker fetches the logo of every contact without one that has a domain entered among its identifiers (a learned one only once taken over) whose fetch has not failed (one that failed is tried again at the contact, `POST /contacts/{id}/logo/fetch`). A contact queued already is not queued twice.",
+        "description": "Admins only. Only with `LEKTO_MASTER_DATA_CONTACT_LOGO_FETCH_ENABLED` (503 otherwise; `GET /pipeline` tells, `logo_fetch`). The worker fetches the logo of every contact without one that has a domain entered among its identifiers (a learned one only once taken over) whose fetch has not failed (one that failed is tried again at the contact, `POST /contacts/{id}/logo/fetch`). A contact queued already is not queued twice.",
         "operationId": "fetch_logos_api_v1_contacts_logos_fetch_post",
         "responses": {
           "202": {
@@ -5050,7 +5050,7 @@
           "master data"
         ],
         "summary": "Fetch a contact's logo from its website",
-        "description": "Admins only. Only with `LEKTO_LOGO_FETCH` (503 otherwise; `GET /pipeline` tells, `logo_fetch`). The worker asks the website at each of the contact's entered domains in turn (a learned one only once taken over) for its icon (HTTPS to public addresses only), also one whose fetch failed before, and stores the first that fits in place of a fetched logo; `ContactOut.logo` or `logo_failure` tell the outcome. 409 while the contact has an uploaded logo (it is never replaced), 422 without a domain entered among its identifiers.",
+        "description": "Admins only. Only with `LEKTO_MASTER_DATA_CONTACT_LOGO_FETCH_ENABLED` (503 otherwise; `GET /pipeline` tells, `logo_fetch`). The worker asks the website at each of the contact's entered domains in turn (a learned one only once taken over) for its icon (HTTPS to public addresses only), also one whose fetch failed before, and stores the first that fits in place of a fetched logo; `ContactOut.logo` or `logo_failure` tell the outcome. 409 while the contact has an uploaded logo (it is never replaced), 422 without a domain entered among its identifiers.",
         "operationId": "fetch_logo_api_v1_contacts__id__logo_fetch_post",
         "parameters": [
           {
@@ -7392,6 +7392,113 @@
           }
         },
         "x-right": "master_data:write",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fields/{id}/values": {
+      "get": {
+        "tags": [
+          "master data"
+        ],
+        "summary": "What became of the values read for a field",
+        "description": "For the last 90 days: how many values the automation read were taken, accepted, corrected or added by a person, counted over every document, and the latest 20 on documents within the caller's reach with what was read, what was kept and the quote of the language model.",
+        "operationId": "field_values_api_v1_fields__id__values_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldValuesOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "authentication is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "document 01999d5e-8a7f-7c1e-b6a3-2f4d5e6f7a8b not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Content",
+                  "status": 422,
+                  "detail": "from_node: Input should be 'ocr', 'parse', ..."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "x-right": "documents:read",
         "security": [
           {
             "session": []
@@ -12274,7 +12381,7 @@
           "documents"
         ],
         "summary": "Change many documents at once",
-        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (without `in_inbox`; at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. A tag, contact, type, topic or space the action names that does not exist: 404. Admins act on every user's documents with `all_users` (others: 403).",
+        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (without `in_inbox`; at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. A tag, contact, type, topic, space or field the action names that does not exist: 404; a value that does not fit its field: 422. Admins act on every user's documents with `all_users` (others: 403).",
         "operationId": "start_bulk_api_v1_documents_bulk_post",
         "parameters": [
           {
@@ -15344,6 +15451,450 @@
         ]
       }
     },
+    "/api/v1/documents/sums": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Sums of fields over the documents of a filter",
+        "description": "The sum of each amount or number field `sum_field_id` over the documents `/count` counts (the filter of `GET /documents`), exactly; an amount per currency. A field of another data type: 422. Admins add up every document with `all_users`, through a token only with `admin:documents_all`, not `admin:count_all` alone (others: 403).",
+        "operationId": "sum_documents_api_v1_documents_sums_get",
+        "parameters": [
+          {
+            "name": "sum_field_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 1,
+              "maxItems": 10,
+              "description": "The fields to add up.",
+              "title": "Sum Field Id"
+            },
+            "description": "The fields to add up."
+          },
+          {
+            "name": "all_users",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Every user's documents instead of the caller's reach (admins).",
+              "default": false,
+              "title": "All Users"
+            },
+            "description": "Every user's documents instead of the caller's reach (admins)."
+          },
+          {
+            "name": "in_inbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not.",
+              "title": "In Inbox"
+            },
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not."
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Documents by id: the whole id, or its end of at least 8 characters (a short id, as MCP names documents; an end several documents share finds each). Several: any of them. The list, its count, its facets and an action on many take it; the search does not.",
+              "title": "Ids"
+            },
+            "description": "Documents by id: the whole id, or its end of at least 8 characters (a short id, as MCP names documents; an end several documents share finds each). Several: any of them. The list, its count, its facets and an action on many take it; the search does not."
+          },
+          {
+            "name": "contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Id"
+            }
+          },
+          {
+            "name": "document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Type Id"
+            }
+          },
+          {
+            "name": "tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag Id"
+            }
+          },
+          {
+            "name": "space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Space Id"
+            }
+          },
+          {
+            "name": "lane",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LaneFilter"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lane"
+            }
+          },
+          {
+            "name": "field_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "field_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With `field_id` of a date or period field: its value lies on or after this day (a period: ends on or after it). 422 without `field_id`, or for a field of another type.",
+              "title": "Field From"
+            },
+            "description": "With `field_id` of a date or period field: its value lies on or after this day (a period: ends on or after it). 422 without `field_id`, or for a field of another type."
+          },
+          {
+            "name": "field_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With `field_id` of a date or period field: its value lies on or before this day (a period: starts on or before it).",
+              "title": "Field To"
+            },
+            "description": "With `field_id` of a date or period field: its value lies on or before this day (a period: starts on or before it)."
+          },
+          {
+            "name": "contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Group Id"
+            }
+          },
+          {
+            "name": "document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Type Group Id"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "document_date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Date From"
+            }
+          },
+          {
+            "name": "document_date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Date To"
+            }
+          },
+          {
+            "name": "fact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 5
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A fact the document has (none a person rejected), as `kind:ref:role`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value; it needs its kind), never as written; any part empty for any (`invoice_number:<ref>:`, `contract_number::`, `::refers`). Several: all of them. A person's facts (the kinds that are a person's alone, the role `person`) only for admins (403); 422 for one that is none or a reference that names no value of the kind.",
+              "title": "Fact"
+            },
+            "description": "A fact the document has (none a person rejected), as `kind:ref:role`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value; it needs its kind), never as written; any part empty for any (`invoice_number:<ref>:`, `contract_number::`, `::refers`). Several: all of them. A person's facts (the kinds that are a person's alone, the role `person`) only for admins (403); 422 for one that is none or a reference that names no value of the kind."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSumsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "only editors and admins control the processing of this document"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Content",
+                  "status": 422,
+                  "detail": "from_node: Input should be 'ocr', 'parse', ..."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "x-right": "documents:read",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/api/v1/documents/facets": {
       "get": {
         "tags": [
@@ -17078,7 +17629,7 @@
           "documents"
         ],
         "summary": "The recognised text of a document",
-        "description": "Needs read access. The text read from the archive, plain text as it is set (the pages apart by a form feed on a line of its own), in pieces of at most `LEKTO_MCP_TEXT_MAX` characters (a larger `limit` gives as many); continue with `next_offset`. 409 while the document has no text yet (it is not parsed).",
+        "description": "Needs read access. The text read from the archive, plain text as it is set (the pages apart by a form feed on a line of its own), in pieces of at most `LEKTO_API_MAX_TEXT` characters (a larger `limit` gives as many); continue with `next_offset`. 409 while the document has no text yet (it is not parsed).",
         "operationId": "document_text_api_v1_documents__id__text_get",
         "parameters": [
           {
@@ -17757,7 +18308,7 @@
           "documents"
         ],
         "summary": "Read the document with the vision language model",
-        "description": "Editors of the document's space and admins. Sends every page as an image to the vision language model (`LEKTO_VLM_*`, named in `GET /pipeline`) and processes the document again from `ocr`: the model's text becomes the archive's text layer and is checked like any other OCR. Every page, also one with text of its own, is read only when a person asks so; by itself the model reads what OCR reads, where `LEKTO_VLM_READ` says so (`read` in `GET /pipeline`). The advice is in `GET /documents/{id}/reading`. 409 without a model, while processing runs, or past a failed node.",
+        "description": "Editors of the document's space and admins. Sends every page as an image to the vision language model (`LEKTO_VISION_*`, named in `GET /pipeline`) and processes the document again from `ocr`: the model's text becomes the archive's text layer and is checked like any other OCR. Every page, also one with text of its own, is read only when a person asks so; by itself the model reads what OCR reads, where `LEKTO_VISION_READ` says so (`read` in `GET /pipeline`). The advice is in `GET /documents/{id}/reading`. 409 without a model, while processing runs, or past a failed node.",
         "operationId": "read_with_vision_api_v1_documents__id__vision_post",
         "parameters": [
           {
@@ -18555,7 +19106,7 @@
           "documents"
         ],
         "summary": "Process again from a node",
-        "description": "Editors of the document's space and admins. Discards the results from `from_node` on, e.g. after a model change. Not while processing runs, not past a failed node, and not from `file` while uncertain fields wait for confirmation. From `ocr`, the vision language model reads pages by itself where `LEKTO_VLM_READ` says so (`read` in `GET /pipeline`), a migrated document's too; a reading a person had asked for (`asked` in `GET /documents/{id}/reading`) is not made again: ask for it with `POST /documents/{id}/vision` instead.",
+        "description": "Editors of the document's space and admins. Discards the results from `from_node` on, e.g. after a model change. Not while processing runs, not past a failed node, and not from `file` while uncertain fields wait for confirmation. From `ocr`, the vision language model reads pages by itself where `LEKTO_VISION_READ` says so (`read` in `GET /pipeline`), a migrated document's too; a reading a person had asked for (`asked` in `GET /documents/{id}/reading`) is not made again: ask for it with `POST /documents/{id}/vision` instead.",
         "operationId": "reprocess_api_v1_documents__id__reprocess_post",
         "parameters": [
           {
@@ -20262,7 +20813,7 @@
           "webhooks"
         ],
         "summary": "Create a webhook",
-        "description": "Lekto sends a request to the URL for each event of the chosen types on documents within the reach of the webhook's owner: every document in the spaces they edit, the green ones in the spaces they read (an admin's webhooks too; the rights of an admin do not widen them). A signed webhook's answer holds the secret, shown only once. A user has at most as many webhooks as `LEKTO_WEBHOOKS_PER_USER` allows (409). Created through an API token, it goes with the token: revoking the token deletes it. An address that is not public needs, through a token, `admin:private_webhooks`.",
+        "description": "Lekto sends a request to the URL for each event of the chosen types on documents within the reach of the webhook's owner: every document in the spaces they edit, the green ones in the spaces they read (an admin's webhooks too; the rights of an admin do not widen them). A signed webhook's answer holds the secret, shown only once. A user has at most as many webhooks as `LEKTO_WEBHOOK_MAX_PER_USER` allows (409). Created through an API token, it goes with the token: revoking the token deletes it. An address that is not public needs, through a token, `admin:private_webhooks`.",
         "operationId": "create_webhook_api_v1_webhooks_post",
         "requestBody": {
           "required": true,
@@ -25808,7 +26359,7 @@
           "jobs"
         ],
         "summary": "Jobs by kind and state",
-        "description": "How many jobs of each kind are running, due, planned, failed and done (failed and done ones within the retention period, `LEKTO_RETENTION`), and when a worker last claimed one. Cheap enough to ask every few seconds.",
+        "description": "How many jobs of each kind are running, due, planned, failed and done (failed and done ones within the retention period, `LEKTO_CLEANUP_RETENTION`), and when a worker last claimed one. Cheap enough to ask every few seconds.",
         "operationId": "summary_api_v1_jobs_summary_get",
         "responses": {
           "200": {
@@ -26216,7 +26767,7 @@
           "system"
         ],
         "summary": "The version and whether a newer one is out",
-        "description": "The running versions of Lekto and of this API, and what the last look at Lekto's releases found (the worker asks GitHub every hour unless `LEKTO_UPDATE_CHECK` is off).",
+        "description": "The running versions of Lekto and of this API, and what the last look at Lekto's releases found (the worker asks GitHub every hour unless `LEKTO_UPDATE_CHECK_ENABLED` is off).",
         "operationId": "version_api_v1_version_get",
         "responses": {
           "200": {
@@ -26225,6 +26776,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "only editors and admins control the processing of this document"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "x-right": "system:read",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/v1/configuration": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "The settings of the API and the worker",
+        "description": "Every setting as the API that answers reads it, beside the worker's as it kept it at its start: the value as text (a secret only whether it is set, and its file), where it came from (environment, configuration file or default), the default, section and role. `differs` marks where the worker's is not the API's. Read only: the settings come from the environment and the configuration file. Only admins (403).",
+        "operationId": "configuration_api_v1_configuration_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationOut"
                 }
               }
             }
@@ -27739,7 +28369,7 @@
           "max_documents": {
             "type": "integer",
             "title": "Max Documents",
-            "description": "Documents one application takes at most (`LEKTO_RULES_APPLY_MAX_DOCUMENTS`): applying more answers 422 `rule_apply_too_many`; apply the rest in a further run."
+            "description": "Documents one application takes at most (`LEKTO_RULE_MAX_APPLY_DOCUMENTS`): applying more answers 422 `rule_apply_too_many`; apply the rest in a further run."
           }
         },
         "type": "object",
@@ -28260,7 +28890,46 @@
                 "type": "null"
               }
             ],
-            "description": "`reprocess`: process again from this node on. From `ocr`, the vision language model reads pages by itself where `LEKTO_VLM_READ` says so (`read` in `GET /pipeline`)."
+            "description": "`reprocess`: process again from this node on. From `ocr`, the vision language model reads pages by itself where `LEKTO_VISION_READ` says so (`read` in `GET /pipeline`)."
+          },
+          "field_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Id",
+            "description": "`set_field`: the field to set."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoneyValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue"
+                  }
+                ],
+                "description": "By data type: text, choice and link: string; number: decimal as string; date: `YYYY-MM-DD`; boolean: true/false; amount: `{amount, currency}`; period: `{start, end}` as `YYYY-MM-DD`, both days included."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "`set_field`: the value, in the form of a document's `fields`; none: remove the value. Documents whose type the field does not apply to are skipped."
           }
         },
         "additionalProperties": false,
@@ -28285,6 +28954,7 @@
           "set_contact",
           "set_document_type",
           "set_topic",
+          "set_field",
           "move",
           "confirm",
           "reprocess",
@@ -28517,7 +29187,7 @@
               }
             ],
             "title": "Threshold",
-            "description": "The score from which the signal names a value (`signal_llm`: `LEKTO_CONFIDENCE_THRESHOLD`; `signal_classifier`: the field's `LEKTO_CLASSIFIER_THRESHOLD_*`). The similar documents name a value by their votes instead."
+            "description": "The score from which the signal names a value (`signal_llm`: `LEKTO_MASTER_DATA_CONTACT_MATCH_THRESHOLD`; `signal_classifier`: the field's `LEKTO_CLASSIFIER_*_THRESHOLD`). The similar documents name a value by their votes instead."
           },
           "similarity": {
             "anyOf": [
@@ -29102,6 +29772,74 @@
           "conditions"
         ],
         "title": "ConditionStepAction"
+      },
+      "ConfigurationOut": {
+        "properties": {
+          "api": {
+            "$ref": "#/components/schemas/ServiceOut"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The worker that started last; null while none has kept its view."
+          },
+          "settings": {
+            "items": {
+              "$ref": "#/components/schemas/SettingOut"
+            },
+            "type": "array",
+            "title": "Settings",
+            "description": "Every setting, in the order of the reference."
+          }
+        },
+        "type": "object",
+        "required": [
+          "api",
+          "worker",
+          "settings"
+        ],
+        "title": "ConfigurationOut",
+        "examples": [
+          {
+            "api": {
+              "config_file": "/config/lekto.yaml",
+              "host": "lekto",
+              "version": "0.17.0"
+            },
+            "settings": [
+              {
+                "api": {
+                  "is_set": true,
+                  "source": "file",
+                  "value": "DEBUG"
+                },
+                "default": "INFO",
+                "differs": true,
+                "name": "log_level",
+                "role": "both",
+                "secret": false,
+                "section": "log",
+                "worker": {
+                  "is_set": true,
+                  "source": "default",
+                  "value": "INFO"
+                }
+              }
+            ],
+            "worker": {
+              "config_file": "/config/lekto.yaml",
+              "host": "lekto",
+              "recorded_at": "2026-12-07T21:00:00Z",
+              "version": "0.17.0"
+            }
+          }
+        ]
       },
       "ConfirmRequest": {
         "properties": {
@@ -31122,6 +31860,23 @@
         "title": "DocumentSort",
         "description": "A key to sort by, descending with a `-` before it. Documents without a date come last\neither way."
       },
+      "DocumentSumsOut": {
+        "properties": {
+          "sums": {
+            "items": {
+              "$ref": "#/components/schemas/FieldSumOut"
+            },
+            "type": "array",
+            "title": "Sums",
+            "description": "By field and currency, in the order of `field_id`; a field without values in none."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sums"
+        ],
+        "title": "DocumentSumsOut"
+      },
       "DocumentTextOut": {
         "properties": {
           "text": {
@@ -32413,7 +33168,7 @@
           "confidence": {
             "type": "number",
             "title": "Confidence",
-            "description": "0 to 1, the rule's summary, not a probability: 1 for a value the judge or the checks accept, just below the confidence threshold (`LEKTO_CONFIDENCE_THRESHOLD`) at most for an uncertain one. The measured values are in `candidates` (their `sources`)."
+            "description": "0 to 1, the rule's summary, not a probability: 1 for a value the judge or the checks accept, just below the confidence threshold (`LEKTO_MASTER_DATA_CONTACT_MATCH_THRESHOLD`) at most for an uncertain one. The measured values are in `candidates` (their `sources`)."
           },
           "reason": {
             "anyOf": [
@@ -32920,6 +33675,48 @@
           }
         ]
       },
+      "FieldSumOut": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Field Id"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "An amount's ISO 4217 code; none for a number."
+          },
+          "total": {
+            "type": "string",
+            "title": "Total",
+            "description": "Decimal number as text, exact.",
+            "examples": [
+              "2931.40"
+            ]
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents",
+            "description": "Documents with a value."
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "currency",
+          "total",
+          "documents"
+        ],
+        "title": "FieldSumOut"
+      },
       "FieldType": {
         "type": "string",
         "enum": [
@@ -32933,6 +33730,153 @@
           "period"
         ],
         "title": "FieldType"
+      },
+      "FieldValueOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Date"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict",
+            "description": "`taken`: the person kept it; `accepted`: they took the suggestion; `corrected`: they chose another or none; `added`: the automation read nothing."
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          },
+          "read": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoneyValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue"
+                  }
+                ],
+                "description": "By data type: text, choice and link: string; number: decimal as string; date: `YYYY-MM-DD`; boolean: true/false; amount: `{amount, currency}`; period: `{start, end}` as `YYYY-MM-DD`, both days included."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read",
+            "description": "What the automation read: its value or its suggestion; none: nothing."
+          },
+          "kept": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoneyValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue"
+                  }
+                ],
+                "description": "By data type: text, choice and link: string; number: decimal as string; date: `YYYY-MM-DD`; boolean: true/false; amount: `{amount, currency}`; period: `{start, end}` as `YYYY-MM-DD`, both days included."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept",
+            "description": "What the person kept; none: no value."
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote",
+            "description": "The passage the language model quoted for it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "title",
+          "document_date",
+          "verdict",
+          "decided_at",
+          "read",
+          "kept",
+          "quote"
+        ],
+        "title": "FieldValueOut",
+        "description": "A value the automation read for the field, and what a person made of it."
+      },
+      "FieldValuesOut": {
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since",
+            "description": "The values are those decided since then."
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Verdict"
+            },
+            "type": "object",
+            "title": "Counts",
+            "description": "The verdicts on the field by kind; those decided before its first run stopped left out."
+          },
+          "latest": {
+            "items": {
+              "$ref": "#/components/schemas/FieldValueOut"
+            },
+            "type": "array",
+            "title": "Latest",
+            "description": "The latest values on documents within the caller's reach, newest first; verdicts older than the keeping of values have none."
+          }
+        },
+        "type": "object",
+        "required": [
+          "since",
+          "counts",
+          "latest"
+        ],
+        "title": "FieldValuesOut"
       },
       "FieldVerdictsOut": {
         "properties": {
@@ -38281,7 +39225,7 @@
               }
             ],
             "title": "Shortcut Url",
-            "description": "The link that adds the shortcut \"An Lekto senden\" for iPhone, iPad and Mac (`LEKTO_SHORTCUT_URL`); null: the server offers none."
+            "description": "The link that adds the shortcut \"An Lekto senden\" for iPhone, iPad and Mac (`LEKTO_UI_SHORTCUT_URL`); null: the server offers none."
           },
           "preferences": {
             "$ref": "#/components/schemas/PreferencesBody",
@@ -39602,7 +40546,7 @@
           "poor": {
             "type": "boolean",
             "title": "Poor",
-            "description": "The page counts as poorly read (`LEKTO_POOR_READING_THRESHOLD`): by its content words where counted, else by all."
+            "description": "The page counts as poorly read (`LEKTO_OCR_POOR_READING_THRESHOLD`): by its content words where counted, else by all."
           }
         },
         "type": "object",
@@ -39777,7 +40721,7 @@
           "logo_fetch": {
             "type": "boolean",
             "title": "Logo Fetch",
-            "description": "Whether Lekto fetches the logos of contacts from their websites (`LEKTO_LOGO_FETCH`; `POST /contacts/{id}/logo/fetch`)."
+            "description": "Whether Lekto fetches the logos of contacts from their websites (`LEKTO_MASTER_DATA_CONTACT_LOGO_FETCH_ENABLED`; `POST /contacts/{id}/logo/fetch`)."
           },
           "meaning_search": {
             "type": "boolean",
@@ -40517,7 +41461,7 @@
           "asked": {
             "type": "boolean",
             "title": "Asked",
-            "description": "A person asked the model for that reading (`POST /documents/{id}/vision`): it read every page. False where the model read by itself as `LEKTO_VLM_READ` says (`read` in `GET /pipeline`), and where it did not read."
+            "description": "A person asked the model for that reading (`POST /documents/{id}/vision`): it read every page. False where the model read by itself as `LEKTO_VISION_READ` says (`read` in `GET /pipeline`), and where it did not read."
           },
           "pages": {
             "items": {
@@ -40997,6 +41941,7 @@
           "due_field_not_date",
           "field_filter_not_dated",
           "sort_field_invalid",
+          "sum_field_invalid",
           "pattern_invalid",
           "pattern_too_large",
           "search_no_embeddings",
@@ -43150,6 +44095,53 @@
         ],
         "title": "SeriesState"
       },
+      "ServiceOut": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host",
+            "description": "The host name of its process (in Docker: the container)."
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Its version of Lekto."
+          },
+          "config_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config File",
+            "description": "The configuration file it read; null: none."
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At",
+            "description": "When the worker kept its view, at its start; null for the API."
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "version",
+          "config_file",
+          "recorded_at"
+        ],
+        "title": "ServiceOut"
+      },
       "SessionOut": {
         "properties": {
           "user": {
@@ -43265,7 +44257,7 @@
               }
             ],
             "title": "Value",
-            "description": "Text is a template for every type, as a title's: what it renders is read as the field's type has it, first in the forms templates write (`1234.5`, `2026-03-12`, `2026-Q3`, `true`), else as a person writes it (`2.111,68 €`, `12. März 2026`, `KW 38/2026`, `ja`; an ambiguous number as `LEKTO_TEMPLATE_LOCALE` means it, an amount without currency in `LEKTO_DEFAULT_CURRENCY`); text that cannot be read sets nothing (noted, the document does not wait for it). An amount, a period or yes/no as JSON is a fixed value."
+            "description": "Text is a template for every type, as a title's: what it renders is read as the field's type has it, first in the forms templates write (`1234.5`, `2026-03-12`, `2026-Q3`, `true`), else as a person writes it (`2.111,68 €`, `12. März 2026`, `KW 38/2026`, `ja`; an ambiguous number as `LEKTO_LOCALE_CODE` means it, an amount without currency in `LEKTO_LOCALE_CURRENCY`); text that cannot be read sets nothing (noted, the document does not wait for it). An amount, a period or yes/no as JSON is a fixed value."
           }
         },
         "additionalProperties": false,
@@ -43310,7 +44302,7 @@
             "type": "string",
             "maxLength": 500,
             "title": "Template",
-            "description": "A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/",
+            "description": "A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/",
             "examples": [
               "{{ contact }} {{ document_type }} {{ document_date | date: '%Y-%m' }}"
             ]
@@ -43346,6 +44338,142 @@
         ],
         "title": "SetTopicAction",
         "description": "User rules only, as contact and type. Applied only if the document's contact (as the\nrules leave it) enables the topic; otherwise skipped and noted."
+      },
+      "SettingOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The key in the configuration file; the variable is `LEKTO_` and the name in upper case.",
+            "examples": [
+              "log_level"
+            ]
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section",
+            "description": "The section of the configuration file the name starts with; null for `role`, `secret_key` and `public_url`.",
+            "examples": [
+              "log"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "api",
+              "worker",
+              "both"
+            ],
+            "title": "Role",
+            "description": "Which service reads it."
+          },
+          "secret": {
+            "type": "boolean",
+            "title": "Secret"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default",
+            "description": "The default as text; null: none."
+          },
+          "api": {
+            "$ref": "#/components/schemas/SettingValueOut",
+            "description": "The value in the API that answers."
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingValueOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value in the worker that started last; null without its view."
+          },
+          "differs": {
+            "type": "boolean",
+            "title": "Differs",
+            "description": "Whether the worker's value is not the API's (a secret: set or not, its file). Never for `role`, which each service has its own of, and for a setting only the API reads; for one only the worker reads, whose value is the worker's, only where the API sets it too."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "section",
+          "role",
+          "secret",
+          "default",
+          "api",
+          "worker",
+          "differs"
+        ],
+        "title": "SettingOut"
+      },
+      "SettingValueOut": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "The value as text, as the variable would be written (`true`, `PT30S`, `104857600`); null when not set, and always for a secret. Credentials in URLs are masked."
+          },
+          "is_set": {
+            "type": "boolean",
+            "title": "Is Set",
+            "description": "Whether it has a value; for a secret the only sign of it."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "file",
+              "default"
+            ],
+            "title": "Source",
+            "description": "Where the value came from: the environment wins over the configuration file, the file over the default."
+          },
+          "secret_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret File",
+            "description": "The file a secret was read from (`LEKTO_<NAME>_FILE`, `<name>_file`)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "is_set",
+          "source",
+          "secret_file"
+        ],
+        "title": "SettingValueOut"
       },
       "Signal": {
         "type": "string",
@@ -44524,7 +45652,7 @@
             "type": "string",
             "maxLength": 10000,
             "title": "Template",
-            "description": "A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_TEMPLATE_LOCALE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000."
+            "description": "A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.refers.<kind>` (one it refers to), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `role`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000."
           },
           "document_id": {
             "anyOf": [
@@ -44784,7 +45912,7 @@
           "tags"
         ],
         "title": "ThresholdsOut",
-        "description": "How sure a prediction must be to name its class, by field\n(`LEKTO_CLASSIFIER_THRESHOLD_*`)."
+        "description": "How sure a prediction must be to name its class, by field\n(`LEKTO_CLASSIFIER_*_THRESHOLD`)."
       },
       "TimesOut": {
         "properties": {
@@ -45421,6 +46549,18 @@
         ],
         "title": "ValueCount"
       },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "taken",
+          "accepted",
+          "corrected",
+          "added",
+          "early"
+        ],
+        "title": "Verdict",
+        "description": "How a person judged what the automation set for a field (the module docstring)."
+      },
       "VerdictsOut": {
         "properties": {
           "taken": {
@@ -45480,7 +46620,7 @@
           "update_check": {
             "type": "boolean",
             "title": "Update Check",
-            "description": "Whether this instance looks for releases (`LEKTO_UPDATE_CHECK`, and not a development state)."
+            "description": "Whether this instance looks for releases (`LEKTO_UPDATE_CHECK_ENABLED`, and not a development state)."
           },
           "checked_at": {
             "anyOf": [
@@ -45584,7 +46724,7 @@
           },
           "read": {
             "$ref": "#/components/schemas/VisionRead",
-            "description": "When the model reads pages without being asked (`LEKTO_VLM_READ`): `request` never; `fallback` where Tesseract read a page poorly or found no text; `primary` wherever OCR reads (a scan, a photo, the pages of a PDF without text of their own), Tesseract only to check it. Never a digital PDF's text or a mail, never in a migration."
+            "description": "When the model reads pages without being asked (`LEKTO_VISION_READ`): `request` never; `fallback` where Tesseract read a page poorly or found no text; `primary` wherever OCR reads (a scan, a photo, the pages of a PDF without text of their own), Tesseract only to check it. Never a digital PDF's text or a mail, never in a migration."
           }
         },
         "type": "object",
@@ -45603,7 +46743,7 @@
           "primary"
         ],
         "title": "VisionRead",
-        "description": "When the vision language model reads a document's pages without being asked\n(`LEKTO_VLM_READ`). It reads only where OCR\nreads (a scan, a photo, a layer read again), never the text of a digital PDF or a mail, and\nnever in a migration (`Processing.vision_by_setting`). A person can have every page read in\nany case (`Document.read_with_vision`). The names say the model's part beside Tesseract."
+        "description": "When the vision language model reads a document's pages without being asked\n(`LEKTO_VISION_READ`). It reads only where OCR\nreads (a scan, a photo, a layer read again), never the text of a digital PDF or a mail, and\nnever in a migration (`Processing.vision_by_setting`). A person can have every page read in\nany case (`Document.read_with_vision`). The names say the model's part beside Tesseract."
       },
       "WebhookCreate": {
         "properties": {
@@ -47692,6 +48832,7 @@
     "due_field_not_date": {},
     "field_filter_not_dated": {},
     "sort_field_invalid": {},
+    "sum_field_invalid": {},
     "pattern_invalid": {
       "pattern": "text",
       "detail": "text"
@@ -47779,6 +48920,7 @@
     "manage_mailboxes",
     "manage_users",
     "move_document",
+    "read_configuration",
     "read_exchanges",
     "read_facts_all",
     "read_processing_log",

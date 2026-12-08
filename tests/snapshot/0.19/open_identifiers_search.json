@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.20.3",
+  "lekto_version": "0.21.0",
   "method": "POST",
   "operation": "/identifiers/open/search",
   "path": "/identifiers/open/search",
@@ -20,12 +20,12 @@
       {
         "kind": "contract_number",
         "value": "FNV778812",
-        "ref": "ActKWGYXzQKXPSrUyl3rMiHTG5Qg0puTjRY",
+        "ref": "AXNtsKpFKfloIHWJ4wxFC3v2dlzYEEf-JVM",
         "written": "FN-V-778812",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -49,12 +49,12 @@
       {
         "kind": "customer_number",
         "value": "40012345",
-        "ref": "AegV5j-bAcb1f-KPqp8r7Vn6EM-OolJcfw",
+        "ref": "AaX81GlyHL0JRhhckf-S1h5y1rVe7SwqLg",
         "written": "40012345",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -78,12 +78,12 @@
       {
         "kind": "email_domain",
         "value": "fernnetz.example",
-        "ref": "AdsYHNWoic6LAq6Y0RbXNiodJpErgb3-RK1S_cWcZ7rQ",
+        "ref": "AeWhZ4AhcimILHcPHDtFxhlOLqV0LXR9y8UNJfBGRUsG",
         "written": "fernnetz.example",
         "source": "suggested",
         "contacts": [
           {
-            "id": "01a25058-9b1c-7cbe-b4e2-b2cfdb20d5ca",
+            "id": "01a2575e-7e42-732e-894f-3673d0d34011",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
