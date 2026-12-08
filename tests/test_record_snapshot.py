@@ -682,3 +682,12 @@ def test_the_receiver_writes_each_request_as_the_script_reads_it(tmp_path: Path)
         "rule.ask",
         "document.filed",
     ]
+
+
+def test_a_secret_is_redacted_but_a_flag_of_the_same_name_is_kept() -> None:
+    """A webhook's secret becomes the made-up one; ``secret: true`` of a setting stays."""
+    answer = {"secret": "whsec_real", "settings": [{"name": "secret_key", "secret": True}]}
+    assert record_snapshot.redact(answer) == {
+        "secret": record_snapshot.REDACTED["secret"],
+        "settings": [{"name": "secret_key", "secret": True}],
+    }

@@ -482,7 +482,9 @@ def redact(value: Any) -> Any:
         return [redact(item) for item in value]
     if isinstance(value, dict):
         return {
-            key: REDACTED[key] if key in REDACTED and item else redact(item)
+            key: REDACTED[key]
+            if key in REDACTED and isinstance(item, str) and item
+            else redact(item)
             for key, item in value.items()
         }
     return value
