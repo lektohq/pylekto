@@ -22,7 +22,7 @@ in place of ``ghcr.io/lektohq/lekto:0.22.0``::
       ghcr.io/lektohq/lekto:0.22.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
-      -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
+      -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.58.0
     docker run -d --name lekto-snapshot --network lekto-snapshot -p 127.0.0.1:18000:8000 \
       -e LEKTO_SECRET_KEY=... -e LEKTO_ADMIN_USERNAME=admin -e LEKTO_ADMIN_PASSWORD=... \
       -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
@@ -758,6 +758,7 @@ LOOKUPS: dict[str, Lookup] = {
     "document_type": _of_document("document_type_id"),
     "uploaded": _answer("documents_upload"),
     "bulk": _answer("documents_bulk"),
+    "conditions_ref": lambda recorder: str(_earlier(recorder, "documents_conditions_ref")["ref"]),
     "open_kind": _open("kind"),
     "open_value": _open("value"),
     "open_ref": _open("ref"),
@@ -821,6 +822,19 @@ MAILBOX = {
     "username": "jane@example.com",
     "password": "made-up-password",
     "enabled": False,
+}
+# Documents without a relation that came neither by mail nor from a folder.
+CONDITIONS = {
+    "all": [
+        {"field": "relation", "op": "missing"},
+        {
+            "any": [
+                {"field": "channel", "op": "is", "value": "mail"},
+                {"field": "channel", "op": "is", "value": "folder"},
+            ],
+            "not": True,
+        },
+    ]
 }
 # Switched off; nothing lies at its path in the container.
 FOLDER = {"name": "Muster Folder", "path": "/intake/muster", "enabled": False}
@@ -964,6 +978,40 @@ RECORDINGS: list[Recording] = [
         "/documents/count",
         "/documents/count",
         params={"in_inbox": "false", "all_users": "true"},
+    ),
+    Recording(
+        "documents_count_left_out",
+        "GET",
+        "/documents/count",
+        "/documents/count",
+        params={"not_contact_id": ["{contact}"]},
+    ),
+    Recording(
+        "documents_count_without",
+        "GET",
+        "/documents/count",
+        "/documents/count",
+        params={"contact_id": ["{contact}"], "without": ["contact"]},
+    ),
+    Recording(
+        "documents_conditions_ref",
+        "POST",
+        "/documents/conditions",
+        "/documents/conditions",
+        json={"conditions": CONDITIONS},
+    ),
+    Recording(
+        "documents_conditions",
+        "GET",
+        "/documents/conditions/{conditions_ref}",
+        "/documents/conditions/{ref}",
+    ),
+    Recording(
+        "documents_page_conditions",
+        "GET",
+        "/documents",
+        "/documents",
+        params={"limit": 5, "conditions": "{conditions_ref}"},
     ),
     Recording("documents_stream", "GET", "/documents/stream", "/documents/stream"),
     Recording("documents_get", "GET", DOCUMENT, "/documents/{id}"),

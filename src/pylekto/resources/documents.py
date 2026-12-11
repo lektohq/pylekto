@@ -8,6 +8,7 @@ from pylekto._versions import Answer
 from pylekto.models import (
     BulkOperationOut,
     BulkRequest,
+    ConditionsOut,
     ConfirmRequest,
     DocumentAccepted,
     DocumentChangedAny,
@@ -45,7 +46,12 @@ if TYPE_CHECKING:
     import builtins
     from collections.abc import AsyncIterator, Sequence
 
-    from pylekto.models import IdentifierKind, ImportedMetadataIn
+    from pylekto.models import (
+        AllGroupFilterConditionSchemaInput,
+        AnyGroupFilterConditionSchemaInput,
+        IdentifierKind,
+        ImportedMetadataIn,
+    )
     from pylekto.types import EditPart, Id
 
 _CHANGED: Answer[DocumentChangedAny | DocumentOutOfReach] = Answer(
@@ -214,6 +220,44 @@ class DocumentsResource(Resource):
         refuse_unknown(filters, DocumentFilter)
 
         return await self._http.get("/documents/stream", StreamOut, params=query(**filters))
+
+    async def conditions_ref(
+        self, conditions: AllGroupFilterConditionSchemaInput | AnyGroupFilterConditionSchemaInput
+    ) -> ConditionsOut:
+        """Return the reference that stands for conditions in a filter (``conditions``).
+
+        Only the caller opens it; the same conditions give the same reference.
+
+        Args:
+            conditions: A group of conditions, as those of a rule, with lenses among them.
+
+        Example::
+
+            sealed = await lekto.documents.conditions_ref(
+                AllGroupFilterConditionSchemaInput(
+                    all=[FilterConditionSchema(field="relation", op="missing")]
+                )
+            )
+            documents = lekto.documents.list(conditions=sealed.ref)
+
+        """
+        return await self._http.call(
+            "POST", "/documents/conditions", ConditionsOut, json={"conditions": body(conditions)}
+        )
+
+    async def conditions(self, ref: str) -> ConditionsOut:
+        """Return the conditions a reference stands for.
+
+        Args:
+            ref: The reference, from :meth:`conditions_ref` or an address.
+
+        Example::
+
+            sealed = await lekto.documents.conditions(ref)
+            print(sealed.conditions)
+
+        """
+        return await self._http.get(t"/documents/conditions/{ref}", ConditionsOut)
 
     async def get(self, document_id: Id) -> DocumentDetailsAny:
         """Return a document with its metadata, fields and state.
