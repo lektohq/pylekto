@@ -21,12 +21,12 @@
     "type": "about:blank",
     "title": "Conflict",
     "status": 409,
-    "detail": "duplicate of document 01a2638c-0ff7-79ff-aae6-e8329f415dd3",
-    "existing_document_id": "01a2638c-0ff7-79ff-aae6-e8329f415dd3",
+    "detail": "duplicate of document 01a264c0-9305-70e5-af56-036c3320a585",
+    "existing_document_id": "01a264c0-9305-70e5-af56-036c3320a585",
     "reason": {
       "code": "duplicate_of",
       "params": {
-        "id": "01a2638c-0ff7-79ff-aae6-e8329f415dd3"
+        "id": "01a264c0-9305-70e5-af56-036c3320a585"
       }
     }
   }

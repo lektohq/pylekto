@@ -13,13 +13,13 @@
   },
   "body": {
     "user": {
-      "id": "01a26388-6c57-7e8b-be92-7a93858f4116",
+      "id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
       "username": "admin",
       "display_name": null,
       "personal_space_id": null,
       "role": "admin",
       "active": true,
-      "created_at": "2026-12-11T05:16:54.741983Z"
+      "created_at": "2026-12-11T10:53:15.204646Z"
     },
     "authenticated_with": "token",
     "csrf_token": null,
@@ -55,7 +55,7 @@
     "linked_accounts": [],
     "lekto_version": "0.22.0",
     "api_version": "0.20",
-    "instance_id": "15b762fe-42cc-4609-b5b6-95c982b37b1d",
+    "instance_id": "af867142-5dbb-4131-82ed-3c33112955b2",
     "shortcut_url": null,
     "preferences": {
       "character_keys": true

@@ -13,10 +13,10 @@
   },
   "body": {
     "model": {
-      "number": 2,
-      "trained_at": "2026-12-11T05:20:45.583317Z",
+      "number": 1,
+      "trained_at": "2026-12-11T10:57:39.825653Z",
       "examples": 97,
-      "examples_until": "2026-12-11T05:19:37.376911Z",
+      "examples_until": "2026-12-11T10:56:33.578747Z",
       "classes": {
         "contact": 16,
         "document_type": 11,

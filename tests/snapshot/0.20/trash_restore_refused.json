@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/restore",
-  "path": "/documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/restore",
+  "path": "/documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/restore",
   "params": {},
   "json": null,
   "data": {},
@@ -15,11 +15,11 @@
     "type": "about:blank",
     "title": "Conflict",
     "status": 409,
-    "detail": "document 01a26388-73b6-7b4d-8fe9-b924346f8bd4 does not lie in the trash",
+    "detail": "document 01a264bc-bb5a-7699-a35b-cd5ec0da91c0 does not lie in the trash",
     "reason": {
       "code": "not_in_trash",
       "params": {
-        "id": "01a26388-73b6-7b4d-8fe9-b924346f8bd4"
+        "id": "01a264bc-bb5a-7699-a35b-cd5ec0da91c0"
       }
     }
   }

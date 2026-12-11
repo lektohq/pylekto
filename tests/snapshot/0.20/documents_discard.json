@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/discard",
-  "path": "/documents/01a2638c-4aa4-7878-b989-7c5f9da913a8/discard",
+  "path": "/documents/01a264c0-d17e-746b-b3af-5715f8f12969/discard",
   "params": {},
   "json": null,
   "data": {},

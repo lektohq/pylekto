@@ -50,91 +50,91 @@
     ],
     "duration": {
       "count": 1,
-      "median_ms": 5289.9,
-      "p90_ms": 5289.9
+      "median_ms": 3292.2,
+      "p90_ms": 3292.2
     },
     "work": {
       "count": 1,
-      "median_ms": 3188.2,
-      "p90_ms": 3188.2
+      "median_ms": 3620.1,
+      "p90_ms": 3620.1
     },
     "steps": [
       {
         "count": 1,
-        "median_ms": 8.1,
-        "p90_ms": 8.1,
+        "median_ms": 7.6,
+        "p90_ms": 7.6,
         "node": "receive"
       },
       {
         "count": 1,
-        "median_ms": 501.8,
-        "p90_ms": 501.8,
+        "median_ms": 503.8,
+        "p90_ms": 503.8,
         "node": "separate"
       },
       {
         "count": 1,
-        "median_ms": 1220.9,
-        "p90_ms": 1220.9,
+        "median_ms": 1658.6,
+        "p90_ms": 1658.6,
         "node": "ocr"
       },
       {
         "count": 1,
-        "median_ms": 494.0,
-        "p90_ms": 494.0,
+        "median_ms": 505.5,
+        "p90_ms": 505.5,
         "node": "pages"
       },
       {
         "count": 1,
-        "median_ms": 377.3,
-        "p90_ms": 377.3,
+        "median_ms": 387.6,
+        "p90_ms": 387.6,
         "node": "parse"
       },
       {
         "count": 1,
-        "median_ms": 35.6,
-        "p90_ms": 35.6,
+        "median_ms": 7.2,
+        "p90_ms": 7.2,
         "node": "signal_llm"
       },
       {
         "count": 1,
-        "median_ms": 7.4,
-        "p90_ms": 7.4,
+        "median_ms": 43.1,
+        "p90_ms": 43.1,
         "node": "signal_classifier"
       },
       {
         "count": 1,
-        "median_ms": 36.4,
-        "p90_ms": 36.4,
+        "median_ms": 5.3,
+        "p90_ms": 5.3,
         "node": "signal_neighbours"
       },
       {
         "count": 1,
-        "median_ms": 462.5,
-        "p90_ms": 462.5,
+        "median_ms": 472.8,
+        "p90_ms": 472.8,
         "node": "signal_facts"
       },
       {
         "count": 1,
-        "median_ms": 26.5,
-        "p90_ms": 26.5,
+        "median_ms": 12.9,
+        "p90_ms": 12.9,
         "node": "judge"
       },
       {
         "count": 1,
-        "median_ms": 9.4,
-        "p90_ms": 9.4,
+        "median_ms": 8.6,
+        "p90_ms": 8.6,
         "node": "fields"
       },
       {
         "count": 1,
-        "median_ms": 3.1,
-        "p90_ms": 3.1,
+        "median_ms": 3.3,
+        "p90_ms": 3.3,
         "node": "relate"
       },
       {
         "count": 1,
-        "median_ms": 5.2,
-        "p90_ms": 5.2,
+        "median_ms": 3.9,
+        "p90_ms": 3.9,
         "node": "apply_rules"
       }
     ],

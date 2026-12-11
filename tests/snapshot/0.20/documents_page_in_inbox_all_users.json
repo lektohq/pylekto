@@ -18,14 +18,14 @@
   "body": {
     "items": [
       {
-        "id": "01a26388-7931-7ca6-a30d-c8aee142c100",
+        "id": "01a264bc-c282-7e77-b0fb-35e16d2108da",
         "title": "SCN_20251102_161136",
         "original_filename": "SCN_20251102_161136.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "30b40193a12a77cce8c686875f63b8ff78cdce0b373d09d82e54f925bb747b9f",
-        "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
-        "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+        "uploaded_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+        "space_id": "01a264bc-5a47-7bf0-af70-a3516be59977",
         "access": "edit",
         "contact_id": null,
         "document_type_id": null,
@@ -46,40 +46,40 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:16:58.030829Z",
-              "finished_at": "2026-12-11T05:16:58.030829Z",
+              "started_at": "2026-12-11T10:53:41.887823Z",
+              "finished_at": "2026-12-11T10:53:41.887823Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:17:00.477322Z",
-              "finished_at": "2026-12-11T05:17:00.484640Z",
+              "started_at": "2026-12-11T10:54:04.823181Z",
+              "finished_at": "2026-12-11T10:54:04.834048Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:18:22.499477Z",
-              "finished_at": "2026-12-11T05:18:24.361503Z",
+              "started_at": "2026-12-11T10:55:12.434686Z",
+              "finished_at": "2026-12-11T10:55:14.561346Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:18:23.253288Z",
-              "finished_at": "2026-12-11T05:18:23.736705Z",
+              "started_at": "2026-12-11T10:55:14.415029Z",
+              "finished_at": "2026-12-11T10:55:15.030958Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "failed",
-              "started_at": "2026-12-11T05:19:21.422125Z",
-              "finished_at": "2026-12-11T05:19:21.828769Z",
+              "started_at": "2026-12-11T10:56:17.377226Z",
+              "finished_at": "2026-12-11T10:56:17.777614Z",
               "deadline": null
             },
             {
@@ -158,19 +158,19 @@
           "vision": false
         },
         "trash": null,
-        "created_at": "2026-12-11T05:16:58.030829Z",
-        "updated_at": "2026-12-11T05:19:21.828769Z",
+        "created_at": "2026-12-11T10:53:41.887823Z",
+        "updated_at": "2026-12-11T10:56:17.777614Z",
         "in_inbox": true
       },
       {
-        "id": "01a26388-7505-7b02-812e-d7a0af6ec4f9",
+        "id": "01a264bc-bc90-739b-8ee6-c0bba86ad3dc",
         "title": "IMG-20241229-WA0050",
         "original_filename": "IMG-20241229-WA0050.jpg",
         "media_type": "image/jpeg",
         "channel": "migration",
         "sha256": "9f70d6859c04f9ba0365ea19f52de394bb8901e74ff4daa25a1a2468fcd0e888",
-        "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
-        "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+        "uploaded_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+        "space_id": "01a264bc-5a47-7bf0-af70-a3516be59977",
         "access": "edit",
         "contact_id": null,
         "document_type_id": null,
@@ -191,40 +191,40 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:16:56.963333Z",
-              "finished_at": "2026-12-11T05:16:56.963333Z",
+              "started_at": "2026-12-11T10:53:40.355415Z",
+              "finished_at": "2026-12-11T10:53:40.355415Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:16:59.493695Z",
-              "finished_at": "2026-12-11T05:16:59.502085Z",
+              "started_at": "2026-12-11T10:53:42.125599Z",
+              "finished_at": "2026-12-11T10:53:42.137210Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:17:30.753741Z",
-              "finished_at": "2026-12-11T05:17:32.913223Z",
+              "started_at": "2026-12-11T10:54:12.780836Z",
+              "finished_at": "2026-12-11T10:54:15.060916Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:17:32.104536Z",
-              "finished_at": "2026-12-11T05:17:32.243096Z",
+              "started_at": "2026-12-11T10:54:12.618234Z",
+              "finished_at": "2026-12-11T10:54:12.762057Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "failed",
-              "started_at": "2026-12-11T05:19:11.712176Z",
-              "finished_at": "2026-12-11T05:19:12.105813Z",
+              "started_at": "2026-12-11T10:55:35.826768Z",
+              "finished_at": "2026-12-11T10:55:36.247249Z",
               "deadline": null
             },
             {
@@ -303,19 +303,19 @@
           "vision": false
         },
         "trash": null,
-        "created_at": "2026-12-11T05:16:56.963333Z",
-        "updated_at": "2026-12-11T05:19:12.105813Z",
+        "created_at": "2026-12-11T10:53:40.355415Z",
+        "updated_at": "2026-12-11T10:55:36.247249Z",
         "in_inbox": true
       },
       {
-        "id": "01a26388-746e-7dc1-9bdf-2fd3e37ecdc9",
+        "id": "01a264bc-bbf9-7a61-b36e-2929939c3efc",
         "title": "Dokument 2026-03-21 180611",
         "original_filename": "Dokument 2026-03-21 180611.pdf",
         "media_type": "application/pdf",
         "channel": "migration",
         "sha256": "2f1dd6eb6a747964966948f4aaefbb7cc3d3dc7a1ce744f72937250d2b92633c",
-        "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
-        "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+        "uploaded_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+        "space_id": "01a264bc-5a47-7bf0-af70-a3516be59977",
         "access": "edit",
         "contact_id": null,
         "document_type_id": null,
@@ -336,40 +336,40 @@
               "node": "receive",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:16:56.812611Z",
-              "finished_at": "2026-12-11T05:16:56.812611Z",
+              "started_at": "2026-12-11T10:53:40.216135Z",
+              "finished_at": "2026-12-11T10:53:40.216135Z",
               "deadline": null
             },
             {
               "node": "separate",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:16:59.298482Z",
-              "finished_at": "2026-12-11T05:16:59.316091Z",
+              "started_at": "2026-12-11T10:53:41.827586Z",
+              "finished_at": "2026-12-11T10:53:41.833515Z",
               "deadline": null
             },
             {
               "node": "ocr",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:17:21.093820Z",
-              "finished_at": "2026-12-11T05:17:23.185873Z",
+              "started_at": "2026-12-11T10:54:02.717462Z",
+              "finished_at": "2026-12-11T10:54:04.801406Z",
               "deadline": null
             },
             {
               "node": "pages",
               "status": "done",
               "outcome": "ok",
-              "started_at": "2026-12-11T05:17:22.813770Z",
-              "finished_at": "2026-12-11T05:17:23.408889Z",
+              "started_at": "2026-12-11T10:54:02.104561Z",
+              "finished_at": "2026-12-11T10:54:02.698178Z",
               "deadline": null
             },
             {
               "node": "parse",
               "status": "done",
               "outcome": "failed",
-              "started_at": "2026-12-11T05:19:09.848755Z",
-              "finished_at": "2026-12-11T05:19:10.245115Z",
+              "started_at": "2026-12-11T10:55:11.992282Z",
+              "finished_at": "2026-12-11T10:55:12.415418Z",
               "deadline": null
             },
             {
@@ -448,8 +448,8 @@
           "vision": false
         },
         "trash": null,
-        "created_at": "2026-12-11T05:16:56.812611Z",
-        "updated_at": "2026-12-11T05:19:10.245115Z",
+        "created_at": "2026-12-11T10:53:40.216135Z",
+        "updated_at": "2026-12-11T10:55:12.415418Z",
         "in_inbox": true
       }
     ],

@@ -13,7 +13,7 @@
   },
   "body": [
     {
-      "id": "01a26388-7307-7d6a-aecc-a09519db31ba",
+      "id": "01a264bc-baa2-738f-a6f6-d8b24793bb25",
       "name": "Aktenzeichen",
       "key": "aktenzeichen",
       "data_type": "text",
@@ -24,11 +24,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.455858Z",
+      "created_at": "2026-12-11T10:53:39.874594Z",
       "document_count": null
     },
     {
-      "id": "01a26388-730b-7b63-8bd9-17424ccc7bfb",
+      "id": "01a264bc-baa5-7d7a-9749-167fe026b935",
       "name": "Beitrag",
       "key": "beitrag",
       "data_type": "amount",
@@ -39,11 +39,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.459930Z",
+      "created_at": "2026-12-11T10:53:39.877674Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7310-7173-96ba-4f3960fe4d86",
+      "id": "01a264bc-baa8-7db4-a472-ba435d7d1693",
       "name": "Betrag",
       "key": "betrag",
       "data_type": "amount",
@@ -54,11 +54,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.464062Z",
+      "created_at": "2026-12-11T10:53:39.880303Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7313-78e1-b506-3146c3e86bf5",
+      "id": "01a264bc-baaa-788e-8264-a020c0d268d9",
       "name": "Bezugszeitraum",
       "key": "bezugszeitraum",
       "data_type": "text",
@@ -69,11 +69,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.467338Z",
+      "created_at": "2026-12-11T10:53:39.882691Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7315-7934-bed3-4e3ec31494db",
+      "id": "01a264bc-baad-7392-9b50-4bf13709b012",
       "name": "Bruttolohn",
       "key": "bruttolohn",
       "data_type": "amount",
@@ -84,11 +84,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.469955Z",
+      "created_at": "2026-12-11T10:53:39.885196Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7318-7adb-a421-14aaac92fcae",
+      "id": "01a264bc-baaf-7085-9d4d-3de667b0dee1",
       "name": "Fällig am",
       "key": "faellig_am",
       "data_type": "date",
@@ -99,11 +99,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.472588Z",
+      "created_at": "2026-12-11T10:53:39.887770Z",
       "document_count": null
     },
     {
-      "id": "01a26388-731b-79f9-b774-eb0b070c160b",
+      "id": "01a264bc-bab2-7b0d-bc5e-2eae08aecfd1",
       "name": "Kontostand",
       "key": "kontostand",
       "data_type": "amount",
@@ -114,11 +114,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.475176Z",
+      "created_at": "2026-12-11T10:53:39.890275Z",
       "document_count": null
     },
     {
-      "id": "01a26388-731d-705f-8bc3-9af1c4355542",
+      "id": "01a264bc-bab4-7032-a4d7-18a4f112eb75",
       "name": "Kundennummer",
       "key": "kundennummer",
       "data_type": "text",
@@ -129,11 +129,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.477842Z",
+      "created_at": "2026-12-11T10:53:39.892896Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7320-7016-aa4a-752f746130fb",
+      "id": "01a264bc-bab8-71a8-813c-02ea39f3fcde",
       "name": "Nettolohn",
       "key": "nettolohn",
       "data_type": "amount",
@@ -144,11 +144,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.480556Z",
+      "created_at": "2026-12-11T10:53:39.896767Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7323-7c0a-843f-9a53fa6c67f5",
+      "id": "01a264bc-babc-71fe-908b-255f07ed635e",
       "name": "Rechnungsnummer",
       "key": "rechnungsnummer",
       "data_type": "text",
@@ -159,11 +159,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.483258Z",
+      "created_at": "2026-12-11T10:53:39.900693Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7326-799d-a254-97d5c4793232",
+      "id": "01a264bc-bac1-7551-a897-283d6b71a806",
       "name": "Versicherungsnummer",
       "key": "versicherungsnummer",
       "data_type": "text",
@@ -174,11 +174,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.486016Z",
+      "created_at": "2026-12-11T10:53:39.905156Z",
       "document_count": null
     },
     {
-      "id": "01a26388-7328-76d8-8f6b-47650a0852ee",
+      "id": "01a264bc-bac5-70c0-ad3e-33f37e8e1fcd",
       "name": "Vertragsbeginn",
       "key": "vertragsbeginn",
       "data_type": "date",
@@ -189,11 +189,11 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.488805Z",
+      "created_at": "2026-12-11T10:53:39.909107Z",
       "document_count": null
     },
     {
-      "id": "01a26388-732b-711a-bf9f-fa468219517f",
+      "id": "01a264bc-bac9-779e-ba35-449bf2de2e80",
       "name": "Zahlungsart",
       "key": "zahlungsart",
       "data_type": "text",
@@ -204,7 +204,7 @@
       "description": null,
       "assignment": "auto",
       "position": 0,
-      "created_at": "2026-12-11T05:16:56.491644Z",
+      "created_at": "2026-12-11T10:53:39.913141Z",
       "document_count": null
     }
   ]

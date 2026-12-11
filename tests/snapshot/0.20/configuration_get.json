@@ -13,16 +13,16 @@
   },
   "body": {
     "api": {
-      "host": "4b3127865b54",
+      "host": "8902ecb7ae80",
       "version": "0.22.0",
       "config_file": null,
       "recorded_at": null
     },
     "worker": {
-      "host": "4b3127865b54",
+      "host": "8902ecb7ae80",
       "version": "0.22.0",
       "config_file": null,
-      "recorded_at": "2026-12-11T05:16:57.770776Z"
+      "recorded_at": "2026-12-11T10:53:18.196479Z"
     },
     "settings": [
       {

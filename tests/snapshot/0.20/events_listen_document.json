@@ -4,7 +4,7 @@
   "operation": "/events",
   "path": "/events",
   "params": {
-    "document_id": "01a26388-73b6-7b4d-8fe9-b924346f8bd4"
+    "document_id": "01a264bc-bb5a-7699-a35b-cd5ec0da91c0"
   },
   "json": null,
   "data": {},
@@ -14,5 +14,5 @@
     "Content-Type": "text/event-stream; charset=utf-8"
   },
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-11T05:22:31.062901+00:00\", \"id\": \"01a2638d-8e17-718a-b49c-2bc787d8cd87\", \"document_id\": \"01a26388-73b6-7b4d-8fe9-b924346f8bd4\", \"fields\": [\"title\"]}\nid: 01a2638d-8e17-718a-b49c-2bc787d8cd87\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-11T10:59:33.385270+00:00\", \"id\": \"01a264c2-1f89-71b8-b39d-a62b7b33f534\", \"document_id\": \"01a264bc-bb5a-7699-a35b-cd5ec0da91c0\", \"fields\": [\"title\"]}\nid: 01a264c2-1f89-71b8-b39d-a62b7b33f534\n\n"
 }

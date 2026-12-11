@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/identifiers/places/{kind}/{ref}",
-  "path": "/identifiers/places/customer_number/AR9C6NUnuDcEenM3GA68LH1CRdnsBkoo",
+  "path": "/identifiers/places/customer_number/ATlvGPcAg_cWnHB7bnKQ4vtVF5-mkm4c",
   "params": {},
   "json": null,
   "data": {},
@@ -14,7 +14,7 @@
   "body": {
     "places": [
       {
-        "document_id": "01a26388-73b6-7b4d-8fe9-b924346f8bd4",
+        "document_id": "01a264bc-bb5a-7699-a35b-cd5ec0da91c0",
         "title": "Stromabrechnung 2023/2024",
         "date": "2026-01-10",
         "excerpt": {

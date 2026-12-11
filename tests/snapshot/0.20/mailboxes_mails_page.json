@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/mailboxes/{id}/mails",
-  "path": "/mailboxes/01a2638c-8494-7ff5-aa33-ccece76e7a74/mails",
+  "path": "/mailboxes/01a264c1-0b44-761d-9482-7e0ebc8c8f65/mails",
   "params": {
     "limit": 5
   },

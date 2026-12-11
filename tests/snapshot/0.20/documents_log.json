@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/documents/{id}/log",
-  "path": "/documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/log",
+  "path": "/documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/log",
   "params": {},
   "json": null,
   "data": {},
@@ -27,24 +27,24 @@
         "media_type": "application/pdf",
         "imported": {
           "title": "VHS Spanisch A2",
-          "contact_id": "01a26388-72c0-7001-9f9b-bba33773ba16",
-          "document_type_id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+          "contact_id": "01a264bc-ba63-76bb-b291-1477425ac847",
+          "document_type_id": "01a264bc-ba90-77bb-9ae1-0e6506831f33",
           "tag_ids": [],
           "document_date": "2026-01-10",
           "fields": {
-            "01a26388-7310-7173-96ba-4f3960fe4d86": {
+            "01a264bc-baa8-7db4-a472-ba435d7d1693": {
               "amount": "132.00",
               "currency": "EUR"
             },
-            "01a26388-7323-7c0a-843f-9a53fa6c67f5": "VHS-2026-01877"
+            "01a264bc-babc-71fe-908b-255f07ed635e": "VHS-2026-01877"
           },
           "created_at": null,
           "review": []
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:16:56.621548Z",
-      "duration_ms": 7.076
+      "started_at": "2026-12-11T10:53:40.050490Z",
+      "duration_ms": 6.37
     },
     {
       "node": "separate",
@@ -59,8 +59,28 @@
         "not_looked": "migration"
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:16:59.080867Z",
-      "duration_ms": 8.219000000000001
+      "started_at": "2026-12-11T10:53:41.566673Z",
+      "duration_ms": 14.893
+    },
+    {
+      "node": "ocr",
+      "run": 1,
+      "outcome": "ok",
+      "reason": null,
+      "reasons": [],
+      "confidence": null,
+      "model_version": "ocrmypdf 17.14.2, tesseract 5.5.0",
+      "input": {
+        "original": "originals/21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da"
+      },
+      "output": {
+        "archive": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/archive.pdf",
+        "pages": 1,
+        "pdfa": true
+      },
+      "pipeline_version": "0.22.0",
+      "started_at": "2026-12-11T10:53:53.106608Z",
+      "duration_ms": 1313.61
     },
     {
       "node": "pages",
@@ -75,32 +95,12 @@
       },
       "output": {
         "pages": 1,
-        "first_page": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/pages/1.webp",
-        "preview": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/preview.webp"
+        "first_page": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/pages/1.webp",
+        "preview": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/preview.webp"
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:17:11.229667Z",
-      "duration_ms": 548.903
-    },
-    {
-      "node": "ocr",
-      "run": 1,
-      "outcome": "ok",
-      "reason": null,
-      "reasons": [],
-      "confidence": null,
-      "model_version": "ocrmypdf 17.14.2, tesseract 5.5.0",
-      "input": {
-        "original": "originals/21a50ee4921723c103a8b7dcfd9bd0565fc4266d402c4ad76ad092e5849513da"
-      },
-      "output": {
-        "archive": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/archive.pdf",
-        "pages": 1,
-        "pdfa": true
-      },
-      "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:17:11.794338Z",
-      "duration_ms": 1368.448
+      "started_at": "2026-12-11T10:53:54.280507Z",
+      "duration_ms": 515.544
     },
     {
       "node": "parse",
@@ -111,17 +111,17 @@
       "confidence": null,
       "model_version": "layout 1, pypdfium2 5.15.2",
       "input": {
-        "archive": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/archive.pdf"
+        "archive": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/archive.pdf"
       },
       "output": {
-        "text": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/content.txt",
-        "structure": "documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/content.json",
+        "text": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/content.txt",
+        "structure": "documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/content.json",
         "pages": 1,
         "characters": 1585
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:07.692825Z",
-      "duration_ms": 430.534
+      "started_at": "2026-12-11T10:55:01.803591Z",
+      "duration_ms": 671.216
     },
     {
       "node": "signal_llm",
@@ -140,8 +140,8 @@
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:28.247886Z",
-      "duration_ms": 7.931000000000001
+      "started_at": "2026-12-11T10:56:15.914278Z",
+      "duration_ms": 13.764
     },
     {
       "node": "signal_classifier",
@@ -160,8 +160,8 @@
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:28.277974Z",
-      "duration_ms": 4.341
+      "started_at": "2026-12-11T10:56:15.951833Z",
+      "duration_ms": 4.782
     },
     {
       "node": "signal_facts",
@@ -180,8 +180,8 @@
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:28.296727Z",
-      "duration_ms": 4.458
+      "started_at": "2026-12-11T10:56:15.973203Z",
+      "duration_ms": 7.579
     },
     {
       "node": "signal_neighbours",
@@ -200,8 +200,8 @@
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:28.286121Z",
-      "duration_ms": 55.218999999999994
+      "started_at": "2026-12-11T10:56:15.931459Z",
+      "duration_ms": 67.329
     },
     {
       "node": "judge",
@@ -223,24 +223,24 @@
       "output": {
         "imported": {
           "title": "VHS Spanisch A2",
-          "contact_id": "01a26388-72c0-7001-9f9b-bba33773ba16",
-          "document_type_id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+          "contact_id": "01a264bc-ba63-76bb-b291-1477425ac847",
+          "document_type_id": "01a264bc-ba90-77bb-9ae1-0e6506831f33",
           "tag_ids": [],
           "document_date": "2026-01-10",
           "fields": {
-            "01a26388-7310-7173-96ba-4f3960fe4d86": {
+            "01a264bc-baa8-7db4-a472-ba435d7d1693": {
               "amount": "132.00",
               "currency": "EUR"
             },
-            "01a26388-7323-7c0a-843f-9a53fa6c67f5": "VHS-2026-01877"
+            "01a264bc-babc-71fe-908b-255f07ed635e": "VHS-2026-01877"
           },
           "created_at": null,
           "review": []
         }
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:35.348652Z",
-      "duration_ms": 2.2790000000000004
+      "started_at": "2026-12-11T10:56:27.588998Z",
+      "duration_ms": 5.531000000000001
     },
     {
       "node": "fields",
@@ -263,8 +263,8 @@
         "fields": 2
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:37.380242Z",
-      "duration_ms": 11.138
+      "started_at": "2026-12-11T10:56:31.878469Z",
+      "duration_ms": 5.515
     },
     {
       "node": "relate",
@@ -279,8 +279,8 @@
         "relations": []
       },
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:39.279290Z",
-      "duration_ms": 8.546
+      "started_at": "2026-12-11T10:56:34.152992Z",
+      "duration_ms": 10.891
     },
     {
       "node": "apply_rules",
@@ -296,8 +296,8 @@
       },
       "output": {},
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:41.404934Z",
-      "duration_ms": 3.9110000000000005
+      "started_at": "2026-12-11T10:56:36.186590Z",
+      "duration_ms": 2.179
     },
     {
       "node": "file",
@@ -310,8 +310,8 @@
       "input": {},
       "output": {},
       "pipeline_version": "0.22.0",
-      "started_at": "2026-12-11T05:19:43.356734Z",
-      "duration_ms": 14.119
+      "started_at": "2026-12-11T10:56:38.114028Z",
+      "duration_ms": 3.3089999999999997
     }
   ]
 }
