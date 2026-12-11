@@ -10236,7 +10236,7 @@
           "rules"
         ],
         "summary": "Enable or disable a rule",
-        "description": "A space rule: the editors of its space and admins (its references are checked for the caller, who saves it). A global rule: admins. Makes no version. Enabling checks the references again: a rule disabled because something it uses was deleted stays disabled until it is changed.",
+        "description": "A space rule: the editors of its space and admins (its references are checked for the caller, who saves it). A global rule: admins. Makes no version. Enabling checks the references again: a rule disabled because something it uses was deleted stays disabled until it is changed, as does one whose current version lost every condition of its head or of a condition step with an update (422, `rule_conditions_dropped`).",
         "operationId": "patch_rule_api_v1_rules__id__patch",
         "parameters": [
           {
@@ -11043,7 +11043,7 @@
           "rules"
         ],
         "summary": "Apply a rule to existing documents",
-        "description": "Applies the given version to the selected documents in the background; follow it at `GET /rule-applications/{id}`. Rights are checked again for every document. Conflicts are applied only for documents in `accept_conflicts`; forced reviews do not act. A space rule: the editors of its space and admins, on the documents in its space. A global rule: anyone, on the documents they may edit (admins: every document). Documents in processing are left out.",
+        "description": "Applies the given version to the selected documents in the background; follow it at `GET /rule-applications/{id}`. Rights are checked again for every document. Conflicts are applied only for documents in `accept_conflicts`; forced reviews do not act. A version that lost every condition of its head or of a condition step with an update is 422 (`rule_conditions_dropped`). A space rule: the editors of its space and admins, on the documents in its space. A global rule: anyone, on the documents they may edit (admins: every document). Documents in processing are left out.",
         "operationId": "apply_rule_api_v1_rules__id__apply_post",
         "parameters": [
           {
@@ -11529,10 +11529,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "contact_id",
@@ -12654,7 +12654,7 @@
           "documents"
         ],
         "summary": "Change many documents at once",
-        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete, restore or purge it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. `delete` puts documents in the trash; `restore` takes them out, `purge` (admins, others: 403) deletes them for good: both act on documents in the trash, named by `document_ids`, and skip others with `not_in_trash`. A tag, contact, type, topic, space or field the action names that does not exist: 404; a value that does not fit its field: 422. Admins act on every user's documents with `all_users` (others: 403).",
+        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000; 422 `bulk_search_too_wide` where its total is a lower bound, `total_at_least`); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete, restore or purge it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. `delete` puts documents in the trash; `restore` takes them out, `purge` (admins, others: 403) deletes them for good: both act on documents in the trash, named by `document_ids`, and skip others with `not_in_trash`. A tag, contact, type, topic, space or field the action names that does not exist: 404; a value that does not fit its field: 422. Admins act on every user's documents with `all_users` (others: 403).",
         "operationId": "start_bulk_api_v1_documents_bulk_post",
         "parameters": [
           {
@@ -12682,10 +12682,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "ids",
@@ -13434,7 +13434,7 @@
           "documents"
         ],
         "summary": "The documents in a stream",
-        "description": "The documents the filters of `GET /documents` find among those the caller reads (with `all_users`, an admin's, every user's), in lanes: a series (one contact and type, and one contract or customer number, at a steady interval) with the relation target its documents refer to at its start and the document it expects next; branches (documents that refer to one of a series or to its target, with the chain of theirs); chains of documents related only among themselves; and the rest in one lane. At most the 500 newest documents (`truncated`); beyond 24 lanes of series and chains the rest come folded.",
+        "description": "The documents the filters of `GET /documents` find among those the caller reads (with `all_users`, an admin's, every user's), `in_inbox` too, in lanes: a series (one contact and type, and one contract or customer number, at a steady interval) with the relation target its documents refer to at its start and the document it expects next; branches (documents that refer to one of a series or to its target, with the chain of theirs); chains of documents related only among themselves; and the rest in one lane. At most the 500 newest documents (`truncated`); beyond 24 lanes of series and chains the rest come folded.",
         "operationId": "stream_api_v1_documents_stream_get",
         "parameters": [
           {
@@ -13448,6 +13448,24 @@
               "title": "All Users"
             },
             "description": "Every user's documents instead of the caller's reach (admins)."
+          },
+          {
+            "name": "in_inbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
+              "title": "In Inbox"
+            },
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "contact_id",
@@ -14606,10 +14624,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "ids",
@@ -15913,10 +15931,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "ids",
@@ -16545,10 +16563,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "ids",
@@ -17160,10 +17178,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search, the stream and an action on many take it."
           },
           {
             "name": "ids",
@@ -17747,7 +17765,7 @@
           "documents"
         ],
         "summary": "The reference to conditions of the filter",
-        "description": "The reference to a tree of conditions for addresses (`conditions` of `GET /documents` and the search): the conditions go in the body, the reference in the URL, so no value stands in an address. Only the caller opens it; nothing is stored. 404 for a lens that is not the caller's, 403 for a condition on a person's facts (as the `fact` filter), 422 for what does not fit: a field that is missing or whose type takes not the operator or value, a lens that contains itself, lenses within lenses more than 3 deep, a lens that searches for words.",
+        "description": "The reference to a tree of conditions for addresses (`conditions` of `GET /documents` and the search): the conditions go in the body, the reference in the URL, so no value stands in an address. Only the caller opens it; nothing is stored. 404 for a lens that is not the caller's, 403 for a condition on a person's facts (as the `fact` filter), 422 for what does not fit: a field that is missing or whose type takes not the operator or value, a lens that contains itself, lenses within lenses more than 3 deep, a lens that searches for words, and conditions whose reference would be longer than 8000 characters (`conditions_too_long`): no address would take it.",
         "operationId": "make_conditions_ref_api_v1_documents_conditions_post",
         "requestBody": {
           "content": {
@@ -19113,7 +19131,7 @@
           "documents"
         ],
         "summary": "Restore a document from the trash",
-        "description": "Editors of the document's space and admins. The document is back as it was when it went to the trash; processing that ran then starts again. One merged into another takes its versions back with their old numbers; the other keeps its pages and current version. 409: `not_in_trash`; `merged_into_trashed` while the other lies in the trash (restore that one first); `duplicate_of` if one of its files lies in Lekto again; `no_trashed_twin` if `replacing` is no document held for this one's file.",
+        "description": "Editors of the document's space and admins. The document is back as it was when it went to the trash; processing that ran then starts again. One merged into another takes its versions back with their old numbers (where the other was merged on, from the document that holds them now), which takes editing that one too; the other keeps its pages and current version. 403: `merged_into_uneditable` if the caller may not edit the document that holds them (`merged_into_uneditable_unseen` if they may not read it). 409: `not_in_trash`; `merged_into_trashed` while the document that holds them lies in the trash for another reason (restore that one first; `merged_into_trashed_unseen` if the caller may not read it); `duplicate_of` if one of its files lies in Lekto again; `no_trashed_twin` if `replacing` is no document held for this one's file.",
         "operationId": "restore_document_api_v1_documents__id__restore_post",
         "parameters": [
           {
@@ -23529,7 +23547,7 @@
           "webhooks"
         ],
         "summary": "Change or switch a webhook on or off",
-        "description": "Its owner, or an admin (who also changes, deletes and tests other users' webhooks and sees the secret only when renewing it). Other users' webhooks are not found (404).",
+        "description": "Switching on checks a template body again (422, as when it is saved). Its owner, or an admin (who also changes, deletes and tests other users' webhooks and sees the secret only when renewing it). Other users' webhooks are not found (404).",
         "operationId": "update_webhook_api_v1_webhooks__id__patch",
         "parameters": [
           {
@@ -34424,7 +34442,7 @@
           "op"
         ],
         "title": "ConditionSchema",
-        "description": "`field` `op` `value`. Operators by field: contact, document_type: `is`, `in`, `present`,\n`missing`; topic: the same, where a topic matches the ones below it too (unknown while the\nmodel set it and nobody confirmed it); tags (document tags), contact_group (the groups of\nthe document's contact),\ndocument_type_group (those of its type): `contains` (this one), `in` (one of), `present`\n(any), `missing` (none), where a tag or group matches the ones below it too; channel:\n`is`, `in`; text: `contains`, `matches` (regular expression); document_date and\nnumber, amount, date fields: `is`, `gt`, `lt`, `present`, `missing`; text and link\nfields: `is`, `in`, `contains`, `matches`, `present`, `missing`; choice: `is`, `in`,\n`present`, `missing`; boolean: `is`, `present`, `missing`; period fields: `is`,\n`overlaps` (shares a day with the given period), `gt` (starts after the date), `lt` (ends\nbefore the date), `present`, `missing`; step (in a condition step only: what a step that\nasks brought, at `path`): `is`, `in` (texts without case, numbers as numbers, true or\nfalse), `contains` (a text in a text, an item of a list), `gt`, `lt` (a number or a date),\n`present`, `missing`; fact (`fact_kind`; facts a person rejected do\nnot count): `is`, `in` (the values as written, compared as Lekto compares them), `matches`\n(against each value as the text writes it; `^` and `$` mark its ends), `present`,\n`missing`; relation (the documents it refers to by a set relation; suggestions do not\ncount): `present` (any), `missing` (none), `is`, `in` (one of the document type ids); the\nmail a document came with (none: every mail condition fails): mail_mailbox: `is`, `in`,\n`present`, `missing`; mail_sender, mail_recipient (To or Cc), mail_to, mail_cc,\nmail_subject: `contains`, `is`, `starts_with`, `ends_with` (regardless of case);\nmail_importance: `is` (`high`, `normal`, `low`); mail_keyword: `contains` (an IMAP keyword\nthe mail had, regardless of case), `present`, `missing`; mail_flag: `present`, `missing`,\n`is` (a colour: `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`); the intake\nfolder a document came from (none: every folder condition fails): folder: `is`, `in` (the\nfolder ids), `present`, `missing`; folder_subfolder (the path below the folder, empty in\nthe folder itself), folder_filename: `contains`, `is`, `starts_with`, `ends_with`\n(regardless of case), `matches` (a pattern of paths: `*`, `?`, `[...]` within a name,\n`**` over folders; no regular expression).",
+        "description": "`field` `op` `value`. Operators by field: contact, document_type: `is`, `in`, `present`,\n`missing`; topic: the same, where a topic matches the ones below it too (unknown while the\nmodel set it and nobody confirmed it); tags (document tags), contact_group (the groups of\nthe document's contact),\ndocument_type_group (those of its type): `contains` (this one), `in` (one of), `present`\n(any), `missing` (none), where a tag or group matches the ones below it too; channel:\n`is`, `in`; text: `contains`, `matches` (regular expression); document_date and\nnumber, amount, date fields: `is`, `gt`, `lt`, `present`, `missing`; text and link\nfields: `is`, `in`, `contains`, `matches`, `present`, `missing`; choice: `is`, `in`,\n`present`, `missing`; boolean: `is`, `present`, `missing`; period fields: `is`,\n`overlaps` (shares a day with the given period), `gt` (starts after the date), `lt` (ends\nbefore the date), `present`, `missing`; step (in a condition step only: what a step that\nasks brought, at `path`): `is`, `in` (texts without case, numbers as numbers, true or\nfalse), `contains` (a text in a text, an item of a list), `gt`, `lt` (a number or a date),\n`present`, `missing`; fact (`fact_kind`; facts a person rejected do\nnot count): `is`, `in` (the values as written, compared as Lekto compares them), `matches`\n(against each value as the text writes it; `^` and `$` mark its ends), `present`,\n`missing`; relation (the documents it refers to by a set relation; suggestions do not\ncount): `present` (any), `missing` (none), `is`, `in` (one of the document type ids); the\nmail a document came with (none: every mail condition fails): mail_mailbox: `is`, `in`,\n`present`, `missing`; mail_sender, mail_recipient (To or Cc), mail_to, mail_cc,\nmail_subject: `contains`, `is`, `starts_with`, `ends_with` (regardless of case);\nmail_importance: `is` (`high`, `normal`, `low`); mail_keyword: `contains` (an IMAP keyword\nthe mail had, regardless of case), `present`, `missing`; mail_flag: `present`, `missing`,\n`is` (a colour: `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`); the intake\nfolder a document came from (none: every folder condition fails): folder: `is`, `in` (the\nfolder ids), `present`, `missing`; folder_subfolder (the path below the folder, empty in\nthe folder itself), folder_filename: `contains`, `is`, `starts_with`, `ends_with`\n(regardless of case), `matches` (a pattern of paths: `*`, `?`, `[...]` within a name, at\nmost four `*` in one, `**` over folders; no regular expression).",
         "examples": [
           {
             "field": "contact",
@@ -34451,7 +34469,7 @@
           }
         ]
       },
-      "ConditionStepAction-Input": {
+      "ConditionStepAction": {
         "properties": {
           "type": {
             "type": "string",
@@ -34479,7 +34497,7 @@
         ],
         "title": "ConditionStepAction"
       },
-      "ConditionStepAction-Output": {
+      "ConditionStepOut": {
         "properties": {
           "type": {
             "type": "string",
@@ -34493,19 +34511,21 @@
               },
               {
                 "$ref": "#/components/schemas/AnyGroup_ConditionSchema_-Output"
+              },
+              {
+                "type": "null"
               }
             ],
             "title": "Conditions",
-            "description": "On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count."
+            "description": "On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count. None: an update dropped every condition of the step (they named kinds of facts Lekto no longer knows); it lets no document through, and the version is neither saved, applied nor switched on (422, `rule_conditions_dropped`)."
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "type",
           "conditions"
         ],
-        "title": "ConditionStepAction"
+        "title": "ConditionStepOut"
       },
       "ConditionsIn": {
         "properties": {
@@ -39662,7 +39682,7 @@
               }
             ],
             "title": "Conditions",
-            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
+            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
           },
           "space_id": {
             "anyOf": [
@@ -39761,7 +39781,7 @@
               }
             ],
             "title": "Conditions",
-            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
+            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
           },
           "space_id": {
             "anyOf": [
@@ -39877,7 +39897,7 @@
               }
             ],
             "title": "Conditions",
-            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
+            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
           },
           "user_id": {
             "type": "string",
@@ -39967,7 +39987,7 @@
               }
             ],
             "title": "Conditions",
-            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
+            "description": "A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file."
           },
           "space_id": {
             "anyOf": [
@@ -41533,6 +41553,17 @@
             ],
             "title": "Fallback User Id"
           },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why Lekto set the fallback to nothing: the person it took everything for was deleted or deactivated. Null otherwise; choosing the fallback anew clears it."
+          },
           "after": {
             "$ref": "#/components/schemas/AfterTaking"
           },
@@ -41571,6 +41602,7 @@
           "interval_minutes",
           "fallback",
           "fallback_user_id",
+          "fallback_reason",
           "after",
           "move_to",
           "failed_to",
@@ -42679,7 +42711,7 @@
               }
             ],
             "title": "Conditions",
-            "description": "Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition."
+            "description": "Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition; conditions too long for the reference of an address are refused (`conditions_too_long`), and so are those that would make a lens containing this one, however deep, fail (`lens_condition_breaks`, naming it)."
           }
         },
         "additionalProperties": false,
@@ -45446,6 +45478,17 @@
             ],
             "title": "Fallback User Id"
           },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why Lekto set the fallback to nothing: the person it took everything for was deleted or deactivated. Null otherwise; choosing the fallback anew clears it."
+          },
           "body_type_id": {
             "anyOf": [
               {
@@ -45490,6 +45533,7 @@
           "since",
           "fallback",
           "fallback_user_id",
+          "fallback_reason",
           "body_type_id",
           "enabled",
           "status",
@@ -48500,6 +48544,9 @@
           "lens_condition_cycle",
           "lens_condition_depth",
           "lens_condition_words",
+          "lens_condition_breaks",
+          "conditions_limit",
+          "conditions_too_long",
           "rules_limit",
           "webhooks_limit",
           "model_call_taken",
@@ -48516,6 +48563,9 @@
           "in_trash",
           "not_in_trash",
           "merged_into_trashed",
+          "merged_into_trashed_unseen",
+          "merged_into_uneditable",
+          "merged_into_uneditable_unseen",
           "no_trashed_twin",
           "no_text_yet",
           "no_structure_yet",
@@ -48586,6 +48636,8 @@
           "rule_webhook_gone",
           "rule_fact_kind_gone",
           "rule_fact_role_gone",
+          "rule_template_fact_kind_gone",
+          "rule_conditions_dropped",
           "rule_webhook_unreadable",
           "task_no_answer",
           "task_error",
@@ -48603,6 +48655,7 @@
           "skip_changed_meanwhile",
           "skip_not_available",
           "bulk_too_many",
+          "bulk_search_too_wide",
           "bulk_ids_and_filter",
           "not_iban",
           "not_customer_number",
@@ -48733,7 +48786,9 @@
           "mail_rule_person_gone",
           "mail_rule_space_unreachable",
           "mail_rule_type_gone",
+          "mail_fallback_person_gone",
           "webhook_failing",
+          "webhook_template_fact_kind_gone",
           "delivery_webhook_off",
           "delivery_owner_inactive",
           "delivery_document_unavailable",
@@ -48748,15 +48803,18 @@
           "folder_scan_failed",
           "folder_paused",
           "folder_overlaps",
+          "folder_own_data",
           "folder_file_too_large",
           "folder_file_failed",
           "folder_after_failed",
           "folder_file_gone",
           "folder_file_unreadable",
           "folder_io_failed",
+          "folder_link",
           "folder_rule_person_gone",
           "folder_rule_space_unreachable",
-          "folder_rule_unreadable"
+          "folder_rule_unreadable",
+          "folder_fallback_person_gone"
         ],
         "title": "ReasonCode"
       },
@@ -49522,7 +49580,7 @@
                   "$ref": "#/components/schemas/AskWebhookAction"
                 },
                 {
-                  "$ref": "#/components/schemas/ConditionStepAction-Input"
+                  "$ref": "#/components/schemas/ConditionStepAction"
                 }
               ],
               "discriminator": {
@@ -49530,7 +49588,7 @@
                 "mapping": {
                   "add_tags": "#/components/schemas/AddTagsAction",
                   "ask_webhook": "#/components/schemas/AskWebhookAction",
-                  "condition": "#/components/schemas/ConditionStepAction-Input",
+                  "condition": "#/components/schemas/ConditionStepAction",
                   "force_review": "#/components/schemas/ForceReviewAction",
                   "remove_tags": "#/components/schemas/RemoveTagsAction",
                   "send_webhook": "#/components/schemas/SendWebhookAction",
@@ -49707,7 +49765,7 @@
                   "$ref": "#/components/schemas/AskWebhookAction"
                 },
                 {
-                  "$ref": "#/components/schemas/ConditionStepAction-Input"
+                  "$ref": "#/components/schemas/ConditionStepAction"
                 }
               ],
               "discriminator": {
@@ -49715,7 +49773,7 @@
                 "mapping": {
                   "add_tags": "#/components/schemas/AddTagsAction",
                   "ask_webhook": "#/components/schemas/AskWebhookAction",
-                  "condition": "#/components/schemas/ConditionStepAction-Input",
+                  "condition": "#/components/schemas/ConditionStepAction",
                   "force_review": "#/components/schemas/ForceReviewAction",
                   "remove_tags": "#/components/schemas/RemoveTagsAction",
                   "send_webhook": "#/components/schemas/SendWebhookAction",
@@ -49925,7 +49983,7 @@
                   "$ref": "#/components/schemas/AskWebhookAction"
                 },
                 {
-                  "$ref": "#/components/schemas/ConditionStepAction-Output"
+                  "$ref": "#/components/schemas/ConditionStepOut"
                 }
               ],
               "discriminator": {
@@ -49933,7 +49991,7 @@
                 "mapping": {
                   "add_tags": "#/components/schemas/AddTagsAction",
                   "ask_webhook": "#/components/schemas/AskWebhookAction",
-                  "condition": "#/components/schemas/ConditionStepAction-Output",
+                  "condition": "#/components/schemas/ConditionStepOut",
                   "force_review": "#/components/schemas/ForceReviewAction",
                   "remove_tags": "#/components/schemas/RemoveTagsAction",
                   "send_webhook": "#/components/schemas/SendWebhookAction",
@@ -50197,9 +50255,13 @@
               },
               {
                 "$ref": "#/components/schemas/AnyGroup_ConditionSchema_-Output"
+              },
+              {
+                "type": "null"
               }
             ],
-            "title": "Conditions"
+            "title": "Conditions",
+            "description": "None: an update dropped every condition of this version (they named kinds of facts Lekto no longer knows); it matches no document, and applying it is 422 (`rule_conditions_dropped`)."
           },
           "actions": {
             "items": {
@@ -50238,7 +50300,7 @@
                   "$ref": "#/components/schemas/AskWebhookAction"
                 },
                 {
-                  "$ref": "#/components/schemas/ConditionStepAction-Output"
+                  "$ref": "#/components/schemas/ConditionStepOut"
                 }
               ],
               "discriminator": {
@@ -50246,7 +50308,7 @@
                 "mapping": {
                   "add_tags": "#/components/schemas/AddTagsAction",
                   "ask_webhook": "#/components/schemas/AskWebhookAction",
-                  "condition": "#/components/schemas/ConditionStepAction-Output",
+                  "condition": "#/components/schemas/ConditionStepOut",
                   "force_review": "#/components/schemas/ForceReviewAction",
                   "remove_tags": "#/components/schemas/RemoveTagsAction",
                   "send_webhook": "#/components/schemas/SendWebhookAction",
@@ -50447,12 +50509,17 @@
           "estimated_total": {
             "type": "integer",
             "title": "Estimated Total",
-            "description": "An estimate of the hits, not exact. At most 1000 hits can be reached."
+            "description": "An estimate of the hits, not exact. At most 1000 hits can be reached. With a filter the index does not hold (a value left out, `without`, `in_inbox`, `conditions`), the hits among the first 10000 of the index, checked and counted exactly; a lower bound where the index has more (`total_at_least`)."
+          },
+          "total_at_least": {
+            "type": "boolean",
+            "title": "Total At Least",
+            "description": "`estimated_total` is a lower bound: with a filter the index does not hold, the index has more hits than the 10000 checked. An action on all hits (`POST /documents/bulk` with `q`) is refused then (`bulk_search_too_wide`)."
           },
           "word_total": {
             "type": "integer",
             "title": "Word Total",
-            "description": "An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first."
+            "description": "An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first. With a filter the index does not hold, the hits of the words among those `estimated_total` counts; a lower bound like it (`total_at_least`)."
           },
           "next_offset": {
             "anyOf": [
@@ -50496,6 +50563,7 @@
         "required": [
           "items",
           "estimated_total",
+          "total_at_least",
           "word_total",
           "next_offset",
           "semantic",
@@ -53250,7 +53318,7 @@
                 "type": "null"
               }
             ],
-            "description": "With `merged` only."
+            "description": "With `merged` only, if the caller may read that document."
           },
           "split_into": {
             "items": {
@@ -53258,7 +53326,7 @@
             },
             "type": "array",
             "title": "Split Into",
-            "description": "With `split` only."
+            "description": "With `split` only: those of the parts the caller may read."
           },
           "purge_at": {
             "type": "string",
@@ -53328,7 +53396,7 @@
           "title": {
             "type": "string",
             "title": "Title",
-            "description": "Its title then."
+            "description": "Its title now."
           }
         },
         "type": "object",
@@ -53337,7 +53405,7 @@
           "title"
         ],
         "title": "TrashedInto",
-        "description": "A document a document in the trash went into."
+        "description": "A document a document in the trash went into, one the caller may read."
       },
       "Trigger": {
         "type": "string",
@@ -55434,6 +55502,14 @@
     "lens_condition_words": {
       "name": "text"
     },
+    "lens_condition_breaks": {
+      "name": "text",
+      "problem": "reason"
+    },
+    "conditions_limit": {
+      "max": "number"
+    },
+    "conditions_too_long": {},
     "rules_limit": {
       "max": "number"
     },
@@ -55472,6 +55548,11 @@
     "merged_into_trashed": {
       "title": "text"
     },
+    "merged_into_trashed_unseen": {},
+    "merged_into_uneditable": {
+      "title": "text"
+    },
+    "merged_into_uneditable_unseen": {},
     "no_trashed_twin": {
       "id": "text"
     },
@@ -55618,6 +55699,12 @@
     "rule_fact_role_gone": {
       "kind": "text"
     },
+    "rule_template_fact_kind_gone": {
+      "kind": "text"
+    },
+    "rule_conditions_dropped": {
+      "rule": "text"
+    },
     "rule_webhook_unreadable": {
       "rule": "text"
     },
@@ -55657,6 +55744,9 @@
     "skip_changed_meanwhile": {},
     "skip_not_available": {},
     "bulk_too_many": {
+      "max": "number"
+    },
+    "bulk_search_too_wide": {
       "max": "number"
     },
     "bulk_ids_and_filter": {},
@@ -55967,7 +56057,13 @@
     "mail_rule_person_gone": {},
     "mail_rule_space_unreachable": {},
     "mail_rule_type_gone": {},
+    "mail_fallback_person_gone": {
+      "user": "text"
+    },
     "webhook_failing": {},
+    "webhook_template_fact_kind_gone": {
+      "kind": "text"
+    },
     "delivery_webhook_off": {},
     "delivery_owner_inactive": {},
     "delivery_document_unavailable": {},
@@ -55993,6 +56089,10 @@
       "path": "text",
       "name": "text"
     },
+    "folder_own_data": {
+      "path": "text",
+      "own": "text"
+    },
     "folder_file_too_large": {
       "size": "number",
       "max": "number"
@@ -56015,10 +56115,16 @@
       "path": "text",
       "detail": "text"
     },
+    "folder_link": {
+      "path": "text"
+    },
     "folder_rule_person_gone": {},
     "folder_rule_space_unreachable": {},
     "folder_rule_unreadable": {
       "detail": "text"
+    },
+    "folder_fallback_person_gone": {
+      "user": "text"
     }
   },
   "x-actions": [
