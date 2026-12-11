@@ -656,6 +656,23 @@ def test_models_that_all_name_each_other_are_shaped_at_once() -> None:
     assert set(found) == set(names)
 
 
+def test_a_model_renamed_in_the_same_shape_changes_no_shape() -> None:
+    """``MailRuleRefOut`` became ``IntakeRuleRefOut`` (0.20): what names it keeps its shape.
+
+    Another shape behind the new name changes it.
+    """
+
+    def described(name: str, **fields: Any) -> dict[str, Any]:
+        rule = {"type": "object", "properties": {"id": {"type": "string"}, **fields}}
+        mail = {"type": "object", "properties": {"rule": ref(name)}, "required": ["rule"]}
+        return {"components": {"schemas": {name: rule, "MailOut": mail}}}
+
+    older = variants.shapes(described("MailRuleRefOut"))["MailOut"]
+    assert variants.shapes(described("IntakeRuleRefOut"))["MailOut"] == older
+    changed = described("IntakeRuleRefOut", enabled={"type": "boolean"})
+    assert variants.shapes(changed)["MailOut"] != older
+
+
 # Long enough that ruff wraps the field over lines.
 LONG = "managed_by_the_document_type_id"
 
