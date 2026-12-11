@@ -213,7 +213,7 @@ class DocumentsResource(Resource):
 
         Example::
 
-            stream = await lekto.documents.stream()
+            stream = await lekto.documents.stream(in_inbox=True)
             print([lane.kind for lane in stream.lanes])
 
         """
