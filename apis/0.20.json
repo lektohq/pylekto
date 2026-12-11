@@ -11517,6 +11517,24 @@
             "description": "Every user's documents instead of the caller's reach (admins)."
           },
           {
+            "name": "in_inbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "title": "In Inbox"
+            },
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
+          },
+          {
             "name": "contact_id",
             "in": "query",
             "required": false,
@@ -11793,6 +11811,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "requestBody": {
@@ -12448,7 +12654,7 @@
           "documents"
         ],
         "summary": "Change many documents at once",
-        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (without `in_inbox`; at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete, restore or purge it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. `delete` puts documents in the trash; `restore` takes them out, `purge` (admins, others: 403) deletes them for good: both act on documents in the trash, named by `document_ids`, and skip others with `not_in_trash`. A tag, contact, type, topic, space or field the action names that does not exist: 404; a value that does not fit its field: 422. Admins act on every user's documents with `all_users` (others: 403).",
+        "description": "Does one action to the selected documents in the background; follow it at `GET /documents/bulk/{id}`. The selection: `document_ids` (at most 500), or every document the query parameters find, as `GET /documents` (at most 10000, more: 422) or with `q` in the body as `POST /documents/search` (the hits it reaches, at most 1000); it is fixed now. Each document goes through the same change as one by hand, rights included: one the caller may not edit, one being processed (except to delete, restore or purge it) or one that changed meanwhile is skipped with the reason, one that is as the action wants it already stays as it is. `delete` puts documents in the trash; `restore` takes them out, `purge` (admins, others: 403) deletes them for good: both act on documents in the trash, named by `document_ids`, and skip others with `not_in_trash`. A tag, contact, type, topic, space or field the action names that does not exist: 404; a value that does not fit its field: 422. Admins act on every user's documents with `all_users` (others: 403).",
         "operationId": "start_bulk_api_v1_documents_bulk_post",
         "parameters": [
           {
@@ -12462,6 +12668,24 @@
               "title": "All Users"
             },
             "description": "Every user's documents instead of the caller's reach (admins)."
+          },
+          {
+            "name": "in_inbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
+              "title": "In Inbox"
+            },
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
           },
           {
             "name": "ids",
@@ -12762,6 +12986,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "requestBody": {
@@ -13314,6 +13726,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "responses": {
@@ -14006,10 +14606,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
           },
           {
             "name": "ids",
@@ -14310,6 +14910,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "responses": {
@@ -15125,10 +15913,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
           },
           {
             "name": "ids",
@@ -15429,6 +16217,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "responses": {
@@ -15569,10 +16545,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
           },
           {
             "name": "ids",
@@ -15873,6 +16849,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "responses": {
@@ -15996,10 +17160,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not.",
+              "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it.",
               "title": "In Inbox"
             },
-            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count and its facets take it; an action on many and the search do not."
+            "description": "Only the documents that stand open in the caller's inbox (true) or those that do not (false), as `in_inbox` marks them and `GET /inbox/summary` counts them: in processing, to review, to intervene, or new and not seen by the caller since; in the spaces the caller edits, with `all_users` in every user's inbox (with the caller's own seen). The list, its count, its sums, its facets, the search and an action on many take it."
           },
           {
             "name": "ids",
@@ -16300,6 +17464,194 @@
               "title": "Fact"
             },
             "description": "A fact the document has (none a person rejected), as `kind:ref`: the value by its reference (`ref`, from `POST /identifiers/refs` or an answer that names the value), never as written; `kind` alone for any value (`invoice_number`, `contract_number:<ref>`). Several: all of them. A person's facts (the kinds that are a person's alone) only for admins (403); 422 for an unknown kind or a reference that names no value of the kind."
+          },
+          {
+            "name": "not_contact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Id"
+            }
+          },
+          {
+            "name": "not_document_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Id"
+            }
+          },
+          {
+            "name": "not_tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Tag Id"
+            }
+          },
+          {
+            "name": "not_space_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Space Id"
+            }
+          },
+          {
+            "name": "not_contact_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Contact Group Id"
+            }
+          },
+          {
+            "name": "not_document_type_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Document Type Group Id"
+            }
+          },
+          {
+            "name": "not_topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Not Topic Id"
+            }
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Without"
+                  },
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all).",
+              "title": "Without"
+            },
+            "description": "Kinds a document may also lack: with values of the kind chosen, one of them or none; without, only documents that have none (`tags`: all chosen tags, or no tag at all)."
+          },
+          {
+            "name": "conditions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise).",
+              "title": "Conditions"
+            },
+            "description": "Conditions as the rules have them (a field, a fact, the documents it refers to, the channel, the mail and the folder it came with, a lens), by their reference from `POST /documents/conditions`, never as written: only the caller's own opens (422 otherwise)."
           }
         ],
         "responses": {
@@ -16341,6 +17693,235 @@
                   "title": "Forbidden",
                   "status": 403,
                   "detail": "only editors and admins control the processing of this document"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Content",
+                  "status": 422,
+                  "detail": "from_node: Input should be 'ocr', 'parse', ..."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "x-right": "documents:read",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/v1/documents/conditions": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "The reference to conditions of the filter",
+        "description": "The reference to a tree of conditions for addresses (`conditions` of `GET /documents` and the search): the conditions go in the body, the reference in the URL, so no value stands in an address. Only the caller opens it; nothing is stored. 404 for a lens that is not the caller's, 403 for a condition on a person's facts (as the `fact` filter), 422 for what does not fit: a field that is missing or whose type takes not the operator or value, a lens that contains itself, lenses within lenses more than 3 deep, a lens that searches for words.",
+        "operationId": "make_conditions_ref_api_v1_documents_conditions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConditionsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "only editors and admins control the processing of this document"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "document 01999d5e-8a7f-7c1e-b6a3-2f4d5e6f7a8b not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Content",
+                  "status": 422,
+                  "detail": "from_node: Input should be 'ocr', 'parse', ..."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "an unexpected error occurred"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Content Too Large",
+                  "status": 413,
+                  "detail": "the request body is larger than 1048576 bytes"
+                }
+              }
+            }
+          }
+        },
+        "x-reads": true,
+        "x-right": "documents:read",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/v1/documents/conditions/{ref}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "The conditions a reference names",
+        "description": "To show the conditions of an address. Only who made the reference opens it: 422 for another's, or one that names nothing.",
+        "operationId": "open_conditions_ref_api_v1_documents_conditions__ref__get",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 8000,
+              "title": "Ref"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "authentication is required"
                 }
               }
             }
@@ -31034,6 +32615,42 @@
         ],
         "title": "AllGroup[ConditionSchema]"
       },
+      "AllGroup_FilterConditionSchema_-Input": {
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/GroupItems_FilterConditionSchema_-Input"
+          },
+          "not": {
+            "type": "boolean",
+            "title": "Not",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "all"
+        ],
+        "title": "AllGroup[FilterConditionSchema]"
+      },
+      "AllGroup_FilterConditionSchema_-Output": {
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/GroupItems_FilterConditionSchema_-Output"
+          },
+          "not": {
+            "type": "boolean",
+            "title": "Not",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "all"
+        ],
+        "title": "AllGroup[FilterConditionSchema]"
+      },
       "AllGroup_FolderConditionBody_-Input": {
         "properties": {
           "all": {
@@ -31162,6 +32779,42 @@
           "any"
         ],
         "title": "AnyGroup[ConditionSchema]"
+      },
+      "AnyGroup_FilterConditionSchema_-Input": {
+        "properties": {
+          "any": {
+            "$ref": "#/components/schemas/GroupItems_FilterConditionSchema_-Input"
+          },
+          "not": {
+            "type": "boolean",
+            "title": "Not",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "any"
+        ],
+        "title": "AnyGroup[FilterConditionSchema]"
+      },
+      "AnyGroup_FilterConditionSchema_-Output": {
+        "properties": {
+          "any": {
+            "$ref": "#/components/schemas/GroupItems_FilterConditionSchema_-Output"
+          },
+          "not": {
+            "type": "boolean",
+            "title": "Not",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "any"
+        ],
+        "title": "AnyGroup[FilterConditionSchema]"
       },
       "AnyGroup_FolderConditionBody_-Input": {
         "properties": {
@@ -32853,6 +34506,81 @@
           "conditions"
         ],
         "title": "ConditionStepAction"
+      },
+      "ConditionsIn": {
+        "properties": {
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Input"
+              },
+              {
+                "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Input"
+              }
+            ],
+            "title": "Conditions",
+            "description": "Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conditions"
+        ],
+        "title": "ConditionsIn",
+        "examples": [
+          {
+            "conditions": {
+              "all": [
+                {
+                  "field": "mail_sender",
+                  "op": "ends_with",
+                  "value": "@example.org"
+                },
+                {
+                  "any": [
+                    {
+                      "fact_kind": "iban",
+                      "field": "fact",
+                      "op": "present"
+                    },
+                    {
+                      "field": "lens",
+                      "op": "is_not",
+                      "value": "01999d5e-6666-7c1e-b6a3-2f4d5e6f7a8b"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ConditionsOut": {
+        "properties": {
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Output"
+              },
+              {
+                "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Output"
+              }
+            ],
+            "title": "Conditions"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "The conditions' reference for addresses (`conditions` of `GET /documents`): only the caller opens it; the same conditions give the same one while the instance's secret key stays."
+          }
+        },
+        "type": "object",
+        "required": [
+          "conditions",
+          "ref"
+        ],
+        "title": "ConditionsOut"
       },
       "ConfigurationOut": {
         "properties": {
@@ -37233,6 +38961,165 @@
         "title": "FileType",
         "description": "What kind of file it is, as a folder rule looks at it: by its content."
       },
+      "FilterConditionSchema": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/FilterField"
+          },
+          "op": {
+            "$ref": "#/components/schemas/FilterOp"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyValue"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "None for `present` and `missing`, a list for `in`, otherwise one value: an id (of a lens too), a channel, a text, a date `YYYY-MM-DD` (also for `gt` and `lt` of a period field) or a field value as in `fields` of a document."
+          },
+          "field_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Id",
+            "description": "Only when `field` is `field`."
+          },
+          "fact_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when `field` is `fact`: the kind of the facts."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "op"
+        ],
+        "title": "FilterConditionSchema",
+        "description": "`field` `op` `value`, as a rule's condition (`ConditionSchema`) on what the rows of the\nfilter do not have: field (by its type: number, amount, date: `is`, `gt`, `lt`; text and\nlink: `is`, `in`, `contains`; choice: `is`, `in`; boolean: `is`; period: `is`,\n`overlaps`, `gt`, `lt`; each also `present`, `missing`), fact (`is`, `in`, `present`,\n`missing`), relation, channel, the mail a document came with (`mail_…`) and the intake\nfolder (`folder…`). No regular expression and no pattern of paths (`matches`), not the\ntext: the search finds words. And a lens of the caller's own: `is` (its documents) or\n`is_not` (the others), its id the value; lenses within lenses at most\n`MAX_LENS_DEPTH` deep.",
+        "examples": [
+          {
+            "field": "field",
+            "field_id": "01999d5e-5555-7c1e-b6a3-2f4d5e6f7a8b",
+            "op": "gt",
+            "value": {
+              "amount": "100.00",
+              "currency": "EUR"
+            }
+          },
+          {
+            "field": "mail_sender",
+            "op": "ends_with",
+            "value": "@example.org"
+          },
+          {
+            "field": "lens",
+            "op": "is_not",
+            "value": "01999d5e-6666-7c1e-b6a3-2f4d5e6f7a8b"
+          }
+        ]
+      },
+      "FilterField": {
+        "type": "string",
+        "enum": [
+          "field",
+          "fact",
+          "relation",
+          "channel",
+          "mail_mailbox",
+          "mail_sender",
+          "mail_recipient",
+          "mail_to",
+          "mail_cc",
+          "mail_subject",
+          "mail_importance",
+          "mail_keyword",
+          "mail_flag",
+          "folder",
+          "folder_subfolder",
+          "folder_filename",
+          "lens"
+        ],
+        "title": "FilterField",
+        "description": "What a filter's condition looks at: a rule's condition field (`FILTER_FIELDS`) or a lens\n(`LensCondition`)."
+      },
+      "FilterOp": {
+        "type": "string",
+        "enum": [
+          "is",
+          "in",
+          "contains",
+          "gt",
+          "lt",
+          "overlaps",
+          "present",
+          "missing",
+          "starts_with",
+          "ends_with",
+          "is_not"
+        ],
+        "title": "FilterOp",
+        "description": "The operators of a filter's conditions: a rule's, but `matches`; `is_not` of a lens."
+      },
       "FlagColor": {
         "type": "string",
         "enum": [
@@ -38482,6 +40369,42 @@
             },
             {
               "$ref": "#/components/schemas/AnyGroup_ConditionSchema_-Output"
+            }
+          ]
+        },
+        "type": "array",
+        "maxItems": 50,
+        "minItems": 1
+      },
+      "GroupItems_FilterConditionSchema_-Input": {
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FilterConditionSchema"
+            },
+            {
+              "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Input"
+            },
+            {
+              "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Input"
+            }
+          ]
+        },
+        "type": "array",
+        "maxItems": 50,
+        "minItems": 1
+      },
+      "GroupItems_FilterConditionSchema_-Output": {
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FilterConditionSchema"
+            },
+            {
+              "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Output"
+            },
+            {
+              "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Output"
             }
           ]
         },
@@ -40658,6 +42581,105 @@
             "maxItems": 5,
             "title": "Facts",
             "description": "Facts the documents have, each (`fact` of `GET /documents`)."
+          },
+          "not_contact_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Contact Ids"
+          },
+          "not_document_type_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Document Type Ids"
+          },
+          "not_contact_group_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Contact Group Ids"
+          },
+          "not_document_type_group_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Document Type Group Ids"
+          },
+          "not_topic_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Topic Ids"
+          },
+          "not_tag_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Tag Ids"
+          },
+          "not_space_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Not Space Ids"
+          },
+          "without": {
+            "items": {
+              "$ref": "#/components/schemas/Without"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Without",
+            "description": "Kinds a document may also lack (`without` of `GET /documents`)."
+          },
+          "in_inbox": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Inbox",
+            "description": "Only the documents that stand open in the owner's inbox (true) or those that do not (false), as `in_inbox` of `GET /documents`."
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Input"
+              },
+              {
+                "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Input"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditions",
+            "description": "Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition."
           }
         },
         "additionalProperties": false,
@@ -40799,6 +42821,106 @@
             },
             "type": "array",
             "title": "Facts"
+          },
+          "not_contact_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Contact Ids"
+          },
+          "not_document_type_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Document Type Ids"
+          },
+          "not_contact_group_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Contact Group Ids"
+          },
+          "not_document_type_group_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Document Type Group Ids"
+          },
+          "not_topic_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Topic Ids"
+          },
+          "not_tag_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Tag Ids"
+          },
+          "not_space_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Space Ids"
+          },
+          "without": {
+            "items": {
+              "$ref": "#/components/schemas/Without"
+            },
+            "type": "array",
+            "title": "Without"
+          },
+          "in_inbox": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Inbox"
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllGroup_FilterConditionSchema_-Output"
+              },
+              {
+                "$ref": "#/components/schemas/AnyGroup_FilterConditionSchema_-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditions"
+          },
+          "conditions_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditions Ref",
+            "description": "The conditions' reference, for `conditions` of `GET /documents`."
           }
         },
         "type": "object",
@@ -40816,10 +42938,21 @@
           "document_date_from",
           "document_date_to",
           "document_period",
-          "facts"
+          "facts",
+          "not_contact_ids",
+          "not_document_type_ids",
+          "not_contact_group_ids",
+          "not_document_type_group_ids",
+          "not_topic_ids",
+          "not_tag_ids",
+          "not_space_ids",
+          "without",
+          "in_inbox",
+          "conditions",
+          "conditions_ref"
         ],
         "title": "LensFilterOut",
-        "description": "The filters of a lens as `LensFilterBody`, each fact with its value."
+        "description": "The filters of a lens as `LensFilterBody`, each fact with its value, the conditions with\ntheir reference."
       },
       "LensOrder": {
         "properties": {
@@ -46364,6 +48497,9 @@
           "display_name_taken",
           "username_of_other",
           "lenses_limit",
+          "lens_condition_cycle",
+          "lens_condition_depth",
+          "lens_condition_words",
           "rules_limit",
           "webhooks_limit",
           "model_call_taken",
@@ -52238,6 +54374,17 @@
           }
         ]
       },
+      "Without": {
+        "type": "string",
+        "enum": [
+          "contact",
+          "document_type",
+          "topic",
+          "tags"
+        ],
+        "title": "Without",
+        "description": "A kind a filter also takes documents without (`DocumentFilter.without`)."
+      },
       "YearCount": {
         "properties": {
           "year": {
@@ -53279,6 +55426,13 @@
     },
     "lenses_limit": {
       "max": "number"
+    },
+    "lens_condition_cycle": {},
+    "lens_condition_depth": {
+      "max": "number"
+    },
+    "lens_condition_words": {
+      "name": "text"
     },
     "rules_limit": {
       "max": "number"

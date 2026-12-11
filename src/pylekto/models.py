@@ -820,6 +820,69 @@ What kind of file it is, as a folder rule looks at it: by its content.
 """
 
 
+type Value2 = Annotated[list[str], Field(max_length=100, title="Value")]
+"""
+None for `present` and `missing`, a list for `in`, otherwise one value: an id (of a lens too), a channel, a text, a date `YYYY-MM-DD` (also for `gt` and `lt` of a period field) or a field value as in `fields` of a document.
+"""
+
+
+type Value3 = Annotated[list[str | bool | int | float], Field(max_length=100, title="Value")]
+"""
+None for `present` and `missing`, a list for `in`, otherwise one value: an id (of a lens too), a channel, a text, a date `YYYY-MM-DD` (also for `gt` and `lt` of a period field) or a field value as in `fields` of a document.
+"""
+
+
+type FilterField = Annotated[
+    Literal[
+        "field",
+        "fact",
+        "relation",
+        "channel",
+        "mail_mailbox",
+        "mail_sender",
+        "mail_recipient",
+        "mail_to",
+        "mail_cc",
+        "mail_subject",
+        "mail_importance",
+        "mail_keyword",
+        "mail_flag",
+        "folder",
+        "folder_subfolder",
+        "folder_filename",
+        "lens",
+    ]
+    | Unknown,
+    Field(title="FilterField"),
+]
+"""
+What a filter's condition looks at: a rule's condition field (`FILTER_FIELDS`) or a lens
+(`LensCondition`).
+"""
+
+
+type FilterOp = Annotated[
+    Literal[
+        "is",
+        "in",
+        "contains",
+        "gt",
+        "lt",
+        "overlaps",
+        "present",
+        "missing",
+        "starts_with",
+        "ends_with",
+        "is_not",
+    ]
+    | Unknown,
+    Field(title="FilterOp"),
+]
+"""
+The operators of a filter's conditions: a rule's, but `matches`; `is_not` of a lens.
+"""
+
+
 type FlagColor = Annotated[
     Literal["red", "orange", "yellow", "green", "blue", "purple", "gray"] | Unknown,
     Field(title="FlagColor"),
@@ -971,7 +1034,7 @@ class HeaderIn(BaseModel):
     """
 
 
-type Value2 = Annotated[str, Field(max_length=4096, min_length=1, title="Value")]
+type Value4 = Annotated[str, Field(max_length=4096, min_length=1, title="Value")]
 """
 Left out or null: the header keeps the value it has (a new header needs one).
 """
@@ -984,7 +1047,7 @@ class HeaderPatch(BaseModel):
     name: Annotated[
         str, Field(examples=["Authorization"], max_length=100, min_length=1, title="Name")
     ]
-    value: Annotated[Value2 | None, Field(title="Value")] = None
+    value: Annotated[Value4 | None, Field(title="Value")] = None
     """
     Left out or null: the header keeps the value it has (a new header needs one).
     """
@@ -1623,7 +1686,7 @@ ends it, moved to a folder or to the trash.
 """
 
 
-type Value3 = Annotated[str, Field(max_length=1000, title="Value")]
+type Value5 = Annotated[str, Field(max_length=1000, title="Value")]
 
 
 type MailField = Annotated[
@@ -1684,7 +1747,7 @@ class MailStepBody(BaseModel):
         extra="forbid",
     )
     action: MailAction
-    value: Annotated[Value3 | None, Field(title="Value")] = None
+    value: Annotated[Value5 | None, Field(title="Value")] = None
 
 
 class MailWaitingOut(BaseModel):
@@ -2750,6 +2813,9 @@ type ReasonCode = Annotated[
         "display_name_taken",
         "username_of_other",
         "lenses_limit",
+        "lens_condition_cycle",
+        "lens_condition_depth",
+        "lens_condition_words",
         "rules_limit",
         "webhooks_limit",
         "model_call_taken",
@@ -4296,6 +4362,14 @@ class WebhookPatch(BaseModel):
     """
 
 
+type Without = Annotated[
+    Literal["contact", "document_type", "topic", "tags"] | Unknown, Field(title="Without")
+]
+"""
+A kind a filter also takes documents without (`DocumentFilter.without`).
+"""
+
+
 class YearCount(BaseModel):
     year: Annotated[int, Field(title="Year")]
     count: Annotated[int, Field(title="Count")]
@@ -5498,6 +5572,41 @@ class FieldVerdictsOut(BaseModel):
     """
 
 
+class FilterConditionSchema(BaseModel):
+    """
+    `field` `op` `value`, as a rule's condition (`ConditionSchema`) on what the rows of the
+    filter do not have: field (by its type: number, amount, date: `is`, `gt`, `lt`; text and
+    link: `is`, `in`, `contains`; choice: `is`, `in`; boolean: `is`; period: `is`,
+    `overlaps`, `gt`, `lt`; each also `present`, `missing`), fact (`is`, `in`, `present`,
+    `missing`), relation, channel, the mail a document came with (`mail_…`) and the intake
+    folder (`folder…`). No regular expression and no pattern of paths (`matches`), not the
+    text: the search finds words. And a lens of the caller's own: `is` (its documents) or
+    `is_not` (the others), its id the value; lenses within lenses at most
+    `MAX_LENS_DEPTH` deep.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    field: FilterField
+    op: FilterOp
+    value: Annotated[
+        str | bool | int | float | MoneyValue | PeriodValue | Value2 | Value3 | None,
+        Field(title="Value"),
+    ] = None
+    """
+    None for `present` and `missing`, a list for `in`, otherwise one value: an id (of a lens too), a channel, a text, a date `YYYY-MM-DD` (also for `gt` and `lt` of a period field) or a field value as in `fields` of a document.
+    """
+    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    """
+    Only when `field` is `field`.
+    """
+    fact_kind: IdentifierKind | None = None
+    """
+    Only when `field` is `fact`: the kind of the facts.
+    """
+
+
 class FlowOut(BaseModel):
     first_lane: Lane
     lane: Lane | None
@@ -6009,160 +6118,6 @@ class LabelCheckOut(BaseModel):
     """
 
 
-class LensFilterBody(BaseModel):
-    """
-    The filters as `GET /documents` takes them, with a list for each repeated parameter.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    contact_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Contact Ids")] = None
-    document_type_ids: Annotated[
-        list[UUID] | None, Field(max_length=50, title="Document Type Ids")
-    ] = None
-    contact_group_ids: Annotated[
-        list[UUID] | None, Field(max_length=50, title="Contact Group Ids")
-    ] = None
-    document_type_group_ids: Annotated[
-        list[UUID] | None, Field(max_length=50, title="Document Type Group Ids")
-    ] = None
-    topic_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Topic Ids")] = None
-    tag_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Tag Ids")] = None
-    space_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Space Ids")] = None
-    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
-    field_from: Annotated[date_aliased | None, Field(title="Field From")] = None
-    """
-    With `field_id` of a date or period field, as `field_from` of the list.
-    """
-    field_to: Annotated[date_aliased | None, Field(title="Field To")] = None
-    """
-    With `field_id` of a date or period field, as `field_to` of the list.
-    """
-    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")] = None
-    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")] = None
-    document_period: RelativePeriod | None = None
-    """
-    A period that moves with the day the lens is opened; not together with `document_date_from` or `_to`.
-    """
-    facts: Annotated[list[FactFilterBody] | None, Field(max_length=5, title="Facts")] = None
-    """
-    Facts the documents have, each (`fact` of `GET /documents`).
-    """
-
-
-class LensFilterOutV0_19(BaseModel):
-    """
-    The filters of a lens as `LensFilterBody`, each fact with its value.
-    """
-
-    contact_ids: Annotated[list[UUID], Field(title="Contact Ids")]
-    document_type_ids: Annotated[list[UUID], Field(title="Document Type Ids")]
-    contact_group_ids: Annotated[list[UUID], Field(title="Contact Group Ids")]
-    document_type_group_ids: Annotated[list[UUID], Field(title="Document Type Group Ids")]
-    topic_ids: Annotated[list[UUID], Field(title="Topic Ids")]
-    tag_ids: Annotated[list[UUID], Field(title="Tag Ids")]
-    space_ids: Annotated[list[UUID], Field(title="Space Ids")]
-    field_id: Annotated[UUID | None, Field(title="Field Id")]
-    field_from: Annotated[date_aliased | None, Field(title="Field From")]
-    field_to: Annotated[date_aliased | None, Field(title="Field To")]
-    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")]
-    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")]
-    document_period: RelativePeriod | None
-    facts: Annotated[list[FactFilterOutV0_19], Field(title="Facts")]
-
-
-class LensFilterOut(BaseModel):
-    """
-    The filters of a lens as `LensFilterBody`, each fact with its value.
-    """
-
-    contact_ids: Annotated[list[UUID], Field(title="Contact Ids")]
-    document_type_ids: Annotated[list[UUID], Field(title="Document Type Ids")]
-    contact_group_ids: Annotated[list[UUID], Field(title="Contact Group Ids")]
-    document_type_group_ids: Annotated[list[UUID], Field(title="Document Type Group Ids")]
-    topic_ids: Annotated[list[UUID], Field(title="Topic Ids")]
-    tag_ids: Annotated[list[UUID], Field(title="Tag Ids")]
-    space_ids: Annotated[list[UUID], Field(title="Space Ids")]
-    field_id: Annotated[UUID | None, Field(title="Field Id")]
-    field_from: Annotated[date_aliased | None, Field(title="Field From")]
-    field_to: Annotated[date_aliased | None, Field(title="Field To")]
-    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")]
-    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")]
-    document_period: RelativePeriod | None
-    facts: Annotated[list[FactFilterOut], Field(title="Facts")]
-
-
-class LensOutV0_19(BaseModel):
-    id: Annotated[UUID, Field(title="Id")]
-    name: Annotated[str, Field(title="Name")]
-    position: Annotated[int, Field(title="Position")]
-    """
-    Where it stands among the user's lenses, from 0.
-    """
-    filter: LensFilterOutV0_19
-    query: Annotated[str | None, Field(title="Query")]
-    sort: LensSort | None
-    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
-    grouping: Grouping
-    layout: Layout
-    card_field_ids: Annotated[list[UUID], Field(title="Card Field Ids")]
-    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")]
-    created_at: Annotated[AwareDatetime, Field(title="Created At")]
-    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
-
-
-class LensOut(BaseModel):
-    id: Annotated[UUID, Field(title="Id")]
-    name: Annotated[str, Field(title="Name")]
-    position: Annotated[int, Field(title="Position")]
-    """
-    Where it stands among the user's lenses, from 0.
-    """
-    filter: LensFilterOut
-    query: Annotated[str | None, Field(title="Query")]
-    sort: LensSort | None
-    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
-    grouping: Grouping
-    layout: Layout
-    card_field_ids: Annotated[list[UUID], Field(title="Card Field Ids")]
-    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")]
-    created_at: Annotated[AwareDatetime, Field(title="Created At")]
-    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
-
-
-class LensPatch(BaseModel):
-    """
-    Parts left out stay as they are; `null` clears `query`, `sort`, `sort_field_id` and
-    `due_field_id`.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[Name4 | None, Field(title="Name")] = None
-    filter: LensFilterBody | None = None
-    query: Annotated[Query1 | None, Field(title="Query")] = None
-    sort: LensSort | None = None
-    """
-    `relevance` (only with `query`), or a key of `GET /documents`; `field` and `-field` sort by `sort_field_id` (not with `query`). None: as the list or the search sorts by default.
-    """
-    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")] = None
-    grouping: Grouping | None = None
-    """
-    What the documents stand under: `month` of their document date, `due`: how soon `due_field_id` is due (overdue, within seven days, later, none), `document_type`, `contact`.
-    """
-    layout: Layout | None = None
-    card_field_ids: Annotated[CardFieldIds | None, Field(title="Card Field Ids")] = None
-    """
-    The fields a card shows, in this order; at most 3.
-    """
-    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")] = None
-    """
-    A date field: the deadline of the documents (yellow from seven days before, red after).
-    """
-
-
 class LogEntry(BaseModel):
     """
     One execution of one node.
@@ -6223,7 +6178,7 @@ class MailConditionBody(BaseModel):
     )
     field: MailField
     op: MailOperator
-    value: Annotated[Value3 | None, Field(title="Value")] = None
+    value: Annotated[Value5 | None, Field(title="Value")] = None
 
 
 class MailOriginOut(BaseModel):
@@ -8338,39 +8293,6 @@ class IntakeFolderOut(BaseModel):
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
 
 
-class LensCreate(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[str, Field(max_length=100, min_length=1, title="Name")]
-    """
-    Unique per user.
-    """
-    filter: LensFilterBody | None = None
-    query: Annotated[Query | None, Field(title="Query")] = None
-    """
-    Words.
-    """
-    sort: LensSort | None = None
-    """
-    `relevance` (only with `query`), or a key of `GET /documents`; `field` and `-field` sort by `sort_field_id` (not with `query`). None: as the list or the search sorts by default.
-    """
-    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")] = None
-    grouping: Grouping | None = "none"
-    """
-    What the documents stand under: `month` of their document date, `due`: how soon `due_field_id` is due (overdue, within seven days, later, none), `document_type`, `contact`.
-    """
-    layout: Layout | None = "grid"
-    card_field_ids: Annotated[list[UUID] | None, Field(max_length=3, title="Card Field Ids")] = None
-    """
-    The fields a card shows, in this order; at most 3.
-    """
-    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")] = None
-    """
-    A date field: the deadline of the documents (yellow from seven days before, red after).
-    """
-
-
 class ListedDocumentV0_19(BaseModel):
     """
     A document of a list or a search, with whether it stands in the caller's inbox.
@@ -9082,6 +9004,22 @@ class AllGroupConditionSchemaOutput(BaseModel):
     not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
 
 
+class AllGroupFilterConditionSchemaInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    all: GroupItemsFilterConditionSchemaInput
+    not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
+
+
+class AllGroupFilterConditionSchemaOutput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    all: GroupItemsFilterConditionSchemaOutput
+    not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
+
+
 class AllGroupFolderConditionBodyInput(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -9135,6 +9073,22 @@ class AnyGroupConditionSchemaOutput(BaseModel):
         extra="forbid",
     )
     any: GroupItemsConditionSchemaOutput
+    not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
+
+
+class AnyGroupFilterConditionSchemaInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    any: GroupItemsFilterConditionSchemaInput
+    not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
+
+
+class AnyGroupFilterConditionSchemaOutput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    any: GroupItemsFilterConditionSchemaOutput
     not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
 
 
@@ -9206,6 +9160,30 @@ class ConditionStepActionOutput(BaseModel):
     ]
     """
     On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count.
+    """
+
+
+class ConditionsIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    conditions: Annotated[
+        AllGroupFilterConditionSchemaInput | AnyGroupFilterConditionSchemaInput,
+        Field(title="Conditions"),
+    ]
+    """
+    Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep.
+    """
+
+
+class ConditionsOut(BaseModel):
+    conditions: Annotated[
+        AllGroupFilterConditionSchemaOutput | AnyGroupFilterConditionSchemaOutput,
+        Field(title="Conditions"),
+    ]
+    ref: Annotated[str, Field(title="Ref")]
+    """
+    The conditions' reference for addresses (`conditions` of `GET /documents`): only the caller opens it; the same conditions give the same one while the instance's secret key stays.
     """
 
 
@@ -9345,6 +9323,26 @@ type GroupItemsConditionSchemaOutput = Annotated[
 ]
 
 
+type GroupItemsFilterConditionSchemaInput = Annotated[
+    list[
+        FilterConditionSchema
+        | AllGroupFilterConditionSchemaInput
+        | AnyGroupFilterConditionSchemaInput
+    ],
+    Field(max_length=50, min_length=1),
+]
+
+
+type GroupItemsFilterConditionSchemaOutput = Annotated[
+    list[
+        FilterConditionSchema
+        | AllGroupFilterConditionSchemaOutput
+        | AnyGroupFilterConditionSchemaOutput
+    ],
+    Field(max_length=50, min_length=1),
+]
+
+
 type GroupItemsFolderConditionBodyInput = Annotated[
     list[FolderConditionBody | AllGroupFolderConditionBodyInput | AnyGroupFolderConditionBodyInput],
     Field(max_length=50, min_length=1),
@@ -9369,6 +9367,241 @@ type GroupItemsMailConditionBodyOutput = Annotated[
     list[MailConditionBody | AllGroupMailConditionBodyOutput | AnyGroupMailConditionBodyOutput],
     Field(max_length=50, min_length=1),
 ]
+
+
+class LensCreate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(max_length=100, min_length=1, title="Name")]
+    """
+    Unique per user.
+    """
+    filter: LensFilterBody | None = None
+    query: Annotated[Query | None, Field(title="Query")] = None
+    """
+    Words.
+    """
+    sort: LensSort | None = None
+    """
+    `relevance` (only with `query`), or a key of `GET /documents`; `field` and `-field` sort by `sort_field_id` (not with `query`). None: as the list or the search sorts by default.
+    """
+    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")] = None
+    grouping: Grouping | None = "none"
+    """
+    What the documents stand under: `month` of their document date, `due`: how soon `due_field_id` is due (overdue, within seven days, later, none), `document_type`, `contact`.
+    """
+    layout: Layout | None = "grid"
+    card_field_ids: Annotated[list[UUID] | None, Field(max_length=3, title="Card Field Ids")] = None
+    """
+    The fields a card shows, in this order; at most 3.
+    """
+    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")] = None
+    """
+    A date field: the deadline of the documents (yellow from seven days before, red after).
+    """
+
+
+class LensFilterBody(BaseModel):
+    """
+    The filters as `GET /documents` takes them, with a list for each repeated parameter.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    contact_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Contact Ids")] = None
+    document_type_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Document Type Ids")
+    ] = None
+    contact_group_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Contact Group Ids")
+    ] = None
+    document_type_group_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Document Type Group Ids")
+    ] = None
+    topic_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Topic Ids")] = None
+    tag_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Tag Ids")] = None
+    space_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Space Ids")] = None
+    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    field_from: Annotated[date_aliased | None, Field(title="Field From")] = None
+    """
+    With `field_id` of a date or period field, as `field_from` of the list.
+    """
+    field_to: Annotated[date_aliased | None, Field(title="Field To")] = None
+    """
+    With `field_id` of a date or period field, as `field_to` of the list.
+    """
+    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")] = None
+    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")] = None
+    document_period: RelativePeriod | None = None
+    """
+    A period that moves with the day the lens is opened; not together with `document_date_from` or `_to`.
+    """
+    facts: Annotated[list[FactFilterBody] | None, Field(max_length=5, title="Facts")] = None
+    """
+    Facts the documents have, each (`fact` of `GET /documents`).
+    """
+    not_contact_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Not Contact Ids")] = (
+        None
+    )
+    not_document_type_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Not Document Type Ids")
+    ] = None
+    not_contact_group_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Not Contact Group Ids")
+    ] = None
+    not_document_type_group_ids: Annotated[
+        list[UUID] | None, Field(max_length=50, title="Not Document Type Group Ids")
+    ] = None
+    not_topic_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Not Topic Ids")] = None
+    not_tag_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Not Tag Ids")] = None
+    not_space_ids: Annotated[list[UUID] | None, Field(max_length=50, title="Not Space Ids")] = None
+    without: Annotated[list[Without] | None, Field(max_length=4, title="Without")] = None
+    """
+    Kinds a document may also lack (`without` of `GET /documents`).
+    """
+    in_inbox: Annotated[bool | None, Field(title="In Inbox")] = None
+    """
+    Only the documents that stand open in the owner's inbox (true) or those that do not (false), as `in_inbox` of `GET /documents`.
+    """
+    conditions: Annotated[
+        AllGroupFilterConditionSchemaInput | AnyGroupFilterConditionSchemaInput | None,
+        Field(title="Conditions"),
+    ] = None
+    """
+    Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition.
+    """
+
+
+class LensFilterOutV0_19(BaseModel):
+    """
+    The filters of a lens as `LensFilterBody`, each fact with its value.
+    """
+
+    contact_ids: Annotated[list[UUID], Field(title="Contact Ids")]
+    document_type_ids: Annotated[list[UUID], Field(title="Document Type Ids")]
+    contact_group_ids: Annotated[list[UUID], Field(title="Contact Group Ids")]
+    document_type_group_ids: Annotated[list[UUID], Field(title="Document Type Group Ids")]
+    topic_ids: Annotated[list[UUID], Field(title="Topic Ids")]
+    tag_ids: Annotated[list[UUID], Field(title="Tag Ids")]
+    space_ids: Annotated[list[UUID], Field(title="Space Ids")]
+    field_id: Annotated[UUID | None, Field(title="Field Id")]
+    field_from: Annotated[date_aliased | None, Field(title="Field From")]
+    field_to: Annotated[date_aliased | None, Field(title="Field To")]
+    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")]
+    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")]
+    document_period: RelativePeriod | None
+    facts: Annotated[list[FactFilterOutV0_19], Field(title="Facts")]
+
+
+class LensFilterOut(BaseModel):
+    """
+    The filters of a lens as `LensFilterBody`, each fact with its value, the conditions with
+    their reference.
+    """
+
+    contact_ids: Annotated[list[UUID], Field(title="Contact Ids")]
+    document_type_ids: Annotated[list[UUID], Field(title="Document Type Ids")]
+    contact_group_ids: Annotated[list[UUID], Field(title="Contact Group Ids")]
+    document_type_group_ids: Annotated[list[UUID], Field(title="Document Type Group Ids")]
+    topic_ids: Annotated[list[UUID], Field(title="Topic Ids")]
+    tag_ids: Annotated[list[UUID], Field(title="Tag Ids")]
+    space_ids: Annotated[list[UUID], Field(title="Space Ids")]
+    field_id: Annotated[UUID | None, Field(title="Field Id")]
+    field_from: Annotated[date_aliased | None, Field(title="Field From")]
+    field_to: Annotated[date_aliased | None, Field(title="Field To")]
+    document_date_from: Annotated[date_aliased | None, Field(title="Document Date From")]
+    document_date_to: Annotated[date_aliased | None, Field(title="Document Date To")]
+    document_period: RelativePeriod | None
+    facts: Annotated[list[FactFilterOut], Field(title="Facts")]
+    not_contact_ids: Annotated[list[UUID], Field(title="Not Contact Ids")]
+    not_document_type_ids: Annotated[list[UUID], Field(title="Not Document Type Ids")]
+    not_contact_group_ids: Annotated[list[UUID], Field(title="Not Contact Group Ids")]
+    not_document_type_group_ids: Annotated[list[UUID], Field(title="Not Document Type Group Ids")]
+    not_topic_ids: Annotated[list[UUID], Field(title="Not Topic Ids")]
+    not_tag_ids: Annotated[list[UUID], Field(title="Not Tag Ids")]
+    not_space_ids: Annotated[list[UUID], Field(title="Not Space Ids")]
+    without: Annotated[list[Without], Field(title="Without")]
+    in_inbox: Annotated[bool | None, Field(title="In Inbox")]
+    conditions: Annotated[
+        AllGroupFilterConditionSchemaOutput | AnyGroupFilterConditionSchemaOutput | None,
+        Field(title="Conditions"),
+    ]
+    conditions_ref: Annotated[str | None, Field(title="Conditions Ref")]
+    """
+    The conditions' reference, for `conditions` of `GET /documents`.
+    """
+
+
+class LensOutV0_19(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    name: Annotated[str, Field(title="Name")]
+    position: Annotated[int, Field(title="Position")]
+    """
+    Where it stands among the user's lenses, from 0.
+    """
+    filter: LensFilterOutV0_19
+    query: Annotated[str | None, Field(title="Query")]
+    sort: LensSort | None
+    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
+    grouping: Grouping
+    layout: Layout
+    card_field_ids: Annotated[list[UUID], Field(title="Card Field Ids")]
+    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")]
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
+
+
+class LensOut(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    name: Annotated[str, Field(title="Name")]
+    position: Annotated[int, Field(title="Position")]
+    """
+    Where it stands among the user's lenses, from 0.
+    """
+    filter: LensFilterOut
+    query: Annotated[str | None, Field(title="Query")]
+    sort: LensSort | None
+    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
+    grouping: Grouping
+    layout: Layout
+    card_field_ids: Annotated[list[UUID], Field(title="Card Field Ids")]
+    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")]
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
+
+
+class LensPatch(BaseModel):
+    """
+    Parts left out stay as they are; `null` clears `query`, `sort`, `sort_field_id` and
+    `due_field_id`.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[Name4 | None, Field(title="Name")] = None
+    filter: LensFilterBody | None = None
+    query: Annotated[Query1 | None, Field(title="Query")] = None
+    sort: LensSort | None = None
+    """
+    `relevance` (only with `query`), or a key of `GET /documents`; `field` and `-field` sort by `sort_field_id` (not with `query`). None: as the list or the search sorts by default.
+    """
+    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")] = None
+    grouping: Grouping | None = None
+    """
+    What the documents stand under: `month` of their document date, `due`: how soon `due_field_id` is due (overdue, within seven days, later, none), `document_type`, `contact`.
+    """
+    layout: Layout | None = None
+    card_field_ids: Annotated[CardFieldIds | None, Field(title="Card Field Ids")] = None
+    """
+    The fields a card shows, in this order; at most 3.
+    """
+    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")] = None
+    """
+    A date field: the deadline of the documents (yellow from seven days before, red after).
+    """
 
 
 class MailRuleCreate(BaseModel):
@@ -9793,16 +10026,21 @@ class RuleVersionOut(BaseModel):
 
 AllGroupConditionSchemaInput.model_rebuild()
 AllGroupConditionSchemaOutput.model_rebuild()
+AllGroupFilterConditionSchemaInput.model_rebuild()
+AllGroupFilterConditionSchemaOutput.model_rebuild()
 AllGroupFolderConditionBodyInput.model_rebuild()
 AllGroupFolderConditionBodyOutput.model_rebuild()
 AllGroupMailConditionBodyInput.model_rebuild()
 AllGroupMailConditionBodyOutput.model_rebuild()
 AnyGroupConditionSchemaInput.model_rebuild()
 AnyGroupConditionSchemaOutput.model_rebuild()
+AnyGroupFilterConditionSchemaInput.model_rebuild()
+AnyGroupFilterConditionSchemaOutput.model_rebuild()
 AnyGroupFolderConditionBodyInput.model_rebuild()
 AnyGroupFolderConditionBodyOutput.model_rebuild()
 AnyGroupMailConditionBodyInput.model_rebuild()
 AnyGroupMailConditionBodyOutput.model_rebuild()
+LensCreate.model_rebuild()
 
 
 type AllGroupConditionSchemaOutputAny = AllGroupConditionSchemaOutput | AllGroupConditionSchemaOutputV0_19
