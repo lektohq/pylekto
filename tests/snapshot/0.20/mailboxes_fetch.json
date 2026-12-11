@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/mailboxes/{id}/fetch",
-  "path": "/mailboxes/01a264c1-0b44-761d-9482-7e0ebc8c8f65/fetch",
+  "path": "/mailboxes/01a266c4-dd0d-7288-a69c-e8dea81725d7/fetch",
   "params": {},
   "json": null,
   "data": {},

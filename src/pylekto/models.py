@@ -2816,6 +2816,9 @@ type ReasonCode = Annotated[
         "lens_condition_cycle",
         "lens_condition_depth",
         "lens_condition_words",
+        "lens_condition_breaks",
+        "conditions_limit",
+        "conditions_too_long",
         "rules_limit",
         "webhooks_limit",
         "model_call_taken",
@@ -2832,6 +2835,9 @@ type ReasonCode = Annotated[
         "in_trash",
         "not_in_trash",
         "merged_into_trashed",
+        "merged_into_trashed_unseen",
+        "merged_into_uneditable",
+        "merged_into_uneditable_unseen",
         "no_trashed_twin",
         "no_text_yet",
         "no_structure_yet",
@@ -2902,6 +2908,8 @@ type ReasonCode = Annotated[
         "rule_webhook_gone",
         "rule_fact_kind_gone",
         "rule_fact_role_gone",
+        "rule_template_fact_kind_gone",
+        "rule_conditions_dropped",
         "rule_webhook_unreadable",
         "task_no_answer",
         "task_error",
@@ -2919,6 +2927,7 @@ type ReasonCode = Annotated[
         "skip_changed_meanwhile",
         "skip_not_available",
         "bulk_too_many",
+        "bulk_search_too_wide",
         "bulk_ids_and_filter",
         "not_iban",
         "not_customer_number",
@@ -3049,7 +3058,9 @@ type ReasonCode = Annotated[
         "mail_rule_person_gone",
         "mail_rule_space_unreachable",
         "mail_rule_type_gone",
+        "mail_fallback_person_gone",
         "webhook_failing",
+        "webhook_template_fact_kind_gone",
         "delivery_webhook_off",
         "delivery_owner_inactive",
         "delivery_document_unavailable",
@@ -3064,15 +3075,18 @@ type ReasonCode = Annotated[
         "folder_scan_failed",
         "folder_paused",
         "folder_overlaps",
+        "folder_own_data",
         "folder_file_too_large",
         "folder_file_failed",
         "folder_after_failed",
         "folder_file_gone",
         "folder_file_unreadable",
         "folder_io_failed",
+        "folder_link",
         "folder_rule_person_gone",
         "folder_rule_space_unreachable",
         "folder_rule_unreadable",
+        "folder_fallback_person_gone",
     ]
     | Unknown,
     Field(title="ReasonCode"),
@@ -4033,13 +4047,13 @@ type TrashReason = Annotated[
 
 class TrashedInto(BaseModel):
     """
-    A document a document in the trash went into.
+    A document a document in the trash went into, one the caller may read.
     """
 
     id: Annotated[UUID, Field(title="Id")]
     title: Annotated[str, Field(title="Title")]
     """
-    Its title then.
+    Its title now.
     """
 
 
@@ -4870,8 +4884,8 @@ class ConditionSchema(BaseModel):
     folder a document came from (none: every folder condition fails): folder: `is`, `in` (the
     folder ids), `present`, `missing`; folder_subfolder (the path below the folder, empty in
     the folder itself), folder_filename: `contains`, `is`, `starts_with`, `ends_with`
-    (regardless of case), `matches` (a pattern of paths: `*`, `?`, `[...]` within a name,
-    `**` over folders; no regular expression).
+    (regardless of case), `matches` (a pattern of paths: `*`, `?`, `[...]` within a name, at
+    most four `*` in one, `**` over folders; no regular expression).
     """
 
     model_config = ConfigDict(
@@ -7298,11 +7312,11 @@ class TrashOut(BaseModel):
     """
     merged_into: TrashedInto | None
     """
-    With `merged` only.
+    With `merged` only, if the caller may read that document.
     """
     split_into: Annotated[list[TrashedInto], Field(title="Split Into")]
     """
-    With `split` only.
+    With `split` only: those of the parts the caller may read.
     """
     purge_at: Annotated[AwareDatetime, Field(title="Purge At")]
     """
@@ -8284,6 +8298,10 @@ class IntakeFolderOut(BaseModel):
     interval_minutes: Annotated[int, Field(title="Interval Minutes")]
     fallback: Fallback
     fallback_user_id: Annotated[UUID | None, Field(title="Fallback User Id")]
+    fallback_reason: ReasonOut | None
+    """
+    Why Lekto set the fallback to nothing: the person it took everything for was deleted or deactivated. Null otherwise; choosing the fallback anew clears it.
+    """
     after: AfterTaking
     move_to: Annotated[str, Field(title="Move To")]
     failed_to: Annotated[str, Field(title="Failed To")]
@@ -8471,7 +8489,7 @@ class MailPageOut(BaseModel):
     """
 
 
-class MailboxOut(BaseModel):
+class MailboxOutV0_19(BaseModel):
     """
     A mailbox, without its password.
     """
@@ -8493,6 +8511,17 @@ class MailboxOut(BaseModel):
     status: MailboxStatusOut
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
+
+
+class MailboxOut(MailboxOutV0_19):
+    """
+    A mailbox, without its password.
+    """
+
+    fallback_reason: ReasonOut | None
+    """
+    Why Lekto set the fallback to nothing: the person it took everything for was deleted or deactivated. Null otherwise; choosing the fallback anew clears it.
+    """
 
 
 class NodeReviewOut(BaseModel):
@@ -8669,11 +8698,15 @@ class SearchResultPage(BaseModel):
     """
     estimated_total: Annotated[int, Field(title="Estimated Total")]
     """
-    An estimate of the hits, not exact. At most 1000 hits can be reached.
+    An estimate of the hits, not exact. At most 1000 hits can be reached. With a filter the index does not hold (a value left out, `without`, `in_inbox`, `conditions`), the hits among the first 10000 of the index, checked and counted exactly; a lower bound where the index has more (`total_at_least`).
+    """
+    total_at_least: Annotated[bool, Field(title="Total At Least")]
+    """
+    `estimated_total` is a lower bound: with a filter the index does not hold, the index has more hits than the 10000 checked. An action on all hits (`POST /documents/bulk` with `q`) is refused then (`bulk_search_too_wide`).
     """
     word_total: Annotated[int, Field(title="Word Total")]
     """
-    An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first.
+    An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first. With a filter the index does not hold, the hits of the words among those `estimated_total` counts; a lower bound like it (`total_at_least`).
     """
     next_offset: Annotated[int | None, Field(title="Next Offset")]
     """
@@ -9124,7 +9157,7 @@ class AnyGroupMailConditionBodyOutput(BaseModel):
     not_: Annotated[bool | None, Field(alias="not", title="Not")] = False
 
 
-class ConditionStepActionInput(BaseModel):
+class ConditionStepAction(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -9137,29 +9170,14 @@ class ConditionStepActionInput(BaseModel):
     """
 
 
-class ConditionStepActionOutputV0_19(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+class ConditionStepOut(BaseModel):
     type: Annotated[Literal["condition"], Field(title="Type")]
     conditions: Annotated[
-        AllGroupConditionSchemaOutputV0_19 | AnyGroupConditionSchemaOutputV0_19, Field(title="Conditions")
+        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput | None,
+        Field(title="Conditions"),
     ]
     """
-    On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count.
-    """
-
-
-class ConditionStepActionOutput(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Annotated[Literal["condition"], Field(title="Type")]
-    conditions: Annotated[
-        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput, Field(title="Conditions")
-    ]
-    """
-    On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count.
+    On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count. None: an update dropped every condition of the step (they named kinds of facts Lekto no longer knows); it lets no document through, and the version is neither saved, applied nor switched on (422, `rule_conditions_dropped`).
     """
 
 
@@ -9205,7 +9223,7 @@ class FolderRuleCreate(BaseModel):
         Field(title="Conditions"),
     ] = None
     """
-    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
+    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
     """
     space_id: Annotated[UUID | None, Field(title="Space Id")] = None
     """
@@ -9237,7 +9255,7 @@ class FolderRuleDryRun(BaseModel):
         Field(title="Conditions"),
     ] = None
     """
-    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
+    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
     """
     space_id: Annotated[UUID | None, Field(title="Space Id")] = None
     """
@@ -9266,7 +9284,7 @@ class FolderRuleOut(BaseModel):
         Field(title="Conditions"),
     ]
     """
-    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
+    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
     """
     user_id: Annotated[UUID, Field(title="User Id")]
     space_id: Annotated[UUID | None, Field(title="Space Id")]
@@ -9297,7 +9315,7 @@ class FolderRulePatch(BaseModel):
         Field(title="Conditions"),
     ] = None
     """
-    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, `**` any number of levels, `?` one character; `post/**` is `post` and all below it); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
+    A tree as a document rule's: a group of `all` or `any`, `not` turns it around; its items are conditions or groups again, nested at most 5 deep, at most 50 conditions. Fields: `subfolder` (the folder below the intake folder the file lies in; a file directly in it has none) and `filename` with `contains`, `is`, `starts_with`, `ends_with` (regardless of case) and `matches` (a pattern as in `.gitignore`: `*` within one level, at most 4 in one, `**` any number of levels, `?` one character; `post/**` is `post` and all below it; one that runs out of time matches not); `file_type` with `is` (`pdf`, `image`, `mail`, by the file's content). Null: every file.
     """
     space_id: Annotated[UUID | None, Field(title="Space Id")] = None
     """
@@ -9470,7 +9488,7 @@ class LensFilterBody(BaseModel):
         Field(title="Conditions"),
     ] = None
     """
-    Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition.
+    Conditions as `POST /documents/conditions` takes them, here as written: the lens's own. Nested at most 5 deep, at most 50 conditions, those of the lenses they name counted in; lenses within lenses at most 3 deep. A lens that searches for words is no condition; conditions too long for the reference of an address are refused (`conditions_too_long`), and so are those that would make a lens containing this one, however deep, fail (`lens_condition_breaks`, naming it).
     """
 
 
@@ -9783,7 +9801,7 @@ type Actions = Annotated[
     | ForceReviewAction
     | SendWebhookAction
     | AskWebhookAction
-    | ConditionStepActionInput,
+    | ConditionStepAction,
     Field(discriminator="type"),
 ]
 
@@ -9882,9 +9900,22 @@ type Actions2 = Annotated[
     | ForceReviewAction
     | SendWebhookAction
     | AskWebhookAction
-    | ConditionStepActionOutput,
+    | ConditionStepOut,
     Field(discriminator="type"),
 ]
+
+
+class ConditionStepActionOutputV0_19(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Annotated[Literal["condition"], Field(title="Type")]
+    conditions: Annotated[
+        AllGroupConditionSchemaOutputV0_19 | AnyGroupConditionSchemaOutputV0_19, Field(title="Conditions")
+    ]
+    """
+    On the document as the rule's steps before left it, and on `step` (what a step that asks brought). If they do not hold, the rule ends here; its steps before count.
+    """
 
 
 type Actions2V0_19 = Annotated[
@@ -10004,8 +10035,12 @@ class RuleVersionOut(BaseModel):
     priority: Annotated[int, Field(title="Priority")]
     triggers: Annotated[list[Trigger], Field(title="Triggers")]
     conditions: Annotated[
-        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput, Field(title="Conditions")
+        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput | None,
+        Field(title="Conditions"),
     ]
+    """
+    None: an update dropped every condition of this version (they named kinds of facts Lekto no longer knows); it matches no document, and applying it is 422 (`rule_conditions_dropped`).
+    """
     actions: Annotated[list[Actions2], Field(title="Actions")]
     rule_id: Annotated[UUID, Field(title="Rule Id")]
     version: Annotated[int, Field(title="Version")]
@@ -10047,7 +10082,6 @@ type AllGroupConditionSchemaOutputAny = AllGroupConditionSchemaOutput | AllGroup
 type AnyGroupConditionSchemaOutputAny = AnyGroupConditionSchemaOutput | AnyGroupConditionSchemaOutputV0_19
 type ClassifierStatusOutAny = ClassifierStatusOut | ClassifierStatusOutV0_17
 type ConditionSchemaAny = ConditionSchema | ConditionSchemaV0_19
-type ConditionStepActionOutputAny = ConditionStepActionOutput | ConditionStepActionOutputV0_19
 type ConfigurationOutAny = ConfigurationOut | ConfigurationOutV0_19
 type DocumentChangedAny = DocumentChanged | DocumentChangedV0_19
 type DocumentDetailsAny = DocumentDetails | DocumentDetailsV0_19
@@ -10063,6 +10097,7 @@ type InboxPageAny = InboxPage | InboxPageV0_19
 type LensFilterOutAny = LensFilterOut | LensFilterOutV0_19
 type LensOutAny = LensOut | LensOutV0_19
 type ListedDocumentAny = ListedDocument | ListedDocumentV0_19
+type MailboxOutAny = MailboxOut | MailboxOutV0_19
 type MeAny = Me | MeV0_18
 type ModelCallOutAny = ModelCallOut | ModelCallOutV0_16
 type OpenDetailOutAny = OpenDetailOut | OpenDetailOutV0_19

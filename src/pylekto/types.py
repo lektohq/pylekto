@@ -35,9 +35,8 @@ class DocumentFilter(TypedDict, total=False):
 
     Every key narrows the documents; values in a list mean any of them, those of a ``not_…``
     list none of them, and an empty list is refused (``ValueError``: leave the key out for no
-    filter). A search takes a :class:`SearchFilter`, which adds ``in_inbox``; a change of many
-    documents, a list, its count, its sums and its facets a :class:`BulkFilter`, which adds
-    ``ids`` as well.
+    filter). A search takes a :class:`SearchFilter`, the same; a change of many documents, a
+    list, its count, its sums and its facets a :class:`BulkFilter`, which adds ``ids``.
 
     Example::
 
@@ -84,24 +83,21 @@ class DocumentFilter(TypedDict, total=False):
     conditions: str
     """Conditions as the rules have them, by their reference from
     ``documents.conditions_ref``; only the caller's own opens."""
+    in_inbox: bool
+    """Documents open in the caller's inbox (``True``) or not (``False``), as each document's
+    ``in_inbox`` marks them and ``GET /inbox/summary`` counts them: in processing, to review, to
+    intervene, or new and not seen by the caller since; in the spaces the caller edits, with
+    ``all_users`` in every user's inbox, with the caller's own seen marks."""
 
 
 class SearchFilter(DocumentFilter, total=False):
-    """Which documents a search takes: a :class:`DocumentFilter` and ``in_inbox``.
-
-    The stream does not take ``in_inbox``.
+    """Which documents a search takes: a :class:`DocumentFilter`.
 
     Example::
 
         page = await lekto.search.page("electricity", in_inbox=True)
 
     """
-
-    in_inbox: bool
-    """Documents open in the caller's inbox (``True``) or not (``False``), as each document's
-    ``in_inbox`` marks them and ``GET /inbox/summary`` counts them: in processing, to review, to
-    intervene, or new and not seen by the caller since; in the spaces the caller edits, with
-    ``all_users`` in every user's inbox, with the caller's own seen marks."""
 
 
 class BulkFilter(SearchFilter, total=False):

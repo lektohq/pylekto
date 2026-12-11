@@ -9,7 +9,7 @@ from pylekto.models import (
     ConnectionTestOut,
     DryRunMailOut,
     MailboxCreate,
-    MailboxOut,
+    MailboxOutAny,
     MailboxPatch,
     MailOut,
     MailPageOut,
@@ -28,7 +28,8 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_MAILBOXES = Answer(list[MailboxOut])
+_MAILBOXES: Answer[list[MailboxOutAny]] = Answer(list[MailboxOutAny])
+_MAILBOX: Answer[MailboxOutAny] = Answer(MailboxOutAny)
 _MAIL_RULES = Answer(list[MailRuleOut])
 _DRY_RUN = Answer(list[DryRunMailOut])
 
@@ -36,7 +37,7 @@ _DRY_RUN = Answer(list[DryRunMailOut])
 class MailboxesResource(Resource):
     """The mailboxes Lekto fetches from (IMAP), and the log of the mails they fetched."""
 
-    async def list(self) -> builtins.list[MailboxOut]:
+    async def list(self) -> builtins.list[MailboxOutAny]:
         """Return every mailbox.
 
         Example::
@@ -47,7 +48,7 @@ class MailboxesResource(Resource):
         """
         return await self._http.call_as("GET", "/mailboxes", _MAILBOXES)
 
-    async def create(self, mailbox: MailboxCreate) -> MailboxOut:
+    async def create(self, mailbox: MailboxCreate) -> MailboxOutAny:
         """Create a mailbox.
 
         Args:
@@ -58,7 +59,7 @@ class MailboxesResource(Resource):
             mailbox = await lekto.mailboxes.create(MailboxCreate.model_validate(settings))
 
         """
-        return await self._http.call("POST", "/mailboxes", MailboxOut, json=body(mailbox))
+        return await self._http.call_as("POST", "/mailboxes", _MAILBOX, json=body(mailbox))
 
     async def test(self, connection: ConnectionTestBody) -> ConnectionTestOut:
         """Test a connection to a mail server, and list its folders.
@@ -75,7 +76,7 @@ class MailboxesResource(Resource):
             "POST", "/mailboxes/test", ConnectionTestOut, json=body(connection)
         )
 
-    async def get(self, mailbox_id: Id) -> MailboxOut:
+    async def get(self, mailbox_id: Id) -> MailboxOutAny:
         """Return a mailbox.
 
         Args:
@@ -86,9 +87,9 @@ class MailboxesResource(Resource):
             mailbox = await lekto.mailboxes.get(mailbox_id)
 
         """
-        return await self._http.get(t"/mailboxes/{mailbox_id}", MailboxOut)
+        return await self._http.call_as("GET", t"/mailboxes/{mailbox_id}", _MAILBOX)
 
-    async def update(self, mailbox_id: Id, changes: MailboxPatch) -> MailboxOut:
+    async def update(self, mailbox_id: Id, changes: MailboxPatch) -> MailboxOutAny:
         """Change a mailbox; only the values set in ``changes`` change.
 
         Args:
@@ -100,8 +101,8 @@ class MailboxesResource(Resource):
             await lekto.mailboxes.update(mailbox_id, MailboxPatch(enabled=False))
 
         """
-        return await self._http.call(
-            "PATCH", t"/mailboxes/{mailbox_id}", MailboxOut, json=body(changes)
+        return await self._http.call_as(
+            "PATCH", t"/mailboxes/{mailbox_id}", _MAILBOX, json=body(changes)
         )
 
     async def delete(self, mailbox_id: Id) -> None:

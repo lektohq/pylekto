@@ -35,11 +35,11 @@ def query_names(path: str, method: str = "get") -> set[str]:
 
 
 def test_each_document_filter_is_the_filter_of_its_operations() -> None:
-    """Stream, search, bulk and the lists each take their filter: each adds to the one before."""
+    """Stream, search, bulk and the lists each take their filter: each holds the one before."""
     keys = set(get_type_hints(DocumentFilter))
     assert keys == query_names("/documents/stream")
     search = set(get_type_hints(SearchFilter))
-    assert search - keys == {"in_inbox"}
+    assert search == keys
     assert search == query_names("/documents/search", "post") - {
         "limit",
         "offset",

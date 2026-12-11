@@ -1014,6 +1014,13 @@ RECORDINGS: list[Recording] = [
         params={"limit": 5, "conditions": "{conditions_ref}"},
     ),
     Recording("documents_stream", "GET", "/documents/stream", "/documents/stream"),
+    Recording(
+        "documents_stream_in_inbox",
+        "GET",
+        "/documents/stream",
+        "/documents/stream",
+        params={"in_inbox": "true"},
+    ),
     Recording("documents_get", "GET", DOCUMENT, "/documents/{id}"),
     Recording(
         "documents_get_missing", "GET", f"/documents/{MISSING}", "/documents/{id}", status=404

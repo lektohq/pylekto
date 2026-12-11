@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/folder-rules/{id}",
-  "path": "/folder-rules/01a264c1-0d15-793a-aa3a-ab4ddb605da2",
+  "path": "/folder-rules/01a266c4-dfc4-731a-b111-fb97eec0ca02",
   "params": {},
   "json": null,
   "data": {},
@@ -12,8 +12,8 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c1-0d15-793a-aa3a-ab4ddb605da2",
-    "folder_id": "01a264c1-0c0e-7c79-81c2-cf8e89fafdd5",
+    "id": "01a266c4-dfc4-731a-b111-fb97eec0ca02",
+    "folder_id": "01a266c4-dee7-7140-adbf-1cab52e4367f",
     "name": "Muster Folder Rule",
     "priority": 100,
     "conditions": {
@@ -26,11 +26,11 @@
       ],
       "not": false
     },
-    "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+    "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b",
     "space_id": null,
     "enabled": true,
     "disabled_reason": null,
-    "created_at": "2026-12-11T10:58:23.125942Z",
-    "updated_at": "2026-12-11T10:58:23.125942Z"
+    "created_at": "2026-12-11T20:21:48.100821Z",
+    "updated_at": "2026-12-11T20:21:48.100821Z"
   }
 }

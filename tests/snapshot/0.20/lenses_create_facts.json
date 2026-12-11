@@ -10,7 +10,7 @@
       "facts": [
         {
           "kind": "customer_number",
-          "ref": "ATlvGPcAg_cWnHB7bnKQ4vtVF5-mkm4c"
+          "ref": "AR_WKHSHt3MBa2_UDQ_iyWh2rMIo3w9B"
         }
       ]
     }
@@ -22,7 +22,7 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c1-0638-76d2-827b-740b5dbbce59",
+    "id": "01a266c4-d919-7171-998c-017cc5b98a46",
     "name": "Muster Fact Lens",
     "position": 0,
     "filter": {
@@ -43,7 +43,7 @@
         {
           "kind": "customer_number",
           "value": "T208811",
-          "ref": "ATlvGPcAg_cWnHB7bnKQ4vtVF5-mkm4c"
+          "ref": "AR_WKHSHt3MBa2_UDQ_iyWh2rMIo3w9B"
         }
       ],
       "not_contact_ids": [],
@@ -65,7 +65,7 @@
     "layout": "grid",
     "card_field_ids": [],
     "due_field_id": null,
-    "created_at": "2026-12-11T10:58:21.368673Z",
-    "updated_at": "2026-12-11T10:58:21.368673Z"
+    "created_at": "2026-12-11T20:21:46.393788Z",
+    "updated_at": "2026-12-11T20:21:46.393788Z"
   }
 }

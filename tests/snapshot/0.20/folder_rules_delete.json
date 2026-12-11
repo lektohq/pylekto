@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/folder-rules/{id}",
-  "path": "/folder-rules/01a264c1-0d15-793a-aa3a-ab4ddb605da2",
+  "path": "/folder-rules/01a266c4-dfc4-731a-b111-fb97eec0ca02",
   "params": {},
   "json": null,
   "data": {},

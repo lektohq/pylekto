@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/fields/{id}/values",
-  "path": "/fields/01a264bc-baa5-7d7a-9749-167fe026b935/values",
+  "path": "/fields/01a266bf-bf2c-7117-83b7-b4ef1f796494/values",
   "params": {},
   "json": null,
   "data": {},
@@ -12,7 +12,7 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "since": "2026-09-12T10:58:14.436585Z",
+    "since": "2026-09-12T20:21:40.664816Z",
     "counts": {},
     "latest": []
   }

@@ -13,12 +13,12 @@
   },
   "body": [
     {
-      "id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+      "id": "01a266bf-a77b-7150-99d8-35d2dee5401b",
       "username": "admin",
-      "personal_space_id": "01a264bc-5a47-7bf0-af70-a3516be59977",
+      "personal_space_id": "01a266bf-a77d-791c-a37c-4b038d385504",
       "role": "admin",
       "active": true,
-      "created_at": "2026-12-11T10:53:15.204646Z"
+      "created_at": "2026-12-11T20:16:06.010560Z"
     }
   ]
 }

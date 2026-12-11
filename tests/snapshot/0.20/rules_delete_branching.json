@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/rules/{id}",
-  "path": "/rules/01a264c1-0b13-7bb8-aa39-3a3960cd1483",
+  "path": "/rules/01a266c4-dca2-7ffe-9e18-eabff09c4670",
   "params": {},
   "json": null,
   "data": {},

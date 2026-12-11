@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/mailboxes/{id}",
-  "path": "/mailboxes/01a264c1-0b44-761d-9482-7e0ebc8c8f65",
+  "path": "/mailboxes/01a266c4-dd0d-7288-a69c-e8dea81725d7",
   "params": {},
   "json": null,
   "data": {},

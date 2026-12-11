@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/documents/{id}/origin",
-  "path": "/documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/origin",
+  "path": "/documents/01a266bf-bfd7-7468-877a-4aade2d7eadd/origin",
   "params": {},
   "json": null,
   "data": {},

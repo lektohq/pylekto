@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/documents/{id}/series",
-  "path": "/documents/01a264bc-bf3d-700e-bc8b-01da64d50820/series",
+  "path": "/documents/01a266bf-c28d-781b-af1a-e128ce79af26/series",
   "params": {
     "tz": "Europe/Berlin"
   },
@@ -22,7 +22,7 @@
     "documents": 4,
     "previous": null,
     "next": {
-      "id": "01a264bc-bf56-7f23-80c9-352a3db7fc20",
+      "id": "01a266bf-c2a1-7b9c-a03e-b168d6a7a971",
       "title": "Kreditkarte Februar 2026",
       "document_date": "2026-02-28"
     },

@@ -17,7 +17,6 @@ VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
     models.AnyGroupConditionSchemaOutput: (("0.19", models.AnyGroupConditionSchemaOutputV0_19),),
     models.ClassifierStatusOut: (("0.17", models.ClassifierStatusOutV0_17),),
     models.ConditionSchema: (("0.19", models.ConditionSchemaV0_19),),
-    models.ConditionStepActionOutput: (("0.19", models.ConditionStepActionOutputV0_19),),
     models.ConfigurationOut: (("0.19", models.ConfigurationOutV0_19),),
     models.DocumentChanged: (("0.19", models.DocumentChangedV0_19),),
     models.DocumentDetails: (("0.19", models.DocumentDetailsV0_19),),
@@ -33,6 +32,7 @@ VARIANTS: dict[type[BaseModel], tuple[tuple[str, type[BaseModel]], ...]] = {
     models.LensFilterOut: (("0.19", models.LensFilterOutV0_19),),
     models.LensOut: (("0.19", models.LensOutV0_19),),
     models.ListedDocument: (("0.19", models.ListedDocumentV0_19),),
+    models.MailboxOut: (("0.19", models.MailboxOutV0_19),),
     models.Me: (("0.18", models.MeV0_18),),
     models.ModelCallOut: (("0.16", models.ModelCallOutV0_16),),
     models.OpenDetailOut: (("0.19", models.OpenDetailOutV0_19),),
@@ -126,6 +126,7 @@ SENT: dict[str, dict[str, str]] = {
     },
     "GET /documents/stream": {
         "?conditions": "0.20",
+        "?in_inbox": "0.20",
         "?not_contact_group_id": "0.20",
         "?not_contact_id": "0.20",
         "?not_document_type_group_id": "0.20",

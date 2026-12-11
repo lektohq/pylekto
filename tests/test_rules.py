@@ -10,7 +10,7 @@ from pylekto.models import (
     AnyGroupConditionSchemaOutput,
     ApplyPreviewRequest,
     ApplyRequest,
-    ConditionStepActionOutput,
+    ConditionStepOut,
     InboxGroup,
     LensCreate,
     LensOrder,
@@ -87,7 +87,7 @@ async def test_a_rule_of_any_condition_with_a_step_that_ends_it(
     assert_sent(api, recorded)
     assert plain(rule) == expected(rule, recorded)
     assert isinstance(rule.conditions, AnyGroupConditionSchemaOutput)
-    assert isinstance(rule.actions[0], ConditionStepActionOutput)
+    assert isinstance(rule.actions[0], ConditionStepOut)
     deleted = api.replay("rules_delete_branching")
     await lekto.rules.delete(deleted.segment(2))
     assert_sent(api, deleted)

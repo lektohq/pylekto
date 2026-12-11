@@ -1159,17 +1159,22 @@ UNCHECKED: dict[tuple[str, str], str] = {
     (
         "0.20",
         (
-            "POST /documents metadata.review[].code: file_in_trash, file_in_trash_unseen, "
-            "folder_after_failed, folder_file_failed, folder_file_gone, folder_file_too_large, "
-            "folder_file_unreadable, folder_io_failed, folder_missing, folder_not_readable, "
-            "folder_not_writable, folder_overlaps, folder_paused, folder_rule_person_gone, "
+            "POST /documents metadata.review[].code: bulk_search_too_wide, conditions_limit, "
+            "conditions_too_long, file_in_trash, file_in_trash_unseen, folder_after_failed, "
+            "folder_fallback_person_gone, folder_file_failed, folder_file_gone, "
+            "folder_file_too_large, folder_file_unreadable, folder_io_failed, folder_link, "
+            "folder_missing, folder_not_readable, folder_not_writable, folder_overlaps, "
+            "folder_own_data, folder_paused, folder_rule_person_gone, "
             "folder_rule_space_unreachable, folder_rule_unreadable, folder_scan_failed, in_trash, "
-            "lens_condition_cycle, lens_condition_depth, lens_condition_words, "
-            "merged_into_trashed, no_trashed_twin, not_in_trash, rule_fact_kind_gone, "
-            "rule_fact_role_gone, space_has_trash"
+            "lens_condition_breaks, lens_condition_cycle, lens_condition_depth, "
+            "lens_condition_words, mail_fallback_person_gone, merged_into_trashed, "
+            "merged_into_trashed_unseen, merged_into_uneditable, merged_into_uneditable_unseen, "
+            "no_trashed_twin, not_in_trash, rule_conditions_dropped, rule_fact_kind_gone, "
+            "rule_fact_role_gone, rule_template_fact_kind_gone, space_has_trash, "
+            "webhook_template_fact_kind_gone"
         ),
-    ): "ReasonCode gains the reasons of intake folders, the trash and a filter's conditions "
-    "(Lekto 0.22.0); Lekto 0.21.0 answers 422",
+    ): "ReasonCode gains the reasons of intake folders, the trash, a filter's conditions and the "
+    "fallbacks and conditions an update drops (Lekto 0.22.0); Lekto 0.21.0 answers 422",
     ("0.20", "POST /documents/bulk action.kind: purge, restore"): (
         "a change of many documents empties or restores from the trash (Lekto 0.22.0); Lekto "
         "0.21.0 answers 422"

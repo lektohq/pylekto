@@ -5,7 +5,7 @@
   "path": "/documents/sums",
   "params": {
     "sum_field_id": [
-      "01a264bc-baa5-7d7a-9749-167fe026b935"
+      "01a266bf-bf2c-7117-83b7-b4ef1f796494"
     ]
   },
   "json": null,
@@ -18,7 +18,7 @@
   "body": {
     "sums": [
       {
-        "field_id": "01a264bc-baa5-7d7a-9749-167fe026b935",
+        "field_id": "01a266bf-bf2c-7117-83b7-b4ef1f796494",
         "currency": "EUR",
         "total": "1232.78",
         "documents": 4

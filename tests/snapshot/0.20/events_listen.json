@@ -12,5 +12,5 @@
     "Content-Type": "text/event-stream; charset=utf-8"
   },
   "body": null,
-  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-11T10:59:12.247028+00:00\", \"id\": \"01a264c1-ccf7-7537-b806-d39a38cd806f\", \"document_id\": \"01a264bc-bb5a-7699-a35b-cd5ec0da91c0\", \"fields\": [\"title\"]}\nid: 01a264c1-ccf7-7537-b806-d39a38cd806f\n\n"
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-11T20:22:34.393271+00:00\", \"id\": \"01a266c5-9499-7141-813b-425d5f7b1438\", \"document_id\": \"01a266bf-bfd7-7468-877a-4aade2d7eadd\", \"fields\": [\"title\"]}\nid: 01a266c5-9499-7141-813b-425d5f7b1438\n\n"
 }

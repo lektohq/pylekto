@@ -61,6 +61,7 @@ ANSWERS: dict[str, Call] = {
         limit=5, conditions=r.params["conditions"]
     ),
     "documents_stream": lambda lekto, _: lekto.documents.stream(),
+    "documents_stream_in_inbox": lambda lekto, _: lekto.documents.stream(in_inbox=True),
     "documents_get": lambda lekto, r: lekto.documents.get(r.segment(2)),
     "documents_text": lambda lekto, r: lekto.documents.text(r.segment(2), limit=400),
     "documents_structure": lambda lekto, r: lekto.documents.structure(r.segment(2)),

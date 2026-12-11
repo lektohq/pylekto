@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "PATCH",
   "operation": "/lenses/{id}",
-  "path": "/lenses/01a264c1-05aa-7b47-bf77-22dad1b25ffe",
+  "path": "/lenses/01a266c4-d8d9-713a-83bf-9a3b20c87f65",
   "params": {},
   "json": {
     "query": "Muster",
@@ -15,7 +15,7 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c1-05aa-7b47-bf77-22dad1b25ffe",
+    "id": "01a266c4-d8d9-713a-83bf-9a3b20c87f65",
     "name": "Muster Lens",
     "position": 0,
     "filter": {
@@ -52,7 +52,7 @@
     "layout": "list",
     "card_field_ids": [],
     "due_field_id": null,
-    "created_at": "2026-12-11T10:58:21.226596Z",
-    "updated_at": "2026-12-11T10:58:21.346923Z"
+    "created_at": "2026-12-11T20:21:46.329334Z",
+    "updated_at": "2026-12-11T20:21:46.344615Z"
   }
 }

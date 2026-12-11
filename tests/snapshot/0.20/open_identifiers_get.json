@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/identifiers/open/{kind}/{ref}",
-  "path": "/identifiers/open/contract_number/AVJFwFpYVERSXfpd8AeHrUI0JIPvkWPWNVc",
+  "path": "/identifiers/open/contract_number/ARelb2qls4wkkc3H4nZMcEmJZ36JY9fnDeI",
   "params": {},
   "json": null,
   "data": {},
@@ -15,12 +15,12 @@
     "identifier": {
       "kind": "contract_number",
       "value": "FNV778812",
-      "ref": "AVJFwFpYVERSXfpd8AeHrUI0JIPvkWPWNVc",
+      "ref": "ARelb2qls4wkkc3H4nZMcEmJZ36JY9fnDeI",
       "written": "FN-V-778812",
       "source": "learned",
       "contacts": [
         {
-          "id": "01a264bc-b9f7-7743-a290-78d753e4652a",
+          "id": "01a266bf-be19-7092-bf6f-4f8dfb0d471b",
           "name": "FernNetz Telekommunikation GmbH"
         }
       ],
@@ -43,7 +43,7 @@
     },
     "places": [
       {
-        "document_id": "01a264bc-c110-791b-83b9-176ed13c0ac8",
+        "document_id": "01a266bf-c492-7106-a4f6-5cb56450c086",
         "title": "Telefonrechnung August 2026",
         "date": "2026-08-05",
         "excerpt": {
@@ -71,7 +71,7 @@
         ]
       },
       {
-        "document_id": "01a264bc-c0f7-7fe0-b31e-891ae3563a02",
+        "document_id": "01a266bf-c47c-78c5-b162-4ecbf4406190",
         "title": "Telefonrechnung April 2026",
         "date": "2026-04-05",
         "excerpt": {
@@ -99,7 +99,7 @@
         ]
       },
       {
-        "document_id": "01a264bc-c0db-72d0-afa1-95e8a85db44c",
+        "document_id": "01a266bf-c467-7c01-85d2-924a19380083",
         "title": "Telefonrechnung November 2025",
         "date": "2025-11-05",
         "excerpt": {
@@ -127,7 +127,7 @@
         ]
       },
       {
-        "document_id": "01a264bc-c0c2-7a91-8967-cacef2815b13",
+        "document_id": "01a266bf-c44d-7abe-b858-690f9c0e23ac",
         "title": "Telefonrechnung Juli 2025",
         "date": "2025-07-05",
         "excerpt": {
@@ -155,7 +155,7 @@
         ]
       },
       {
-        "document_id": "01a264bc-c09a-7e1d-96cd-312df4b89755",
+        "document_id": "01a266bf-c435-7f98-b1dd-04a973d01277",
         "title": "Telefonrechnung April 2025",
         "date": "2025-04-05",
         "excerpt": {

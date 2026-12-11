@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "PATCH",
   "operation": "/intake-folders/{id}",
-  "path": "/intake-folders/01a264c1-0c0e-7c79-81c2-cf8e89fafdd5",
+  "path": "/intake-folders/01a266c4-dee7-7140-adbf-1cab52e4367f",
   "params": {},
   "json": {
     "interval_minutes": 30
@@ -14,13 +14,14 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c1-0c0e-7c79-81c2-cf8e89fafdd5",
+    "id": "01a266c4-dee7-7140-adbf-1cab52e4367f",
     "name": "Muster Folder",
     "path": "/intake/muster",
     "recursive": true,
     "interval_minutes": 30,
     "fallback": "nothing",
     "fallback_user_id": null,
+    "fallback_reason": null,
     "after": "delete",
     "move_to": "done",
     "failed_to": "failed",
@@ -34,7 +35,7 @@
       "file_failed_at": null,
       "file_failed": null
     },
-    "created_at": "2026-12-11T10:58:22.861928Z",
-    "updated_at": "2026-12-11T10:58:22.965185Z"
+    "created_at": "2026-12-11T20:21:47.878994Z",
+    "updated_at": "2026-12-11T20:21:47.985542Z"
   }
 }

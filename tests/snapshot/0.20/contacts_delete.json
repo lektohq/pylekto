@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/contacts/{id}",
-  "path": "/contacts/01a264c0-e974-7e29-b89d-604f2f95e9f9",
+  "path": "/contacts/01a266c4-c107-7551-874b-4bc095675da9",
   "params": {},
   "json": null,
   "data": {},

@@ -44,6 +44,9 @@ UNNAMED = {
     ("ModelCallDocument", "page_images"): "links that fetch the pages until the task's deadline",
     ("ModelCallDocument", "structure"): "a link that fetches the text until the task's deadline",
 }
+# Classes of an older API whose model the newest API names otherwise, each with that name: a
+# variant holds them, no answer is one alone.
+RENAMED = {"ConditionStepActionOutputV0_19": "ConditionStepOut"}
 
 
 def test_models_match_the_description(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -303,10 +306,16 @@ def test_every_newest_model_with_variants_has_the_docstring_of_its_schema() -> N
 def test_every_class_of_an_older_api_is_a_registered_variant() -> None:
     """A class named for an API that ``VARIANTS`` lacks would read no answer of that API.
 
-    Lekto of that API would answer its model alone as the newest and held as the copy.
+    Lekto of that API would answer its model alone as the newest and held as the copy. One of a
+    model the newest API names otherwise (``RENAMED``) is no variant: no newest class has its
+    name, only a variant holds it.
     """
     registered = {variant.__name__ for found in VARIANTS.values() for _, variant in found}
-    assert _suffixed(models) == registered
+    assert _suffixed(models) == registered | RENAMED.keys()
+    for old, new in RENAMED.items():
+        assert old not in registered
+        assert not hasattr(models, re.sub(r"V[0-9]+_[0-9]+$", "", old))
+        assert isinstance(getattr(models, new), type)
 
 
 def _suffixed(module: ModuleType) -> set[str]:

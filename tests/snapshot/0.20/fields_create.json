@@ -16,7 +16,7 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c0-eac7-7cc4-a16b-ae620b9cc451",
+    "id": "01a266c4-c25a-7549-94dd-9223371be84a",
     "name": "Muster Number",
     "key": "muster_number",
     "data_type": "text",
@@ -27,7 +27,7 @@
     "description": null,
     "assignment": "auto",
     "position": 0,
-    "created_at": "2026-12-11T10:58:14.343221Z",
+    "created_at": "2026-12-11T20:21:40.570924Z",
     "document_count": null
   }
 }
