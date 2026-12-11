@@ -18,12 +18,12 @@
       {
         "kind": "iban",
         "value": "DE30250500000123456789",
-        "ref": "Abmc_PYEf-RoNX08ny-LOOJ9iLAj3iNpgvEMame2zZKballM2qKh",
+        "ref": "ASmAjNtFZppyNdnzMG6hxf1h6sJDwNy7aq_KVNHD6Ym2DJtN7qOd",
         "written": "DE30 2505 0000 0123\n4567 89",
         "source": "suggested",
         "contacts": [],
         "person": {
-          "id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+          "id": "01a266bf-a77b-7150-99d8-35d2dee5401b",
           "name": "admin"
         },
         "documents": 14,
@@ -45,12 +45,12 @@
       {
         "kind": "contract_number",
         "value": "FNV778812",
-        "ref": "AVJFwFpYVERSXfpd8AeHrUI0JIPvkWPWNVc",
+        "ref": "ARelb2qls4wkkc3H4nZMcEmJZ36JY9fnDeI",
         "written": "FN-V-778812",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a264bc-b9f7-7743-a290-78d753e4652a",
+            "id": "01a266bf-be19-7092-bf6f-4f8dfb0d471b",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -74,12 +74,12 @@
       {
         "kind": "customer_number",
         "value": "40012345",
-        "ref": "ASe9VbY3h0Rc7mhY-jjQ0-MtjXFm9kpunw",
+        "ref": "Ad7sN1k0wSuAtgjSIws0msFy1uHgAZWbZg",
         "written": "40012345",
         "source": "learned",
         "contacts": [
           {
-            "id": "01a264bc-b9f7-7743-a290-78d753e4652a",
+            "id": "01a266bf-be19-7092-bf6f-4f8dfb0d471b",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -103,12 +103,12 @@
       {
         "kind": "email_domain",
         "value": "fernnetz.example",
-        "ref": "AZnMgakunei9gZNfN2WuNsL_wqI7FbVC6l9GcHMpEbfZ",
+        "ref": "AULpbRpHsyTxI-EbdV_1_Zrs5H9tU5uw4S5v7aQM1WOv",
         "written": "fernnetz.example",
         "source": "suggested",
         "contacts": [
           {
-            "id": "01a264bc-b9f7-7743-a290-78d753e4652a",
+            "id": "01a266bf-be19-7092-bf6f-4f8dfb0d471b",
             "name": "FernNetz Telekommunikation GmbH"
           }
         ],
@@ -132,12 +132,12 @@
       {
         "kind": "email_domain",
         "value": "sparkasse-musterstadt.example",
-        "ref": "ATDd3rzh9S9o46fmPeyK0gdn1IlMeHBbj30nOj6j6lmCMKMnRX9u6SVn7FmlmA",
+        "ref": "ATVLh2ev3izMY5EyNhuRqeAfPjdLdmsuDDPEdUZluWTIoHmCVLhW2hHxIaaH0g",
         "written": "sparkasse-musterstadt.example",
         "source": "suggested",
         "contacts": [
           {
-            "id": "01a264bc-ba41-74ad-ac98-3656f66170f5",
+            "id": "01a266bf-be91-7430-83c9-da6aed95cfe4",
             "name": "Sparkasse Musterstadt"
           }
         ],

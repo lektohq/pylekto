@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/mail-rules/{id}",
-  "path": "/mail-rules/01a264c1-0b9d-762b-80e7-44e40a8f9996",
+  "path": "/mail-rules/01a266c4-de8d-7a81-a469-a20436131c3e",
   "params": {},
   "json": null,
   "data": {},

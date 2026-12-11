@@ -5,9 +5,9 @@
   "path": "/folder-rules/dry-run",
   "params": {},
   "json": {
-    "folder_id": "01a264c1-0c0e-7c79-81c2-cf8e89fafdd5",
+    "folder_id": "01a266c4-dee7-7140-adbf-1cab52e4367f",
     "name": "Muster Folder Rule",
-    "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+    "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b",
     "conditions": {
       "all": [
         {

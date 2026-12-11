@@ -14,9 +14,9 @@
   "body": {
     "model": {
       "number": 1,
-      "trained_at": "2026-12-11T10:57:39.825653Z",
+      "trained_at": "2026-12-11T20:20:48.028128Z",
       "examples": 97,
-      "examples_until": "2026-12-11T10:56:33.578747Z",
+      "examples_until": "2026-12-11T20:18:52.121736Z",
       "classes": {
         "contact": 16,
         "document_type": 11,

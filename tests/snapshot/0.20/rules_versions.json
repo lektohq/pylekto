@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/rules/{id}/versions",
-  "path": "/rules/01a264c1-069a-7fe0-9e4a-5e3f1ec4060d/versions",
+  "path": "/rules/01a266c4-d978-7cf8-ad3c-55e6362f7677/versions",
   "params": {},
   "json": null,
   "data": {},
@@ -37,16 +37,16 @@
         {
           "type": "add_tags",
           "tag_ids": [
-            "01a264c1-066b-712d-9722-d05964d388ab"
+            "01a266c4-d973-7418-9a26-f66e6a3e8dcc"
           ]
         }
       ],
-      "rule_id": "01a264c1-069a-7fe0-9e4a-5e3f1ec4060d",
+      "rule_id": "01a266c4-d978-7cf8-ad3c-55e6362f7677",
       "version": 1,
       "scope": "global",
       "space_id": null,
-      "created_at": "2026-12-11T10:58:21.466876Z",
-      "created_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+      "created_at": "2026-12-11T20:21:46.488976Z",
+      "created_by": "01a266bf-a77b-7150-99d8-35d2dee5401b"
     },
     {
       "name": "Muster Rule",
@@ -73,16 +73,16 @@
         {
           "type": "add_tags",
           "tag_ids": [
-            "01a264c1-066b-712d-9722-d05964d388ab"
+            "01a266c4-d973-7418-9a26-f66e6a3e8dcc"
           ]
         }
       ],
-      "rule_id": "01a264c1-069a-7fe0-9e4a-5e3f1ec4060d",
+      "rule_id": "01a266c4-d978-7cf8-ad3c-55e6362f7677",
       "version": 2,
       "scope": "global",
       "space_id": null,
-      "created_at": "2026-12-11T10:58:21.613252Z",
-      "created_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+      "created_at": "2026-12-11T20:21:46.647119Z",
+      "created_by": "01a266bf-a77b-7150-99d8-35d2dee5401b"
     }
   ]
 }

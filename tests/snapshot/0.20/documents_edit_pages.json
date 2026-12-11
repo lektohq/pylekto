@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/edit/pages",
-  "path": "/documents/01a264c0-9305-70e5-af56-036c3320a585/edit/pages",
+  "path": "/documents/01a266c4-65bb-7348-a7e6-cbe740b57499/edit/pages",
   "params": {},
   "json": null,
   "data": {},

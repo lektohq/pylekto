@@ -9,7 +9,7 @@
     "aliases": [
       "Bakery Muster"
     ],
-    "from_document_id": "01a264bc-bb5a-7699-a35b-cd5ec0da91c0"
+    "from_document_id": "01a266bf-bfd7-7468-877a-4aade2d7eadd"
   },
   "data": {},
   "files": [],
@@ -18,9 +18,9 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c0-e974-7e29-b89d-604f2f95e9f9",
+    "id": "01a266c4-c107-7551-874b-4bc095675da9",
     "name": "Muster Bakery",
-    "created_at": "2026-12-11T10:58:14.004768Z",
+    "created_at": "2026-12-11T20:21:40.231001Z",
     "document_count": null,
     "aliases": [
       "Bakery Muster"

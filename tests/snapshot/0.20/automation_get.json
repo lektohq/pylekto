@@ -26,163 +26,33 @@
     "via": null,
     "lanes": {
       "green": 0,
-      "yellow": 1,
+      "yellow": 0,
       "red": 0
     },
-    "flow": [
-      {
-        "first_lane": "yellow",
-        "lane": "green",
-        "count": 1
-      }
-    ],
-    "decided": 1,
+    "flow": [],
+    "decided": 0,
     "untouched": 0,
     "months": [
       {
         "start": "2026-12-01",
         "lanes": {
           "green": 0,
-          "yellow": 1,
+          "yellow": 0,
           "red": 0
         }
       }
     ],
     "duration": {
-      "count": 1,
-      "median_ms": 3292.2,
-      "p90_ms": 3292.2
+      "count": 0,
+      "median_ms": null,
+      "p90_ms": null
     },
     "work": {
-      "count": 1,
-      "median_ms": 3620.1,
-      "p90_ms": 3620.1
+      "count": 0,
+      "median_ms": null,
+      "p90_ms": null
     },
-    "steps": [
-      {
-        "count": 1,
-        "median_ms": 7.6,
-        "p90_ms": 7.6,
-        "node": "receive"
-      },
-      {
-        "count": 1,
-        "median_ms": 503.8,
-        "p90_ms": 503.8,
-        "node": "separate"
-      },
-      {
-        "count": 1,
-        "median_ms": 1658.6,
-        "p90_ms": 1658.6,
-        "node": "ocr"
-      },
-      {
-        "count": 1,
-        "median_ms": 505.5,
-        "p90_ms": 505.5,
-        "node": "pages"
-      },
-      {
-        "count": 1,
-        "median_ms": 387.6,
-        "p90_ms": 387.6,
-        "node": "parse"
-      },
-      {
-        "count": 1,
-        "median_ms": 7.2,
-        "p90_ms": 7.2,
-        "node": "signal_llm"
-      },
-      {
-        "count": 1,
-        "median_ms": 43.1,
-        "p90_ms": 43.1,
-        "node": "signal_classifier"
-      },
-      {
-        "count": 1,
-        "median_ms": 5.3,
-        "p90_ms": 5.3,
-        "node": "signal_neighbours"
-      },
-      {
-        "count": 1,
-        "median_ms": 472.8,
-        "p90_ms": 472.8,
-        "node": "signal_facts"
-      },
-      {
-        "count": 1,
-        "median_ms": 12.9,
-        "p90_ms": 12.9,
-        "node": "judge"
-      },
-      {
-        "count": 1,
-        "median_ms": 8.6,
-        "p90_ms": 8.6,
-        "node": "fields"
-      },
-      {
-        "count": 1,
-        "median_ms": 3.3,
-        "p90_ms": 3.3,
-        "node": "relate"
-      },
-      {
-        "count": 1,
-        "median_ms": 3.9,
-        "p90_ms": 3.9,
-        "node": "apply_rules"
-      }
-    ],
-    "fields": [
-      {
-        "field": "contact",
-        "name": null,
-        "verdicts": {
-          "taken": 0,
-          "accepted": 0,
-          "corrected": 0,
-          "added": 1
-        },
-        "early": 0
-      },
-      {
-        "field": "document_type",
-        "name": null,
-        "verdicts": {
-          "taken": 0,
-          "accepted": 0,
-          "corrected": 0,
-          "added": 1
-        },
-        "early": 0
-      },
-      {
-        "field": "document_date",
-        "name": null,
-        "verdicts": {
-          "taken": 0,
-          "accepted": 0,
-          "corrected": 0,
-          "added": 1
-        },
-        "early": 0
-      },
-      {
-        "field": "space",
-        "name": null,
-        "verdicts": {
-          "taken": 1,
-          "accepted": 0,
-          "corrected": 0,
-          "added": 0
-        },
-        "early": 0
-      }
-    ]
+    "steps": [],
+    "fields": []
   }
 }

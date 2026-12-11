@@ -15,9 +15,9 @@
   },
   "body": [
     {
-      "id": "01a264bc-b9c3-75d3-8bbb-d4cd7cfb2290",
+      "id": "01a266bf-bdd6-7779-b19e-808d49ce6a2d",
       "name": "Apotheke am Markt",
-      "created_at": "2026-12-11T10:53:39.651910Z",
+      "created_at": "2026-12-11T20:16:11.734838Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -28,9 +28,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9c8-705f-9f87-9104f6409416",
+      "id": "01a266bf-bde4-79a3-aff2-b2708d7a6f83",
       "name": "AutoFinanz Bank GmbH",
-      "created_at": "2026-12-11T10:53:39.656292Z",
+      "created_at": "2026-12-11T20:16:11.748238Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -41,9 +41,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9cd-78eb-a611-41632e99e0e4",
+      "id": "01a266bf-bde9-7666-b442-ff7f0fc1164a",
       "name": "Autohaus Weber GmbH & Co. KG",
-      "created_at": "2026-12-11T10:53:39.661595Z",
+      "created_at": "2026-12-11T20:16:11.753050Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [],
@@ -54,9 +54,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9d1-7fcd-a34a-be415525c74f",
+      "id": "01a266bf-bded-74e8-89c9-09948bcb4426",
       "name": "Baumarkt Hammer GmbH",
-      "created_at": "2026-12-11T10:53:39.665603Z",
+      "created_at": "2026-12-11T20:16:11.757113Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -67,9 +67,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9d5-77a3-9574-51ff914af11f",
+      "id": "01a266bf-bdf1-751a-8a31-1e7fa10293ab",
       "name": "Brückner Maschinenbau GmbH",
-      "created_at": "2026-12-11T10:53:39.669492Z",
+      "created_at": "2026-12-11T20:16:11.761166Z",
       "document_count": 12,
       "aliases": [],
       "identifiers": [],
@@ -80,9 +80,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9d9-7beb-8d14-904d53295c7c",
+      "id": "01a266bf-bdf5-74f8-b2b0-b172fe18e1a5",
       "name": "Buchhandlung Seitenweise GmbH",
-      "created_at": "2026-12-11T10:53:39.673539Z",
+      "created_at": "2026-12-11T20:16:11.765041Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -93,9 +93,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9dd-7360-a80c-ffb5de432115",
+      "id": "01a266bf-bdf9-7efe-a764-eb673e9d469b",
       "name": "Café Lindenblüte",
-      "created_at": "2026-12-11T10:53:39.677836Z",
+      "created_at": "2026-12-11T20:16:11.769249Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -106,9 +106,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9e1-7440-96e9-5c660eb8e9f3",
+      "id": "01a266bf-bdfd-7ddb-9fa3-cf1abe2f1066",
       "name": "Cloudberry Hosting Inc.",
-      "created_at": "2026-12-11T10:53:39.681938Z",
+      "created_at": "2026-12-11T20:16:11.773306Z",
       "document_count": 4,
       "aliases": [],
       "identifiers": [
@@ -117,7 +117,7 @@
           "value": "CBH88412",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         },
         {
           "kind": "email_domain",
@@ -134,9 +134,9 @@
       "version": 4
     },
     {
-      "id": "01a264bc-b9e6-7d86-87c0-0a789b24db8b",
+      "id": "01a266bf-be01-7da4-a21e-ef8592c5cf21",
       "name": "Direktbank Nord AG",
-      "created_at": "2026-12-11T10:53:39.686085Z",
+      "created_at": "2026-12-11T20:16:11.777417Z",
       "document_count": 3,
       "aliases": [],
       "identifiers": [
@@ -155,9 +155,9 @@
       "version": 2
     },
     {
-      "id": "01a264bc-b9ea-744b-ab23-cc0558e98a18",
+      "id": "01a266bf-be05-794f-92ed-fa937ccb915b",
       "name": "Dr. med. Jane Doe",
-      "created_at": "2026-12-11T10:53:39.690260Z",
+      "created_at": "2026-12-11T20:16:11.781961Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -168,9 +168,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9ee-7d41-bbcd-5a5c617c5577",
+      "id": "01a266bf-be0d-7b1e-80f6-581f083b8b4e",
       "name": "Drogerie Sonne e.K.",
-      "created_at": "2026-12-11T10:53:39.694462Z",
+      "created_at": "2026-12-11T20:16:11.789143Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -181,9 +181,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9f2-70b4-a008-d1ff6f6ce09a",
+      "id": "01a266bf-be12-7b2a-ae29-a9421ff1807b",
       "name": "Elektro Krause GmbH",
-      "created_at": "2026-12-11T10:53:39.698954Z",
+      "created_at": "2026-12-11T20:16:11.794787Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [],
@@ -194,9 +194,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-b9f7-7743-a290-78d753e4652a",
+      "id": "01a266bf-be19-7092-bf6f-4f8dfb0d471b",
       "name": "FernNetz Telekommunikation GmbH",
-      "created_at": "2026-12-11T10:53:39.703696Z",
+      "created_at": "2026-12-11T20:16:11.801965Z",
       "document_count": 11,
       "aliases": [],
       "identifiers": [
@@ -205,7 +205,7 @@
           "value": "40012345",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         },
         {
           "kind": "email_domain",
@@ -219,7 +219,7 @@
           "value": "FNV778812",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         }
       ],
       "group_ids": [],
@@ -229,9 +229,9 @@
       "version": 5
     },
     {
-      "id": "01a264bc-b9fc-7660-a6e8-835e2c380f32",
+      "id": "01a266bf-be1f-7776-a15c-c9123ff111ea",
       "name": "Finanzamt Musterstadt",
-      "created_at": "2026-12-11T10:53:39.708758Z",
+      "created_at": "2026-12-11T20:16:11.807890Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [],
@@ -242,9 +242,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba01-79b0-afc3-67dd44cb404c",
+      "id": "01a266bf-be27-72db-bdf5-beeb99f5ccdb",
       "name": "Frischmarkt KG",
-      "created_at": "2026-12-11T10:53:39.713084Z",
+      "created_at": "2026-12-11T20:16:11.815329Z",
       "document_count": 4,
       "aliases": [],
       "identifiers": [],
@@ -255,9 +255,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba05-778c-b78f-7594f56278ea",
+      "id": "01a266bf-be2c-74d5-827a-d3234251c225",
       "name": "Glücksbote Verlag GmbH",
-      "created_at": "2026-12-11T10:53:39.717614Z",
+      "created_at": "2026-12-11T20:16:11.820972Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -268,9 +268,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba0a-766d-b732-11d03cf14437",
+      "id": "01a266bf-be34-79f2-99be-c9c3ec7764e8",
       "name": "Hanse Versicherung AG",
-      "created_at": "2026-12-11T10:53:39.722135Z",
+      "created_at": "2026-12-11T20:16:11.828381Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [
@@ -279,7 +279,7 @@
           "value": "HV3004471",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         }
       ],
       "group_ids": [],
@@ -289,9 +289,9 @@
       "version": 3
     },
     {
-      "id": "01a264bc-ba0e-72b9-bad1-9a7fe470b66e",
+      "id": "01a266bf-be3b-7606-ad16-75cd10923468",
       "name": "Hansebank AG",
-      "created_at": "2026-12-11T10:53:39.726818Z",
+      "created_at": "2026-12-11T20:16:11.835853Z",
       "document_count": 4,
       "aliases": [],
       "identifiers": [
@@ -300,7 +300,7 @@
           "value": "8812447100",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         },
         {
           "kind": "email_domain",
@@ -317,9 +317,9 @@
       "version": 4
     },
     {
-      "id": "01a264bc-ba13-7cb5-831b-1c99785ad2cb",
+      "id": "01a266bf-be43-7941-bcea-9d14f6c0c48e",
       "name": "Harbour View Hotel",
-      "created_at": "2026-12-11T10:53:39.731412Z",
+      "created_at": "2026-12-11T20:16:11.843577Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -330,9 +330,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba17-7588-8d82-54d061d89b07",
+      "id": "01a266bf-be4b-7088-a0e0-0259691429a1",
       "name": "Hauptzollamt Musterstadt",
-      "created_at": "2026-12-11T10:53:39.735830Z",
+      "created_at": "2026-12-11T20:16:11.851080Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -343,9 +343,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba1c-7c35-9821-0c1f4e5bb114",
+      "id": "01a266bf-be52-7103-b4c6-25e4027a9f45",
       "name": "Hausverwaltung Klein",
-      "created_at": "2026-12-11T10:53:39.740198Z",
+      "created_at": "2026-12-11T20:16:11.858891Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -356,9 +356,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba21-769f-b819-e88f8aa32565",
+      "id": "01a266bf-be5a-7d76-83bf-f3aba2552be8",
       "name": "Kraftschutz Versicherung AG",
-      "created_at": "2026-12-11T10:53:39.745096Z",
+      "created_at": "2026-12-11T20:16:11.866872Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [],
@@ -369,9 +369,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba2a-78d5-8f84-7cf34089226d",
+      "id": "01a266bf-be6a-7746-804c-b21d8c765574",
       "name": "Möbelhaus Wohnfreude GmbH & Co. KG",
-      "created_at": "2026-12-11T10:53:39.754122Z",
+      "created_at": "2026-12-11T20:16:11.882140Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -382,9 +382,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba25-74e8-90d5-1a6b65b1c41d",
+      "id": "01a266bf-be62-7344-ab97-696f89f2712a",
       "name": "Musikschule Klangfarbe",
-      "created_at": "2026-12-11T10:53:39.749541Z",
+      "created_at": "2026-12-11T20:16:11.874685Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -395,9 +395,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba2e-7b5b-b1fd-48e3987364a5",
+      "id": "01a266bf-be71-7f1a-82ce-e71037685f9d",
       "name": "Prüfdienst Nord e.V.",
-      "created_at": "2026-12-11T10:53:39.758865Z",
+      "created_at": "2026-12-11T20:16:11.889848Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -408,9 +408,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba33-745c-b3d7-411bf676ffb8",
+      "id": "01a266bf-be79-7cc5-ab2d-25bfa43dc2d6",
       "name": "RegioBahn Musterland GmbH",
-      "created_at": "2026-12-11T10:53:39.763452Z",
+      "created_at": "2026-12-11T20:16:11.897871Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -421,9 +421,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba37-73bf-b890-1c5bc7d25f8d",
+      "id": "01a266bf-be81-7571-ab2a-c410b4fed52f",
       "name": "Rentenkasse Musterland",
-      "created_at": "2026-12-11T10:53:39.767899Z",
+      "created_at": "2026-12-11T20:16:11.905802Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -434,9 +434,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba3c-7d47-9879-d8e57ce387c7",
+      "id": "01a266bf-be89-70fd-b58d-3c1b8fc6f8d7",
       "name": "SkyNord Airlines",
-      "created_at": "2026-12-11T10:53:39.772932Z",
+      "created_at": "2026-12-11T20:16:11.913907Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -447,9 +447,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba41-74ad-ac98-3656f66170f5",
+      "id": "01a266bf-be91-7430-83c9-da6aed95cfe4",
       "name": "Sparkasse Musterstadt",
-      "created_at": "2026-12-11T10:53:39.777595Z",
+      "created_at": "2026-12-11T20:16:11.921792Z",
       "document_count": 14,
       "aliases": [],
       "identifiers": [
@@ -468,9 +468,9 @@
       "version": 2
     },
     {
-      "id": "01a264bc-ba46-79b1-8b4a-dbe86cdd399d",
+      "id": "01a266bf-be99-778f-b816-36a8485d5b23",
       "name": "Stadt Musterstadt",
-      "created_at": "2026-12-11T10:53:39.782819Z",
+      "created_at": "2026-12-11T20:16:11.929770Z",
       "document_count": 5,
       "aliases": [],
       "identifiers": [
@@ -489,9 +489,9 @@
       "version": 2
     },
     {
-      "id": "01a264bc-ba4b-76b8-959f-4658ac86dd9c",
+      "id": "01a266bf-bea1-77c6-9227-0efdc98513a1",
       "name": "Stadtwerke Musterstadt GmbH",
-      "created_at": "2026-12-11T10:53:39.787777Z",
+      "created_at": "2026-12-11T20:16:11.937807Z",
       "document_count": 3,
       "aliases": [],
       "identifiers": [
@@ -500,7 +500,7 @@
           "value": "12345678",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         },
         {
           "kind": "email_domain",
@@ -517,9 +517,9 @@
       "version": 4
     },
     {
-      "id": "01a264bc-ba55-766f-9a44-c761c65231d0",
+      "id": "01a266bf-beb1-77be-9b31-3ccba805b85a",
       "name": "Tankstelle Nord GmbH",
-      "created_at": "2026-12-11T10:53:39.797371Z",
+      "created_at": "2026-12-11T20:16:11.953303Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -530,9 +530,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba50-7017-9e89-66e25521ee3f",
+      "id": "01a266bf-bea9-71bf-9217-af2e0df2cea2",
       "name": "TSV Musterstadt 1890 e.V.",
-      "created_at": "2026-12-11T10:53:39.792453Z",
+      "created_at": "2026-12-11T20:16:11.945536Z",
       "document_count": 2,
       "aliases": [],
       "identifiers": [],
@@ -543,9 +543,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba5a-7e1c-b99c-91959c728039",
+      "id": "01a266bf-beb9-7067-bb75-d85cd481b7bc",
       "name": "Umzüge Express Nord GmbH",
-      "created_at": "2026-12-11T10:53:39.802089Z",
+      "created_at": "2026-12-11T20:16:11.961262Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -556,9 +556,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba5e-7214-aac9-68e1f26f4329",
+      "id": "01a266bf-bec1-76c7-83b5-299cd5ba3e4b",
       "name": "Versandhaus Bergmann GmbH",
-      "created_at": "2026-12-11T10:53:39.806876Z",
+      "created_at": "2026-12-11T20:16:11.969190Z",
       "document_count": 0,
       "aliases": [],
       "identifiers": [],
@@ -569,9 +569,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba63-76bb-b291-1477425ac847",
+      "id": "01a266bf-bec9-7558-9003-0e1431feff26",
       "name": "Volkshochschule Musterstadt",
-      "created_at": "2026-12-11T10:53:39.811816Z",
+      "created_at": "2026-12-11T20:16:11.977066Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -582,9 +582,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba68-76de-ad10-514c8cb30d6f",
+      "id": "01a266bf-bed0-72ec-84e3-db98082674af",
       "name": "Vorsorge Leben AG",
-      "created_at": "2026-12-11T10:53:39.816616Z",
+      "created_at": "2026-12-11T20:16:11.984782Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],
@@ -595,9 +595,9 @@
       "version": 1
     },
     {
-      "id": "01a264bc-ba6d-71f3-8813-6f94188ace80",
+      "id": "01a266bf-bed8-78e0-a5f6-b24bb97f3721",
       "name": "Wohnbau Musterstadt eG",
-      "created_at": "2026-12-11T10:53:39.821478Z",
+      "created_at": "2026-12-11T20:16:11.992665Z",
       "document_count": 3,
       "aliases": [],
       "identifiers": [
@@ -606,7 +606,7 @@
           "value": "40871",
           "source": "manual",
           "topic_id": null,
-          "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6"
+          "user_id": "01a266bf-a77b-7150-99d8-35d2dee5401b"
         }
       ],
       "group_ids": [],
@@ -616,9 +616,9 @@
       "version": 3
     },
     {
-      "id": "01a264bc-ba72-7f1d-8d5c-c7ab47993e72",
+      "id": "01a266bf-bee0-7790-bb0a-1c880f06b3f4",
       "name": "Zahnarztpraxis Dr. Lehmann",
-      "created_at": "2026-12-11T10:53:39.826875Z",
+      "created_at": "2026-12-11T20:16:12.000533Z",
       "document_count": 1,
       "aliases": [],
       "identifiers": [],

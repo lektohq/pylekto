@@ -16,108 +16,108 @@
       {
         "kind": "classifier.check",
         "count": 1,
-        "wait_median_ms": 243.9,
-        "wait_p90_ms": 243.9,
-        "run_median_ms": 6.0,
-        "run_p90_ms": 6.0
+        "wait_median_ms": 139.3,
+        "wait_p90_ms": 139.3,
+        "run_median_ms": 8.3,
+        "run_p90_ms": 8.3
       },
       {
         "kind": "classifier.train",
         "count": 1,
-        "wait_median_ms": 3419.4,
-        "wait_p90_ms": 3419.4,
-        "run_median_ms": 6098.0,
-        "run_p90_ms": 6098.0
+        "wait_median_ms": 3089.0,
+        "wait_p90_ms": 3089.0,
+        "run_median_ms": 5895.7,
+        "run_p90_ms": 5895.7
       },
       {
         "kind": "documents.bulk",
         "count": 2,
-        "wait_median_ms": 487.4,
-        "wait_p90_ms": 509.3,
-        "run_median_ms": 9.1,
-        "run_p90_ms": 23.0
+        "wait_median_ms": 1628.4,
+        "wait_p90_ms": 1764.6,
+        "run_median_ms": 8.8,
+        "run_p90_ms": 10.3
       },
       {
         "kind": "documents.remove_files",
         "count": 2,
-        "wait_median_ms": 201.3,
-        "wait_p90_ms": 1815.9,
-        "run_median_ms": 7.7,
-        "run_p90_ms": 18.7
+        "wait_median_ms": 1172.3,
+        "wait_p90_ms": 1704.8,
+        "run_median_ms": 9.8,
+        "run_p90_ms": 15.6
       },
       {
         "kind": "maintenance.cleanup",
         "count": 1,
-        "wait_median_ms": 14.6,
-        "wait_p90_ms": 14.6,
-        "run_median_ms": 5.7,
-        "run_p90_ms": 5.7
+        "wait_median_ms": 14.8,
+        "wait_p90_ms": 14.8,
+        "run_median_ms": 6.2,
+        "run_p90_ms": 6.2
       },
       {
         "kind": "pipeline.facts",
         "count": 97,
-        "wait_median_ms": 18491.6,
-        "wait_p90_ms": 29001.4,
-        "run_median_ms": 540.8,
-        "run_p90_ms": 609.2
+        "wait_median_ms": 16366.2,
+        "wait_p90_ms": 26773.9,
+        "run_median_ms": 505.8,
+        "run_p90_ms": 569.2
       },
       {
         "kind": "pipeline.node",
         "count": 1337,
-        "wait_median_ms": 8266.9,
-        "wait_p90_ms": 72358.0,
-        "run_median_ms": 12.9,
-        "run_p90_ms": 604.8
+        "wait_median_ms": 7850.5,
+        "wait_p90_ms": 69834.9,
+        "run_median_ms": 13.7,
+        "run_p90_ms": 545.0
       },
       {
         "kind": "pipeline.rejudge",
         "count": 72,
-        "wait_median_ms": 939.4,
-        "wait_p90_ms": 1432.4,
-        "run_median_ms": 8.1,
-        "run_p90_ms": 26.9
+        "wait_median_ms": 1490.9,
+        "wait_p90_ms": 1809.3,
+        "run_median_ms": 7.1,
+        "run_p90_ms": 20.7
       },
       {
         "kind": "pipeline.relate",
         "count": 3,
-        "wait_median_ms": 1097.7,
-        "wait_p90_ms": 1621.1,
-        "run_median_ms": 7.7,
-        "run_p90_ms": 8.2
+        "wait_median_ms": 955.0,
+        "wait_p90_ms": 2607.3,
+        "run_median_ms": 11.6,
+        "run_p90_ms": 13.6
       },
       {
         "kind": "search.index",
-        "count": 233,
-        "wait_median_ms": 23271.2,
-        "wait_p90_ms": 180743.1,
-        "run_median_ms": 40.7,
-        "run_p90_ms": 48.0
+        "count": 232,
+        "wait_median_ms": 22004.5,
+        "wait_p90_ms": 167155.1,
+        "run_median_ms": 41.5,
+        "run_p90_ms": 86.4
       },
       {
         "kind": "search.rebuild",
         "count": 1,
-        "wait_median_ms": 292.5,
-        "wait_p90_ms": 292.5,
-        "run_median_ms": 1184.2,
-        "run_p90_ms": 1184.2
+        "wait_median_ms": 11.7,
+        "wait_p90_ms": 11.7,
+        "run_median_ms": 1534.6,
+        "run_p90_ms": 1534.6
       },
       {
         "kind": "search.reconcile",
         "count": 2,
-        "wait_median_ms": 48.9,
-        "wait_p90_ms": 68.5,
-        "run_median_ms": 142.0,
-        "run_p90_ms": 160.5
+        "wait_median_ms": 43.1,
+        "wait_p90_ms": 68.6,
+        "run_median_ms": 53.4,
+        "run_p90_ms": 78.0
       },
       {
         "kind": "updates.check",
         "count": 1,
-        "wait_median_ms": 145174.1,
-        "wait_p90_ms": 145174.1,
-        "run_median_ms": 2.0,
-        "run_p90_ms": 2.0
+        "wait_median_ms": 114156.0,
+        "wait_p90_ms": 114156.0,
+        "run_median_ms": 1.1,
+        "run_p90_ms": 1.1
       }
     ],
-    "since": "2026-12-04T10:58:24.328202Z"
+    "since": "2026-12-04T20:21:49.079456Z"
   }
 }

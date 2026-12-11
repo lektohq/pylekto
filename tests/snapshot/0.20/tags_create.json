@@ -15,9 +15,9 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a264c0-ec9f-729d-bb81-f5e60cdedb66",
+    "id": "01a266c4-c46c-7b7e-81db-1dff2f06ae71",
     "name": "Muster Tag",
-    "created_at": "2026-12-11T10:58:14.815900Z",
+    "created_at": "2026-12-11T20:21:41.100617Z",
     "document_count": null,
     "scope": "document",
     "parent_id": null,

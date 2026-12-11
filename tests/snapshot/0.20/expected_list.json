@@ -16,11 +16,11 @@
   "body": [
     {
       "contact": {
-        "id": "01a264bc-ba0e-72b9-bad1-9a7fe470b66e",
+        "id": "01a266bf-be3b-7606-ad16-75cd10923468",
         "name": "Hansebank AG"
       },
       "document_type": {
-        "id": "01a264bc-ba87-76de-8200-1ecf1c3e817b",
+        "id": "01a266bf-befd-7c33-9589-84e162f99bf3",
         "name": "Kreditkartenabrechnung"
       },
       "number": {
@@ -32,7 +32,7 @@
       "spread_days": 30,
       "documents": 4,
       "last": {
-        "id": "01a264bc-bf8a-70e8-8d15-f8892282597e",
+        "id": "01a266bf-c2ca-74bc-b438-be1449bd7bc3",
         "title": "Kreditkarte September 2026",
         "document_date": "2026-09-30"
       },
@@ -42,11 +42,11 @@
     },
     {
       "contact": {
-        "id": "01a264bc-b9e1-7440-96e9-5c660eb8e9f3",
+        "id": "01a266bf-bdfd-7ddb-9fa3-cf1abe2f1066",
         "name": "Cloudberry Hosting Inc."
       },
       "document_type": {
-        "id": "01a264bc-ba90-77bb-9ae1-0e6506831f33",
+        "id": "01a266bf-bf0d-73b7-b492-7bb649e53818",
         "name": "Rechnung"
       },
       "number": {
@@ -58,7 +58,7 @@
       "spread_days": 2,
       "documents": 4,
       "last": {
-        "id": "01a264bc-c48c-7002-804d-ec63042d9cec",
+        "id": "01a266bf-c7e2-7ef6-a6fe-f60130113f13",
         "title": "Cloudberry invoice June 2026",
         "document_date": "2026-06-01"
       },
