@@ -347,7 +347,7 @@ async def test_stream_refuses_ids_before_sending(api: Api, lekto: LektoClient) -
 async def test_search_refuses_ids_before_sending(api: Api, lekto: LektoClient) -> None:
     """Lekto ignores a query value it does not know, so a search among ids would search all."""
     wrong: dict[str, Any] = {"ids": [DOCUMENT_ID]}
-    with pytest.raises(TypeError, match="DocumentFilter has no filter 'ids'"):
+    with pytest.raises(TypeError, match="SearchFilter has no filter 'ids'"):
         await lekto.search.page("Muster", **wrong)
     assert api.requests == []
 
