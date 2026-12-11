@@ -1,0 +1,27 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/events",
+  "path": "/events",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 429,
+  "headers": {
+    "Content-Type": "application/problem+json",
+    "Retry-After": "30"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Too Many Requests",
+    "status": 429,
+    "detail": "at most 10 open event streams per user",
+    "reason": {
+      "code": "too_many_streams",
+      "params": {
+        "max": 10
+      }
+    }
+  }
+}

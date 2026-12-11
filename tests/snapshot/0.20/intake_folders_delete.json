@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "DELETE",
+  "operation": "/intake-folders/{id}",
+  "path": "/intake-folders/01a2638c-886e-7963-b557-29258182c5e9",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

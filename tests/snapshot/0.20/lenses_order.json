@@ -1,0 +1,50 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "PUT",
+  "operation": "/lenses/order",
+  "path": "/lenses/order",
+  "params": {},
+  "json": {
+    "ids": [
+      "01a2638c-7f01-72ee-83bc-645c7080dce6"
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "id": "01a2638c-7f01-72ee-83bc-645c7080dce6",
+      "name": "Muster Lens",
+      "position": 0,
+      "filter": {
+        "contact_ids": [],
+        "document_type_ids": [],
+        "contact_group_ids": [],
+        "document_type_group_ids": [],
+        "topic_ids": [],
+        "tag_ids": [],
+        "space_ids": [],
+        "field_id": null,
+        "field_from": null,
+        "field_to": null,
+        "document_date_from": null,
+        "document_date_to": null,
+        "document_period": null,
+        "facts": []
+      },
+      "query": "Muster",
+      "sort": null,
+      "sort_field_id": null,
+      "grouping": "none",
+      "layout": "list",
+      "card_field_ids": [],
+      "due_field_id": null,
+      "created_at": "2026-12-11T05:21:21.665767Z",
+      "updated_at": "2026-12-11T05:21:21.778326Z"
+    }
+  ]
+}

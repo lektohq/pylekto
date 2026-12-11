@@ -1,0 +1,177 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/fact-kinds",
+  "path": "/fact-kinds",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "kind": "iban",
+      "capabilities": [],
+      "contact": true,
+      "person": true,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "customer_number",
+      "capabilities": [
+        "identifies_contact",
+        "names_target"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": true
+    },
+    {
+      "kind": "personnel_number",
+      "capabilities": [
+        "identifies_contact",
+        "names_target"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": true
+    },
+    {
+      "kind": "email_domain",
+      "capabilities": [
+        "identifies_contact"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "tax_id",
+      "capabilities": [
+        "of_person"
+      ],
+      "contact": false,
+      "person": true,
+      "person_only": true,
+      "names_user": false
+    },
+    {
+      "kind": "social_security_number",
+      "capabilities": [
+        "of_person"
+      ],
+      "contact": false,
+      "person": true,
+      "person_only": true,
+      "names_user": false
+    },
+    {
+      "kind": "health_insurance_number",
+      "capabilities": [
+        "of_person"
+      ],
+      "contact": false,
+      "person": true,
+      "person_only": true,
+      "names_user": false
+    },
+    {
+      "kind": "email_address",
+      "capabilities": [
+        "of_person"
+      ],
+      "contact": false,
+      "person": true,
+      "person_only": true,
+      "names_user": false
+    },
+    {
+      "kind": "contract_number",
+      "capabilities": [
+        "identifies_contact",
+        "names_target"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": true
+    },
+    {
+      "kind": "meter_number",
+      "capabilities": [
+        "names_target"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": true
+    },
+    {
+      "kind": "license_plate",
+      "capabilities": [
+        "names_target"
+      ],
+      "contact": true,
+      "person": false,
+      "person_only": false,
+      "names_user": true
+    },
+    {
+      "kind": "invoice_number",
+      "capabilities": [
+        "links_documents"
+      ],
+      "contact": false,
+      "person": false,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "order_number",
+      "capabilities": [
+        "links_documents"
+      ],
+      "contact": false,
+      "person": false,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "file_reference",
+      "capabilities": [
+        "links_documents"
+      ],
+      "contact": false,
+      "person": false,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "letter_date",
+      "capabilities": [
+        "dates_document"
+      ],
+      "contact": false,
+      "person": false,
+      "person_only": false,
+      "names_user": false
+    },
+    {
+      "kind": "child_benefit_number",
+      "capabilities": [
+        "of_person"
+      ],
+      "contact": false,
+      "person": true,
+      "person_only": true,
+      "names_user": false
+    }
+  ]
+}

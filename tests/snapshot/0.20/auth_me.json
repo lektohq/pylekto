@@ -1,0 +1,64 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/auth/me",
+  "path": "/auth/me",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "user": {
+      "id": "01a26388-6c57-7e8b-be92-7a93858f4116",
+      "username": "admin",
+      "display_name": null,
+      "personal_space_id": null,
+      "role": "admin",
+      "active": true,
+      "created_at": "2026-12-11T05:16:54.741983Z"
+    },
+    "authenticated_with": "token",
+    "csrf_token": null,
+    "session_expires_at": null,
+    "token_scope": "read_write",
+    "rights": [
+      "admin:count_all",
+      "admin:documents_all",
+      "admin:mailboxes",
+      "admin:manage",
+      "admin:private_webhooks",
+      "documents:count",
+      "documents:read",
+      "documents:upload",
+      "documents:write",
+      "lenses:read",
+      "lenses:write",
+      "master_data:read",
+      "master_data:write",
+      "push:read",
+      "push:write",
+      "rules:read",
+      "rules:write",
+      "spaces:read",
+      "spaces:write",
+      "system:read",
+      "system:write",
+      "webhooks:read",
+      "webhooks:write"
+    ],
+    "has_password": true,
+    "totp_enabled": false,
+    "linked_accounts": [],
+    "lekto_version": "0.22.0",
+    "api_version": "0.20",
+    "instance_id": "15b762fe-42cc-4609-b5b6-95c982b37b1d",
+    "shortcut_url": null,
+    "preferences": {
+      "character_keys": true
+    }
+  }
+}

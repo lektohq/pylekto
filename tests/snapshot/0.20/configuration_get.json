@@ -1,0 +1,2676 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/configuration",
+  "path": "/configuration",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "api": {
+      "host": "4b3127865b54",
+      "version": "0.22.0",
+      "config_file": null,
+      "recorded_at": null
+    },
+    "worker": {
+      "host": "4b3127865b54",
+      "version": "0.22.0",
+      "config_file": null,
+      "recorded_at": "2026-12-11T05:16:57.770776Z"
+    },
+    "settings": [
+      {
+        "name": "role",
+        "key": "role",
+        "section": null,
+        "role": "both",
+        "secret": false,
+        "default": "all",
+        "api": {
+          "value": "all",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "all",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "log_format",
+        "key": "log.format",
+        "section": "log",
+        "role": "both",
+        "secret": false,
+        "default": "json",
+        "api": {
+          "value": "json",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "json",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "log_level",
+        "key": "log.level",
+        "section": "log",
+        "role": "both",
+        "secret": false,
+        "default": "INFO",
+        "api": {
+          "value": "INFO",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "INFO",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_type",
+        "key": "db.type",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": "sqlite",
+        "api": {
+          "value": "sqlite",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "sqlite",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_sqlite_path",
+        "key": "db.sqlite.path",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": "data/lekto.db",
+        "api": {
+          "value": "/data/lekto.db",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "/data/lekto.db",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_host",
+        "key": "db.host",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_port",
+        "key": "db.port",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": "5432",
+        "api": {
+          "value": "5432",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "5432",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_name",
+        "key": "db.name",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_user",
+        "key": "db.user",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_password",
+        "key": "db.password",
+        "section": "db",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_ssl_mode",
+        "key": "db.ssl_mode",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "db_ssl_root_cert",
+        "key": "db.ssl_root_cert",
+        "section": "db",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_type",
+        "key": "storage.type",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": "filesystem",
+        "api": {
+          "value": "filesystem",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "filesystem",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_path",
+        "key": "storage.path",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": "data/objects",
+        "api": {
+          "value": "/data/objects",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "/data/objects",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_endpoint_url",
+        "key": "storage.s3.endpoint_url",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_region",
+        "key": "storage.s3.region",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": "us-east-1",
+        "api": {
+          "value": "us-east-1",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "us-east-1",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_bucket",
+        "key": "storage.s3.bucket",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_access_key_id",
+        "key": "storage.s3.access_key_id",
+        "section": "storage",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_secret_access_key",
+        "key": "storage.s3.secret_access_key",
+        "section": "storage",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "storage_s3_path_style",
+        "key": "storage.s3.path_style",
+        "section": "storage",
+        "role": "both",
+        "secret": false,
+        "default": "true",
+        "api": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_host",
+        "key": "api.host",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": "0.0.0.0",
+        "api": {
+          "value": "0.0.0.0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.0.0.0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_port",
+        "key": "api.port",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": "8000",
+        "api": {
+          "value": "8000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "8000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_max_upload_size",
+        "key": "api.max_upload_size",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": "104857600",
+        "api": {
+          "value": "1048576",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "1048576",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_max_request_size",
+        "key": "api.max_request_size",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": "1048576",
+        "api": {
+          "value": "1048576",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "1048576",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "ui_dir",
+        "key": "ui.dir",
+        "section": "ui",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": "/opt/lekto/ui",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "/opt/lekto/ui",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_forwarded_allow_ips",
+        "key": "api.forwarded_allow_ips",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "secret_key",
+        "key": "secret_key",
+        "section": null,
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "admin_username",
+        "key": "admin.username",
+        "section": "admin",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": "admin",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "admin",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "admin_password",
+        "key": "admin.password",
+        "section": "admin",
+        "role": "api",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "session_idle_timeout",
+        "key": "session.idle_timeout",
+        "section": "session",
+        "role": "api",
+        "secret": false,
+        "default": "P1D",
+        "api": {
+          "value": "P1D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "P1D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "session_max_age",
+        "key": "session.max_age",
+        "section": "session",
+        "role": "api",
+        "secret": false,
+        "default": "P30D",
+        "api": {
+          "value": "P30D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "P30D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "session_cookie_secure",
+        "key": "session.cookie_secure",
+        "section": "session",
+        "role": "api",
+        "secret": false,
+        "default": "true",
+        "api": {
+          "value": "false",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "false",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "public_url",
+        "key": "public_url",
+        "section": null,
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": "https://lekto.example.com/",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "https://lekto.example.com/",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_issuer",
+        "key": "oidc.issuer",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_client_id",
+        "key": "oidc.client_id",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_client_secret",
+        "key": "oidc.client_secret",
+        "section": "oidc",
+        "role": "api",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_scopes",
+        "key": "oidc.scopes",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": "openid profile email",
+        "api": {
+          "value": "openid profile email",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "openid profile email",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_display_name",
+        "key": "oidc.display_name",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": "Single sign-on",
+        "api": {
+          "value": "Single sign-on",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "Single sign-on",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_auto_create",
+        "key": "oidc.auto_create",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": "false",
+        "api": {
+          "value": "false",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "false",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "oidc_username_claim",
+        "key": "oidc.username_claim",
+        "section": "oidc",
+        "role": "api",
+        "secret": false,
+        "default": "preferred_username",
+        "api": {
+          "value": "preferred_username",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "preferred_username",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_max_per_user",
+        "key": "webhook.max_per_user",
+        "section": "webhook",
+        "role": "api",
+        "secret": false,
+        "default": "20",
+        "api": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_secret_grace",
+        "key": "webhook.secret_grace",
+        "section": "webhook",
+        "role": "api",
+        "secret": false,
+        "default": "P1D",
+        "api": {
+          "value": "P1D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "P1D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_timeout",
+        "key": "webhook.timeout",
+        "section": "webhook",
+        "role": "worker",
+        "secret": false,
+        "default": "PT10S",
+        "api": {
+          "value": "PT10S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT10S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_max_attempts",
+        "key": "webhook.max_attempts",
+        "section": "webhook",
+        "role": "worker",
+        "secret": false,
+        "default": "10",
+        "api": {
+          "value": "10",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "10",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_retry_delay",
+        "key": "webhook.retry_delay",
+        "section": "webhook",
+        "role": "worker",
+        "secret": false,
+        "default": "PT30S",
+        "api": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_disable_after",
+        "key": "webhook.disable_after",
+        "section": "webhook",
+        "role": "worker",
+        "secret": false,
+        "default": "20",
+        "api": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_concurrency",
+        "key": "webhook.concurrency",
+        "section": "webhook",
+        "role": "worker",
+        "secret": false,
+        "default": "4",
+        "api": {
+          "value": "4",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "4",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "webhook_private_targets",
+        "key": "webhook.private_targets",
+        "section": "webhook",
+        "role": "both",
+        "secret": false,
+        "default": "admins",
+        "api": {
+          "value": "admins",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "admins",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "mcp_enabled",
+        "key": "mcp.enabled",
+        "section": "mcp",
+        "role": "api",
+        "secret": false,
+        "default": "true",
+        "api": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "api_max_text",
+        "key": "api.max_text",
+        "section": "api",
+        "role": "api",
+        "secret": false,
+        "default": "20000",
+        "api": {
+          "value": "20000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "20000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "worker_concurrency",
+        "key": "worker.concurrency",
+        "section": "worker",
+        "role": "worker",
+        "secret": false,
+        "default": "2",
+        "api": {
+          "value": "2",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "2",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "worker_poll_interval",
+        "key": "worker.poll_interval",
+        "section": "worker",
+        "role": "worker",
+        "secret": false,
+        "default": "PT1S",
+        "api": {
+          "value": "PT1S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT1S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "worker_shutdown_timeout",
+        "key": "worker.shutdown_timeout",
+        "section": "worker",
+        "role": "worker",
+        "secret": false,
+        "default": "PT30S",
+        "api": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "pipeline_max_attempts",
+        "key": "pipeline.max_attempts",
+        "section": "pipeline",
+        "role": "worker",
+        "secret": false,
+        "default": "3",
+        "api": {
+          "value": "3",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "3",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "pipeline_retry_delay",
+        "key": "pipeline.retry_delay",
+        "section": "pipeline",
+        "role": "worker",
+        "secret": false,
+        "default": "PT30S",
+        "api": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "event_poll_interval",
+        "key": "event.poll_interval",
+        "section": "event",
+        "role": "both",
+        "secret": false,
+        "default": "PT1S",
+        "api": {
+          "value": "PT1S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT1S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "event_max_attempts",
+        "key": "event.max_attempts",
+        "section": "event",
+        "role": "both",
+        "secret": false,
+        "default": "10",
+        "api": {
+          "value": "10",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "10",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "cleanup_interval",
+        "key": "cleanup.interval",
+        "section": "cleanup",
+        "role": "worker",
+        "secret": false,
+        "default": "PT1H",
+        "api": {
+          "value": "PT1H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT1H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "cleanup_retention",
+        "key": "cleanup.retention",
+        "section": "cleanup",
+        "role": "worker",
+        "secret": false,
+        "default": "P7D",
+        "api": {
+          "value": "P7D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "P7D",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "trash_days",
+        "key": "trash.days",
+        "section": "trash",
+        "role": "both",
+        "secret": false,
+        "default": "30",
+        "api": {
+          "value": "30",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "30",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "ocr_languages",
+        "key": "ocr.languages",
+        "section": "ocr",
+        "role": "worker",
+        "secret": false,
+        "default": "deu+eng",
+        "api": {
+          "value": "deu+eng",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "deu+eng",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "ocr_timeout",
+        "key": "ocr.timeout",
+        "section": "ocr",
+        "role": "worker",
+        "secret": false,
+        "default": "PT10M",
+        "api": {
+          "value": "PT10M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT10M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "pdf_timeout",
+        "key": "pdf.timeout",
+        "section": "pdf",
+        "role": "worker",
+        "secret": false,
+        "default": "PT10M",
+        "api": {
+          "value": "PT10M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT10M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "pdf_separator_codes",
+        "key": "pdf.separator_codes",
+        "section": "pdf",
+        "role": "worker",
+        "secret": false,
+        "default": "PATCHT",
+        "api": {
+          "value": "PATCHT",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PATCHT",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "mail_render_timeout",
+        "key": "mail.render_timeout",
+        "section": "mail",
+        "role": "worker",
+        "secret": false,
+        "default": "PT2M",
+        "api": {
+          "value": "PT2M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT2M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "worker_max_child_memory",
+        "key": "worker.max_child_memory",
+        "section": "worker",
+        "role": "worker",
+        "secret": false,
+        "default": "2147483648",
+        "api": {
+          "value": "2147483648",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "2147483648",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "mail_timeout",
+        "key": "mail.timeout",
+        "section": "mail",
+        "role": "both",
+        "secret": false,
+        "default": "PT30S",
+        "api": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "meilisearch_url",
+        "key": "meilisearch.url",
+        "section": "meilisearch",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": "http://meili-snapshot:7700/",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "http://meili-snapshot:7700/",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "meilisearch_api_key",
+        "key": "meilisearch.api_key",
+        "section": "meilisearch",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "meilisearch_index",
+        "key": "meilisearch.index",
+        "section": "meilisearch",
+        "role": "both",
+        "secret": false,
+        "default": "lekto-documents",
+        "api": {
+          "value": "lekto-documents",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "lekto-documents",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "meilisearch_timeout",
+        "key": "meilisearch.timeout",
+        "section": "meilisearch",
+        "role": "both",
+        "secret": false,
+        "default": "PT30S",
+        "api": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "meilisearch_task_timeout",
+        "key": "meilisearch.task_timeout",
+        "section": "meilisearch",
+        "role": "worker",
+        "secret": false,
+        "default": "PT2M",
+        "api": {
+          "value": "PT2M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT2M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_locales",
+        "key": "search.locales",
+        "section": "search",
+        "role": "both",
+        "secret": false,
+        "default": "deu+eng",
+        "api": {
+          "value": "deu+eng",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "deu+eng",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_semantic_ratio",
+        "key": "search.semantic_ratio",
+        "section": "search",
+        "role": "api",
+        "secret": false,
+        "default": "0.5",
+        "api": {
+          "value": "0.5",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.5",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_embed_timeout",
+        "key": "search.embed_timeout",
+        "section": "search",
+        "role": "api",
+        "secret": false,
+        "default": "PT5S",
+        "api": {
+          "value": "PT5S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT5S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_min_meaning_score",
+        "key": "search.min_meaning_score",
+        "section": "search",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_max_text",
+        "key": "search.max_text",
+        "section": "search",
+        "role": "worker",
+        "secret": false,
+        "default": "200000",
+        "api": {
+          "value": "200000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "200000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_chunk_size",
+        "key": "search.chunk_size",
+        "section": "search",
+        "role": "worker",
+        "secret": false,
+        "default": "1500",
+        "api": {
+          "value": "1500",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "1500",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_max_chunks",
+        "key": "search.max_chunks",
+        "section": "search",
+        "role": "worker",
+        "secret": false,
+        "default": "8",
+        "api": {
+          "value": "8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_reconcile_interval",
+        "key": "search.reconcile_interval",
+        "section": "search",
+        "role": "worker",
+        "secret": false,
+        "default": "PT6H",
+        "api": {
+          "value": "PT6H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT6H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "search_rebuild_timeout",
+        "key": "search.rebuild_timeout",
+        "section": "search",
+        "role": "worker",
+        "secret": false,
+        "default": "PT6H",
+        "api": {
+          "value": "PT6H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT6H",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_base_url",
+        "key": "llm.base_url",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_model",
+        "key": "llm.model",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_api_key",
+        "key": "llm.api_key",
+        "section": "llm",
+        "role": "worker",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_temperature",
+        "key": "llm.temperature",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "0.0",
+        "api": {
+          "value": "0.0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_seed",
+        "key": "llm.seed",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_timeout",
+        "key": "llm.timeout",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "PT5M",
+        "api": {
+          "value": "PT5M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT5M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_response_format",
+        "key": "llm.response_format",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "json_schema",
+        "api": {
+          "value": "json_schema",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "json_schema",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_max_text",
+        "key": "llm.max_text",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "12000",
+        "api": {
+          "value": "12000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "12000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_max_tags",
+        "key": "llm.max_tags",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "200",
+        "api": {
+          "value": "200",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "200",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "llm_page_images",
+        "key": "llm.page_images",
+        "section": "llm",
+        "role": "worker",
+        "secret": false,
+        "default": "0",
+        "api": {
+          "value": "0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_base_url",
+        "key": "embedding.base_url",
+        "section": "embedding",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_model",
+        "key": "embedding.model",
+        "section": "embedding",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_api_key",
+        "key": "embedding.api_key",
+        "section": "embedding",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_timeout",
+        "key": "embedding.timeout",
+        "section": "embedding",
+        "role": "both",
+        "secret": false,
+        "default": "PT1M",
+        "api": {
+          "value": "PT1M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT1M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_dimensions",
+        "key": "embedding.dimensions",
+        "section": "embedding",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_query_prefix",
+        "key": "embedding.query_prefix",
+        "section": "embedding",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "embedding_document_prefix",
+        "key": "embedding.document_prefix",
+        "section": "embedding",
+        "role": "worker",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "vision_base_url",
+        "key": "vision.base_url",
+        "section": "vision",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "vision_model",
+        "key": "vision.model",
+        "section": "vision",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "vision_api_key",
+        "key": "vision.api_key",
+        "section": "vision",
+        "role": "worker",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "vision_timeout",
+        "key": "vision.timeout",
+        "section": "vision",
+        "role": "worker",
+        "secret": false,
+        "default": "PT30M",
+        "api": {
+          "value": "PT30M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT30M",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "vision_read",
+        "key": "vision.read",
+        "section": "vision",
+        "role": "both",
+        "secret": false,
+        "default": "request",
+        "api": {
+          "value": "request",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "request",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "master_data_contact_match_threshold",
+        "key": "master_data.contact.match_threshold",
+        "section": "master_data",
+        "role": "worker",
+        "secret": false,
+        "default": "0.9",
+        "api": {
+          "value": "0.9",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.9",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "master_data_contact_suggest_threshold",
+        "key": "master_data.contact.suggest_threshold",
+        "section": "master_data",
+        "role": "worker",
+        "secret": false,
+        "default": "0.75",
+        "api": {
+          "value": "0.75",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.75",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "ocr_poor_reading_threshold",
+        "key": "ocr.poor_reading_threshold",
+        "section": "ocr",
+        "role": "worker",
+        "secret": false,
+        "default": "0.08",
+        "api": {
+          "value": "0.08",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.08",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "locale_currency",
+        "key": "locale.currency",
+        "section": "locale",
+        "role": "both",
+        "secret": false,
+        "default": "EUR",
+        "api": {
+          "value": "EUR",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "EUR",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_type",
+        "key": "classifier.type",
+        "section": "classifier",
+        "role": "both",
+        "secret": false,
+        "default": "scikit-learn",
+        "api": {
+          "value": "scikit-learn",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "scikit-learn",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_min_examples",
+        "key": "classifier.min_examples",
+        "section": "classifier",
+        "role": "both",
+        "secret": false,
+        "default": "20",
+        "api": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "20",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_retrain_after",
+        "key": "classifier.retrain_after",
+        "section": "classifier",
+        "role": "both",
+        "secret": false,
+        "default": "25",
+        "api": {
+          "value": "25",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "25",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_contact_threshold",
+        "key": "classifier.contact_threshold",
+        "section": "classifier",
+        "role": "worker",
+        "secret": false,
+        "default": "0.65",
+        "api": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_document_type_threshold",
+        "key": "classifier.document_type_threshold",
+        "section": "classifier",
+        "role": "worker",
+        "secret": false,
+        "default": "0.65",
+        "api": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_topic_threshold",
+        "key": "classifier.topic_threshold",
+        "section": "classifier",
+        "role": "worker",
+        "secret": false,
+        "default": "0.65",
+        "api": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.65",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_space_threshold",
+        "key": "classifier.space_threshold",
+        "section": "classifier",
+        "role": "worker",
+        "secret": false,
+        "default": "0.8",
+        "api": {
+          "value": "0.8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "classifier_tag_threshold",
+        "key": "classifier.tag_threshold",
+        "section": "classifier",
+        "role": "worker",
+        "secret": false,
+        "default": "0.8",
+        "api": {
+          "value": "0.8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.8",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "neighbours_count",
+        "key": "neighbours.count",
+        "section": "neighbours",
+        "role": "worker",
+        "secret": false,
+        "default": "5",
+        "api": {
+          "value": "5",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "5",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "neighbours_min_similarity",
+        "key": "neighbours.min_similarity",
+        "section": "neighbours",
+        "role": "worker",
+        "secret": false,
+        "default": "0.85",
+        "api": {
+          "value": "0.85",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "0.85",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "push_vapid_private_key",
+        "key": "push.vapid_private_key",
+        "section": "push",
+        "role": "both",
+        "secret": true,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "push_subject",
+        "key": "push.subject",
+        "section": "push",
+        "role": "both",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": "mailto:jane@example.com",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "mailto:jane@example.com",
+          "is_set": true,
+          "source": "environment",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "ui_shortcut_url",
+        "key": "ui.shortcut_url",
+        "section": "ui",
+        "role": "api",
+        "secret": false,
+        "default": null,
+        "api": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": null,
+          "is_set": false,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "master_data_contact_logo_fetch_enabled",
+        "key": "master_data.contact.logo_fetch_enabled",
+        "section": "master_data",
+        "role": "both",
+        "secret": false,
+        "default": "false",
+        "api": {
+          "value": "false",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "false",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "update_check_enabled",
+        "key": "update_check.enabled",
+        "section": "update_check",
+        "role": "both",
+        "secret": false,
+        "default": "true",
+        "api": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "true",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "rule_pattern_timeout",
+        "key": "rule.pattern_timeout",
+        "section": "rule",
+        "role": "both",
+        "secret": false,
+        "default": "PT0.2S",
+        "api": {
+          "value": "PT0.2S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "PT0.2S",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "rule_max_text",
+        "key": "rule.max_text",
+        "section": "rule",
+        "role": "both",
+        "secret": false,
+        "default": "200000",
+        "api": {
+          "value": "200000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "200000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "rule_max_apply_documents",
+        "key": "rule.max_apply_documents",
+        "section": "rule",
+        "role": "both",
+        "secret": false,
+        "default": "1000",
+        "api": {
+          "value": "1000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "1000",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      },
+      {
+        "name": "locale_code",
+        "key": "locale.code",
+        "section": "locale",
+        "role": "both",
+        "secret": false,
+        "default": "de",
+        "api": {
+          "value": "de",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "worker": {
+          "value": "de",
+          "is_set": true,
+          "source": "default",
+          "secret_file": null
+        },
+        "differs": false
+      }
+    ]
+  }
+}

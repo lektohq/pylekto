@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/users",
+  "path": "/users",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "id": "01a26388-6c57-7e8b-be92-7a93858f4116",
+      "username": "admin",
+      "personal_space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+      "role": "admin",
+      "active": true,
+      "created_at": "2026-12-11T05:16:54.741983Z"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/documents/{id}",
+  "path": "/documents/0199a3c4-0000-7000-8000-000000000404",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 404,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "detail": "document 0199a3c4-0000-7000-8000-000000000404 not found",
+    "reason": {
+      "code": "not_found",
+      "params": {
+        "kind": "document",
+        "id": "0199a3c4-0000-7000-8000-000000000404"
+      }
+    }
+  }
+}

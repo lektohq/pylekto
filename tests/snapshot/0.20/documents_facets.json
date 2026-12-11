@@ -1,0 +1,394 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/documents/facets",
+  "path": "/documents/facets",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "total": 100,
+    "contacts": [
+      {
+        "id": "01a26388-729a-79e4-ba24-6584d2cfe100",
+        "count": 14
+      },
+      {
+        "id": "01a26388-71f7-7337-9b6d-7a4c97711293",
+        "count": 12
+      },
+      {
+        "id": "01a26388-721d-789c-a120-4d9f7b8690e0",
+        "count": 11
+      },
+      {
+        "id": "01a26388-729f-79ca-801b-2f76ae756d0d",
+        "count": 5
+      },
+      {
+        "id": "01a26388-7206-71dc-b1a5-759bcebc2fe5",
+        "count": 4
+      },
+      {
+        "id": "01a26388-722e-7f2b-9a1e-8ddba7d58f12",
+        "count": 4
+      },
+      {
+        "id": "01a26388-7246-7c25-a912-3bea02c492b7",
+        "count": 4
+      },
+      {
+        "id": "01a26388-720b-7835-b475-57f7ef28c818",
+        "count": 3
+      },
+      {
+        "id": "01a26388-72a4-78dd-b811-8790a0550f54",
+        "count": 3
+      },
+      {
+        "id": "01a26388-72ca-7f6a-bdfb-ecca2aae867c",
+        "count": 3
+      },
+      {
+        "id": null,
+        "count": 3
+      },
+      {
+        "id": "01a26388-71ed-74a3-97aa-da4fb566c832",
+        "count": 2
+      },
+      {
+        "id": "01a26388-7219-798d-802b-97c6eef6e6d3",
+        "count": 2
+      },
+      {
+        "id": "01a26388-7225-7abe-bdfb-d2f294d1ce87",
+        "count": 2
+      },
+      {
+        "id": "01a26388-723c-7d87-a25c-b802bcdc0bd3",
+        "count": 2
+      },
+      {
+        "id": "01a26388-7272-7f18-a79d-6608c79bf2df",
+        "count": 2
+      },
+      {
+        "id": "01a26388-72aa-7021-bbc4-5edc8a135985",
+        "count": 2
+      },
+      {
+        "id": "01a26388-71e2-7662-8e9e-081d6da2a2d8",
+        "count": 1
+      },
+      {
+        "id": "01a26388-71e8-703c-9dd7-65f8752fc75c",
+        "count": 1
+      },
+      {
+        "id": "01a26388-71f2-7e1e-a407-6addde9959a6",
+        "count": 1
+      },
+      {
+        "id": "01a26388-71fb-761b-b5ce-050ac9c64830",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7201-72a4-806d-a4d1c9334401",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7210-7076-9ffa-6071803ed0b5",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7214-719b-b583-0a69bd65aeb3",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7234-730f-9163-d931e6a787d6",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7250-7684-b4b2-5f75c13830ac",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7259-79ba-997f-c0a7da3d0105",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7265-72d3-ba25-fe2612b27384",
+        "count": 1
+      },
+      {
+        "id": "01a26388-727a-75b9-8e59-9c4579a3d83d",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7280-7d99-854f-58af8fd67a14",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7285-74cc-90fc-ebf8dc5d9e05",
+        "count": 1
+      },
+      {
+        "id": "01a26388-728b-79a7-930e-3cca1b148486",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7290-7731-aae3-1c99ceac5eb7",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7295-7094-be00-ec5199dcd129",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72af-7714-a470-2da9eb91476c",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72b5-74fe-b5eb-4600f082b2f9",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72c0-7001-9f9b-bba33773ba16",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72c5-7442-9eee-5c92113c5c79",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72d0-7173-8b2c-6c6f3f5b2969",
+        "count": 1
+      }
+    ],
+    "document_types": [
+      {
+        "id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+        "count": 27
+      },
+      {
+        "id": "01a26388-72e1-76aa-a6f0-5a617499bdd6",
+        "count": 15
+      },
+      {
+        "id": "01a26388-72e7-7e1d-87e6-f17d56a0357d",
+        "count": 13
+      },
+      {
+        "id": "01a26388-72df-77c7-8930-0c12ecc9ae9f",
+        "count": 9
+      },
+      {
+        "id": "01a26388-72ec-7031-a0c5-77903dcd4a89",
+        "count": 8
+      },
+      {
+        "id": "01a26388-72dc-7033-9e13-4c81c61fcf49",
+        "count": 4
+      },
+      {
+        "id": "01a26388-72e4-7d2b-8d05-1b77af64b9f9",
+        "count": 4
+      },
+      {
+        "id": "01a26388-72f5-7920-bd56-5e61adb1bce1",
+        "count": 4
+      },
+      {
+        "id": "01a26388-72d9-70d1-a57f-354d23d4de64",
+        "count": 3
+      },
+      {
+        "id": "01a26388-72ff-7527-8c1c-ca0def85b36e",
+        "count": 3
+      },
+      {
+        "id": null,
+        "count": 3
+      },
+      {
+        "id": "01a26388-72f2-7ca3-89ed-631b8367a05a",
+        "count": 2
+      },
+      {
+        "id": "01a26388-72d5-7835-9b27-3aebdb8c2366",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72ea-7db3-8f27-192103c4134d",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72f7-7cf8-a497-a9c304306f81",
+        "count": 1
+      },
+      {
+        "id": "01a26388-72fb-7096-88c2-6f9d66cb8584",
+        "count": 1
+      },
+      {
+        "id": "01a26388-7303-7515-b560-7d548967e2e3",
+        "count": 1
+      }
+    ],
+    "contact_groups": [],
+    "document_type_groups": [],
+    "topics": [],
+    "tags": [],
+    "years": [
+      {
+        "year": 2026,
+        "count": 39,
+        "months": [
+          {
+            "month": "2026-10",
+            "count": 1
+          },
+          {
+            "month": "2026-09",
+            "count": 3
+          },
+          {
+            "month": "2026-08",
+            "count": 3
+          },
+          {
+            "month": "2026-07",
+            "count": 5
+          },
+          {
+            "month": "2026-06",
+            "count": 6
+          },
+          {
+            "month": "2026-05",
+            "count": 4
+          },
+          {
+            "month": "2026-04",
+            "count": 1
+          },
+          {
+            "month": "2026-03",
+            "count": 4
+          },
+          {
+            "month": "2026-02",
+            "count": 5
+          },
+          {
+            "month": "2026-01",
+            "count": 7
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "count": 40,
+        "months": [
+          {
+            "month": "2025-12",
+            "count": 6
+          },
+          {
+            "month": "2025-11",
+            "count": 4
+          },
+          {
+            "month": "2025-10",
+            "count": 2
+          },
+          {
+            "month": "2025-09",
+            "count": 6
+          },
+          {
+            "month": "2025-08",
+            "count": 5
+          },
+          {
+            "month": "2025-07",
+            "count": 3
+          },
+          {
+            "month": "2025-06",
+            "count": 3
+          },
+          {
+            "month": "2025-05",
+            "count": 3
+          },
+          {
+            "month": "2025-04",
+            "count": 1
+          },
+          {
+            "month": "2025-03",
+            "count": 1
+          },
+          {
+            "month": "2025-02",
+            "count": 3
+          },
+          {
+            "month": "2025-01",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "count": 18,
+        "months": [
+          {
+            "month": "2024-12",
+            "count": 2
+          },
+          {
+            "month": "2024-11",
+            "count": 1
+          },
+          {
+            "month": "2024-10",
+            "count": 3
+          },
+          {
+            "month": "2024-09",
+            "count": 1
+          },
+          {
+            "month": "2024-07",
+            "count": 4
+          },
+          {
+            "month": "2024-04",
+            "count": 1
+          },
+          {
+            "month": "2024-03",
+            "count": 3
+          },
+          {
+            "month": "2024-02",
+            "count": 1
+          },
+          {
+            "month": "2024-01",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "undated": 3
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/intake-folders",
+  "path": "/intake-folders",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "id": "01a2638c-886e-7963-b557-29258182c5e9",
+      "name": "Muster Folder",
+      "path": "/intake/muster",
+      "recursive": true,
+      "interval_minutes": 1,
+      "fallback": "nothing",
+      "fallback_user_id": null,
+      "after": "delete",
+      "move_to": "done",
+      "failed_to": "failed",
+      "enabled": false,
+      "status": {
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "error": null,
+        "files": 0,
+        "documents": 0,
+        "file_failed_at": null,
+        "file_failed": null
+      },
+      "created_at": "2026-12-11T05:21:24.078394Z",
+      "updated_at": "2026-12-11T05:21:24.078394Z"
+    }
+  ]
+}

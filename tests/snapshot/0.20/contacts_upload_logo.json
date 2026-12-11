@@ -1,0 +1,48 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "PUT",
+  "operation": "/contacts/{id}/logo",
+  "path": "/contacts/01a2638c-64e0-7c16-b132-b1209c2e0a76/logo",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "logo.png",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a2638c-64e0-7c16-b132-b1209c2e0a76",
+    "name": "Muster Bakery",
+    "created_at": "2026-12-11T05:21:14.976214Z",
+    "document_count": null,
+    "aliases": [
+      "Muster Bakehouse"
+    ],
+    "identifiers": [
+      {
+        "kind": "customer_number",
+        "value": "12345",
+        "source": "manual",
+        "topic_id": null,
+        "user_id": null
+      }
+    ],
+    "group_ids": [],
+    "topic_ids": [],
+    "logo": {
+      "source": "uploaded",
+      "domain": null,
+      "stored_at": "2026-12-11T05:21:15.118810Z",
+      "url": "/api/v1/contacts/01a2638c-64e0-7c16-b132-b1209c2e0a76/logo?v=1796966475118810"
+    },
+    "logo_failure": null,
+    "version": 4
+  }
+}

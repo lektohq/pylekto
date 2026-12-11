@@ -7,7 +7,7 @@ from pylekto._versions import Answer
 from pylekto.models import (
     OpenCountsOut,
     OpenDecisionsIn,
-    OpenDetailOut,
+    OpenDetailOutAny,
     OpenIdentifierOut,
     OpenPageOut,
     OutcomeOut,
@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from pylekto.models import IdentifierKind
 
 _OUTCOMES = Answer(list[OutcomeOut])
+_DETAIL: Answer[OpenDetailOutAny] = Answer(OpenDetailOutAny)
 
 
 class OpenIdentifiersResource(Resource):
@@ -139,7 +140,7 @@ class OpenIdentifiersResource(Resource):
         """
         return await self._http.get("/identifiers/open/summary", OpenCountsOut)
 
-    async def get(self, kind: IdentifierKind, ref: str) -> OpenDetailOut:
+    async def get(self, kind: IdentifierKind, ref: str) -> OpenDetailOutAny:
         """Return an open identifier and where it stands.
 
         Args:
@@ -151,7 +152,7 @@ class OpenIdentifiersResource(Resource):
             detail = await lekto.open_identifiers.get("iban", ref)
 
         """
-        return await self._http.get(t"/identifiers/open/{kind}/{ref}", OpenDetailOut)
+        return await self._http.call_as("GET", t"/identifiers/open/{kind}/{ref}", _DETAIL)
 
     async def decide(self, decisions: OpenDecisionsIn) -> builtins.list[OutcomeOut]:
         """Confirm open identifiers at a contact, or reject them.

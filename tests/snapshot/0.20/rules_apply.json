@@ -1,0 +1,35 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "POST",
+  "operation": "/rules/{id}/apply",
+  "path": "/rules/01a2638c-7fe2-7b97-a9e1-e52fedf62246/apply",
+  "params": {},
+  "json": {
+    "version": 2,
+    "document_ids": [
+      "01a26388-73b6-7b4d-8fe9-b924346f8bd4"
+    ],
+    "accept_conflicts": []
+  },
+  "data": {},
+  "files": [],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Location": "/api/v1/rule-applications/01a2638c-841d-702e-aa63-3db90cbfe28b"
+  },
+  "body": {
+    "id": "01a2638c-841d-702e-aa63-3db90cbfe28b",
+    "rule_id": "01a2638c-7fe2-7b97-a9e1-e52fedf62246",
+    "version": 2,
+    "status": "queued",
+    "total": 1,
+    "done": 0,
+    "applied": 0,
+    "unchanged": 0,
+    "skipped": [],
+    "error": null,
+    "created_at": "2026-12-11T05:21:22.973994Z",
+    "finished_at": null
+  }
+}

@@ -112,21 +112,32 @@ def _refs(value: Any) -> set[str]:
 def shapes(description: Mapping[str, Any]) -> dict[str, str]:
     """Return each component's shape: its outline with the shapes of what it names, as text.
 
-    The components of a cycle share one shape, in which they name each other.
+    A component it names stands as its shape, not its name: a component renamed in the same
+    shape changes none. The components of a cycle share one shape, in which they name each other.
     """
     schemas = description.get("components", {}).get("schemas", {})
     named = {name: sorted(_refs(schema)) for name, schema in schemas.items()}
     shaped: dict[str, Any] = {}
     for cycle in _cycles(named):
-        shape = {
-            name: [
-                _outline(schemas[name]),
-                {ref: ref if ref in cycle else shaped.get(ref, ref) for ref in named[name]},
-            ]
-            for name in cycle
-        }
+        shape = {name: _shaped_refs(_outline(schemas[name]), shaped, cycle) for name in cycle}
+        if len(cycle) == 1:
+            shape = next(iter(shape.values()))
         shaped |= dict.fromkeys(cycle, shape)
     return {name: json.dumps(shape, sort_keys=True) for name, shape in shaped.items()}
+
+
+def _shaped_refs(value: Any, shaped: Mapping[str, Any], cycle: set[str]) -> Any:
+    """Return ``value`` with each component it names outside ``cycle`` as that one's shape."""
+    if isinstance(value, dict):
+        reference = value.get("$ref")
+        if isinstance(reference, str) and reference.startswith(SCHEMAS):
+            name = reference.removeprefix(SCHEMAS)
+            if name not in cycle and name in shaped:
+                return {**value, "$ref": shaped[name]}
+        return {key: _shaped_refs(item, shaped, cycle) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shaped_refs(item, shaped, cycle) for item in value]
+    return value
 
 
 def _cycles(named: Mapping[str, list[str]]) -> list[set[str]]:

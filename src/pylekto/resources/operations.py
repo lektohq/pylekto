@@ -19,6 +19,7 @@ from pylekto.models import (
     PushDeviceIn,
     PushDeviceOut,
     PushPreferencesBody,
+    PushPreferencesBodyAny,
     PushSettingsOut,
     PushTestOut,
     QueuedOut,
@@ -38,6 +39,7 @@ _DEVICES = Answer(list[PushDeviceOut])
 _MODELS = Answer(list[ClassifierModelOut])
 _CLASSIFIER: Answer[ClassifierStatusOutAny] = Answer(ClassifierStatusOutAny)
 _PIPELINE: Answer[PipelineOutAny] = Answer(PipelineOutAny)
+_PREFERENCES: Answer[PushPreferencesBodyAny] = Answer(PushPreferencesBodyAny)
 
 
 class PushResource(Resource):
@@ -102,7 +104,7 @@ class PushResource(Resource):
         """
         return await self._http.call("POST", t"/push/devices/{device_id}/test", PushTestOut)
 
-    async def preferences(self) -> PushPreferencesBody:
+    async def preferences(self) -> PushPreferencesBodyAny:
         """Return what the caller is told about.
 
         Example::
@@ -110,9 +112,9 @@ class PushResource(Resource):
             preferences = await lekto.push.preferences()
 
         """
-        return await self._http.get("/push/preferences", PushPreferencesBody)
+        return await self._http.call_as("GET", "/push/preferences", _PREFERENCES)
 
-    async def set_preferences(self, preferences: PushPreferencesBody) -> PushPreferencesBody:
+    async def set_preferences(self, preferences: PushPreferencesBody) -> PushPreferencesBodyAny:
         """Choose what the caller is told about.
 
         Args:
@@ -125,8 +127,8 @@ class PushResource(Resource):
             )
 
         """
-        return await self._http.call(
-            "PUT", "/push/preferences", PushPreferencesBody, json=body(preferences)
+        return await self._http.call_as(
+            "PUT", "/push/preferences", _PREFERENCES, json=body(preferences)
         )
 
 

@@ -13,7 +13,7 @@ throwaway instance: keep it out of the repository, as here::
     mkdir -m 777 /tmp/lekto-hook
     docker run -d --name lekto-snapshot-hook --network lekto-snapshot \
       -v "$PWD/script:/app:ro" -v /tmp/lekto-hook:/log --entrypoint /usr/local/bin/python3 \
-      ghcr.io/lektohq/lekto:0.21.0 -I /app/receiver.py /log/requests.jsonl
+      ghcr.io/lektohq/lekto:0.22.0 -I /app/receiver.py /log/requests.jsonl
     # then: record_snapshot.py --receiver http://lekto-snapshot-hook:8080/hook \
     #   --receiver-log /tmp/lekto-hook/requests.jsonl
 

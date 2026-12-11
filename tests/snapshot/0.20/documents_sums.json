@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/documents/sums",
+  "path": "/documents/sums",
+  "params": {
+    "sum_field_id": [
+      "01a26388-730b-7b63-8bd9-17424ccc7bfb"
+    ]
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "sums": [
+      {
+        "field_id": "01a26388-730b-7b63-8bd9-17424ccc7bfb",
+        "currency": "EUR",
+        "total": "1232.78",
+        "documents": 4
+      }
+    ]
+  }
+}

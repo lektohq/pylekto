@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/intake-folders/{id}/files/summary",
+  "path": "/intake-folders/01a2638c-886e-7963-b557-29258182c5e9/files/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "counts": {},
+    "rules": [],
+    "waiting": [],
+    "kept": 1000
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/health",
+  "path": "/health",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "status": "ok",
+    "checks": {
+      "database": "ok",
+      "object_store": "ok",
+      "search": "ok"
+    }
+  }
+}

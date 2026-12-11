@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "DELETE",
+  "operation": "/folder-rules/{id}",
+  "path": "/folder-rules/01a2638c-89e4-7e34-850a-f36ef9447121",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

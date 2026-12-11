@@ -4,6 +4,8 @@ from pylekto.resources.auth import AuthResource
 from pylekto.resources.configuration import ConfigurationResource
 from pylekto.resources.documents import DocumentsResource
 from pylekto.resources.events import EventsResource
+from pylekto.resources.fact_kinds import FactKindsResource
+from pylekto.resources.folders import FolderRulesResource, IntakeFoldersResource
 from pylekto.resources.health import HealthResource
 from pylekto.resources.identifiers import IdentifiersResource
 from pylekto.resources.inbox import ExpectedResource, InboxResource
@@ -27,6 +29,7 @@ from pylekto.resources.relations import RelationsResource
 from pylekto.resources.rules import RulesResource
 from pylekto.resources.search import SearchResource
 from pylekto.resources.spaces import SpacesResource
+from pylekto.resources.trash import TrashResource
 from pylekto.resources.users import UsersResource
 from pylekto.resources.version import VersionResource
 from pylekto.resources.webhooks import WebhooksResource
@@ -41,10 +44,13 @@ __all__ = [
     "DocumentsResource",
     "EventsResource",
     "ExpectedResource",
+    "FactKindsResource",
     "FieldsResource",
+    "FolderRulesResource",
     "HealthResource",
     "IdentifiersResource",
     "InboxResource",
+    "IntakeFoldersResource",
     "JobsResource",
     "LensesResource",
     "MailRulesResource",
@@ -57,6 +63,7 @@ __all__ = [
     "SearchResource",
     "SpacesResource",
     "TagsResource",
+    "TrashResource",
     "UsersResource",
     "VersionResource",
     "WebhooksResource",

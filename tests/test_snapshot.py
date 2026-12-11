@@ -10,7 +10,7 @@ from http import HTTPStatus
 from typing import Any, get_args
 
 import pytest
-from pydantic import BaseModel, ValidationError, create_model
+from pydantic import BaseModel, TypeAdapter, ValidationError, create_model
 from variants import key
 
 from pylekto import API_VERSION, APIS, models, webhooks
@@ -128,6 +128,8 @@ def read_by_models(schema: dict[str, Any], value: object, api: str) -> None:
         assert isinstance(value, list)
         for item in value:
             read_by_models(schema["items"], item, api)
+    elif schema.get("type") == "null":
+        TypeAdapter(None).validate_python(value)
     else:
         assert schema.get("type") == "object"
         assert isinstance(value, dict)
@@ -273,6 +275,10 @@ def held(value: object) -> set[type[BaseModel]]:
 
 # A model a field of the newest API names that no recording can hold, with the reason.
 UNREAD: dict[type[BaseModel], str] = {
+    models.FolderOriginOut: (
+        "the documents of the snapshot come by upload and migration; its intake folder is "
+        "switched off and holds no file"
+    ),
     models.SentImageOut: (
         "Lekto lists a call's page images only for a model it calls itself; the call a webhook "
         "serves, which the snapshot records, lists none"
@@ -288,7 +294,7 @@ def models_in(annotation: object) -> set[type[BaseModel]]:
 
 
 def test_every_model_with_variants_is_recorded() -> None:
-    """Each model an older API answers otherwise comes in a recording of the newest API.
+    """Each model an older API answers or sends otherwise comes in a recording of the newest API.
 
     The models its changed fields name (a field the older API lacks, or has with another type) come
     too, but for the ones in ``UNREAD``, each of which must stand behind such a field.
@@ -301,6 +307,9 @@ def test_every_model_with_variants_is_recorded() -> None:
                 API_VERSION, recorded.method, recorded.operation, recorded.status
             )
             found |= read(schema, recorded.body)
+    for path in (SNAPSHOT / "webhooks").glob("*.json"):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        found |= held(READERS[path.stem](raw["body"]))
     assert sorted(model.__name__ for model in set(VARIANTS) - found) == []
     behind = set().union(
         *(

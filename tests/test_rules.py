@@ -7,8 +7,10 @@ import pytest
 
 from pylekto import LektoClient, LektoValidationError
 from pylekto.models import (
+    AnyGroupConditionSchemaOutput,
     ApplyPreviewRequest,
     ApplyRequest,
+    ConditionStepActionOutput,
     InboxGroup,
     LensCreate,
     LensOrder,
@@ -20,7 +22,7 @@ from pylekto.models import (
     TemplatePreviewIn,
 )
 
-from .conftest import Api, Snapshot, assert_sent, snapshot
+from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -74,6 +76,35 @@ EMPTY: dict[str, Call] = {
     "lenses_delete": lambda lekto, r: lekto.lenses.delete(r.segment(2)),
     "rules_delete": lambda lekto, r: lekto.rules.delete(r.segment(2)),
 }
+
+
+async def test_a_rule_of_any_condition_with_a_step_that_ends_it(
+    api: Api, lekto: LektoClient
+) -> None:
+    """A rule's conditions may be any of several, and a step may end it; deleting it answers 204."""
+    recorded = api.replay("rules_create_branching")
+    rule = await lekto.rules.create(RuleCreate.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(rule) == expected(rule, recorded)
+    assert isinstance(rule.conditions, AnyGroupConditionSchemaOutput)
+    assert isinstance(rule.actions[0], ConditionStepActionOutput)
+    deleted = api.replay("rules_delete_branching")
+    await lekto.rules.delete(deleted.segment(2))
+    assert_sent(api, deleted)
+
+
+async def test_a_lens_of_a_fact(api: Api, lekto: LektoClient) -> None:
+    """A lens may filter by a fact, its kind and reference; deleting it answers 204."""
+    recorded = api.replay("lenses_create_facts")
+    lens = await lekto.lenses.create(LensCreate.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(lens) == expected(lens, recorded)
+    assert [fact.kind for fact in lens.filter.facts] == [
+        recorded.json["filter"]["facts"][0]["kind"]
+    ]
+    deleted = api.replay("lenses_delete_facts")
+    await lekto.lenses.delete(deleted.segment(2))
+    assert_sent(api, deleted)
 
 
 async def test_inbox_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:

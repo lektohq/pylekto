@@ -15,6 +15,7 @@ from pylekto.models import (
     Channel,
     DecidedVia,
     DeliveryOutcome,
+    FolderOutcome,
     IdentifierKind,
     InboxTab,
     JobState,
@@ -64,7 +65,8 @@ class DocumentFilter(TypedDict, total=False):
     document_date_from: date
     document_date_to: date
     fact: Sequence[str]
-    """Facts the document has, as ``kind:ref:role`` (``ref`` from ``identifiers.ref``)."""
+    """Facts the document has, as ``kind:ref`` (``ref`` from ``identifiers.ref``) or ``kind``
+    alone for any value of the kind."""
 
 
 class BulkFilter(DocumentFilter, total=False):
@@ -167,6 +169,23 @@ class MailFilter(TypedDict, total=False):
     """Only mails with these outcomes."""
     rule_id: Id
     """Only mails this mail rule took."""
+
+
+class FolderFileFilter(TypedDict, total=False):
+    """Which files of an intake folder's log a list takes.
+
+    An empty list raises ``ValueError``: leave the key out for no filter.
+
+    Example::
+
+        page = await lekto.intake_folders.files_page(folder_id, outcome=["failed"])
+
+    """
+
+    outcome: Sequence[FolderOutcome]
+    """Only files with these outcomes."""
+    rule_id: Id
+    """Only files this folder rule took."""
 
 
 class DeliveryFilter(TypedDict, total=False):

@@ -84,6 +84,12 @@ ANSWERS: dict[str, Call] = {
     "documents_bulk_set_field": lambda lekto, r: lekto.documents.bulk(
         BulkRequest.model_validate(r.json)
     ),
+    "documents_series": lambda lekto, r: lekto.documents.series(r.segment(2), tz=r.params["tz"]),
+    "documents_accept": lambda lekto, r: lekto.documents.accept(r.segment(2)),
+    "trash_page": lambda lekto, _: lekto.trash.page(limit=5),
+    "trash_count": lambda lekto, _: lekto.trash.count(),
+    "trash_restore": lambda lekto, r: lekto.trash.restore(r.segment(2)),
+    "fact_kinds_list": lambda lekto, _: lekto.fact_kinds.list(),
     "search_page": lambda lekto, r: lekto.search.page(r.json["q"], limit=5),
     "search_places": lambda lekto, r: lekto.search.places(r.segment(2), r.json["q"]),
     "search_status": lambda lekto, _: lekto.search.status(),
@@ -98,13 +104,16 @@ EMPTY: dict[str, Call] = {
     "documents_mark_new": lambda lekto, r: lekto.documents.mark_new(r.segment(2)),
     "documents_move": lambda lekto, r: lekto.documents.move(r.segment(2), r.json["space_id"]),
     "documents_delete": lambda lekto, r: lekto.documents.delete(r.segment(2)),
+    "documents_discard": lambda lekto, r: lekto.documents.discard(r.segment(2)),
+    "trash_purge": lambda lekto, r: lekto.trash.purge(r.segment(3)),
     "search_warm": lambda lekto, _: lekto.search.warm(),
     "search_reindex": lambda lekto, _: lekto.search.reindex(),
 }
 
 
 @pytest.mark.parametrize(
-    "name", ["documents_confirm_refused", "documents_retry", "documents_vision"]
+    "name",
+    ["documents_confirm_refused", "documents_retry", "documents_vision", "trash_restore_refused"],
 )
 async def test_refused(api: Api, lekto: LektoClient, name: str) -> None:
     """A document that is not waiting for it refuses with 409 and a reason."""
@@ -113,6 +122,7 @@ async def test_refused(api: Api, lekto: LektoClient, name: str) -> None:
         "documents_confirm_refused": lekto.documents.confirm,
         "documents_retry": lekto.documents.retry,
         "documents_vision": lekto.documents.vision,
+        "trash_restore_refused": lekto.trash.restore,
     }
     with pytest.raises(LektoConflictError) as raised:
         await actions[name](recorded.segment(2))

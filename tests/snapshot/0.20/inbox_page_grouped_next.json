@@ -1,0 +1,422 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/inbox",
+  "path": "/inbox",
+  "params": {
+    "limit": "2",
+    "cursor": "AaJjiHUFewKBLtegr27E-QA"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "document": {
+          "id": "01a26388-746e-7dc1-9bdf-2fd3e37ecdc9",
+          "title": "Dokument 2026-03-21 180611",
+          "original_filename": "Dokument 2026-03-21 180611.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "2f1dd6eb6a747964966948f4aaefbb7cc3d3dc7a1ce744f72937250d2b92633c",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": null,
+          "document_type_id": null,
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": null,
+          "fields": {},
+          "lane": "red",
+          "first_lane": "red",
+          "page_count": 1,
+          "confirmed_at": null,
+          "space_confirmed_at": null,
+          "processing": {
+            "status": "failed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:56.812611Z",
+                "finished_at": "2026-12-11T05:16:56.812611Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:59.298482Z",
+                "finished_at": "2026-12-11T05:16:59.316091Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:21.093820Z",
+                "finished_at": "2026-12-11T05:17:23.185873Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:22.813770Z",
+                "finished_at": "2026-12-11T05:17:23.408889Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "failed",
+                "started_at": "2026-12-11T05:19:09.848755Z",
+                "finished_at": "2026-12-11T05:19:10.245115Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:56.812611Z",
+          "updated_at": "2026-12-11T05:19:10.245115Z"
+        },
+        "tab": "intervene",
+        "group": "intervene",
+        "open": [
+          {
+            "node": "parse",
+            "outcome": "failed",
+            "reason": "no text recognised: the pages are blank or hold only pictures",
+            "reasons": [
+              {
+                "code": "no_text",
+                "params": {},
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "fields": []
+          }
+        ],
+        "done": null
+      },
+      {
+        "document": {
+          "id": "01a2638c-68cf-77c2-b2dc-9096ad809e58",
+          "title": "Muster Review",
+          "original_filename": "review.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "a138ab48b8e69b23807f77fd07936d0a40b474c16dc54c4415db964f2d916a64",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": null,
+          "document_type_id": null,
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2025-03-14",
+          "fields": {},
+          "lane": "yellow",
+          "first_lane": "yellow",
+          "page_count": 1,
+          "confirmed_at": null,
+          "space_confirmed_at": null,
+          "processing": {
+            "status": "review",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:15.978520Z",
+                "finished_at": "2026-12-11T05:21:15.978520Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.342019Z",
+                "finished_at": "2026-12-11T05:21:17.358116Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.387466Z",
+                "finished_at": "2026-12-11T05:21:18.553950Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.374227Z",
+                "finished_at": "2026-12-11T05:21:17.889509Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.579223Z",
+                "finished_at": "2026-12-11T05:21:18.949981Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.971802Z",
+                "finished_at": "2026-12-11T05:21:18.978024Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.997799Z",
+                "finished_at": "2026-12-11T05:21:19.004213Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.028820Z",
+                "finished_at": "2026-12-11T05:21:19.094493Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.005614Z",
+                "finished_at": "2026-12-11T05:21:19.027053Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "uncertain",
+                "started_at": "2026-12-11T05:21:19.107121Z",
+                "finished_at": "2026-12-11T05:21:19.117985Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.139113Z",
+                "finished_at": "2026-12-11T05:21:19.148758Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.180106Z",
+                "finished_at": "2026-12-11T05:21:19.184888Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.206400Z",
+                "finished_at": "2026-12-11T05:21:19.210949Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:21:15.978520Z",
+          "updated_at": "2026-12-11T05:21:19.210949Z"
+        },
+        "tab": "review",
+        "group": "contact",
+        "open": [
+          {
+            "node": "judge",
+            "outcome": "uncertain",
+            "reason": "Two senders on the first page; Invoice or reminder?",
+            "reasons": [
+              {
+                "code": "text",
+                "params": {
+                  "text": "Two senders on the first page"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              },
+              {
+                "code": "text",
+                "params": {
+                  "text": "Invoice or reminder?"
+                },
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "fields": [
+              {
+                "field": "contact",
+                "question": "contact",
+                "outcome": "uncertain",
+                "confidence": 0.0,
+                "reason": "Two senders on the first page",
+                "reasons": [
+                  {
+                    "code": "text",
+                    "params": {
+                      "text": "Two senders on the first page"
+                    },
+                    "subject": null,
+                    "rule": null,
+                    "field": null
+                  }
+                ],
+                "proposed": null,
+                "evidence": null,
+                "value": null,
+                "suggestion": null,
+                "new_name": null,
+                "quote_shows_value": null,
+                "locations": [],
+                "candidates": [],
+                "label": null,
+                "unseen_by": []
+              },
+              {
+                "field": "document_type",
+                "question": "document_type",
+                "outcome": "uncertain",
+                "confidence": 0.0,
+                "reason": "Invoice or reminder?",
+                "reasons": [
+                  {
+                    "code": "text",
+                    "params": {
+                      "text": "Invoice or reminder?"
+                    },
+                    "subject": null,
+                    "rule": null,
+                    "field": null
+                  }
+                ],
+                "proposed": null,
+                "evidence": null,
+                "value": null,
+                "suggestion": null,
+                "new_name": null,
+                "quote_shows_value": null,
+                "locations": [],
+                "candidates": [],
+                "label": null,
+                "unseen_by": []
+              }
+            ]
+          }
+        ],
+        "done": null
+      }
+    ],
+    "next_cursor": "AaJjjGjPd8Ky3JCWrYCeWAI"
+  }
+}

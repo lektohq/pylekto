@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Unpack
 
 from pylekto._http import cursor_items, query, refuse_unknown
 from pylekto._versions import Answer
-from pylekto.models import ExpectedOut, InboxItemOut, InboxPage, InboxSeenOut, InboxSummaryOut
+from pylekto.models import ExpectedOut, InboxItemOutAny, InboxPageAny, InboxSeenOut, InboxSummaryOut
 from pylekto.resources._base import Resource
 from pylekto.types import InboxFilter
 
@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 
 _EXPECTED = Answer(list[ExpectedOut])
+_PAGE: Answer[InboxPageAny] = Answer(InboxPageAny)
 
 
 class InboxResource(Resource):
@@ -21,7 +22,7 @@ class InboxResource(Resource):
 
     def list(
         self, *, page_size: int | None = None, **filters: Unpack[InboxFilter]
-    ) -> AsyncIterator[InboxItemOut]:
+    ) -> AsyncIterator[InboxItemOutAny]:
         """Iterate over every entry of the inbox or of one tab, page after page.
 
         What is open comes by group (``group``): red first, then the questions of the yellow
@@ -41,7 +42,7 @@ class InboxResource(Resource):
         """
         refuse_unknown(filters, InboxFilter)
 
-        async def fetch(cursor: str | None) -> InboxPage:
+        async def fetch(cursor: str | None) -> InboxPageAny:
             return await self.page(cursor=cursor, limit=page_size, **filters)
 
         return cursor_items(fetch)
@@ -52,7 +53,7 @@ class InboxResource(Resource):
         cursor: str | None = None,
         limit: int | None = None,
         **filters: Unpack[InboxFilter],
-    ) -> InboxPage:
+    ) -> InboxPageAny:
         """Return one page of the inbox or of one tab; ``next_cursor`` leads to the next.
 
         The entries come in the order of :meth:`list`, a yellow document once per question. The
@@ -72,7 +73,7 @@ class InboxResource(Resource):
         refuse_unknown(filters, InboxFilter)
 
         params = query(cursor=cursor, limit=limit, **filters)
-        return await self._http.get("/inbox", InboxPage, params=params)
+        return await self._http.call_as("GET", "/inbox", _PAGE, params=params)
 
     async def summary(self, *, all_users: bool | None = None) -> InboxSummaryOut:
         """Count the documents under each tab and the entries of each group; name the worst lane.

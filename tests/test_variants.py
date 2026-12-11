@@ -656,6 +656,23 @@ def test_models_that_all_name_each_other_are_shaped_at_once() -> None:
     assert set(found) == set(names)
 
 
+def test_a_model_renamed_in_the_same_shape_changes_no_shape() -> None:
+    """``MailRuleRefOut`` became ``IntakeRuleRefOut`` (0.20): what names it keeps its shape.
+
+    Another shape behind the new name changes it.
+    """
+
+    def described(name: str, **fields: Any) -> dict[str, Any]:
+        rule = {"type": "object", "properties": {"id": {"type": "string"}, **fields}}
+        mail = {"type": "object", "properties": {"rule": ref(name)}, "required": ["rule"]}
+        return {"components": {"schemas": {name: rule, "MailOut": mail}}}
+
+    older = variants.shapes(described("MailRuleRefOut"))["MailOut"]
+    assert variants.shapes(described("IntakeRuleRefOut"))["MailOut"] == older
+    changed = described("IntakeRuleRefOut", enabled={"type": "boolean"})
+    assert variants.shapes(changed)["MailOut"] != older
+
+
 # Long enough that ruff wraps the field over lines.
 LONG = "managed_by_the_document_type_id"
 
@@ -1132,6 +1149,95 @@ UNCHECKED: dict[tuple[str, str], str] = {
     ),
     ("0.19", "POST /documents/bulk action.value"): (
         "the value of set_field (Lekto 0.21.0); Lekto 0.20.2 answers 422"
+    ),
+    ("0.20", "GET /automation ?channel[]: folder"): (
+        "the channel of intake folders (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    ("0.20", "GET /automation/signals ?channel[]: folder"): (
+        "the channel of intake folders (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    (
+        "0.20",
+        (
+            "POST /documents metadata.review[].code: file_in_trash, file_in_trash_unseen, "
+            "folder_after_failed, folder_file_failed, folder_file_gone, folder_file_too_large, "
+            "folder_file_unreadable, folder_io_failed, folder_missing, folder_not_readable, "
+            "folder_not_writable, folder_overlaps, folder_paused, folder_rule_person_gone, "
+            "folder_rule_space_unreachable, folder_rule_unreadable, folder_scan_failed, in_trash, "
+            "merged_into_trashed, no_trashed_twin, not_in_trash, rule_fact_kind_gone, "
+            "rule_fact_role_gone, space_has_trash"
+        ),
+    ): "ReasonCode gains the reasons of intake folders and the trash (Lekto 0.22.0); Lekto "
+    "0.21.0 answers 422",
+    ("0.20", "POST /documents/bulk action.kind: purge, restore"): (
+        "a change of many documents empties or restores from the trash (Lekto 0.22.0); Lekto "
+        "0.21.0 answers 422"
+    ),
+    (
+        "0.20",
+        (
+            'POST /lenses filter.facts[].kind was {"type": "null"} {"type": "string"} and is '
+            'required {"type": "string"}'
+        ),
+    ): "a fact of a lens names its kind (Lekto 0.22.0); Lekto 0.21.0 takes one too",
+    (
+        "0.20",
+        (
+            'PATCH /lenses/{} filter.facts[].kind was {"type": "null"} {"type": "string"} and is '
+            'required {"type": "string"}'
+        ),
+    ): "a fact of a lens names its kind (Lekto 0.22.0); Lekto 0.21.0 takes one too",
+    (
+        "0.20",
+        "POST /rules actions[].conditions.all[].field: folder, folder_filename, folder_subfolder",
+    ): ("a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"),
+    (
+        "0.20",
+        "POST /rules actions[].conditions.any[].field: folder, folder_filename, folder_subfolder",
+    ): ("a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"),
+    ("0.20", "POST /rules conditions.all[].field: folder, folder_filename, folder_subfolder"): (
+        "a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    ("0.20", "POST /rules conditions.any[].field: folder, folder_filename, folder_subfolder"): (
+        "a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    (
+        "0.20",
+        "PUT /rules/{} actions[].conditions.all[].field: folder, folder_filename, folder_subfolder",
+    ): ("a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"),
+    (
+        "0.20",
+        "PUT /rules/{} actions[].conditions.any[].field: folder, folder_filename, folder_subfolder",
+    ): ("a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"),
+    ("0.20", "PUT /rules/{} conditions.all[].field: folder, folder_filename, folder_subfolder"): (
+        "a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    ("0.20", "PUT /rules/{} conditions.any[].field: folder, folder_filename, folder_subfolder"): (
+        "a rule's condition on an intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
+    ),
+    (
+        "0.20",
+        (
+            'PATCH /webhooks/{} event_types was {"maxItems": 13, "type": "array"} '
+            '{"type": "null"} and is {"maxItems": 15, "type": "array"} {"type": "null"}'
+        ),
+    ): "the events of the trash (Lekto 0.22.0); Lekto 0.21.0 answers 422 for 14 or 15",
+    (
+        "0.20",
+        (
+            'POST /webhooks event_types was {"default": [], "maxItems": 13, "type": "array"} '
+            'and is {"default": [], "maxItems": 15, "type": "array"}'
+        ),
+    ): "the events of the trash (Lekto 0.22.0); Lekto 0.21.0 answers 422 for 14 or 15",
+    (
+        "0.20",
+        (
+            'PUT /push/preferences kinds was required {"maxItems": 4, "type": "array"} and is '
+            'required {"maxItems": 5, "type": "array"}'
+        ),
+    ): "a push of a failed intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422 for 5",
+    ("0.20", "PUT /push/preferences kinds[]: folder_failed"): (
+        "a push of a failed intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
     ),
 }
 

@@ -59,6 +59,14 @@ LISTS: dict[str, Listing] = {
         lambda lekto, _: lekto.inbox.list(page_size=PAGE_SIZE, tab="review"),
         filters={"tab": ["review"]},
     ),
+    "IntakeFoldersResource.files": Listing(
+        "intake_folders_files_page",
+        "offset",
+        lambda lekto, r: lekto.intake_folders.files(
+            r.segment(2), page_size=PAGE_SIZE, outcome=["failed"], rule_id=RULE_ID
+        ),
+        filters={"outcome": ["failed"], "rule_id": [RULE_ID]},
+    ),
     "JobsResource.list": Listing(
         "jobs_page",
         "offset",
@@ -106,6 +114,12 @@ LISTS: dict[str, Listing] = {
         {"sort": "-document_date", "semantic_ratio": "0.5"},
         {"contact_id": [CONTACT_ID]},
         lambda r: {"q": r.json["q"]},
+    ),
+    "TrashResource.list": Listing(
+        "trash_page",
+        "cursor",
+        lambda lekto, _: lekto.trash.list(page_size=PAGE_SIZE, all_users=True),
+        filters={"all_users": ["true"]},
     ),
     "WebhooksResource.deliveries": Listing(
         "webhooks_deliveries_page",

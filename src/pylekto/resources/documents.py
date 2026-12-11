@@ -10,31 +10,32 @@ from pylekto.models import (
     BulkRequest,
     ConfirmRequest,
     DocumentAccepted,
-    DocumentChanged,
+    DocumentChangedAny,
     DocumentCountOut,
-    DocumentDetails,
+    DocumentDetailsAny,
     DocumentFacetsOut,
     DocumentFilesOut,
     DocumentListSort,
     DocumentOutOfReach,
-    DocumentPage,
+    DocumentPageAny,
     DocumentPatch,
-    DocumentPreviewOut,
+    DocumentPreviewOutAny,
     DocumentSumsOut,
     DocumentTextOut,
-    EditedDocuments,
+    EditedDocumentsAny,
     ExchangeNode,
     FactDecisionIn,
-    FactsOut,
-    ListedDocument,
+    FactsOutAny,
+    ListedDocumentAny,
     LogEntry,
-    OriginOut,
+    OriginOutAny,
     PagePreviews,
-    PlaceOut,
+    PlaceOutAny,
     ReadingOutAny,
     ReprocessRequest,
-    ReviewOut,
+    ReviewOutAny,
     RunExchangeOutAny,
+    SeriesPlaceOut,
     StreamOut,
 )
 from pylekto.resources._base import Resource
@@ -47,16 +48,25 @@ if TYPE_CHECKING:
     from pylekto.models import IdentifierKind, ImportedMetadataIn
     from pylekto.types import EditPart, Id
 
-_CHANGED: Answer[DocumentChanged | DocumentOutOfReach] = Answer(
-    DocumentChanged | DocumentOutOfReach
+_CHANGED: Answer[DocumentChangedAny | DocumentOutOfReach] = Answer(
+    DocumentChangedAny | DocumentOutOfReach
 )
-_CONFIRMED: Answer[DocumentDetails | DocumentOutOfReach] = Answer(
-    DocumentDetails | DocumentOutOfReach
+_CONFIRMED: Answer[DocumentDetailsAny | DocumentOutOfReach] = Answer(
+    DocumentDetailsAny | DocumentOutOfReach
 )
 _LOG = Answer(list[LogEntry])
 _EXCHANGES: Answer[list[RunExchangeOutAny]] = Answer(list[RunExchangeOutAny])
 _READING: Answer[ReadingOutAny] = Answer(ReadingOutAny)
 _STRUCTURE = Answer(dict[str, Any])
+_DETAILS: Answer[DocumentDetailsAny] = Answer(DocumentDetailsAny)
+_FACTS: Answer[FactsOutAny] = Answer(FactsOutAny)
+_PREVIEW: Answer[DocumentPreviewOutAny] = Answer(DocumentPreviewOutAny)
+_EDITED: Answer[EditedDocumentsAny] = Answer(EditedDocumentsAny)
+_ORIGIN: Answer[OriginOutAny] = Answer(OriginOutAny)
+_PAGE: Answer[DocumentPageAny] = Answer(DocumentPageAny)
+_PLACE: Answer[PlaceOutAny] = Answer(PlaceOutAny)
+_REVIEW: Answer[ReviewOutAny] = Answer(ReviewOutAny)
+_SERIES: Answer[SeriesPlaceOut | None] = Answer(SeriesPlaceOut | None)
 
 
 class DocumentsResource(Resource):
@@ -69,7 +79,7 @@ class DocumentsResource(Resource):
         sort_field_id: Id | None = None,
         page_size: int | None = None,
         **filters: Unpack[ListedFilter],
-    ) -> AsyncIterator[ListedDocument]:
+    ) -> AsyncIterator[ListedDocumentAny]:
         """Iterate over every document the filters take, page after page.
 
         Args:
@@ -86,7 +96,7 @@ class DocumentsResource(Resource):
         """
         refuse_unknown(filters, ListedFilter)
 
-        async def fetch(cursor: str | None) -> DocumentPage:
+        async def fetch(cursor: str | None) -> DocumentPageAny:
             return await self.page(
                 cursor=cursor,
                 limit=page_size,
@@ -106,7 +116,7 @@ class DocumentsResource(Resource):
         sort: DocumentListSort | None = None,
         sort_field_id: Id | None = None,
         **filters: Unpack[ListedFilter],
-    ) -> DocumentPage:
+    ) -> DocumentPageAny:
         """Return one page of documents; ``next_cursor`` leads to the next.
 
         Args:
@@ -133,7 +143,7 @@ class DocumentsResource(Resource):
             sort_field_id=sort_field_id,
             **filters,
         )
-        return await self._http.get("/documents", DocumentPage, params=params)
+        return await self._http.call_as("GET", "/documents", _PAGE, params=params)
 
     async def count(self, **filters: Unpack[ListedFilter]) -> DocumentCountOut:
         """Count the documents the filters take.
@@ -205,7 +215,7 @@ class DocumentsResource(Resource):
 
         return await self._http.get("/documents/stream", StreamOut, params=query(**filters))
 
-    async def get(self, document_id: Id) -> DocumentDetails:
+    async def get(self, document_id: Id) -> DocumentDetailsAny:
         """Return a document with its metadata, fields and state.
 
         Args:
@@ -217,7 +227,7 @@ class DocumentsResource(Resource):
             print(document.title, document.lane)
 
         """
-        return await self._http.get(t"/documents/{document_id}", DocumentDetails)
+        return await self._http.call_as("GET", t"/documents/{document_id}", _DETAILS)
 
     async def upload(
         self,
@@ -262,7 +272,7 @@ class DocumentsResource(Resource):
 
     async def update(
         self, document_id: Id, changes: DocumentPatch, *, confirm: bool | None = None
-    ) -> DocumentChanged | DocumentOutOfReach:
+    ) -> DocumentChangedAny | DocumentOutOfReach:
         """Change a document's metadata; only the values set in ``changes`` change.
 
         Args:
@@ -285,7 +295,7 @@ class DocumentsResource(Resource):
 
     async def dry_run(
         self, document_id: Id, changes: DocumentPatch, *, confirm: bool | None = None
-    ) -> DocumentPreviewOut:
+    ) -> DocumentPreviewOutAny:
         """Show what a change of the metadata would do, without making it.
 
         Args:
@@ -298,10 +308,10 @@ class DocumentsResource(Resource):
             preview = await lekto.documents.dry_run(document_id, DocumentPatch(title="Rent"))
 
         """
-        return await self._http.call(
+        return await self._http.call_as(
             "POST",
             t"/documents/{document_id}/dry-run",
-            DocumentPreviewOut,
+            _PREVIEW,
             params=query(confirm=confirm),
             json=body(changes),
         )
@@ -318,6 +328,34 @@ class DocumentsResource(Resource):
 
         """
         await self._http.call_empty("DELETE", t"/documents/{document_id}")
+
+    async def accept(self, document_id: Id) -> DocumentDetailsAny:
+        """Take in a document that came in red because its file lies in the trash.
+
+        It is processed from the nodes after receiving; the one in the trash stays there.
+
+        Args:
+            document_id: The red document.
+
+        Example::
+
+            document = await lekto.documents.accept(document_id)
+
+        """
+        return await self._http.call_as("POST", t"/documents/{document_id}/accept", _DETAILS)
+
+    async def discard(self, document_id: Id) -> None:
+        """Delete a document that came in red because its file lies in the trash, for good.
+
+        Args:
+            document_id: The red document.
+
+        Example::
+
+            await lekto.documents.discard(document_id)
+
+        """
+        await self._http.call_empty("POST", t"/documents/{document_id}/discard")
 
     async def move(self, document_id: Id, space_id: Id) -> None:
         """Move a document to another space.
@@ -470,7 +508,7 @@ class DocumentsResource(Resource):
         """
         return await self._http.call_as("GET", t"/documents/{document_id}/log", _LOG)
 
-    async def retry(self, document_id: Id) -> DocumentDetails:
+    async def retry(self, document_id: Id) -> DocumentDetailsAny:
         """Repeat the node that failed.
 
         Args:
@@ -481,9 +519,9 @@ class DocumentsResource(Resource):
             document = await lekto.documents.retry(document_id)
 
         """
-        return await self._http.call("POST", t"/documents/{document_id}/retry", DocumentDetails)
+        return await self._http.call_as("POST", t"/documents/{document_id}/retry", _DETAILS)
 
-    async def vision(self, document_id: Id) -> DocumentDetails:
+    async def vision(self, document_id: Id) -> DocumentDetailsAny:
         """Have the vision language model read the document.
 
         Args:
@@ -494,9 +532,9 @@ class DocumentsResource(Resource):
             document = await lekto.documents.vision(document_id)
 
         """
-        return await self._http.call("POST", t"/documents/{document_id}/vision", DocumentDetails)
+        return await self._http.call_as("POST", t"/documents/{document_id}/vision", _DETAILS)
 
-    async def reprocess(self, document_id: Id, request: ReprocessRequest) -> DocumentDetails:
+    async def reprocess(self, document_id: Id, request: ReprocessRequest) -> DocumentDetailsAny:
         """Process the document again from a node.
 
         Args:
@@ -508,11 +546,11 @@ class DocumentsResource(Resource):
             await lekto.documents.reprocess(document_id, ReprocessRequest(from_node="ocr"))
 
         """
-        return await self._http.call(
-            "POST", t"/documents/{document_id}/reprocess", DocumentDetails, json=body(request)
+        return await self._http.call_as(
+            "POST", t"/documents/{document_id}/reprocess", _DETAILS, json=body(request)
         )
 
-    async def facts(self, document_id: Id) -> FactsOut:
+    async def facts(self, document_id: Id) -> FactsOutAny:
         """Return what the document shows of its contact: identifiers, codes, roles.
 
         Args:
@@ -523,9 +561,9 @@ class DocumentsResource(Resource):
             facts = await lekto.documents.facts(document_id)
 
         """
-        return await self._http.get(t"/documents/{document_id}/facts", FactsOut)
+        return await self._http.call_as("GET", t"/documents/{document_id}/facts", _FACTS)
 
-    async def decide_fact(self, document_id: Id, decision: FactDecisionIn) -> FactsOut:
+    async def decide_fact(self, document_id: Id, decision: FactDecisionIn) -> FactsOutAny:
         """Decide about a fact of the document: confirm, reject or correct it.
 
         Args:
@@ -537,11 +575,11 @@ class DocumentsResource(Resource):
             facts = await lekto.documents.decide_fact(document_id, decision)
 
         """
-        return await self._http.call(
-            "POST", t"/documents/{document_id}/facts/decisions", FactsOut, json=body(decision)
+        return await self._http.call_as(
+            "POST", t"/documents/{document_id}/facts/decisions", _FACTS, json=body(decision)
         )
 
-    async def place(self, document_id: Id, kind: IdentifierKind, ref: str) -> PlaceOut:
+    async def place(self, document_id: Id, kind: IdentifierKind, ref: str) -> PlaceOutAny:
         """Return where an identifier stands in the document.
 
         Args:
@@ -554,7 +592,27 @@ class DocumentsResource(Resource):
             place = await lekto.documents.place(document_id, "iban", ref)
 
         """
-        return await self._http.get(t"/documents/{document_id}/places/{kind}/{ref}", PlaceOut)
+        return await self._http.call_as(
+            "GET", t"/documents/{document_id}/places/{kind}/{ref}", _PLACE
+        )
+
+    async def series(self, document_id: Id, *, tz: str | None = None) -> SeriesPlaceOut | None:
+        """Return where a document stands in its series, or ``None`` if it stands in none.
+
+        Args:
+            document_id: The document.
+            tz: The IANA time zone the months of the series are counted in.
+
+        Example::
+
+            place = await lekto.documents.series(document_id, tz="Europe/Berlin")
+            if place is not None:
+                print(place.cadence, place.next_date)
+
+        """
+        return await self._http.call_as(
+            "GET", t"/documents/{document_id}/series", _SERIES, params=query(tz=tz)
+        )
 
     async def files(self, document_id: Id) -> DocumentFilesOut:
         """Return the document's files and their metadata.
@@ -582,7 +640,7 @@ class DocumentsResource(Resource):
         """
         return await self._http.call_as("GET", t"/documents/{document_id}/reading", _READING)
 
-    async def review(self, document_id: Id) -> ReviewOut:
+    async def review(self, document_id: Id) -> ReviewOutAny:
         """Return what the model proposed for the document.
 
         Args:
@@ -593,11 +651,11 @@ class DocumentsResource(Resource):
             review = await lekto.documents.review(document_id)
 
         """
-        return await self._http.get(t"/documents/{document_id}/review", ReviewOut)
+        return await self._http.call_as("GET", t"/documents/{document_id}/review", _REVIEW)
 
     async def confirm(
         self, document_id: Id, request: ConfirmRequest | None = None
-    ) -> DocumentDetails | DocumentOutOfReach:
+    ) -> DocumentDetailsAny | DocumentOutOfReach:
         """Confirm a document from the inbox, with changes if given.
 
         Args:
@@ -640,7 +698,7 @@ class DocumentsResource(Resource):
         """
         await self._http.call_empty("DELETE", t"/documents/{document_id}/seen")
 
-    async def origin(self, document_id: Id) -> OriginOut:
+    async def origin(self, document_id: Id) -> OriginOutAny:
         """Return where the document came from: upload, mail or migration.
 
         Args:
@@ -651,9 +709,9 @@ class DocumentsResource(Resource):
             origin = await lekto.documents.origin(document_id)
 
         """
-        return await self._http.get(t"/documents/{document_id}/origin", OriginOut)
+        return await self._http.call_as("GET", t"/documents/{document_id}/origin", _ORIGIN)
 
-    async def add_version(self, document_id: Id, file: Upload, filename: str) -> DocumentDetails:
+    async def add_version(self, document_id: Id, file: Upload, filename: str) -> DocumentDetailsAny:
         """Replace the document's file with a new version.
 
         Args:
@@ -666,10 +724,10 @@ class DocumentsResource(Resource):
             document = await lekto.documents.add_version(document_id, content, "scan.pdf")
 
         """
-        return await self._http.call(
+        return await self._http.call_as(
             "POST",
             t"/documents/{document_id}/versions",
-            DocumentDetails,
+            _DETAILS,
             files=[file_part(file, filename)],
         )
 
@@ -701,7 +759,7 @@ class DocumentsResource(Resource):
         files: Sequence[tuple[str, Upload]] = (),
         documents: Sequence[Id] = (),
         target: Id | None = None,
-    ) -> EditedDocuments:
+    ) -> EditedDocumentsAny:
         """Edit the pages: reorder, rotate, split, merge, take pages from other files.
 
         Args:
@@ -727,8 +785,8 @@ class DocumentsResource(Resource):
         if target is not None:
             fields.append(("target", (None, str(target))))
         fields += [file_part(content, name, "files") for name, content in files]
-        return await self._http.call(
-            "POST", t"/documents/{document_id}/edit", EditedDocuments, files=fields
+        return await self._http.call_as(
+            "POST", t"/documents/{document_id}/edit", _EDITED, files=fields
         )
 
     async def bulk(self, request: BulkRequest, **filters: Unpack[BulkFilter]) -> BulkOperationOut:
