@@ -4,7 +4,8 @@ Async Python client for the [Lekto](https://github.com/lektohq/lekto) DMS REST A
 
 pylekto reaches every operation of the API an API token may use: `auth` (who calls), `health`,
 `version` (and whether a newer Lekto is out), `configuration`, `documents` (with uploads,
-downloads, facts, series, page edits, changes of many documents), the `trash`, `search`,
+downloads, facts, series, page edits, changes of many documents, filters that leave out and
+conditions behind a reference), the `trash`, `search`,
 `relations`, the master data (`contacts`, `document_types`, `tags`, `fields`), `spaces`, `users`,
 `identifiers`, the `fact_kinds`, the `open_identifiers`, the `inbox`, the `expected` documents,
 `lenses`, `rules` (with templates), `mailboxes`, `mail_rules`, `intake_folders`, `folder_rules`,
