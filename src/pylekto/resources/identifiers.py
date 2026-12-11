@@ -3,11 +3,14 @@
 from typing import TYPE_CHECKING
 
 from pylekto._http import body
-from pylekto.models import PlacesOut, RefIn, RefOut
+from pylekto._versions import Answer
+from pylekto.models import PlacesOutAny, RefIn, RefOut
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
     from pylekto.models import IdentifierKind
+
+_PLACES: Answer[PlacesOutAny] = Answer(PlacesOutAny)
 
 
 class IdentifiersResource(Resource):
@@ -45,7 +48,7 @@ class IdentifiersResource(Resource):
         """
         return await self._http.get(t"/identifiers/refs/{kind}/{ref}", RefOut)
 
-    async def places(self, kind: IdentifierKind, ref: str) -> PlacesOut:
+    async def places(self, kind: IdentifierKind, ref: str) -> PlacesOutAny:
         """Return where an identifier stands: contacts, documents, profiles.
 
         Args:
@@ -57,4 +60,4 @@ class IdentifiersResource(Resource):
             places = await lekto.identifiers.places("iban", ref)
 
         """
-        return await self._http.get(t"/identifiers/places/{kind}/{ref}", PlacesOut)
+        return await self._http.call_as("GET", t"/identifiers/places/{kind}/{ref}", _PLACES)

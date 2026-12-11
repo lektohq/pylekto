@@ -25,10 +25,13 @@ from pylekto.resources import (
     DocumentTypesResource,
     EventsResource,
     ExpectedResource,
+    FactKindsResource,
     FieldsResource,
+    FolderRulesResource,
     HealthResource,
     IdentifiersResource,
     InboxResource,
+    IntakeFoldersResource,
     JobsResource,
     LensesResource,
     MailboxesResource,
@@ -41,6 +44,7 @@ from pylekto.resources import (
     SearchResource,
     SpacesResource,
     TagsResource,
+    TrashResource,
     UsersResource,
     VersionResource,
     WebhooksResource,
@@ -99,10 +103,13 @@ class LektoClient:
         self.documents = DocumentsResource(http)
         self.events = EventsResource(http)
         self.expected = ExpectedResource(http)
+        self.fact_kinds = FactKindsResource(http)
         self.fields = FieldsResource(http)
+        self.folder_rules = FolderRulesResource(http)
         self.health = HealthResource(http)
         self.identifiers = IdentifiersResource(http)
         self.inbox = InboxResource(http)
+        self.intake_folders = IntakeFoldersResource(http)
         self.jobs = JobsResource(http)
         self.lenses = LensesResource(http)
         self.mail_rules = MailRulesResource(http)
@@ -115,6 +122,7 @@ class LektoClient:
         self.search = SearchResource(http)
         self.spaces = SpacesResource(http)
         self.tags = TagsResource(http)
+        self.trash = TrashResource(http)
         self.users = UsersResource(http)
         self.version = VersionResource(http)
         self.webhooks = WebhooksResource(http)

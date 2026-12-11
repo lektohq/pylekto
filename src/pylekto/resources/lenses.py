@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import body
 from pylekto._versions import Answer
-from pylekto.models import LensCreate, LensOrder, LensOut, LensPatch
+from pylekto.models import LensCreate, LensOrder, LensOutAny, LensPatch
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
@@ -12,13 +12,14 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_LENSES = Answer(list[LensOut])
+_LENSES: Answer[list[LensOutAny]] = Answer(list[LensOutAny])
+_LENS: Answer[LensOutAny] = Answer(LensOutAny)
 
 
 class LensesResource(Resource):
     """The lenses: saved filters, searches and layouts of documents, each user their own."""
 
-    async def list(self) -> builtins.list[LensOut]:
+    async def list(self) -> builtins.list[LensOutAny]:
         """Return the caller's lenses, in their order.
 
         Example::
@@ -28,7 +29,7 @@ class LensesResource(Resource):
         """
         return await self._http.call_as("GET", "/lenses", _LENSES)
 
-    async def create(self, lens: LensCreate) -> LensOut:
+    async def create(self, lens: LensCreate) -> LensOutAny:
         """Create a lens.
 
         Args:
@@ -39,9 +40,9 @@ class LensesResource(Resource):
             lens = await lekto.lenses.create(LensCreate(name="To pay", grouping="due"))
 
         """
-        return await self._http.call("POST", "/lenses", LensOut, json=body(lens))
+        return await self._http.call_as("POST", "/lenses", _LENS, json=body(lens))
 
-    async def order(self, order: LensOrder) -> builtins.list[LensOut]:
+    async def order(self, order: LensOrder) -> builtins.list[LensOutAny]:
         """Put the caller's lenses in a new order.
 
         Args:
@@ -54,7 +55,7 @@ class LensesResource(Resource):
         """
         return await self._http.call_as("PUT", "/lenses/order", _LENSES, json=body(order))
 
-    async def get(self, lens_id: Id) -> LensOut:
+    async def get(self, lens_id: Id) -> LensOutAny:
         """Return a lens.
 
         Args:
@@ -65,9 +66,9 @@ class LensesResource(Resource):
             lens = await lekto.lenses.get(lens_id)
 
         """
-        return await self._http.get(t"/lenses/{lens_id}", LensOut)
+        return await self._http.call_as("GET", t"/lenses/{lens_id}", _LENS)
 
-    async def update(self, lens_id: Id, changes: LensPatch) -> LensOut:
+    async def update(self, lens_id: Id, changes: LensPatch) -> LensOutAny:
         """Change a lens; only the values set in ``changes`` change.
 
         Args:
@@ -79,7 +80,7 @@ class LensesResource(Resource):
             await lekto.lenses.update(lens_id, LensPatch(name="Bills"))
 
         """
-        return await self._http.call("PATCH", t"/lenses/{lens_id}", LensOut, json=body(changes))
+        return await self._http.call_as("PATCH", t"/lenses/{lens_id}", _LENS, json=body(changes))
 
     async def delete(self, lens_id: Id) -> None:
         """Delete a lens.

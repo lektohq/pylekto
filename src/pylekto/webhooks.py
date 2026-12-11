@@ -27,7 +27,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import httpx2
-from pydantic import BaseModel, SecretStr, ValidationError
+from pydantic import BaseModel, SecretStr, TypeAdapter, ValidationError
 
 from pylekto._apis import VARIANTS
 from pylekto._http import body, exchange, http_client, refuse_token, without_input
@@ -36,7 +36,7 @@ from pylekto.models import (
     EventBody,
     ExtractContext,
     ModelCallTask,
-    ProposeContext,
+    ProposeContextAny,
     RuleAskBody,
     RuleSendBody,
     SentTask,
@@ -50,6 +50,7 @@ _KEY_PREFIX = "whsec_"
 _SIGNATURE_VERSION = "v1"
 # How far the timestamp of a request may lie from now; it does not stop a repeated request.
 TOLERANCE = timedelta(minutes=5)
+_PROPOSE: TypeAdapter[ProposeContextAny] = TypeAdapter(ProposeContextAny)
 
 
 def verify(
@@ -151,6 +152,20 @@ def _read[M: BaseModel](content: bytes | str, model: type[M]) -> M:
     raise LektoResponseError(message) from cause
 
 
+def _read_any[T](content: bytes | str, adapter: TypeAdapter[T], name: str) -> T:
+    """Read a webhook's body as ``<Model>Any``: the newest shape it fits best.
+
+    One that fits none raises LektoResponseError.
+    """
+    try:
+        # Fields the model does not know are ignored.
+        return adapter.validate_json(content, extra="ignore")
+    except ValidationError as error:
+        cause = without_input(error)
+    message = f"the webhook's body is no {name}"
+    raise LektoResponseError(message) from cause
+
+
 def read_event(content: bytes | str) -> EventBody:
     """Read the body of an event (body ``thin`` or ``full``).
 
@@ -196,8 +211,10 @@ def read_rule_ask(content: bytes | str) -> RuleAskBody:
     return _read(content, RuleAskBody)
 
 
-def read_propose(content: bytes | str) -> ProposeContext:
+def read_propose(content: bytes | str) -> ProposeContextAny:
     """Read the body of a model call that proposes contact, type and fields (a task).
+
+    A Lekto before 0.22.0 sends it with ``fact_roles`` (``ProposeContextV0_19``).
 
     Args:
         content: The request's body.
@@ -207,7 +224,7 @@ def read_propose(content: bytes | str) -> ProposeContext:
         context = webhooks.read_propose(await request.body())
 
     """
-    return _read(content, ProposeContext)
+    return _read_any(content, _PROPOSE, "ProposeContext")
 
 
 def read_extract(content: bytes | str) -> ExtractContext:

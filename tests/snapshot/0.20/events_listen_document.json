@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/events",
+  "path": "/events",
+  "params": {
+    "document_id": "01a26388-73b6-7b4d-8fe9-b924346f8bd4"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "text/event-stream; charset=utf-8"
+  },
+  "body": null,
+  "text": ": ready\n\nevent: document.updated\ndata: {\"type\": \"document.updated\", \"occurred_at\": \"2026-12-11T05:22:31.062901+00:00\", \"id\": \"01a2638d-8e17-718a-b49c-2bc787d8cd87\", \"document_id\": \"01a26388-73b6-7b4d-8fe9-b924346f8bd4\", \"fields\": [\"title\"]}\nid: 01a2638d-8e17-718a-b49c-2bc787d8cd87\n\n"
+}

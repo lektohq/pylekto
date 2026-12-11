@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/documents/sums",
+  "path": "/documents/sums",
+  "params": {
+    "sum_field_id": [
+      "01a2638c-65e1-7604-a0cb-ae4e41f1399e"
+    ]
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "field_id: not a field a list adds up (number or amount)",
+    "reason": {
+      "code": "sum_field_invalid",
+      "params": {}
+    }
+  }
+}

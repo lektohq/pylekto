@@ -1,0 +1,876 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "POST",
+  "operation": "/documents/search",
+  "path": "/documents/search",
+  "params": {
+    "limit": 5
+  },
+  "json": {
+    "q": "Strom"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "document": {
+          "id": "01a26388-787e-773c-b728-003650f9d2ee",
+          "title": "Jahresabrechnung Strom 2025/2026",
+          "original_filename": "Rechnung_R-2026-0815.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "ed918335a591d1293179acd7077dff9e0b0259f7df7dcf6ddd60d0412ba98027",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-72a4-78dd-b811-8790a0550f54",
+          "document_type_id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2026-08-18",
+          "fields": {
+            "01a26388-7310-7173-96ba-4f3960fe4d86": {
+              "amount": "1281.43",
+              "currency": "EUR"
+            },
+            "01a26388-7313-78e1-b506-3146c3e86bf5": "2025-08-01/2026-07-31",
+            "01a26388-7318-7adb-a421-14aaac92fcae": "2026-09-02",
+            "01a26388-731d-705f-8bc3-9af1c4355542": "1234 5678",
+            "01a26388-7323-7c0a-843f-9a53fa6c67f5": "R-2026-0815"
+          },
+          "lane": "green",
+          "first_lane": "green",
+          "page_count": 2,
+          "confirmed_at": "2026-12-11T05:19:36.527446Z",
+          "space_confirmed_at": "2026-12-11T05:19:36.527446Z",
+          "processing": {
+            "status": "completed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:57.851805Z",
+                "finished_at": "2026-12-11T05:16:57.851805Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:00.325295Z",
+                "finished_at": "2026-12-11T05:17:00.335435Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:18:13.126303Z",
+                "finished_at": "2026-12-11T05:18:14.375387Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:18:14.198549Z",
+                "finished_at": "2026-12-11T05:18:14.825502Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:19.889679Z",
+                "finished_at": "2026-12-11T05:19:20.305997Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:32.541952Z",
+                "finished_at": "2026-12-11T05:19:32.549186Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:32.583170Z",
+                "finished_at": "2026-12-11T05:19:32.592935Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:32.563759Z",
+                "finished_at": "2026-12-11T05:19:32.568003Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:32.594794Z",
+                "finished_at": "2026-12-11T05:19:32.638111Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:36.519809Z",
+                "finished_at": "2026-12-11T05:19:36.527446Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:38.400239Z",
+                "finished_at": "2026-12-11T05:19:38.406525Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:40.475876Z",
+                "finished_at": "2026-12-11T05:19:40.479197Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:42.446202Z",
+                "finished_at": "2026-12-11T05:19:42.481908Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:44.457628Z",
+                "finished_at": "2026-12-11T05:19:44.459348Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:57.851805Z",
+          "updated_at": "2026-12-11T05:19:44.459348Z",
+          "in_inbox": false
+        },
+        "score": 0.9889807162534435,
+        "snippet": [
+          {
+            "text": "…814 kWh\n\n      Vorvorjahr       Vorjahr         Aktuell\n",
+            "match": false
+          },
+          {
+            "text": "Strom",
+            "match": true
+          },
+          {
+            "text": "kennzeichnung: Der ",
+            "match": false
+          },
+          {
+            "text": "Strom",
+            "match": true
+          },
+          {
+            "text": " Ihres Tarifs stammt zu 61,3 % aus erneuerbaren Energien…",
+            "match": false
+          }
+        ]
+      },
+      {
+        "document": {
+          "id": "01a26388-7ce7-7475-b825-80167d88e9b0",
+          "title": "Jahresabrechnung Strom 2023/2024",
+          "original_filename": "scan2404020836.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "454afe248f2ac4c55ca8da8af371a1d3e9d24cdefbc3ac25f8f09aef17ec0581",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-72a4-78dd-b811-8790a0550f54",
+          "document_type_id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2024-03-18",
+          "fields": {
+            "01a26388-7310-7173-96ba-4f3960fe4d86": {
+              "amount": "1297.42",
+              "currency": "EUR"
+            },
+            "01a26388-7313-78e1-b506-3146c3e86bf5": "2023-03-01/2024-02-29",
+            "01a26388-731d-705f-8bc3-9af1c4355542": "1234 5678",
+            "01a26388-7323-7c0a-843f-9a53fa6c67f5": "R-2024-0277"
+          },
+          "lane": "green",
+          "first_lane": "green",
+          "page_count": 1,
+          "confirmed_at": "2026-12-11T05:19:37.376911Z",
+          "space_confirmed_at": "2026-12-11T05:19:37.376911Z",
+          "processing": {
+            "status": "completed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:58.977058Z",
+                "finished_at": "2026-12-11T05:16:58.977058Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:04.819645Z",
+                "finished_at": "2026-12-11T05:17:04.828290Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:04.048807Z",
+                "finished_at": "2026-12-11T05:19:07.420984Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:05.823299Z",
+                "finished_at": "2026-12-11T05:19:06.356002Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:27.836341Z",
+                "finished_at": "2026-12-11T05:19:28.260338Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.329887Z",
+                "finished_at": "2026-12-11T05:19:35.332181Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.320707Z",
+                "finished_at": "2026-12-11T05:19:35.323060Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.311606Z",
+                "finished_at": "2026-12-11T05:19:35.313854Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.339005Z",
+                "finished_at": "2026-12-11T05:19:35.341740Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:37.365809Z",
+                "finished_at": "2026-12-11T05:19:37.376911Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:39.268894Z",
+                "finished_at": "2026-12-11T05:19:39.272044Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:41.381932Z",
+                "finished_at": "2026-12-11T05:19:41.387461Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:43.333045Z",
+                "finished_at": "2026-12-11T05:19:43.335140Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:45.140613Z",
+                "finished_at": "2026-12-11T05:19:45.142385Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:58.977058Z",
+          "updated_at": "2026-12-11T05:19:45.142385Z",
+          "in_inbox": false
+        },
+        "score": 0.9889807162534435,
+        "snippet": [
+          {
+            "text": "Stadtwerke Musterstadt GmbH - Abrechnungssystem EVA 4.2\n\nSTADTWERKE MUSTERSTADT GMBH           JAHRESABRECHNUNG ",
+            "match": false
+          },
+          {
+            "text": "STROM",
+            "match": true
+          },
+          {
+            "text": "\n\nMAX MUSTERMANN                         KUNDENNR.     : 1234 5678\nBIRKENWEG 5                            RECHNUNGSNR.  2: R-2024-0277\n12347 MUSTERSTADT…",
+            "match": false
+          }
+        ]
+      },
+      {
+        "document": {
+          "id": "01a26388-7599-7359-92cd-a7ac523fa834",
+          "title": "Ablesekarte Stromzähler",
+          "original_filename": "IMG_20260716_153440.jpg",
+          "media_type": "image/jpeg",
+          "channel": "migration",
+          "sha256": "f48f83ff592af11b0e9e7b0c8c23cc89209445d1f0d29c8049d2ab903850e5a8",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-72a4-78dd-b811-8790a0550f54",
+          "document_type_id": "01a26388-72ec-7031-a0c5-77903dcd4a89",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2026-07-10",
+          "fields": {
+            "01a26388-7318-7adb-a421-14aaac92fcae": "2026-07-31"
+          },
+          "lane": "green",
+          "first_lane": "green",
+          "page_count": 1,
+          "confirmed_at": "2026-12-11T05:19:35.901016Z",
+          "space_confirmed_at": "2026-12-11T05:19:35.901016Z",
+          "processing": {
+            "status": "completed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:57.111777Z",
+                "finished_at": "2026-12-11T05:16:57.111777Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:59.654534Z",
+                "finished_at": "2026-12-11T05:16:59.670166Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:42.023711Z",
+                "finished_at": "2026-12-11T05:17:44.610177Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:41.855741Z",
+                "finished_at": "2026-12-11T05:17:42.006098Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:13.409312Z",
+                "finished_at": "2026-12-11T05:19:13.811936Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.270794Z",
+                "finished_at": "2026-12-11T05:19:30.274765Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.285962Z",
+                "finished_at": "2026-12-11T05:19:30.291989Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.272194Z",
+                "finished_at": "2026-12-11T05:19:30.329752Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.303616Z",
+                "finished_at": "2026-12-11T05:19:30.305976Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.885782Z",
+                "finished_at": "2026-12-11T05:19:35.901016Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:37.796604Z",
+                "finished_at": "2026-12-11T05:19:37.805360Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:39.820468Z",
+                "finished_at": "2026-12-11T05:19:39.823922Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:41.973357Z",
+                "finished_at": "2026-12-11T05:19:41.983586Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:43.831972Z",
+                "finished_at": "2026-12-11T05:19:43.846999Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:57.111777Z",
+          "updated_at": "2026-12-11T05:19:43.846999Z",
+          "in_inbox": false
+        },
+        "score": 0.9889807162534435,
+        "snippet": [
+          {
+            "text": "                                          twerke Musterstadt\n                                    Stad\n                                                          fürMusterstadt I\n                                                    Energie\n\nLindenallee 12\n\n12345 Musterstadt\n\n                     n Zählerstand mit\n     teilen Sie uns Ihre\nBitte\n\n           Herr Mustermann…",
+            "match": false
+          }
+        ]
+      },
+      {
+        "document": {
+          "id": "01a26388-7c4a-79d2-a591-3a724818d791",
+          "title": "Kontoauszug 4/2024",
+          "original_filename": "scan2405051220.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "f5779b527240cc56e4fab334220199438ee49aa2044fedce4e6b35813d58bc34",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-729a-79e4-ba24-6584d2cfe100",
+          "document_type_id": "01a26388-72e1-76aa-a6f0-5a617499bdd6",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2024-04-30",
+          "fields": {
+            "01a26388-7313-78e1-b506-3146c3e86bf5": "2024-04",
+            "01a26388-731b-79f9-b774-eb0b070c160b": {
+              "amount": "7266.38",
+              "currency": "EUR"
+            }
+          },
+          "lane": "green",
+          "first_lane": "green",
+          "page_count": 1,
+          "confirmed_at": "2026-12-11T05:19:37.224486Z",
+          "space_confirmed_at": "2026-12-11T05:19:37.224486Z",
+          "processing": {
+            "status": "completed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:58.822958Z",
+                "finished_at": "2026-12-11T05:16:58.822958Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:01.060574Z",
+                "finished_at": "2026-12-11T05:17:01.069558Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:18:54.892266Z",
+                "finished_at": "2026-12-11T05:18:58.501279Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:18:55.129521Z",
+                "finished_at": "2026-12-11T05:18:55.663234Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:26.587561Z",
+                "finished_at": "2026-12-11T05:19:26.996258Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:34.889714Z",
+                "finished_at": "2026-12-11T05:19:34.914454Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:34.850481Z",
+                "finished_at": "2026-12-11T05:19:34.855880Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:34.881897Z",
+                "finished_at": "2026-12-11T05:19:34.888276Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:34.902280Z",
+                "finished_at": "2026-12-11T05:19:34.918952Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:37.222053Z",
+                "finished_at": "2026-12-11T05:19:37.224486Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:39.032516Z",
+                "finished_at": "2026-12-11T05:19:39.042883Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:41.194538Z",
+                "finished_at": "2026-12-11T05:19:41.201100Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:43.135351Z",
+                "finished_at": "2026-12-11T05:19:43.143655Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:45.033575Z",
+                "finished_at": "2026-12-11T05:19:45.094025Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:58.822958Z",
+          "updated_at": "2026-12-11T05:19:45.094025Z",
+          "in_inbox": false
+        },
+        "score": 0.509641873278237,
+        "snippet": [
+          {
+            "text": "…24\n              HANSEBANK AG\n              KREDITKARTENABRECHNUNG\n              KARTE 4242\n15.04. 15.04. LASTSCHRIFT                                     -98,00\n              STADTWERKE MUSTERSTADT GMBH\n              ABSCHLAG ",
+            "match": false
+          },
+          {
+            "text": "STROM",
+            "match": true
+          },
+          {
+            "text": " 04/2024 KD 12345678\n              MANDATSREF. SWM-12345678-01\n15.04. 15.04…",
+            "match": false
+          }
+        ]
+      },
+      {
+        "document": {
+          "id": "01a26388-75bb-75ba-ba8d-80c03f25b66d",
+          "title": "Kontoauszug 2/2025",
+          "original_filename": "Konto_0123456789_Auszug_2025_02.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "7e4de9a7d65b03ae507a9d566ea9639626166ba06d45ad88c2645b4777ef363b",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-729a-79e4-ba24-6584d2cfe100",
+          "document_type_id": "01a26388-72e1-76aa-a6f0-5a617499bdd6",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2025-02-28",
+          "fields": {
+            "01a26388-7313-78e1-b506-3146c3e86bf5": "2025-02",
+            "01a26388-731b-79f9-b774-eb0b070c160b": {
+              "amount": "24454.90",
+              "currency": "EUR"
+            }
+          },
+          "lane": "green",
+          "first_lane": "green",
+          "page_count": 2,
+          "confirmed_at": "2026-12-11T05:19:35.937457Z",
+          "space_confirmed_at": "2026-12-11T05:19:35.937457Z",
+          "processing": {
+            "status": "completed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:57.145232Z",
+                "finished_at": "2026-12-11T05:16:57.145232Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:16:59.696790Z",
+                "finished_at": "2026-12-11T05:16:59.710916Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:45.392120Z",
+                "finished_at": "2026-12-11T05:17:46.703550Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:17:44.776296Z",
+                "finished_at": "2026-12-11T05:17:45.406963Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:13.832983Z",
+                "finished_at": "2026-12-11T05:19:14.255672Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.404544Z",
+                "finished_at": "2026-12-11T05:19:30.410232Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.439047Z",
+                "finished_at": "2026-12-11T05:19:30.466966Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.414473Z",
+                "finished_at": "2026-12-11T05:19:30.438106Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:30.381954Z",
+                "finished_at": "2026-12-11T05:19:30.397097Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:35.931078Z",
+                "finished_at": "2026-12-11T05:19:35.937457Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:37.828675Z",
+                "finished_at": "2026-12-11T05:19:37.833633Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:39.826007Z",
+                "finished_at": "2026-12-11T05:19:40.575151Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:42.573940Z",
+                "finished_at": "2026-12-11T05:19:42.579985Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:19:44.526998Z",
+                "finished_at": "2026-12-11T05:19:44.531720Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:16:57.145232Z",
+          "updated_at": "2026-12-11T05:19:44.531720Z",
+          "in_inbox": false
+        },
+        "score": 0.509641873278237,
+        "snippet": [
+          {
+            "text": "…Hammer GmbH\n                        girocard Musterstadt\n 15.02.25   15.02.25    Lastschrift                                                                -98,00\n                        Stadtwerke Musterstadt GmbH\n                        Abschlag ",
+            "match": false
+          },
+          {
+            "text": "Strom",
+            "match": true
+          },
+          {
+            "text": " 02/2025 Kd 12345678\n                        Mandatsref…",
+            "match": false
+          }
+        ]
+      }
+    ],
+    "estimated_total": 14,
+    "word_total": 14,
+    "next_offset": 5,
+    "semantic": false,
+    "mode": "words",
+    "reason": {
+      "code": "search_no_embeddings",
+      "params": {},
+      "subject": null,
+      "rule": null,
+      "field": null
+    },
+    "meaning_pending": false
+  }
+}

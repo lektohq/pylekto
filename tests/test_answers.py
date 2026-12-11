@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from pylekto import LektoClient
 
     from .conftest import Api
+    from .test_documents import Call
 
 MODULES = (test_documents, test_master_data, test_operations, test_rules)
 ANSWERS = {name: call for module in MODULES for name, call in module.ANSWERS.items()}
@@ -39,15 +40,7 @@ async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) 
     An operation an older API lacks is refused before sending.
     """
     if not (SNAPSHOTS / speaks / f"{name}.json").exists():
-        newest = snapshot(name)
-        first = OPERATIONS.get(operation(newest.method, newest.operation)) or UNREFUSED[name]
-        assert (version_key(speaks) or (0, 0)) < (version_key(first) or (0, 0))
-        if name in UNREFUSED:
-            return
-        sent = len(api.requests)
-        with pytest.raises(LektoUnsupportedError):
-            await ANSWERS[name](connected, newest)
-        assert len(api.requests) == sent
+        await _refused(api, connected, speaks, name, ANSWERS[name])
         return
     recorded = api.replay(name, speaks)
     answer = await ANSWERS[name](connected, recorded)
@@ -55,9 +48,28 @@ async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) 
     assert plain(answer) == expected(answer, recorded, speaks)
 
 
+async def _refused(api: Api, connected: LektoClient, speaks: str, name: str, call: Call) -> None:
+    """Check that the API ``speaks`` lacks the recording's request, and that it is refused."""
+    newest = snapshot(name)
+    first = OPERATIONS.get(operation(newest.method, newest.operation)) or UNREFUSED[name]
+    assert (version_key(speaks) or (0, 0)) < (version_key(first) or (0, 0))
+    if name in UNREFUSED:
+        return
+    sent = len(api.requests)
+    with pytest.raises(LektoUnsupportedError):
+        await call(connected, newest)
+    assert len(api.requests) == sent
+
+
 @pytest.mark.parametrize("name", sorted(EMPTY))
 async def test_empty_answer(api: Api, connected: LektoClient, speaks: str, name: str) -> None:
-    """The method sends the recorded request; Lekto answers without a body."""
+    """The method sends the recorded request; Lekto answers without a body.
+
+    An operation an older API lacks is refused before sending.
+    """
+    if not (SNAPSHOTS / speaks / f"{name}.json").exists():
+        await _refused(api, connected, speaks, name, EMPTY[name])
+        return
     recorded = api.replay(name, speaks)
     assert await EMPTY[name](connected, recorded) is None
     assert_sent(api, recorded)

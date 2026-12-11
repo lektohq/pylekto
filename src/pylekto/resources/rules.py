@@ -13,9 +13,9 @@ from pylekto.models import (
     RuleApplicationOut,
     RuleChange,
     RuleCreate,
-    RuleOut,
+    RuleOutAny,
     RulePatch,
-    RuleVersionOut,
+    RuleVersionOutAny,
     TemplatePreviewIn,
     TemplatePreviewOut,
     TextHitsOut,
@@ -29,8 +29,10 @@ if TYPE_CHECKING:
     from pylekto.models import RuleScope
     from pylekto.types import Id
 
-_RULES = Answer(list[RuleOut])
-_VERSIONS = Answer(list[RuleVersionOut])
+_RULES: Answer[list[RuleOutAny]] = Answer(list[RuleOutAny])
+_VERSIONS: Answer[list[RuleVersionOutAny]] = Answer(list[RuleVersionOutAny])
+_RULE: Answer[RuleOutAny] = Answer(RuleOutAny)
+_VERSION: Answer[RuleVersionOutAny] = Answer(RuleVersionOutAny)
 
 
 class RulesResource(Resource):
@@ -43,7 +45,7 @@ class RulesResource(Resource):
         space_id: Id | None = None,
         include_disabled: bool | None = None,
         all_users: bool | None = None,
-    ) -> builtins.list[RuleOut]:
+    ) -> builtins.list[RuleOutAny]:
         """Return the rules the caller may see, in the order Lekto applies them.
 
         Args:
@@ -67,7 +69,7 @@ class RulesResource(Resource):
         )
         return await self._http.call_as("GET", "/rules", _RULES, params=params)
 
-    async def create(self, rule: RuleCreate) -> RuleOut:
+    async def create(self, rule: RuleCreate) -> RuleOutAny:
         """Create a rule.
 
         Args:
@@ -78,9 +80,9 @@ class RulesResource(Resource):
             rule = await lekto.rules.create(RuleCreate.model_validate(definition))
 
         """
-        return await self._http.call("POST", "/rules", RuleOut, json=body(rule))
+        return await self._http.call_as("POST", "/rules", _RULE, json=body(rule))
 
-    async def get(self, rule_id: Id) -> RuleOut:
+    async def get(self, rule_id: Id) -> RuleOutAny:
         """Return a rule.
 
         Args:
@@ -91,9 +93,9 @@ class RulesResource(Resource):
             rule = await lekto.rules.get(rule_id)
 
         """
-        return await self._http.get(t"/rules/{rule_id}", RuleOut)
+        return await self._http.call_as("GET", t"/rules/{rule_id}", _RULE)
 
-    async def replace(self, rule_id: Id, rule: RuleChange) -> RuleOut:
+    async def replace(self, rule_id: Id, rule: RuleChange) -> RuleOutAny:
         """Replace a rule's definition; the rule gets a new version.
 
         Args:
@@ -105,9 +107,9 @@ class RulesResource(Resource):
             rule = await lekto.rules.replace(rule_id, RuleChange.model_validate(definition))
 
         """
-        return await self._http.call("PUT", t"/rules/{rule_id}", RuleOut, json=body(rule))
+        return await self._http.call_as("PUT", t"/rules/{rule_id}", _RULE, json=body(rule))
 
-    async def update(self, rule_id: Id, changes: RulePatch) -> RuleOut:
+    async def update(self, rule_id: Id, changes: RulePatch) -> RuleOutAny:
         """Enable or disable a rule.
 
         Args:
@@ -119,7 +121,7 @@ class RulesResource(Resource):
             await lekto.rules.update(rule_id, RulePatch(enabled=False))
 
         """
-        return await self._http.call("PATCH", t"/rules/{rule_id}", RuleOut, json=body(changes))
+        return await self._http.call_as("PATCH", t"/rules/{rule_id}", _RULE, json=body(changes))
 
     async def delete(self, rule_id: Id) -> None:
         """Delete a rule.
@@ -134,7 +136,7 @@ class RulesResource(Resource):
         """
         await self._http.call_empty("DELETE", t"/rules/{rule_id}")
 
-    async def versions(self, rule_id: Id) -> builtins.list[RuleVersionOut]:
+    async def versions(self, rule_id: Id) -> builtins.list[RuleVersionOutAny]:
         """Return every version of a rule.
 
         Args:
@@ -147,7 +149,7 @@ class RulesResource(Resource):
         """
         return await self._http.call_as("GET", t"/rules/{rule_id}/versions", _VERSIONS)
 
-    async def version(self, rule_id: Id, number: int) -> RuleVersionOut:
+    async def version(self, rule_id: Id, number: int) -> RuleVersionOutAny:
         """Return one version of a rule.
 
         Args:
@@ -159,7 +161,7 @@ class RulesResource(Resource):
             first = await lekto.rules.version(rule_id, 1)
 
         """
-        return await self._http.get(t"/rules/{rule_id}/versions/{number}", RuleVersionOut)
+        return await self._http.call_as("GET", t"/rules/{rule_id}/versions/{number}", _VERSION)
 
     def preview_apply(
         self, rule_id: Id, *, page_size: int | None = None

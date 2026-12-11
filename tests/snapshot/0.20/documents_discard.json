@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "POST",
+  "operation": "/documents/{id}/discard",
+  "path": "/documents/01a2638c-4aa4-7878-b989-7c5f9da913a8/discard",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

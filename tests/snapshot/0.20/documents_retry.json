@@ -1,0 +1,26 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "POST",
+  "operation": "/documents/{id}/retry",
+  "path": "/documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/retry",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "document 01a26388-73b6-7b4d-8fe9-b924346f8bd4: only failed processing is retried",
+    "reason": {
+      "code": "only_failed_retried",
+      "params": {
+        "id": "01a26388-73b6-7b4d-8fe9-b924346f8bd4"
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/document-types",
+  "path": "/document-types",
+  "params": {
+    "document_counts": "true"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "id": "01a26388-72d5-7835-9b27-3aebdb8c2366",
+      "name": "Abrechnung",
+      "created_at": "2026-12-11T05:16:56.405597Z",
+      "document_count": 1,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72d9-70d1-a57f-354d23d4de64",
+      "name": "Bescheid",
+      "created_at": "2026-12-11T05:16:56.409634Z",
+      "document_count": 3,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72dc-7033-9e13-4c81c61fcf49",
+      "name": "Bescheinigung",
+      "created_at": "2026-12-11T05:16:56.412355Z",
+      "document_count": 4,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72df-77c7-8930-0c12ecc9ae9f",
+      "name": "Kassenbon",
+      "created_at": "2026-12-11T05:16:56.415039Z",
+      "document_count": 9,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72e1-76aa-a6f0-5a617499bdd6",
+      "name": "Kontoauszug",
+      "created_at": "2026-12-11T05:16:56.417777Z",
+      "document_count": 15,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72e4-7d2b-8d05-1b77af64b9f9",
+      "name": "Kreditkartenabrechnung",
+      "created_at": "2026-12-11T05:16:56.420505Z",
+      "document_count": 4,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72e7-7e1d-87e6-f17d56a0357d",
+      "name": "Lohnabrechnung",
+      "created_at": "2026-12-11T05:16:56.423337Z",
+      "document_count": 13,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72ea-7db3-8f27-192103c4134d",
+      "name": "Mahnung",
+      "created_at": "2026-12-11T05:16:56.426207Z",
+      "document_count": 1,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72ec-7031-a0c5-77903dcd4a89",
+      "name": "Mitteilung",
+      "created_at": "2026-12-11T05:16:56.428927Z",
+      "document_count": 8,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+      "name": "Rechnung",
+      "created_at": "2026-12-11T05:16:56.431711Z",
+      "document_count": 27,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72f2-7ca3-89ed-631b8367a05a",
+      "name": "Ticket",
+      "created_at": "2026-12-11T05:16:56.434394Z",
+      "document_count": 2,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72f5-7920-bd56-5e61adb1bce1",
+      "name": "Versicherung",
+      "created_at": "2026-12-11T05:16:56.437050Z",
+      "document_count": 4,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72f7-7cf8-a497-a9c304306f81",
+      "name": "Vertrag",
+      "created_at": "2026-12-11T05:16:56.439947Z",
+      "document_count": 1,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72fb-7096-88c2-6f9d66cb8584",
+      "name": "Werbung",
+      "created_at": "2026-12-11T05:16:56.443690Z",
+      "document_count": 1,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-72ff-7527-8c1c-ca0def85b36e",
+      "name": "Zeitnachweis",
+      "created_at": "2026-12-11T05:16:56.447511Z",
+      "document_count": 3,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    },
+    {
+      "id": "01a26388-7303-7515-b560-7d548967e2e3",
+      "name": "Zeugnis",
+      "created_at": "2026-12-11T05:16:56.451705Z",
+      "document_count": 1,
+      "description": null,
+      "title_pattern": null,
+      "group_ids": [],
+      "icon": null,
+      "relation_target": false
+    }
+  ]
+}

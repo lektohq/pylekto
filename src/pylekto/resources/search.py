@@ -3,12 +3,13 @@
 from typing import TYPE_CHECKING, Unpack
 
 from pylekto._http import offset_items, query, refuse_unknown
+from pylekto._versions import Answer
 from pylekto.models import (
     DocumentSort,
     IndexCheckOut,
     SearchPlacesOut,
-    SearchResultItem,
-    SearchResultPage,
+    SearchResultItemAny,
+    SearchResultPageAny,
     SearchStatusOut,
 )
 from pylekto.resources._base import Resource
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
     from pylekto.types import Id
+
+_PAGE: Answer[SearchResultPageAny] = Answer(SearchResultPageAny)
 
 
 class SearchResource(Resource):
@@ -31,7 +34,7 @@ class SearchResource(Resource):
         semantic_ratio: float | None = None,
         page_size: int | None = None,
         **filters: Unpack[DocumentFilter],
-    ) -> AsyncIterator[SearchResultItem]:
+    ) -> AsyncIterator[SearchResultItemAny]:
         """Iterate over every document a search finds, page after page.
 
         Args:
@@ -49,7 +52,7 @@ class SearchResource(Resource):
         """
         refuse_unknown(filters, DocumentFilter)
 
-        async def fetch(offset: int) -> SearchResultPage:
+        async def fetch(offset: int) -> SearchResultPageAny:
             return await self.page(
                 words,
                 offset=offset,
@@ -70,7 +73,7 @@ class SearchResource(Resource):
         sort: DocumentSort | None = None,
         semantic_ratio: float | None = None,
         **filters: Unpack[DocumentFilter],
-    ) -> SearchResultPage:
+    ) -> SearchResultPageAny:
         """Return one page of a search, with how it searched and how many it found.
 
         Args:
@@ -92,8 +95,8 @@ class SearchResource(Resource):
         params = query(
             offset=offset, limit=limit, sort=sort, semantic_ratio=semantic_ratio, **filters
         )
-        return await self._http.call(
-            "POST", "/documents/search", SearchResultPage, params=params, json={"q": words}
+        return await self._http.call_as(
+            "POST", "/documents/search", _PAGE, params=params, json={"q": words}
         )
 
     async def places(self, document_id: Id, words: str) -> SearchPlacesOut:

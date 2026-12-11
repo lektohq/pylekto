@@ -19,6 +19,7 @@ from pylekto import (
     LektoError,
     LektoResponseError,
     WebhookVerificationError,
+    _versions,
     models,
     webhooks,
 )
@@ -230,7 +231,8 @@ BODIES: dict[str, type[BaseModel]] = {
 @pytest.mark.parametrize(("api", "name"), EVERY_API)
 def test_bodies_hold_only_listed_values(api: str, name: str) -> None:
     """What a Lekto of each API sent holds only values it lists: it reads strictly, no Unknown."""
-    BODIES[name].model_validate_json(recorded(name, api)["body"], strict=True)
+    model = _versions.variant(BODIES[name], api)
+    model.model_validate_json(recorded(name, api)["body"], strict=True)
 
 
 READERS: dict[str, Callable[[bytes | str], BaseModel]] = {

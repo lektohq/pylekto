@@ -1,0 +1,34 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {
+    "limit": 100000
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "limit: Input should be less than or equal to 200",
+    "errors": [
+      {
+        "field": "limit",
+        "message": "Input should be less than or equal to 200",
+        "reason": {
+          "code": "input_too_large",
+          "params": {
+            "max": 200
+          }
+        }
+      }
+    ]
+  }
+}

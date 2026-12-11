@@ -1,0 +1,19 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/identifiers/refs/{kind}/{ref}",
+  "path": "/identifiers/refs/customer_number/AR9C6NUnuDcEenM3GA68LH1CRdnsBkoo",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kind": "customer_number",
+    "value": "T208811",
+    "ref": "AR9C6NUnuDcEenM3GA68LH1CRdnsBkoo"
+  }
+}

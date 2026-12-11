@@ -1,13 +1,16 @@
 """``/configuration``: the settings the API and the worker read."""
 
-from pylekto.models import ConfigurationOut
+from pylekto._versions import Answer
+from pylekto.models import ConfigurationOutAny
 from pylekto.resources._base import Resource
+
+_CONFIGURATION: Answer[ConfigurationOutAny] = Answer(ConfigurationOutAny)
 
 
 class ConfigurationResource(Resource):
     """Lekto's settings, as the API and the worker read them (admins only)."""
 
-    async def get(self) -> ConfigurationOut:
+    async def get(self) -> ConfigurationOutAny:
         """Return every setting with its value, its source and its default.
 
         Needs an admin (403 otherwise). A secret shows only whether it is set and the file it
@@ -23,4 +26,4 @@ class ConfigurationResource(Resource):
                     print(setting.name, setting.api.value, setting.worker and setting.worker.value)
 
         """
-        return await self._http.get("/configuration", ConfigurationOut)
+        return await self._http.call_as("GET", "/configuration", _CONFIGURATION)

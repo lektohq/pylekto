@@ -14,12 +14,12 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.21.0 -t lekto:0.21.0 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.21.0``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.22.0 -t lekto:0.22.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.22.0``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.21.0 vapid-key
+      ghcr.io/lektohq/lekto:0.22.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.56.2
@@ -28,7 +28,7 @@ in place of ``ghcr.io/lektohq/lekto:0.21.0``::
       -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.21.0
+      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.22.0
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -59,7 +59,7 @@ in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
       -e LEKTO_VISION_BASE_URL=http://<the receiver's name>:8080/v1 \
       -e LEKTO_VISION_MODEL=muster-vlm \
-      ghcr.io/lektohq/lekto:0.21.0
+      ghcr.io/lektohq/lekto:0.22.0
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
@@ -709,6 +709,31 @@ def _confirmed(recorder: Recorder) -> str:
     return document
 
 
+def _twin(recorder: Recorder) -> str:
+    """Upload the file of the deleted document again: it comes in red, its file in the trash."""
+    document = recorder.upload(*UPLOAD)
+    recorder.settle(document)
+    return document
+
+
+def _trashed(recorder: Recorder) -> str:
+    """Put the accepted twin in the trash, to restore it or to delete it for good."""
+    document = recorder.value("twin_accepted")
+    recorder.settle(document)
+    recorder.call("DELETE", f"/documents/{document}")
+    return document
+
+
+def _series(recorder: Recorder) -> str:
+    """Look up the oldest document that stands in a series."""
+    page = recorder.call("GET", "/documents", params={"sort": "created_at", "limit": 100})
+    for item in page["items"]:
+        if recorder.call("GET", f"/documents/{item['id']}/series", params=TZ):
+            return str(item["id"])
+    message = "no document stands in a series"
+    raise SystemExit(message)
+
+
 def _cursor(name: str) -> Lookup:
     """Look up the cursor to the page after an earlier recording's."""
 
@@ -747,9 +772,17 @@ LOOKUPS: dict[str, Lookup] = {
     "new_lens": _created("lenses_create", "/lenses", "name", "Muster Lens"),
     "new_rule": _created("rules_create", "/rules?include_disabled=true", "name", "Muster Rule"),
     "rule_tag": _tag("Muster Rule Tag", "document"),
+    "branching_rule": _created(
+        "rules_create_branching", "/rules?include_disabled=true", "name", "Muster Branching Rule"
+    ),
+    "fact_lens": _created("lenses_create_facts", "/lenses", "name", "Muster Fact Lens"),
     "application": _answer("rules_apply"),
     "new_mailbox": _created("mailboxes_create", "/mailboxes", "name", "Muster Mailbox"),
     "new_mail_rule": _created("mail_rules_create", "/mail-rules", "name", "Muster Mail Rule"),
+    "new_folder": _created("intake_folders_create", "/intake-folders", "name", "Muster Folder"),
+    "new_folder_rule": _created(
+        "folder_rules_create", "/folder-rules", "name", "Muster Folder Rule"
+    ),
     "new_webhook": _created("webhooks_create", "/webhooks", "name", "Muster Hook"),
     "new_device": _created("push_add_device", "/push/devices", "name", "Muster Phone"),
     "job": _job,
@@ -763,6 +796,11 @@ LOOKUPS: dict[str, Lookup] = {
     "inbox_cursor_next": _cursor("inbox_page_grouped_next"),
     "confirmed": _confirmed,
     "done_cursor": _cursor("inbox_page_done"),
+    "twin_discarded": _twin,
+    "twin_accepted": _twin,
+    "trashed": _trashed,
+    "purged": _trashed,
+    "series_document": _series,
 }
 
 # The metadata of the yellow document: a person is to decide its contact and its type.
@@ -784,6 +822,16 @@ MAILBOX = {
     "password": "made-up-password",
     "enabled": False,
 }
+# Switched off; nothing lies at its path in the container.
+FOLDER = {"name": "Muster Folder", "path": "/intake/muster", "enabled": False}
+FOLDER_CONDITIONS = {"all": [{"field": "file_type", "op": "is", "value": "pdf"}]}
+FOLDER_RULE = {
+    "folder_id": "{new_folder}",
+    "name": "Muster Folder Rule",
+    "user_id": "{me}",
+    "conditions": FOLDER_CONDITIONS,
+}
+TZ = {"tz": "Europe/Berlin"}
 MAIL_CONDITIONS = {"all": [{"field": "sender", "op": "ends_with", "value": "@muster.example"}]}
 
 RULE = {
@@ -793,6 +841,28 @@ RULE = {
     "triggers": ["ingest", "change"],
     "conditions": {"all": [{"field": "text", "op": "contains", "value": "Muster"}]},
     "actions": [{"type": "add_tags", "tag_ids": ["{rule_tag}"]}],
+}
+
+# Switched off: a rule of any condition and a step that ends it unless its conditions hold.
+BRANCHING_RULE = {
+    "name": "Muster Branching Rule",
+    "priority": 110,
+    "scope": "global",
+    "enabled": False,
+    "triggers": ["change"],
+    "conditions": {
+        "any": [
+            {"field": "text", "op": "contains", "value": "Muster"},
+            {"field": "channel", "op": "is", "value": "api"},
+        ]
+    },
+    "actions": [
+        {
+            "type": "condition",
+            "conditions": {"all": [{"field": "text", "op": "contains", "value": "Rechnung"}]},
+        },
+        {"type": "add_tags", "tag_ids": ["{rule_tag}"]},
+    ],
 }
 
 DOCUMENT = "/documents/{document}"
@@ -1111,6 +1181,37 @@ RECORDINGS: list[Recording] = [
         settle="uploaded",
     ),
     Recording("documents_delete", "DELETE", UPLOADED, "/documents/{id}", settle="uploaded"),
+    # The trash: the deleted document, its file uploaded again (red twins), one twin restored
+    # and deleted for good.
+    Recording("trash_page", "GET", "/documents/trash", "/documents/trash", params={"limit": 5}),
+    Recording("trash_count", "GET", "/documents/trash/count", "/documents/trash/count"),
+    Recording(
+        "documents_discard",
+        "POST",
+        "/documents/{twin_discarded}/discard",
+        "/documents/{id}/discard",
+    ),
+    Recording(
+        "documents_accept", "POST", "/documents/{twin_accepted}/accept", "/documents/{id}/accept"
+    ),
+    Recording("trash_restore", "POST", "/documents/{trashed}/restore", "/documents/{id}/restore"),
+    # Out of the inbox again, which the recordings below count on.
+    Recording("trash_purge", "DELETE", "/documents/trash/{purged}", "/documents/trash/{id}"),
+    Recording(
+        "trash_restore_refused",
+        "POST",
+        DOCUMENT + "/restore",
+        "/documents/{id}/restore",
+        status=409,
+    ),
+    Recording(
+        "documents_series",
+        "GET",
+        "/documents/{series_document}/series",
+        "/documents/{id}/series",
+        params=TZ,
+    ),
+    Recording("fact_kinds_list", "GET", "/fact-kinds", "/fact-kinds"),
     Recording("search_reindex", "POST", "/search/reindex", "/search/reindex"),
     Recording(
         "open_identifiers_page", "GET", "/identifiers/open", "/identifiers/open", {"limit": 5}
@@ -1433,6 +1534,17 @@ RECORDINGS: list[Recording] = [
         "lenses_order", "PUT", "/lenses/order", "/lenses/order", json={"ids": ["{new_lens}"]}
     ),
     Recording("lenses_delete", "DELETE", "/lenses/{new_lens}", "/lenses/{id}"),
+    Recording(
+        "lenses_create_facts",
+        "POST",
+        "/lenses",
+        "/lenses",
+        json={
+            "name": "Muster Fact Lens",
+            "filter": {"facts": [{"kind": "{kind}", "ref": "{ref}"}]},
+        },
+    ),
+    Recording("lenses_delete_facts", "DELETE", "/lenses/{fact_lens}", "/lenses/{id}"),
     Recording("rules_create", "POST", "/rules", "/rules", json=RULE),
     Recording("rules_list", "GET", "/rules", "/rules", params={"include_disabled": "true"}),
     Recording("rules_get", "GET", "/rules/{new_rule}", "/rules/{id}"),
@@ -1472,6 +1584,8 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("rules_update", "PATCH", "/rules/{new_rule}", "/rules/{id}", json={"enabled": False}),
     Recording("rules_delete", "DELETE", "/rules/{new_rule}", "/rules/{id}"),
+    Recording("rules_create_branching", "POST", "/rules", "/rules", json=BRANCHING_RULE),
+    Recording("rules_delete_branching", "DELETE", "/rules/{branching_rule}", "/rules/{id}"),
     Recording(
         "templates_preview",
         "POST",
@@ -1552,6 +1666,67 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("mail_rules_delete", "DELETE", "/mail-rules/{new_mail_rule}", "/mail-rules/{id}"),
     Recording("mailboxes_delete", "DELETE", "/mailboxes/{new_mailbox}", "/mailboxes/{id}"),
+    # Intake folders and folder rules (the folder is switched off and holds nothing).
+    Recording("intake_folders_create", "POST", "/intake-folders", "/intake-folders", json=FOLDER),
+    Recording("intake_folders_list", "GET", "/intake-folders", "/intake-folders"),
+    Recording("intake_folders_get", "GET", "/intake-folders/{new_folder}", "/intake-folders/{id}"),
+    Recording(
+        "intake_folders_update",
+        "PATCH",
+        "/intake-folders/{new_folder}",
+        "/intake-folders/{id}",
+        json={"interval_minutes": 30},
+    ),
+    Recording(
+        "intake_folders_check",
+        "POST",
+        "/intake-folders/check",
+        "/intake-folders/check",
+        json={"path": FOLDER["path"], "folder_id": "{new_folder}"},
+    ),
+    Recording(
+        "intake_folders_scan",
+        "POST",
+        "/intake-folders/{new_folder}/scan",
+        "/intake-folders/{id}/scan",
+        status=422,
+    ),
+    Recording(
+        "intake_folders_files_page",
+        "GET",
+        "/intake-folders/{new_folder}/files",
+        "/intake-folders/{id}/files",
+        params={"limit": 5},
+    ),
+    Recording(
+        "intake_folders_files_summary",
+        "GET",
+        "/intake-folders/{new_folder}/files/summary",
+        "/intake-folders/{id}/files/summary",
+    ),
+    Recording("folder_rules_create", "POST", "/folder-rules", "/folder-rules", json=FOLDER_RULE),
+    Recording("folder_rules_list", "GET", "/folder-rules", "/folder-rules"),
+    Recording("folder_rules_get", "GET", "/folder-rules/{new_folder_rule}", "/folder-rules/{id}"),
+    Recording(
+        "folder_rules_update",
+        "PATCH",
+        "/folder-rules/{new_folder_rule}",
+        "/folder-rules/{id}",
+        json={"enabled": False},
+    ),
+    Recording(
+        "folder_rules_dry_run",
+        "POST",
+        "/folder-rules/dry-run",
+        "/folder-rules/dry-run",
+        json=FOLDER_RULE,
+    ),
+    Recording(
+        "folder_rules_delete", "DELETE", "/folder-rules/{new_folder_rule}", "/folder-rules/{id}"
+    ),
+    Recording(
+        "intake_folders_delete", "DELETE", "/intake-folders/{new_folder}", "/intake-folders/{id}"
+    ),
     # Webhooks (switched off, pointing at no real server).
     Recording(
         "webhooks_create",

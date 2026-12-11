@@ -1,0 +1,177 @@
+{
+  "lekto_version": "0.22.0",
+  "method": "GET",
+  "operation": "/inbox",
+  "path": "/inbox",
+  "params": {
+    "tab": "done",
+    "limit": 1
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "document": {
+          "id": "01a2638c-68cf-77c2-b2dc-9096ad809e58",
+          "title": "Muster Review",
+          "original_filename": "review.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "a138ab48b8e69b23807f77fd07936d0a40b474c16dc54c4415db964f2d916a64",
+          "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+          "access": "edit",
+          "contact_id": "01a26388-72c0-7001-9f9b-bba33773ba16",
+          "document_type_id": "01a26388-72ef-7590-aae0-4a41deda6a50",
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": "2025-03-14",
+          "fields": {},
+          "lane": "green",
+          "first_lane": "yellow",
+          "page_count": 1,
+          "confirmed_at": "2026-12-11T05:21:20.482907Z",
+          "space_confirmed_at": "2026-12-11T05:21:20.482907Z",
+          "processing": {
+            "status": "completed",
+            "run": 2,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:15.978520Z",
+                "finished_at": "2026-12-11T05:21:15.978520Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.342019Z",
+                "finished_at": "2026-12-11T05:21:17.358116Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.387466Z",
+                "finished_at": "2026-12-11T05:21:18.553950Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:17.374227Z",
+                "finished_at": "2026-12-11T05:21:17.889509Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.579223Z",
+                "finished_at": "2026-12-11T05:21:18.949981Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.971802Z",
+                "finished_at": "2026-12-11T05:21:18.978024Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:18.997799Z",
+                "finished_at": "2026-12-11T05:21:19.004213Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.028820Z",
+                "finished_at": "2026-12-11T05:21:19.094493Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.005614Z",
+                "finished_at": "2026-12-11T05:21:19.027053Z",
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.107121Z",
+                "finished_at": "2026-12-11T05:21:19.117985Z",
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.139113Z",
+                "finished_at": "2026-12-11T05:21:19.148758Z",
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:19.180106Z",
+                "finished_at": "2026-12-11T05:21:19.184888Z",
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:21.372955Z",
+                "finished_at": "2026-12-11T05:21:21.378879Z",
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-11T05:21:21.393516Z",
+                "finished_at": "2026-12-11T05:21:21.399291Z",
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "trash": null,
+          "created_at": "2026-12-11T05:21:15.978520Z",
+          "updated_at": "2026-12-11T05:21:21.399291Z"
+        },
+        "tab": "done",
+        "group": null,
+        "open": [],
+        "done": {
+          "how": "confirmed",
+          "at": "2026-12-11T05:21:20.482907Z",
+          "by": "01a26388-6c57-7e8b-be92-7a93858f4116",
+          "via_token": "snapshot"
+        }
+      }
+    ],
+    "next_cursor": "AaJjjGjPd8Ky3JCWrYCeWA"
+  }
+}

@@ -3,10 +3,11 @@
 Async Python client for the [Lekto](https://github.com/lektohq/lekto) DMS REST API.
 
 pylekto reaches every operation of the API an API token may use: `auth` (who calls), `health`,
-`version` (and whether a newer Lekto is out), `documents` (with uploads, downloads, facts, page
-edits, changes of many documents), `search`, `relations`, the master data (`contacts`,
-`document_types`, `tags`, `fields`), `spaces`, `users`, `identifiers`, the `open_identifiers`, the
-`inbox`, the `expected` documents, `lenses`, `rules` (with templates), `mailboxes`, `mail_rules`,
+`version` (and whether a newer Lekto is out), `configuration`, `documents` (with uploads,
+downloads, facts, series, page edits, changes of many documents), the `trash`, `search`,
+`relations`, the master data (`contacts`, `document_types`, `tags`, `fields`), `spaces`, `users`,
+`identifiers`, the `fact_kinds`, the `open_identifiers`, the `inbox`, the `expected` documents,
+`lenses`, `rules` (with templates), `mailboxes`, `mail_rules`, `intake_folders`, `folder_rules`,
 `webhooks`, `push`, the `pipeline`, `jobs`, `automation`, the `classifier` and the `events` as they
 happen. `pylekto.webhooks` receives what Lekto sends to a webhook.
 
