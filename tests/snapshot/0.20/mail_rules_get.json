@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/mail-rules/{id}",
-  "path": "/mail-rules/01a2638c-8644-7913-b32e-f54399769c10",
+  "path": "/mail-rules/01a264c1-0b9d-762b-80e7-44e40a8f9996",
   "params": {},
   "json": null,
   "data": {},
@@ -12,8 +12,8 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-8644-7913-b32e-f54399769c10",
-    "mailbox_id": "01a2638c-8494-7ff5-aa33-ccece76e7a74",
+    "id": "01a264c1-0b9d-762b-80e7-44e40a8f9996",
+    "mailbox_id": "01a264c1-0b44-761d-9482-7e0ebc8c8f65",
     "name": "Muster Mail Rule",
     "priority": 100,
     "conditions": {
@@ -27,13 +27,13 @@
       "not": false
     },
     "parts": "all",
-    "user_id": "01a26388-6c57-7e8b-be92-7a93858f4116",
+    "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
     "space_id": null,
     "text_type_id": null,
     "after": [],
     "enabled": true,
     "disabled_reason": null,
-    "created_at": "2026-12-11T05:21:23.524008Z",
-    "updated_at": "2026-12-11T05:21:23.524008Z"
+    "created_at": "2026-12-11T10:58:22.749330Z",
+    "updated_at": "2026-12-11T10:58:22.749330Z"
   }
 }

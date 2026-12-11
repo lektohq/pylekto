@@ -6,7 +6,7 @@
   "params": {},
   "json": {
     "document_ids": [
-      "01a2638c-0ff7-79ff-aae6-e8329f415dd3"
+      "01a264c0-9305-70e5-af56-036c3320a585"
     ],
     "action": {
       "kind": "confirm"
@@ -17,10 +17,10 @@
   "status": 202,
   "headers": {
     "Content-Type": "application/json",
-    "Location": "/api/v1/documents/bulk/01a2638c-490b-76dd-96bd-03fc7e45be3c"
+    "Location": "/api/v1/documents/bulk/01a264c0-d0a5-7060-9ddc-13a1896ed069"
   },
   "body": {
-    "id": "01a2638c-490b-76dd-96bd-03fc7e45be3c",
+    "id": "01a264c0-d0a5-7060-9ddc-13a1896ed069",
     "kind": "confirm",
     "status": "queued",
     "total": 1,
@@ -29,7 +29,7 @@
     "unchanged": 0,
     "skipped": [],
     "error": null,
-    "created_at": "2026-12-11T05:21:07.851867Z",
+    "created_at": "2026-12-11T10:58:07.653180Z",
     "finished_at": null
   }
 }

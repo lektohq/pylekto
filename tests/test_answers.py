@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pylekto import LektoUnsupportedError
-from pylekto._apis import OPERATIONS
+from pylekto._apis import OPERATIONS, SENT
 from pylekto._versions import operation, version_key
 
 from . import test_documents, test_master_data, test_operations, test_rules
-from .conftest import SNAPSHOTS, assert_sent, expected, plain, snapshot
+from .conftest import SNAPSHOTS, Snapshot, assert_sent, expected, plain, snapshot
 
 if TYPE_CHECKING:
     from pylekto import LektoClient
@@ -51,7 +51,7 @@ async def test_answer(api: Api, connected: LektoClient, speaks: str, name: str) 
 async def _refused(api: Api, connected: LektoClient, speaks: str, name: str, call: Call) -> None:
     """Check that the API ``speaks`` lacks the recording's request, and that it is refused."""
     newest = snapshot(name)
-    first = OPERATIONS.get(operation(newest.method, newest.operation)) or UNREFUSED[name]
+    first = _first(name, newest)
     assert (version_key(speaks) or (0, 0)) < (version_key(first) or (0, 0))
     if name in UNREFUSED:
         return
@@ -59,6 +59,18 @@ async def _refused(api: Api, connected: LektoClient, speaks: str, name: str, cal
     with pytest.raises(LektoUnsupportedError):
         await call(connected, newest)
     assert len(api.requests) == sent
+
+
+def _first(name: str, newest: Snapshot) -> str:
+    """Return the first API with the recording's request: its operation, or a query value."""
+    taken = operation(newest.method, newest.operation)
+    if taken in OPERATIONS:
+        return OPERATIONS[taken]
+    later = SENT.get(taken, {})
+    values = [later[f"?{key}"] for key in newest.params if f"?{key}" in later]
+    if values:
+        return max(values, key=lambda api: version_key(api) or (0, 0))
+    return UNREFUSED[name]
 
 
 @pytest.mark.parametrize("name", sorted(EMPTY))

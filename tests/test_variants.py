@@ -1164,11 +1164,12 @@ UNCHECKED: dict[tuple[str, str], str] = {
             "folder_file_unreadable, folder_io_failed, folder_missing, folder_not_readable, "
             "folder_not_writable, folder_overlaps, folder_paused, folder_rule_person_gone, "
             "folder_rule_space_unreachable, folder_rule_unreadable, folder_scan_failed, in_trash, "
+            "lens_condition_cycle, lens_condition_depth, lens_condition_words, "
             "merged_into_trashed, no_trashed_twin, not_in_trash, rule_fact_kind_gone, "
             "rule_fact_role_gone, space_has_trash"
         ),
-    ): "ReasonCode gains the reasons of intake folders and the trash (Lekto 0.22.0); Lekto "
-    "0.21.0 answers 422",
+    ): "ReasonCode gains the reasons of intake folders, the trash and a filter's conditions "
+    "(Lekto 0.22.0); Lekto 0.21.0 answers 422",
     ("0.20", "POST /documents/bulk action.kind: purge, restore"): (
         "a change of many documents empties or restores from the trash (Lekto 0.22.0); Lekto "
         "0.21.0 answers 422"
@@ -1239,6 +1240,25 @@ UNCHECKED: dict[tuple[str, str], str] = {
     ("0.20", "PUT /push/preferences kinds[]: folder_failed"): (
         "a push of a failed intake folder (Lekto 0.22.0); Lekto 0.21.0 answers 422"
     ),
+    **{
+        ("0.20", f"{operation} filter.{name}"): (
+            "a lens leaves out, takes documents without, holds the status and conditions "
+            "(Lekto 0.22.0); Lekto 0.21.0 answers 422"
+        )
+        for operation in ("POST /lenses", "PATCH /lenses/{}")
+        for name in (
+            "conditions",
+            "in_inbox",
+            "not_contact_group_ids",
+            "not_contact_ids",
+            "not_document_type_group_ids",
+            "not_document_type_ids",
+            "not_space_ids",
+            "not_tag_ids",
+            "not_topic_ids",
+            "without",
+        )
+    },
 }
 
 

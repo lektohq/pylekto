@@ -13,11 +13,11 @@
   },
   "body": [
     {
-      "id": "01a2638c-8bd6-70c1-ab8b-2ac925bc581c",
+      "id": "01a264c1-0ff8-7cb5-9c82-20b792c4d718",
       "name": "Muster Phone",
       "locale": "en",
       "endpoint": "https://web.push.apple.com/QGuQyavXutnMH9Byyn6xHn",
-      "created_at": "2026-12-11T05:21:24.950383Z",
+      "created_at": "2026-12-11T10:58:23.864531Z",
       "last_success_at": null
     }
   ]

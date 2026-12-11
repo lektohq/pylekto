@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/documents/trash/{id}",
-  "path": "/documents/trash/01a2638c-4aeb-77ca-8733-ec8f7c86a6ba",
+  "path": "/documents/trash/01a264c0-d1f0-7654-9ba0-7a8d4fced81d",
   "params": {},
   "json": null,
   "data": {},

@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/users/{id}",
-  "path": "/users/01a2638c-62ca-7d8e-ac06-4208a8dd6f75",
+  "path": "/users/01a264c0-e711-7bd8-a943-c11437458945",
   "params": {},
   "json": null,
   "data": {},
@@ -12,13 +12,13 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-62ca-7d8e-ac06-4208a8dd6f75",
+    "id": "01a264c0-e711-7bd8-a943-c11437458945",
     "username": "jane",
     "display_name": "Jane Doe",
-    "personal_space_id": "01a2638c-62d0-75e7-b90a-c5611ae479db",
+    "personal_space_id": "01a264c0-e712-7c05-af62-0d574169443a",
     "role": "user",
     "active": true,
-    "created_at": "2026-12-11T05:21:14.441945Z",
+    "created_at": "2026-12-11T10:58:13.393470Z",
     "has_password": false,
     "totp_enabled": false,
     "linked_accounts": []

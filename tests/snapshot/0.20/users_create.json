@@ -16,12 +16,12 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-62ca-7d8e-ac06-4208a8dd6f75",
+    "id": "01a264c0-e711-7bd8-a943-c11437458945",
     "username": "jane",
     "display_name": "Jane Doe",
     "personal_space_id": null,
     "role": "user",
     "active": true,
-    "created_at": "2026-12-11T05:21:14.441945Z"
+    "created_at": "2026-12-11T10:58:13.393470Z"
   }
 }

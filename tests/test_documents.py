@@ -12,6 +12,7 @@ from pylekto import LektoClient, LektoConflictError, LektoResponseError, LektoVa
 from pylekto._http import query
 from pylekto.models import (
     BulkRequest,
+    ConditionsIn,
     ConfirmRequest,
     DocumentPatch,
     FactDecisionIn,
@@ -45,6 +46,19 @@ ANSWERS: dict[str, Call] = {
     "documents_count_not_in_inbox": lambda lekto, _: lekto.documents.count(in_inbox=False),
     "documents_count_not_in_inbox_all_users": lambda lekto, _: lekto.documents.count(
         in_inbox=False, all_users=True
+    ),
+    "documents_count_left_out": lambda lekto, r: lekto.documents.count(
+        not_contact_id=r.params["not_contact_id"]
+    ),
+    "documents_count_without": lambda lekto, r: lekto.documents.count(
+        contact_id=r.params["contact_id"], without=["contact"]
+    ),
+    "documents_conditions_ref": lambda lekto, r: lekto.documents.conditions_ref(
+        ConditionsIn.model_validate(r.json).conditions
+    ),
+    "documents_conditions": lambda lekto, r: lekto.documents.conditions(r.segment(3)),
+    "documents_page_conditions": lambda lekto, r: lekto.documents.page(
+        limit=5, conditions=r.params["conditions"]
     ),
     "documents_stream": lambda lekto, _: lekto.documents.stream(),
     "documents_get": lambda lekto, r: lekto.documents.get(r.segment(2)),
@@ -347,7 +361,7 @@ async def test_stream_refuses_ids_before_sending(api: Api, lekto: LektoClient) -
 async def test_search_refuses_ids_before_sending(api: Api, lekto: LektoClient) -> None:
     """Lekto ignores a query value it does not know, so a search among ids would search all."""
     wrong: dict[str, Any] = {"ids": [DOCUMENT_ID]}
-    with pytest.raises(TypeError, match="DocumentFilter has no filter 'ids'"):
+    with pytest.raises(TypeError, match="SearchFilter has no filter 'ids'"):
         await lekto.search.page("Muster", **wrong)
     assert api.requests == []
 

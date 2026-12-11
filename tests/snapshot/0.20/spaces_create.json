@@ -15,21 +15,21 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-6413-7469-bde8-9a7617bb712d",
+    "id": "01a264c0-e8ae-7882-8340-0944c4df2b17",
     "name": "Muster Household",
     "personal_of": null,
     "description": "Made up for the snapshot",
     "role": "edit",
     "members": [
       {
-        "user_id": "01a26388-6c57-7e8b-be92-7a93858f4116",
+        "user_id": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
         "role": "edit",
         "username": "admin",
         "display_name": null,
         "active": true
       }
     ],
-    "created_at": "2026-12-11T05:21:14.771942Z",
+    "created_at": "2026-12-11T10:58:13.806154Z",
     "version": 1
   }
 }

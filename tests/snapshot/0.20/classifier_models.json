@@ -14,29 +14,9 @@
   "body": [
     {
       "number": 1,
-      "trained_at": "2026-12-11T05:19:55.371925Z",
+      "trained_at": "2026-12-11T10:57:39.825653Z",
       "examples": 97,
-      "examples_until": "2026-12-11T05:19:37.376911Z",
-      "classes": {
-        "contact": 16,
-        "document_type": 11,
-        "topic": 0,
-        "space": 0,
-        "tags": 0
-      },
-      "learned_identifiers": 7,
-      "accuracy": {
-        "tested": 20,
-        "contact": 0.5,
-        "document_type": 0.6
-      },
-      "method": "scikit-learn 1.9.1 lekto-tfidf-logreg/1"
-    },
-    {
-      "number": 2,
-      "trained_at": "2026-12-11T05:20:45.583317Z",
-      "examples": 97,
-      "examples_until": "2026-12-11T05:19:37.376911Z",
+      "examples_until": "2026-12-11T10:56:33.578747Z",
       "classes": {
         "contact": 16,
         "document_type": 11,

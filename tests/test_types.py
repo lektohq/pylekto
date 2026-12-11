@@ -20,6 +20,7 @@ from pylekto.types import (
     MailFilter,
     OpenIdentifierFilter,
     PagePick,
+    SearchFilter,
 )
 
 from .conftest import API, DESCRIPTION
@@ -34,22 +35,25 @@ def query_names(path: str, method: str = "get") -> set[str]:
 
 
 def test_each_document_filter_is_the_filter_of_its_operations() -> None:
-    """``DocumentFilter`` is what stream and search take, ``BulkFilter`` adds ``ids``."""
+    """Stream, search, bulk and the lists each take their filter: each adds to the one before."""
     keys = set(get_type_hints(DocumentFilter))
     assert keys == query_names("/documents/stream")
-    assert keys == query_names("/documents/search", "post") - {
+    search = set(get_type_hints(SearchFilter))
+    assert search - keys == {"in_inbox"}
+    assert search == query_names("/documents/search", "post") - {
         "limit",
         "offset",
         "semantic_ratio",
         "sort",
     }
     bulk = set(get_type_hints(BulkFilter))
-    assert bulk - keys == {"ids"}
+    assert bulk - search == {"ids"}
     assert bulk == query_names("/documents/bulk", "post")
     listed = set(get_type_hints(ListedFilter))
-    assert listed - bulk == {"in_inbox"}
+    assert listed == bulk
     assert listed == query_names("/documents/count")
     assert listed == query_names("/documents/facets")
+    assert query_names("/documents/sums") - listed == {"sum_field_id"}
     assert query_names("/documents") - listed == {
         "cursor",
         "offset",

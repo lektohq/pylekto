@@ -7,7 +7,7 @@
   "json": {
     "name": "Muster Receipts 2025",
     "scope": "document",
-    "parent_id": "01a2638c-6798-7d25-9290-afd983e87b97"
+    "parent_id": "01a264c0-ed79-7bdb-84b1-de5a0e7f1024"
   },
   "data": {},
   "files": [],
@@ -16,12 +16,12 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-67c5-7685-9516-6bda7f312004",
+    "id": "01a264c0-ed85-7a3e-9f3f-fb574621a9df",
     "name": "Muster Receipts 2025",
-    "created_at": "2026-12-11T05:21:15.717638Z",
+    "created_at": "2026-12-11T10:58:15.045645Z",
     "document_count": null,
     "scope": "document",
-    "parent_id": "01a2638c-6798-7d25-9290-afd983e87b97",
+    "parent_id": "01a264c0-ed79-7bdb-84b1-de5a0e7f1024",
     "path": [
       "Muster Season 2025",
       "Muster Receipts 2025"

@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/accept",
-  "path": "/documents/01a2638c-4aeb-77ca-8733-ec8f7c86a6ba/accept",
+  "path": "/documents/01a264c0-d1f0-7654-9ba0-7a8d4fced81d/accept",
   "params": {},
   "json": null,
   "data": {},
@@ -12,14 +12,14 @@
     "Content-Type": "application/json"
   },
   "body": {
-    "id": "01a2638c-4aeb-77ca-8733-ec8f7c86a6ba",
+    "id": "01a264c0-d1f0-7654-9ba0-7a8d4fced81d",
     "title": "documents_upload",
     "original_filename": "documents_upload.pdf",
     "media_type": "application/pdf",
     "channel": "api",
     "sha256": "4f20fdb326275d3a7468a7e7bb39f9a802ec9523f6abab861951592dbb8d5cf4",
-    "uploaded_by": "01a26388-6c57-7e8b-be92-7a93858f4116",
-    "space_id": "01a26388-6c59-79a9-904f-d16ed2c2292a",
+    "uploaded_by": "01a264bc-5a45-7d34-91e7-ba5936ab06b6",
+    "space_id": "01a264bc-5a47-7bf0-af70-a3516be59977",
     "access": "edit",
     "contact_id": null,
     "document_type_id": null,
@@ -40,8 +40,8 @@
           "node": "receive",
           "status": "done",
           "outcome": "ok",
-          "started_at": "2026-12-11T05:21:08.328530Z",
-          "finished_at": "2026-12-11T05:21:08.385199Z",
+          "started_at": "2026-12-11T10:58:07.977024Z",
+          "finished_at": "2026-12-11T10:58:08.042750Z",
           "deadline": null
         },
         {
@@ -152,7 +152,7 @@
       "vision": false
     },
     "trash": null,
-    "created_at": "2026-12-11T05:21:08.328530Z",
-    "updated_at": "2026-12-11T05:21:08.385199Z"
+    "created_at": "2026-12-11T10:58:07.977024Z",
+    "updated_at": "2026-12-11T10:58:08.042750Z"
   }
 }

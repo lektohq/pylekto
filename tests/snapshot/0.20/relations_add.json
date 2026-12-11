@@ -2,10 +2,10 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/relations",
-  "path": "/documents/01a26388-73b6-7b4d-8fe9-b924346f8bd4/relations",
+  "path": "/documents/01a264bc-bb5a-7699-a35b-cd5ec0da91c0/relations",
   "params": {},
   "json": {
-    "document_id": "01a26388-734a-7674-9211-5880adc953e6"
+    "document_id": "01a264bc-baef-76cd-8eba-e8880453c6de"
   },
   "data": {},
   "files": [],
@@ -17,18 +17,18 @@
     "refers_to": [
       {
         "document": {
-          "id": "01a26388-734a-7674-9211-5880adc953e6",
+          "id": "01a264bc-baef-76cd-8eba-e8880453c6de",
           "title": "Gehaltsabrechnung Februar 2024",
-          "document_type_id": "01a26388-72e7-7e1d-87e6-f17d56a0357d",
-          "contact_id": "01a26388-71f7-7337-9b6d-7a4c97711293",
+          "document_type_id": "01a264bc-ba89-716a-870d-4f0c839d552c",
+          "contact_id": "01a264bc-b9d5-77a3-9574-51ff914af11f",
           "document_date": "2024-02-25",
           "in_trash": false
         },
         "origin": "person",
         "state": "set",
         "evidence": {},
-        "created_at": "2026-12-11T05:20:52.933536Z",
-        "decided_at": "2026-12-11T05:20:52.933536Z",
+        "created_at": "2026-12-11T10:57:51.661050Z",
+        "decided_at": "2026-12-11T10:57:51.661050Z",
         "changeable": true
       }
     ],

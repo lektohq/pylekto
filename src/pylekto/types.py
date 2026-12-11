@@ -23,6 +23,7 @@ from pylekto.models import (
     MailOutcome,
     OpenSource,
     Period,
+    Without,
 )
 
 # The id of an object: a UUID, or its text.
@@ -32,10 +33,11 @@ type Id = UUID | str
 class DocumentFilter(TypedDict, total=False):
     """Which documents the stream or a search takes.
 
-    Every key narrows the documents; values in a list mean any of them, and an empty list
-    is refused (``ValueError``: leave the key out for no filter). A change of many
-    documents takes a :class:`BulkFilter`, which adds ``ids``; a list, its count and its facets
-    a :class:`ListedFilter`, which adds ``in_inbox`` as well.
+    Every key narrows the documents; values in a list mean any of them, those of a ``not_…``
+    list none of them, and an empty list is refused (``ValueError``: leave the key out for no
+    filter). A search takes a :class:`SearchFilter`, which adds ``in_inbox``; a change of many
+    documents, a list, its count, its sums and its facets a :class:`BulkFilter`, which adds
+    ``ids`` as well.
 
     Example::
 
@@ -67,10 +69,43 @@ class DocumentFilter(TypedDict, total=False):
     fact: Sequence[str]
     """Facts the document has, as ``kind:ref`` (``ref`` from ``identifiers.ref``) or ``kind``
     alone for any value of the kind."""
+    not_contact_id: Sequence[Id]
+    """None of these contacts; a document without a contact stays."""
+    not_document_type_id: Sequence[Id]
+    not_tag_id: Sequence[Id]
+    """None of these tags, nor one below them."""
+    not_space_id: Sequence[Id]
+    not_contact_group_id: Sequence[Id]
+    not_document_type_group_id: Sequence[Id]
+    not_topic_id: Sequence[Id]
+    without: Sequence[Without]
+    """Kinds a document may also lack: with values of the kind, one of them or none; alone,
+    only documents without one (``tags``: all chosen tags, or none at all)."""
+    conditions: str
+    """Conditions as the rules have them, by their reference from
+    ``documents.conditions_ref``; only the caller's own opens."""
 
 
-class BulkFilter(DocumentFilter, total=False):
-    """Which documents a change of many documents takes: a :class:`DocumentFilter` and ``ids``.
+class SearchFilter(DocumentFilter, total=False):
+    """Which documents a search takes: a :class:`DocumentFilter` and ``in_inbox``.
+
+    The stream does not take ``in_inbox``.
+
+    Example::
+
+        page = await lekto.search.page("electricity", in_inbox=True)
+
+    """
+
+    in_inbox: bool
+    """Documents open in the caller's inbox (``True``) or not (``False``), as each document's
+    ``in_inbox`` marks them and ``GET /inbox/summary`` counts them: in processing, to review, to
+    intervene, or new and not seen by the caller since; in the spaces the caller edits, with
+    ``all_users`` in every user's inbox, with the caller's own seen marks."""
+
+
+class BulkFilter(SearchFilter, total=False):
+    """Which documents a change of many documents takes: a :class:`SearchFilter` and ``ids``.
 
     The stream and the search do not take ``ids``. An empty ``ids`` is refused as well.
 
@@ -85,9 +120,7 @@ class BulkFilter(DocumentFilter, total=False):
 
 
 class ListedFilter(BulkFilter, total=False):
-    """Which documents a list, its count or its facets take: a :class:`BulkFilter` and more.
-
-    The stream, the search and a change of many documents do not take ``in_inbox``.
+    """Which documents a list, its count, its sums or its facets take: a :class:`BulkFilter`.
 
     Example::
 
@@ -95,12 +128,6 @@ class ListedFilter(BulkFilter, total=False):
         print(inbox.total)
 
     """
-
-    in_inbox: bool
-    """Documents open in the caller's inbox (``True``) or not (``False``), as each document's
-    ``in_inbox`` marks them and ``GET /inbox/summary`` counts them: in processing, to review, to
-    intervene, or new and not seen by the caller since; in the spaces the caller edits, with
-    ``all_users`` in every user's inbox, with the caller's own seen marks."""
 
 
 class InboxFilter(TypedDict, total=False):

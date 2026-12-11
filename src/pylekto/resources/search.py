@@ -13,7 +13,7 @@ from pylekto.models import (
     SearchStatusOut,
 )
 from pylekto.resources._base import Resource
-from pylekto.types import DocumentFilter
+from pylekto.types import SearchFilter
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -33,7 +33,7 @@ class SearchResource(Resource):
         sort: DocumentSort | None = None,
         semantic_ratio: float | None = None,
         page_size: int | None = None,
-        **filters: Unpack[DocumentFilter],
+        **filters: Unpack[SearchFilter],
     ) -> AsyncIterator[SearchResultItemAny]:
         """Iterate over every document a search finds, page after page.
 
@@ -42,7 +42,7 @@ class SearchResource(Resource):
             sort: The order; default: by relevance.
             semantic_ratio: How much the meaning counts against the words, from 0 to 1.
             page_size: How many hits each request fetches.
-            **filters: Which documents (:class:`pylekto.types.DocumentFilter`).
+            **filters: Which documents (:class:`pylekto.types.SearchFilter`).
 
         Example::
 
@@ -50,7 +50,7 @@ class SearchResource(Resource):
                 print(hit.document.title)
 
         """
-        refuse_unknown(filters, DocumentFilter)
+        refuse_unknown(filters, SearchFilter)
 
         async def fetch(offset: int) -> SearchResultPageAny:
             return await self.page(
@@ -72,7 +72,7 @@ class SearchResource(Resource):
         limit: int | None = None,
         sort: DocumentSort | None = None,
         semantic_ratio: float | None = None,
-        **filters: Unpack[DocumentFilter],
+        **filters: Unpack[SearchFilter],
     ) -> SearchResultPageAny:
         """Return one page of a search, with how it searched and how many it found.
 
@@ -82,7 +82,7 @@ class SearchResource(Resource):
             limit: How many hits the page holds at most.
             sort: The order; default: by relevance.
             semantic_ratio: How much the meaning counts against the words, from 0 to 1.
-            **filters: Which documents (:class:`pylekto.types.DocumentFilter`).
+            **filters: Which documents (:class:`pylekto.types.SearchFilter`).
 
         Example::
 
@@ -90,7 +90,7 @@ class SearchResource(Resource):
             print(result.estimated_total, result.mode)
 
         """
-        refuse_unknown(filters, DocumentFilter)
+        refuse_unknown(filters, SearchFilter)
 
         params = query(
             offset=offset, limit=limit, sort=sort, semantic_ratio=semantic_ratio, **filters

@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "GET",
   "operation": "/identifiers/refs/{kind}/{ref}",
-  "path": "/identifiers/refs/customer_number/AR9C6NUnuDcEenM3GA68LH1CRdnsBkoo",
+  "path": "/identifiers/refs/customer_number/ATlvGPcAg_cWnHB7bnKQ4vtVF5-mkm4c",
   "params": {},
   "json": null,
   "data": {},
@@ -14,6 +14,6 @@
   "body": {
     "kind": "customer_number",
     "value": "T208811",
-    "ref": "AR9C6NUnuDcEenM3GA68LH1CRdnsBkoo"
+    "ref": "ATlvGPcAg_cWnHB7bnKQ4vtVF5-mkm4c"
   }
 }

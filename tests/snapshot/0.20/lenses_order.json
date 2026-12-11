@@ -6,7 +6,7 @@
   "params": {},
   "json": {
     "ids": [
-      "01a2638c-7f01-72ee-83bc-645c7080dce6"
+      "01a264c1-05aa-7b47-bf77-22dad1b25ffe"
     ]
   },
   "data": {},
@@ -17,7 +17,7 @@
   },
   "body": [
     {
-      "id": "01a2638c-7f01-72ee-83bc-645c7080dce6",
+      "id": "01a264c1-05aa-7b47-bf77-22dad1b25ffe",
       "name": "Muster Lens",
       "position": 0,
       "filter": {
@@ -34,7 +34,18 @@
         "document_date_from": null,
         "document_date_to": null,
         "document_period": null,
-        "facts": []
+        "facts": [],
+        "not_contact_ids": [],
+        "not_document_type_ids": [],
+        "not_contact_group_ids": [],
+        "not_document_type_group_ids": [],
+        "not_topic_ids": [],
+        "not_tag_ids": [],
+        "not_space_ids": [],
+        "without": [],
+        "in_inbox": null,
+        "conditions": null,
+        "conditions_ref": null
       },
       "query": "Muster",
       "sort": null,
@@ -43,8 +54,8 @@
       "layout": "list",
       "card_field_ids": [],
       "due_field_id": null,
-      "created_at": "2026-12-11T05:21:21.665767Z",
-      "updated_at": "2026-12-11T05:21:21.778326Z"
+      "created_at": "2026-12-11T10:58:21.226596Z",
+      "updated_at": "2026-12-11T10:58:21.346923Z"
     }
   ]
 }

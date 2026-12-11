@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "DELETE",
   "operation": "/tags/{id}",
-  "path": "/tags/01a2638c-6722-73f4-9a59-f895781ad345",
+  "path": "/tags/01a264c0-ec9f-729d-bb81-f5e60cdedb66",
   "params": {},
   "json": null,
   "data": {},

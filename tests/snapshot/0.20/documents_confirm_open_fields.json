@@ -2,7 +2,7 @@
   "lekto_version": "0.22.0",
   "method": "POST",
   "operation": "/documents/{id}/confirm",
-  "path": "/documents/01a2638c-0ff7-79ff-aae6-e8329f415dd3/confirm",
+  "path": "/documents/01a264c0-9305-70e5-af56-036c3320a585/confirm",
   "params": {},
   "json": {
     "changes": {
