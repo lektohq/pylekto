@@ -6,18 +6,21 @@ from pylekto._http import body, cursor_items, query
 from pylekto._versions import Answer
 from pylekto.exceptions import LektoResponseError
 from pylekto.models import (
-    ApplyPreviewItemOut,
-    ApplyPreviewOut,
+    ApplyPreviewItemOutAny,
+    ApplyPreviewOutAny,
     ApplyPreviewRequest,
     ApplyRequest,
     RuleApplicationOut,
     RuleChange,
     RuleCreate,
+    RuleDateSampleIn,
+    RuleDateSampleOut,
+    RuleDatesOut,
     RuleOutAny,
     RulePatch,
     RuleVersionOutAny,
     TemplatePreviewIn,
-    TemplatePreviewOut,
+    TemplatePreviewOutAny,
     TextHitsOut,
 )
 from pylekto.resources._base import Resource
@@ -33,6 +36,9 @@ _RULES: Answer[list[RuleOutAny]] = Answer(list[RuleOutAny])
 _VERSIONS: Answer[list[RuleVersionOutAny]] = Answer(list[RuleVersionOutAny])
 _RULE: Answer[RuleOutAny] = Answer(RuleOutAny)
 _VERSION: Answer[RuleVersionOutAny] = Answer(RuleVersionOutAny)
+_PREVIEW: Answer[ApplyPreviewOutAny] = Answer(ApplyPreviewOutAny)
+_TEMPLATE: Answer[TemplatePreviewOutAny] = Answer(TemplatePreviewOutAny)
+_SAMPLE: Answer[RuleDateSampleOut | None] = Answer(RuleDateSampleOut | None)
 
 
 class RulesResource(Resource):
@@ -165,7 +171,7 @@ class RulesResource(Resource):
 
     def preview_apply(
         self, rule_id: Id, *, page_size: int | None = None
-    ) -> AsyncIterator[ApplyPreviewItemOut]:
+    ) -> AsyncIterator[ApplyPreviewItemOutAny]:
         """Iterate over every document a rule would change, page after page.
 
         It yields the items only. The version and the totals stand on the page
@@ -185,7 +191,7 @@ class RulesResource(Resource):
         """
         versions: set[int] = set()
 
-        async def fetch(cursor: str | None) -> ApplyPreviewOut:
+        async def fetch(cursor: str | None) -> ApplyPreviewOutAny:
             values = {"cursor": cursor, "limit": page_size}
             request = ApplyPreviewRequest.model_validate(
                 {key: value for key, value in values.items() if value is not None}
@@ -204,7 +210,7 @@ class RulesResource(Resource):
 
     async def preview_apply_page(
         self, rule_id: Id, request: ApplyPreviewRequest
-    ) -> ApplyPreviewOut:
+    ) -> ApplyPreviewOutAny:
         """Show one page of what applying a rule to the existing documents would change.
 
         Args:
@@ -219,8 +225,8 @@ class RulesResource(Resource):
             )
 
         """
-        return await self._http.call(
-            "POST", t"/rules/{rule_id}/apply/preview", ApplyPreviewOut, json=body(request)
+        return await self._http.call_as(
+            "POST", t"/rules/{rule_id}/apply/preview", _PREVIEW, json=body(request)
         )
 
     async def hits(self, rule_id: Id, document_id: Id) -> TextHitsOut:
@@ -254,6 +260,38 @@ class RulesResource(Resource):
             "POST", t"/rules/{rule_id}/apply", RuleApplicationOut, json=body(request)
         )
 
+    async def dates(self) -> RuleDatesOut:
+        """Return when the rules with the trigger ``date`` run each day: the time and time zone.
+
+        Example::
+
+            dates = await lekto.rules.dates()
+            print(dates.time, dates.time_zone)
+
+        """
+        return await self._http.get("/rules/dates", RuleDatesOut)
+
+    async def date_sample(self, request: RuleDateSampleIn) -> RuleDateSampleOut | None:
+        """Return the document a trigger ``date``, saved or not, reaches next.
+
+        The one whose date reaches the trigger's day next, today included; if no document's day
+        comes, the one whose day passed last (``passed``); ``None`` if no document has the date.
+        Only documents within reach count.
+
+        Args:
+            request: The trigger and the space of a space rule.
+
+        Example::
+
+            shift = DateShiftSchema(count=-14, unit="days")
+            trigger = DateTriggerSchema(base="field", field_id=cancellable_by, shift=shift)
+            sample = await lekto.rules.date_sample(RuleDateSampleIn(date=trigger))
+            if sample is not None:
+                print(sample.title, sample.reached)
+
+        """
+        return await self._http.call_as("POST", "/rules/dates/sample", _SAMPLE, json=body(request))
+
     async def application(self, application_id: Id) -> RuleApplicationOut:
         """Return the progress of applying a rule.
 
@@ -267,7 +305,7 @@ class RulesResource(Resource):
         """
         return await self._http.get(t"/rule-applications/{application_id}", RuleApplicationOut)
 
-    async def preview_template(self, template: TemplatePreviewIn) -> TemplatePreviewOut:
+    async def preview_template(self, template: TemplatePreviewIn) -> TemplatePreviewOutAny:
         """Check a template and render it with a document.
 
         Args:
@@ -280,6 +318,6 @@ class RulesResource(Resource):
             )
 
         """
-        return await self._http.call(
-            "POST", "/templates/preview", TemplatePreviewOut, json=body(template)
+        return await self._http.call_as(
+            "POST", "/templates/preview", _TEMPLATE, json=body(template)
         )
