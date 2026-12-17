@@ -9,17 +9,21 @@ from pylekto.models import (
     ContactOut,
     ContactPatch,
     DocumentTypeCreate,
-    DocumentTypeOut,
+    DocumentTypeOutAny,
     DocumentTypePatch,
     FieldAssignmentsIn,
+    FieldComputedOut,
     FieldCreate,
-    FieldOut,
+    FieldOutAny,
     FieldPatch,
+    FieldRecomputeOut,
+    FieldSwitchOut,
     FieldValuesOut,
     IdentifierAttach,
     QueuedOut,
+    RetentionOutlookOut,
     TagCreate,
-    TagOut,
+    TagOutAny,
     TagPatch,
 )
 from pylekto.resources._base import Resource
@@ -28,13 +32,16 @@ from pylekto.types import DocumentCounts
 if TYPE_CHECKING:
     import builtins
 
-    from pylekto.models import TagScope
+    from pylekto.models import DateTriggerSchema, KeptForGood, TagScope
     from pylekto.types import Id
 
 _CONTACTS = Answer(list[ContactOut])
-_DOCUMENT_TYPES = Answer(list[DocumentTypeOut])
-_TAGS = Answer(list[TagOut])
-_FIELDS = Answer(list[FieldOut])
+_DOCUMENT_TYPES: Answer[list[DocumentTypeOutAny]] = Answer(list[DocumentTypeOutAny])
+_DOCUMENT_TYPE: Answer[DocumentTypeOutAny] = Answer(DocumentTypeOutAny)
+_TAGS: Answer[list[TagOutAny]] = Answer(list[TagOutAny])
+_TAG: Answer[TagOutAny] = Answer(TagOutAny)
+_FIELDS: Answer[list[FieldOutAny]] = Answer(list[FieldOutAny])
+_FIELD: Answer[FieldOutAny] = Answer(FieldOutAny)
 
 
 class ContactsResource(Resource):
@@ -218,7 +225,7 @@ class ContactsResource(Resource):
 class DocumentTypesResource(Resource):
     """The document types, their title patterns and their fields."""
 
-    async def list(self, **counts: Unpack[DocumentCounts]) -> builtins.list[DocumentTypeOut]:
+    async def list(self, **counts: Unpack[DocumentCounts]) -> builtins.list[DocumentTypeOutAny]:
         """Return every document type.
 
         Args:
@@ -234,7 +241,7 @@ class DocumentTypesResource(Resource):
         params = query(**counts)
         return await self._http.call_as("GET", "/document-types", _DOCUMENT_TYPES, params=params)
 
-    async def create(self, document_type: DocumentTypeCreate) -> DocumentTypeOut:
+    async def create(self, document_type: DocumentTypeCreate) -> DocumentTypeOutAny:
         """Create a document type.
 
         Lekto's worker then judges again the documents waiting for a person that proposed its
@@ -251,11 +258,11 @@ class DocumentTypesResource(Resource):
             )
 
         """
-        return await self._http.call(
-            "POST", "/document-types", DocumentTypeOut, json=body(document_type)
+        return await self._http.call_as(
+            "POST", "/document-types", _DOCUMENT_TYPE, json=body(document_type)
         )
 
-    async def get(self, document_type_id: Id) -> DocumentTypeOut:
+    async def get(self, document_type_id: Id) -> DocumentTypeOutAny:
         """Return a document type.
 
         Args:
@@ -266,9 +273,11 @@ class DocumentTypesResource(Resource):
             document_type = await lekto.document_types.get(document_type_id)
 
         """
-        return await self._http.get(t"/document-types/{document_type_id}", DocumentTypeOut)
+        return await self._http.call_as(
+            "GET", t"/document-types/{document_type_id}", _DOCUMENT_TYPE
+        )
 
-    async def update(self, document_type_id: Id, changes: DocumentTypePatch) -> DocumentTypeOut:
+    async def update(self, document_type_id: Id, changes: DocumentTypePatch) -> DocumentTypeOutAny:
         """Change a document type; only the values set in ``changes`` change.
 
         Args:
@@ -280,8 +289,8 @@ class DocumentTypesResource(Resource):
             await lekto.document_types.update(document_type_id, DocumentTypePatch(icon="file"))
 
         """
-        return await self._http.call(
-            "PATCH", t"/document-types/{document_type_id}", DocumentTypeOut, json=body(changes)
+        return await self._http.call_as(
+            "PATCH", t"/document-types/{document_type_id}", _DOCUMENT_TYPE, json=body(changes)
         )
 
     async def delete(self, document_type_id: Id) -> None:
@@ -299,7 +308,7 @@ class DocumentTypesResource(Resource):
 
     async def set_fields(
         self, document_type_id: Id, fields: FieldAssignmentsIn
-    ) -> builtins.list[FieldOut]:
+    ) -> builtins.list[FieldOutAny]:
         """Set the fields of a document type, in their order.
 
         Args:
@@ -317,13 +326,42 @@ class DocumentTypesResource(Resource):
             "PUT", t"/document-types/{document_type_id}/fields", _FIELDS, json=body(fields)
         )
 
+    async def retention_outlook(
+        self, document_type_id: Id, retention: DateTriggerSchema | KeptForGood | None
+    ) -> RetentionOutlookOut:
+        """Return what a retention period, not yet saved, would mean for a document type today.
+
+        How many documents of the type are in use, and how many of those done the period would
+        leave expired at once. Counting every user's documents, an admin's token needs
+        ``admin:count_all`` besides ``admin:manage``.
+
+        Args:
+            document_type_id: The document type.
+            retention: The period: from a date of the document (``DateTriggerSchema``), for good
+                (``KeptForGood``), or ``None`` for none.
+
+        Example::
+
+            shift = DateShiftSchema(count=10, unit="years")
+            period = DateTriggerSchema(base="document_date", shift=shift)
+            outlook = await lekto.document_types.retention_outlook(document_type_id, period)
+            print(outlook.documents, outlook.expired)
+
+        """
+        return await self._http.call(
+            "POST",
+            t"/document-types/{document_type_id}/retention-outlook",
+            RetentionOutlookOut,
+            json={"retention": None if retention is None else body(retention)},
+        )
+
 
 class TagsResource(Resource):
     """The tags of documents, contacts, document types and topics."""
 
     async def list(
         self, *, scope: TagScope | None = None, **counts: Unpack[DocumentCounts]
-    ) -> builtins.list[TagOut]:
+    ) -> builtins.list[TagOutAny]:
         """Return every tag, or those of one scope.
 
         Args:
@@ -340,7 +378,7 @@ class TagsResource(Resource):
         params = query(scope=scope, **counts)
         return await self._http.call_as("GET", "/tags", _TAGS, params=params)
 
-    async def create(self, tag: TagCreate) -> TagOut:
+    async def create(self, tag: TagCreate) -> TagOutAny:
         """Create a tag.
 
         Args:
@@ -351,9 +389,9 @@ class TagsResource(Resource):
             tag = await lekto.tags.create(TagCreate(name="Tax", scope="document"))
 
         """
-        return await self._http.call("POST", "/tags", TagOut, json=body(tag))
+        return await self._http.call_as("POST", "/tags", _TAG, json=body(tag))
 
-    async def get(self, tag_id: Id) -> TagOut:
+    async def get(self, tag_id: Id) -> TagOutAny:
         """Return a tag.
 
         Args:
@@ -364,9 +402,9 @@ class TagsResource(Resource):
             tag = await lekto.tags.get(tag_id)
 
         """
-        return await self._http.get(t"/tags/{tag_id}", TagOut)
+        return await self._http.call_as("GET", t"/tags/{tag_id}", _TAG)
 
-    async def update(self, tag_id: Id, changes: TagPatch) -> TagOut:
+    async def update(self, tag_id: Id, changes: TagPatch) -> TagOutAny:
         """Change a tag; only the values set in ``changes`` change.
 
         ``closed`` closes a document tag, and with it the tags below, or opens it again; for a
@@ -382,7 +420,7 @@ class TagsResource(Resource):
             await lekto.tags.update(season_id, TagPatch(closed=True))
 
         """
-        return await self._http.call("PATCH", t"/tags/{tag_id}", TagOut, json=body(changes))
+        return await self._http.call_as("PATCH", t"/tags/{tag_id}", _TAG, json=body(changes))
 
     async def delete(self, tag_id: Id) -> None:
         """Delete a tag.
@@ -397,11 +435,37 @@ class TagsResource(Resource):
         """
         await self._http.call_empty("DELETE", t"/tags/{tag_id}")
 
+    async def retention_outlook(
+        self, tag_id: Id, retention: DateTriggerSchema | KeptForGood | None
+    ) -> RetentionOutlookOut:
+        """Return what a retention period, not yet saved, would mean for a tag today.
+
+        How many documents with the tag are in use, and how many of those done the period would
+        leave expired at once. Counting every user's documents, an admin's token needs
+        ``admin:count_all`` besides ``admin:manage``.
+
+        Args:
+            tag_id: The tag.
+            retention: The period: from a date of the document (``DateTriggerSchema``), for good
+                (``KeptForGood``), or ``None`` for none.
+
+        Example::
+
+            outlook = await lekto.tags.retention_outlook(tag_id, KeptForGood(never=True))
+
+        """
+        return await self._http.call(
+            "POST",
+            t"/tags/{tag_id}/retention-outlook",
+            RetentionOutlookOut,
+            json={"retention": None if retention is None else body(retention)},
+        )
+
 
 class FieldsResource(Resource):
     """The field definitions: what Lekto reads from documents besides title and date."""
 
-    async def list(self, **counts: Unpack[DocumentCounts]) -> builtins.list[FieldOut]:
+    async def list(self, **counts: Unpack[DocumentCounts]) -> builtins.list[FieldOutAny]:
         """Return every field definition.
 
         Args:
@@ -418,7 +482,7 @@ class FieldsResource(Resource):
         params = query(**counts)
         return await self._http.call_as("GET", "/fields", _FIELDS, params=params)
 
-    async def create(self, field: FieldCreate) -> FieldOut:
+    async def create(self, field: FieldCreate) -> FieldOutAny:
         """Create a field definition.
 
         Args:
@@ -429,9 +493,9 @@ class FieldsResource(Resource):
             amount = await lekto.fields.create(FieldCreate(name="Amount", data_type="amount"))
 
         """
-        return await self._http.call("POST", "/fields", FieldOut, json=body(field))
+        return await self._http.call_as("POST", "/fields", _FIELD, json=body(field))
 
-    async def get(self, field_id: Id) -> FieldOut:
+    async def get(self, field_id: Id) -> FieldOutAny:
         """Return a field definition.
 
         Args:
@@ -442,7 +506,7 @@ class FieldsResource(Resource):
             field = await lekto.fields.get(field_id)
 
         """
-        return await self._http.get(t"/fields/{field_id}", FieldOut)
+        return await self._http.call_as("GET", t"/fields/{field_id}", _FIELD)
 
     async def values(self, field_id: Id) -> FieldValuesOut:
         """Return how a field's values fared in the last 90 days, and the latest of them.
@@ -462,7 +526,7 @@ class FieldsResource(Resource):
         """
         return await self._http.get(t"/fields/{field_id}/values", FieldValuesOut)
 
-    async def update(self, field_id: Id, changes: FieldPatch) -> FieldOut:
+    async def update(self, field_id: Id, changes: FieldPatch) -> FieldOutAny:
         """Change a field definition; only the values set in ``changes`` change.
 
         Args:
@@ -474,7 +538,7 @@ class FieldsResource(Resource):
             await lekto.fields.update(field_id, FieldPatch(required=True))
 
         """
-        return await self._http.call("PATCH", t"/fields/{field_id}", FieldOut, json=body(changes))
+        return await self._http.call_as("PATCH", t"/fields/{field_id}", _FIELD, json=body(changes))
 
     async def delete(self, field_id: Id) -> None:
         """Delete a field definition and its values.
@@ -488,3 +552,60 @@ class FieldsResource(Resource):
 
         """
         await self._http.call_empty("DELETE", t"/fields/{field_id}")
+
+    async def computed(self, field_id: Id) -> FieldComputedOut:
+        """Return the latest values Lekto computed for a field from its template.
+
+        The newest 20 on documents within reach, each document once: the value, when and why.
+
+        Args:
+            field_id: The field, computed from a template.
+
+        Example::
+
+            for value in (await lekto.fields.computed(field_id)).latest:
+                print(value.document_id, value.value)
+
+        """
+        return await self._http.get(t"/fields/{field_id}/computed", FieldComputedOut)
+
+    async def recompute(self, field_id: Id) -> FieldRecomputeOut:
+        """Compute a template field anew on every document it applies to (admins).
+
+        A job of Lekto's worker does it; no rule runs. A field not computed from a template is
+        refused (:class:`pylekto.LektoValidationError`).
+
+        Args:
+            field_id: The field, computed from a template.
+
+        Example::
+
+            queued = await lekto.fields.recompute(field_id)
+            print(queued.documents)
+
+        """
+        return await self._http.call("POST", t"/fields/{field_id}/recompute", FieldRecomputeOut)
+
+    async def switch_preview(self, field_id: Id, template: str) -> FieldSwitchOut:
+        """Return what computing a field from ``template`` would change; nothing is stored (admins).
+
+        Of the documents with a value: how many would change, become empty or had their value
+        from a person.
+
+        Args:
+            field_id: The field.
+            template: The template the field would be computed from.
+
+        Example::
+
+            template = "{{ document_date | shift: '14 days' }}"
+            outlook = await lekto.fields.switch_preview(field_id, template)
+            print(outlook.changed, outlook.emptied, outlook.by_person)
+
+        """
+        return await self._http.call(
+            "POST",
+            t"/fields/{field_id}/switch-preview",
+            FieldSwitchOut,
+            json={"template": template},
+        )
