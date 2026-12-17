@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "DELETE",
+  "operation": "/lenses/{id}",
+  "path": "/lenses/01a282ef-5be5-791d-9e76-76d78fc42c03",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

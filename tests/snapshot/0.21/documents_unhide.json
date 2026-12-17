@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "DELETE",
+  "operation": "/documents/{id}/hidden",
+  "path": "/documents/01a282ea-be32-7f45-bcaa-a002ed867e7d/hidden",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

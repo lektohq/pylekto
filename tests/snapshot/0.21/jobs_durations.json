@@ -1,0 +1,171 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "GET",
+  "operation": "/jobs/durations",
+  "path": "/jobs/durations",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "kinds": [
+      {
+        "kind": "classifier.check",
+        "count": 1,
+        "wait_median_ms": 201.1,
+        "wait_p90_ms": 201.1,
+        "run_median_ms": 1.8,
+        "run_p90_ms": 1.8
+      },
+      {
+        "kind": "classifier.train",
+        "count": 1,
+        "wait_median_ms": 3880.8,
+        "wait_p90_ms": 3880.8,
+        "run_median_ms": 6013.3,
+        "run_p90_ms": 6013.3
+      },
+      {
+        "kind": "documents.bulk",
+        "count": 2,
+        "wait_median_ms": 1255.3,
+        "wait_p90_ms": 1383.1,
+        "run_median_ms": 7.0,
+        "run_p90_ms": 21.6
+      },
+      {
+        "kind": "documents.remove_files",
+        "count": 2,
+        "wait_median_ms": 875.4,
+        "wait_p90_ms": 1685.8,
+        "run_median_ms": 6.6,
+        "run_p90_ms": 6.9
+      },
+      {
+        "kind": "fields.compute",
+        "count": 27,
+        "wait_median_ms": 308.4,
+        "wait_p90_ms": 574.0,
+        "run_median_ms": 2.9,
+        "run_p90_ms": 9.5
+      },
+      {
+        "kind": "fields.follow",
+        "count": 27,
+        "wait_median_ms": 464.9,
+        "wait_p90_ms": 538.5,
+        "run_median_ms": 2.3,
+        "run_p90_ms": 5.2
+      },
+      {
+        "kind": "fields.recompute",
+        "count": 1,
+        "wait_median_ms": 278.4,
+        "wait_p90_ms": 278.4,
+        "run_median_ms": 6.1,
+        "run_p90_ms": 6.1
+      },
+      {
+        "kind": "maintenance.cleanup",
+        "count": 1,
+        "wait_median_ms": 15.1,
+        "wait_p90_ms": 15.1,
+        "run_median_ms": 5.9,
+        "run_p90_ms": 5.9
+      },
+      {
+        "kind": "pipeline.facts",
+        "count": 97,
+        "wait_median_ms": 14186.2,
+        "wait_p90_ms": 24481.2,
+        "run_median_ms": 513.4,
+        "run_p90_ms": 569.6
+      },
+      {
+        "kind": "pipeline.node",
+        "count": 1337,
+        "wait_median_ms": 8235.0,
+        "wait_p90_ms": 70280.2,
+        "run_median_ms": 13.1,
+        "run_p90_ms": 578.6
+      },
+      {
+        "kind": "pipeline.rejudge",
+        "count": 72,
+        "wait_median_ms": 1109.3,
+        "wait_p90_ms": 1378.0,
+        "run_median_ms": 7.5,
+        "run_p90_ms": 21.3
+      },
+      {
+        "kind": "pipeline.relate",
+        "count": 3,
+        "wait_median_ms": 1406.0,
+        "wait_p90_ms": 1965.9,
+        "run_median_ms": 8.9,
+        "run_p90_ms": 9.9
+      },
+      {
+        "kind": "retention.compute",
+        "count": 157,
+        "wait_median_ms": 9657.1,
+        "wait_p90_ms": 12661.4,
+        "run_median_ms": 1.5,
+        "run_p90_ms": 5.3
+      },
+      {
+        "kind": "retention.source",
+        "count": 2,
+        "wait_median_ms": 3507.8,
+        "wait_p90_ms": 3683.3,
+        "run_median_ms": 2.9,
+        "run_p90_ms": 6.0
+      },
+      {
+        "kind": "rules.apply",
+        "count": 2,
+        "wait_median_ms": 183.5,
+        "wait_p90_ms": 1940.4,
+        "run_median_ms": 7.5,
+        "run_p90_ms": 40.0
+      },
+      {
+        "kind": "search.index",
+        "count": 287,
+        "wait_median_ms": 15456.4,
+        "wait_p90_ms": 177150.3,
+        "run_median_ms": 41.7,
+        "run_p90_ms": 49.2
+      },
+      {
+        "kind": "search.rebuild",
+        "count": 1,
+        "wait_median_ms": 607.8,
+        "wait_p90_ms": 607.8,
+        "run_median_ms": 1200.1,
+        "run_p90_ms": 1200.1
+      },
+      {
+        "kind": "search.reconcile",
+        "count": 2,
+        "wait_median_ms": 50.6,
+        "wait_p90_ms": 75.6,
+        "run_median_ms": 104.3,
+        "run_p90_ms": 127.9
+      },
+      {
+        "kind": "updates.check",
+        "count": 1,
+        "wait_median_ms": 139099.1,
+        "wait_p90_ms": 139099.1,
+        "run_median_ms": 1.6,
+        "run_p90_ms": 1.6
+      }
+    ],
+    "since": "2026-12-10T07:37:40.138969Z"
+  }
+}

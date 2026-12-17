@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "PUT",
+  "operation": "/documents/{id}/retention",
+  "path": "/documents/01a282ea-be32-7f45-bcaa-a002ed867e7d/retention",
+  "params": {},
+  "json": {
+    "until": "2036-12-31"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "retention": {
+      "until": "2036-12-31",
+      "kept_for_good": false,
+      "origin": "manual",
+      "source_id": null,
+      "set_by": "01a282ea-6880-760f-8101-565bde75a385",
+      "set_at": "2026-12-17T07:36:59.771381Z"
+    },
+    "done": true,
+    "sources": []
+  }
+}

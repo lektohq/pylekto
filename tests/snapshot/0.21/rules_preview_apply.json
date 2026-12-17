@@ -1,0 +1,78 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "POST",
+  "operation": "/rules/{id}/apply/preview",
+  "path": "/rules/01a282ef-5d39-7e6a-b3f6-2fe368614158/apply/preview",
+  "params": {},
+  "json": {
+    "limit": 5
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "rule_id": "01a282ef-5d39-7e6a-b3f6-2fe368614158",
+    "version": 2,
+    "items": [
+      {
+        "document_id": "01a282ef-4172-7a9e-976c-d1298d66a6e1",
+        "title": "Muster Review",
+        "contact_id": "01a282ea-bd18-7674-88ba-ac7cd7febfd0",
+        "document_type_id": "01a282ea-bd4a-7dc0-b33e-3d4c7d06aa3c",
+        "document_date": "2025-03-14",
+        "created_at": "2026-12-17T07:37:27.663913Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "tags",
+            "old": null,
+            "new": "01a282ef-5d08-7754-adb6-5fb16cefdf1a"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a282ea-6883-7ebc-a61c-4edbfab323b7",
+          "chain": []
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      },
+      {
+        "document_id": "01a282ea-bfd9-7a82-8472-fd20b3043b62",
+        "title": "Werbung Gewinnspiel",
+        "contact_id": "01a282ea-bca8-757f-a96f-8318d0bef1d3",
+        "document_type_id": "01a282ea-bd55-7954-8589-0b8d840e8bd5",
+        "document_date": "2025-10-14",
+        "created_at": "2026-12-17T07:32:32.343220Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "tags",
+            "old": null,
+            "new": "01a282ef-5d08-7754-adb6-5fb16cefdf1a"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a282ea-6883-7ebc-a61c-4edbfab323b7",
+          "chain": []
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      }
+    ],
+    "next_cursor": null,
+    "looked_at": 101,
+    "total": 101,
+    "max_documents": 1000
+  }
+}

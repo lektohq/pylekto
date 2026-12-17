@@ -1,0 +1,238 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "GET",
+  "operation": "/fields/{id}/computed",
+  "path": "/fields/01a282ef-300b-79c2-9dbf-b4c4b61ed176/computed",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "latest": [
+      {
+        "document_id": "01a282ea-c41d-702e-8eb0-8e9f8ac1c2a6",
+        "title": "Jahresabrechnung Strom 2025/2026",
+        "document_date": "2026-08-18",
+        "value": "2026-09-01",
+        "computed_at": "2026-12-17T07:37:24.123692Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c0a4-7ea7-9a3b-a4c3a65215ff",
+        "title": "Hotel invoice Bristol",
+        "document_date": "2026-08-14",
+        "value": "2026-08-28",
+        "computed_at": "2026-12-17T07:37:24.094212Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c401-7cd9-9e50-b0afa4df0593",
+        "title": "Telefonrechnung August 2026",
+        "document_date": "2026-08-05",
+        "value": "2026-08-19",
+        "computed_at": "2026-12-17T07:37:24.075957Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c77e-7f34-b130-0ce2ed22584f",
+        "title": "Cloudberry invoice June 2026",
+        "document_date": "2026-06-01",
+        "value": "2026-06-15",
+        "computed_at": "2026-12-17T07:37:24.055221Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c3e0-736b-8ce0-4d0e9f33ad9f",
+        "title": "Telefonrechnung April 2026",
+        "document_date": "2026-04-05",
+        "value": "2026-04-19",
+        "computed_at": "2026-12-17T07:37:24.015001Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-bff5-7050-b097-f7c61143c277",
+        "title": "Werkstattrechnung Inspektion 2026",
+        "document_date": "2026-05-12",
+        "value": "2026-05-26",
+        "computed_at": "2026-12-17T07:37:24.021822Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c75f-73ef-a582-c5967a9cf091",
+        "title": "Cloudberry invoice March 2026",
+        "document_date": "2026-03-01",
+        "value": "2026-03-15",
+        "computed_at": "2026-12-17T07:37:23.968553Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c296-744a-9e07-8cce7607b34c",
+        "title": "Arztrechnung Erika 17.02.2026",
+        "document_date": "2026-02-17",
+        "value": "2026-03-03",
+        "computed_at": "2026-12-17T07:37:23.951154Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-be45-7f1d-9336-a9ea43dc8cf0",
+        "title": "TSV Beitrag 2026",
+        "document_date": "2026-01-10",
+        "value": "2026-01-24",
+        "computed_at": "2026-12-17T07:37:23.915362Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-be32-7f45-bcaa-a002ed867e7d",
+        "title": "Stromabrechnung 2023/2024",
+        "document_date": "2026-01-10",
+        "value": "2026-01-24",
+        "computed_at": "2026-12-17T07:37:23.908594Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c4f0-78f7-8773-8ea814353635",
+        "title": "Telefonrechnung Dezember 2025",
+        "document_date": "2025-12-05",
+        "value": "2025-12-19",
+        "computed_at": "2026-12-17T07:37:23.881467Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c74a-728a-a101-d343f7e6529b",
+        "title": "Cloudberry invoice December 2025",
+        "document_date": "2025-12-01",
+        "value": "2025-12-15",
+        "computed_at": "2026-12-17T07:37:23.842543Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c3c3-7112-8f33-7f3fc2271934",
+        "title": "Telefonrechnung November 2025",
+        "document_date": "2025-11-05",
+        "value": "2025-11-19",
+        "computed_at": "2026-12-17T07:37:23.835066Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-be06-7f7a-8bfa-3c1f487c123c",
+        "title": "Rechnung Elektroinstallation Küche und Flur",
+        "document_date": "2025-09-30",
+        "value": "2025-10-14",
+        "computed_at": "2026-12-17T07:37:23.810559Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c730-7a2e-bf6c-633b50c7c274",
+        "title": "Cloudberry invoice September 2025",
+        "document_date": "2025-09-01",
+        "value": "2025-09-15",
+        "computed_at": "2026-12-17T07:37:23.775373Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c277-7f71-bcd1-53cd6f3999d8",
+        "title": "Rechnung Wohnfreude WF-R-25-2290",
+        "document_date": "2025-08-14",
+        "value": "2025-08-28",
+        "computed_at": "2026-12-17T07:37:23.766692Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c65f-7e11-83a6-46fdc5c891c6",
+        "title": "Telefonrechnung August 2025",
+        "document_date": "2025-08-05",
+        "value": "2025-08-19",
+        "computed_at": "2026-12-17T07:37:23.736024Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c42c-7429-b7d7-164f011eb94a",
+        "title": "Rechnung Umzug am 31.07.2025",
+        "document_date": "2025-08-04",
+        "value": "2025-08-18",
+        "computed_at": "2026-12-17T07:37:23.724823Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-c359-7434-b380-ebffc275245f",
+        "title": "Telefonrechnung Juli 2025",
+        "document_date": "2025-07-05",
+        "value": "2025-07-19",
+        "computed_at": "2026-12-17T07:37:23.689664Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      },
+      {
+        "document_id": "01a282ea-bdda-7176-a1f8-7b61a25ecdb6",
+        "title": "Werkstattrechnung Inspektion 2025",
+        "document_date": "2025-05-16",
+        "value": "2025-05-30",
+        "computed_at": "2026-12-17T07:37:23.663666Z",
+        "cause": "template",
+        "changed": [],
+        "source": null,
+        "empty": null
+      }
+    ]
+  }
+}
