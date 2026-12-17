@@ -70,7 +70,13 @@ def answer_schema(api: str, method: str, operation: str, status: int) -> dict[st
 def me(**changes: Any) -> dict[str, Any]:
     """Return the answer of ``GET /auth/me`` for Jane Doe with a read token, with ``changes``."""
     return {
-        "user": {"id": USER_ID, "username": "jane", "display_name": "Jane Doe", "role": "user"},
+        "user": {
+            "id": USER_ID,
+            "username": "jane",
+            "display_name": "Jane Doe",
+            "role": "user",
+            "active": True,
+        },
         "authenticated_with": "token",
         "csrf_token": None,
         "session_expires_at": None,
