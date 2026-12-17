@@ -101,11 +101,14 @@ class ApplyRequest(BaseModel):
     """
 
 
-type Assignment = Annotated[Literal["auto", "manual"] | Unknown, Field(title="Assignment")]
+type Assignment = Annotated[
+    Literal["auto", "manual", "template"] | Unknown, Field(title="Assignment")
+]
 """
 Who sets a value: Lekto's classification (`auto`: the signals propose it, the model is
-asked for it) or only a person or a rule (`manual`: values no document shows, such as the
-number stamped on the paper copy).
+asked for it), only a person or a rule (`manual`: values no document shows, such as the
+number stamped on the paper copy), or, for fields only, nobody: Lekto computes it from the
+field's template (`template`, `domain.template_fields`).
 """
 
 
@@ -145,6 +148,12 @@ type BodyFormat = Annotated[
 ]
 
 
+type Bound = Annotated[Literal["start", "end"] | Unknown, Field(title="Bound")]
+"""
+Which day of a period field.
+"""
+
+
 class BoxOut(BaseModel):
     """
     A rectangle on the page as shown (rotation applied), in fractions of its width and
@@ -155,6 +164,12 @@ class BoxOut(BaseModel):
     y: Annotated[float, Field(title="Y")]
     width: Annotated[float, Field(title="Width")]
     height: Annotated[float, Field(title="Height")]
+
+
+type Note = Annotated[str, Field(max_length=500, title="Note")]
+"""
+`resubmit`: the note; none: no note.
+"""
 
 
 type BulkKind = Annotated[
@@ -170,6 +185,9 @@ type BulkKind = Annotated[
         "delete",
         "restore",
         "purge",
+        "resubmit",
+        "hide",
+        "unhide",
     ]
     | Unknown,
     Field(title="BulkKind"),
@@ -203,6 +221,16 @@ type Capability = Annotated[
 """
 What a kind does; the services ask the catalog for the kinds with one
 (`registry.kinds_with`), never for a kind by its name.
+"""
+
+
+type Cause = Annotated[
+    Literal["intake", "change", "update", "follow", "template", "recompute", "space"] | Unknown,
+    Field(title="Cause"),
+]
+"""
+Why Lekto computed a document's template fields, in its log (`pipeline.TEMPLATE_FIELDS`,
+`computed_entry`).
 """
 
 
@@ -275,6 +303,15 @@ class CodeIn(BaseModel):
     """
 
 
+class ComputedSourceOut(BaseModel):
+    """
+    The document whose change a computation followed.
+    """
+
+    document_id: Annotated[UUID, Field(title="Document Id")]
+    title: Annotated[str, Field(title="Title")]
+
+
 type ConditionField = Annotated[
     Literal[
         "step",
@@ -302,6 +339,9 @@ type ConditionField = Annotated[
         "folder",
         "folder_subfolder",
         "folder_filename",
+        "resubmission",
+        "retention",
+        "hidden",
     ]
     | Unknown,
     Field(title="ConditionField"),
@@ -361,6 +401,30 @@ type Version = Annotated[int, Field(ge=1, title="Version")]
 """
 The contact's `version` as read: if it changed since (someone else, a confirmation that taught it an alias, a logo fetched), nothing changes (409, reason `contact_changed_meanwhile`), and the parts given do not replace what changed meanwhile. Left out: no check.
 """
+
+
+type DateBase = Annotated[
+    Literal["document_date", "added", "field", "resubmission", "retention", "run_day"] | Unknown,
+    Field(title="DateBase"),
+]
+"""
+The date of the document a rule with the trigger `date` counts from.
+"""
+
+
+class DatesOut(BaseModel):
+    last_day: Annotated[date_aliased | None, Field(title="Last Day")]
+    """
+    The day the last run ran for, in the worker's time zone; null: none yet.
+    """
+    last_at: Annotated[AwareDatetime | None, Field(title="Last At")]
+    """
+    When it ran.
+    """
+    next_at: Annotated[AwareDatetime | None, Field(title="Next At")]
+    """
+    When the next run is due (`LEKTO_RULE_DATE_TIME` in the worker's time zone); a time past: it is due now. Null while none is queued: no worker has started.
+    """
 
 
 type DecidedVia = Annotated[Literal["session", "token"] | Unknown, Field(title="DecidedVia")]
@@ -568,56 +632,16 @@ The name of a Lucide icon (lucide.dev), as `heart-pulse`. Only the form is check
 """
 
 
-class DocumentTypeOut(BaseModel):
-    id: Annotated[UUID, Field(title="Id")]
-    name: Annotated[str, Field(examples=["ACME Energy"], title="Name")]
-    created_at: Annotated[AwareDatetime, Field(title="Created At")]
-    document_count: Annotated[int | None, Field(title="Document Count")] = None
-    """
-    With `document_counts`: how many documents within the caller's reach (with `all_users`, every document) have it; for a field, a value for it.
-    """
-    description: Annotated[
-        str | None, Field(examples=["Entgeltbescheinigung"], title="Description")
-    ]
-    title_pattern: Annotated[
-        str | None,
-        Field(examples=["Lohn {{ document_date | date: '%Y-%m' }}"], title="Title Pattern"),
-    ]
-    group_ids: Annotated[list[UUID], Field(title="Group Ids")]
-    """
-    The document type groups it is in.
-    """
-    icon: Annotated[str | None, Field(examples=["receipt"], title="Icon")]
-    """
-    The name of a Lucide icon.
-    """
-    relation_target: Annotated[bool, Field(title="Relation Target")]
-    """
-    Documents refer to those of the type (a contract, a policy) by a contract or customer number they share; without it such a number connects no documents.
-    """
-
-
 type GroupIds1 = Annotated[list[UUID], Field(max_length=100, title="Group Ids")]
 """
 The document type groups it is in (tags of scope `document_type`); its documents inherit them. A group set with one below it leaves the one below.
 """
 
 
-class DocumentTypePatch(BaseModel):
-    """
-    Fields left out stay; a `description` or `title_pattern` of null or empty removes
-    it.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[Name | None, Field(title="Name")] = None
-    description: Annotated[Description | None, Field(title="Description")] = None
-    title_pattern: Annotated[TitlePattern | None, Field(title="Title Pattern")] = None
-    group_ids: Annotated[GroupIds1 | None, Field(title="Group Ids")] = None
-    icon: Annotated[Icon | None, Field(title="Icon")] = None
-    relation_target: Annotated[bool | None, Field(title="Relation Target")] = None
+type End = Annotated[Literal["month", "quarter", "year"] | Unknown, Field(title="End")]
+"""
+The period whose last day `end_of` takes.
+"""
 
 
 class ExcerptOut(BaseModel):
@@ -730,6 +754,20 @@ What belongs in the field, for the language model; empty removes it.
 """
 
 
+type Template = Annotated[
+    str,
+    Field(
+        examples=["{{ document_date | shift: '14 days' }}"],
+        max_length=4000,
+        min_length=1,
+        title="Template",
+    ),
+]
+"""
+With `assignment` `template`: what Lekto computes the value from, a template as a rule's (`SetFieldAction.value`) that also sees `series.previous`, the document before in its series, and `related.<type>` (the newest related document of the type whose key is `<type>`) and `related_list.<type>` (all of them); each as a template sees the document itself, without facts. Every reader of the document reads its value, so it sees no resubmission (`resubmission`, `resubmission_note`), of no document. Checked when saved: unknown values, a resubmission among them (422), and template fields that read each other in a cycle (422).
+"""
+
+
 type Choices = Annotated[list[Choice], Field(max_length=200, title="Choices")]
 """
 All choices; removing one that documents use is a conflict (409).
@@ -781,9 +819,20 @@ class FieldPatch(BaseModel):
     description: Annotated[Description2 | None, Field(title="Description")] = None
     assignment: Assignment | None = None
     """
-    `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it).
+    `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it); `template`: Lekto computes it from `template` whenever what it reads changes, and nothing else sets it (a required one computed empty keeps a new document open). Switched to `template` (409 while a rule sets the field), or with a new template or scope, a job computes it anew on every document it applies to; switched back, the values stay.
+    """
+    template: Annotated[Template | None, Field(title="Template")] = None
+    """
+    Left out: as it is; for a field computed from a template.
     """
     position: Annotated[Position | None, Field(title="Position")] = None
+
+
+class FieldRecomputeOut(BaseModel):
+    documents: Annotated[int, Field(title="Documents")]
+    """
+    How many documents the field applies to: the job's.
+    """
 
 
 class FieldSumOut(BaseModel):
@@ -799,6 +848,51 @@ class FieldSumOut(BaseModel):
     documents: Annotated[int, Field(title="Documents")]
     """
     Documents with a value.
+    """
+
+
+class FieldSwitchIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    template: Annotated[
+        str,
+        Field(
+            examples=["{{ document_date | shift: '14 days' }}"],
+            max_length=4000,
+            min_length=1,
+            title="Template",
+        ),
+    ]
+    """
+    With `assignment` `template`: what Lekto computes the value from, a template as a rule's (`SetFieldAction.value`) that also sees `series.previous`, the document before in its series, and `related.<type>` (the newest related document of the type whose key is `<type>`) and `related_list.<type>` (all of them); each as a template sees the document itself, without facts. Every reader of the document reads its value, so it sees no resubmission (`resubmission`, `resubmission_note`), of no document. Checked when saved: unknown values, a resubmission among them (422), and template fields that read each other in a cycle (422).
+    """
+
+
+class FieldSwitchOut(BaseModel):
+    """
+    What computing the field from `template` would do to the values it has.
+    """
+
+    documents: Annotated[int, Field(title="Documents")]
+    """
+    The documents with a value for the field.
+    """
+    checked: Annotated[int, Field(title="Checked")]
+    """
+    How many of them were computed: at most 2000; the counts below are of these.
+    """
+    changed: Annotated[int, Field(title="Changed")]
+    """
+    Their value would change.
+    """
+    emptied: Annotated[int, Field(title="Emptied")]
+    """
+    Their value would go: the template misses a value, fails or writes what the field cannot read.
+    """
+    by_person: Annotated[int, Field(title="By Person")]
+    """
+    Their value was set or corrected by a person.
     """
 
 
@@ -834,6 +928,8 @@ None for `present` and `missing`, a list for `in`, otherwise one value: an id (o
 
 type FilterField = Annotated[
     Literal[
+        "resubmission",
+        "retention",
         "field",
         "fact",
         "relation",
@@ -1064,6 +1160,45 @@ class Health(BaseModel):
     ]
 
 
+type HiddenFilter = Annotated[
+    Literal["false", "true", "any"] | Unknown, Field(title="HiddenFilter")
+]
+"""
+The hidden documents in a filter: left out (`false`), only they (`true`), or both
+(`any`).
+"""
+
+
+class HiddenOut(BaseModel):
+    """
+    Since when the document is hidden: out of lists, searches, counts, lenses and the inbox's
+    new ones unless a filter asks for it (`hidden`), still read, changed and run by rules.
+    """
+
+    since: Annotated[AwareDatetime, Field(title="Since")]
+    by: Annotated[UUID | None, Field(title="By")]
+    """
+    The person who hid it (kept when their account is deleted); null for a rule.
+    """
+    rule_id: Annotated[UUID | None, Field(title="Rule Id")]
+    """
+    The rule that hid it, if one did.
+    """
+    rule_version: Annotated[int | None, Field(title="Rule Version")]
+
+
+class HideAction(BaseModel):
+    """
+    Hides the document: on arrival once it is filed (a yellow one after it was confirmed, a
+    red one never), after a change once it is stored. No rule shows it again.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Annotated[Literal["hide"], Field(title="Type")]
+
+
 type HolderKind = Annotated[
     Literal["sender", "recipient", "third_party", "unclear"] | Unknown, Field(title="HolderKind")
 ]
@@ -1129,7 +1264,7 @@ class InboxDoneOut(BaseModel):
 
     how: Departure
     """
-    `confirmed`: a person confirmed it out of yellow or red (it left every inbox); `seen`: the caller saw it.
+    `confirmed`: a person confirmed it out of yellow, red or a review (it left every inbox); `seen`: the caller saw it.
     """
     at: Annotated[AwareDatetime, Field(title="At")]
     by: Annotated[UUID, Field(title="By")]
@@ -1378,6 +1513,17 @@ class JobTimesOut(BaseModel):
     p90_ms: Annotated[float, Field(title="P90 Ms")]
 
 
+class KeptForGood(BaseModel):
+    """
+    Kept for good: the documents never expire, whatever other period holds for them.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    never: Annotated[Literal[True], Field(title="Never")]
+
+
 class KindDurationsOut(BaseModel):
     kind: Annotated[str, Field(examples=["pipeline.node"], title="Kind")]
     """
@@ -1476,6 +1622,26 @@ class LastDocumentOut(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     title: Annotated[str, Field(title="Title")]
     document_date: Annotated[date_aliased, Field(title="Document Date")]
+
+
+type Note1 = Annotated[str, Field(max_length=500, title="Note")]
+"""
+Null: the note it has stays.
+"""
+
+
+class LaterIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    day: Annotated[date_aliased, Field(title="Day")]
+    """
+    Today or later (422 `resubmission_in_past` otherwise).
+    """
+    note: Annotated[Note1 | None, Field(title="Note")] = None
+    """
+    Null: the note it has stays.
+    """
 
 
 type Layout = Annotated[Literal["grid", "list", "stream"] | Unknown, Field(title="Layout")]
@@ -2522,7 +2688,7 @@ class PushPreferencesBodyV0_19(BaseModel):
     """
 
 
-class PushPreferencesBody(BaseModel):
+class PushPreferencesBodyV0_20(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -2539,6 +2705,33 @@ class PushPreferencesBody(BaseModel):
     titles: Annotated[bool, Field(title="Titles")]
     """
     Whether a notification names the documents' titles.
+    """
+
+
+class PushPreferencesBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kinds: Annotated[
+        list[
+            Literal[
+                "waiting",
+                "mailbox_failed",
+                "folder_failed",
+                "webhook_disabled",
+                "job_failed",
+                "rule",
+            ]
+            | Unknown
+        ],
+        Field(max_length=6, title="Kinds"),
+    ]
+    """
+    What the caller is told about: `waiting` (documents wait in their inbox), `rule` (a rule notifies them, in its own words), `webhook_disabled` (one of their webhooks was switched off), and for admins `mailbox_failed` (a mailbox fails to fetch), `folder_failed` (an intake folder fails to read) and `job_failed` (a job was given up).
+    """
+    titles: Annotated[bool, Field(title="Titles")]
+    """
+    Whether a notification names the documents' titles; without them, a rule's notification names neither the rule nor its words.
     """
 
 
@@ -2787,7 +2980,10 @@ type ReasonCode = Annotated[
         "tag_used_by_rules",
         "field_used_by_patterns",
         "field_used_by_rules",
+        "field_used_by_retention",
         "field_used_by_webhooks",
+        "field_used_by_template_fields",
+        "type_used_by_template_fields",
         "field_key_taken",
         "identifier_of_person",
         "identifier_of_contact",
@@ -2810,6 +3006,8 @@ type ReasonCode = Annotated[
         "username_taken",
         "last_admin",
         "user_deletion_blocked",
+        "user_deleted",
+        "user_not_deleted",
         "display_name_taken",
         "username_of_other",
         "lenses_limit",
@@ -2833,6 +3031,10 @@ type ReasonCode = Annotated[
         "file_in_trash",
         "file_in_trash_unseen",
         "in_trash",
+        "resubmission_in_past",
+        "resubmission_not_due",
+        "resubmission_by_person",
+        "resubmission_without_base",
         "not_in_trash",
         "merged_into_trashed",
         "merged_into_trashed_unseen",
@@ -2920,6 +3122,7 @@ type ReasonCode = Annotated[
         "task_run_stopped",
         "rule_asks_on_arrival",
         "rule_asks_without_public_url",
+        "rule_notifies_non_member",
         "task_no_public_url",
         "task_token_invalid",
         "task_link_invalid",
@@ -3002,6 +3205,14 @@ type ReasonCode = Annotated[
         "field_is_global",
         "field_only_this_type",
         "field_not_for_type",
+        "field_is_template",
+        "field_set_by_rules",
+        "template_field_needs_template",
+        "template_only_for_template_fields",
+        "template_fields_only",
+        "template_fields_cycle",
+        "template_field_missing",
+        "template_field_failed",
         "not_a_url",
         "url_not_http",
         "receipt_in_future",
@@ -3117,6 +3328,12 @@ class ReasonOut(BaseModel):
     """
 
 
+type Recipients = Annotated[Literal["editors", "users"] | Unknown, Field(title="Recipients")]
+"""
+Whom a rule notifies (`Notify`).
+"""
+
+
 type Recommendation = Annotated[
     Literal["confirm", "reject"] | Unknown, Field(title="Recommendation")
 ]
@@ -3197,7 +3414,7 @@ class RelatedDocumentOutV0_19(BaseModel):
     document_date: Annotated[date_aliased | None, Field(title="Document Date")]
 
 
-class RelatedDocumentOut(RelatedDocumentOutV0_19):
+class RelatedDocumentOutV0_20(RelatedDocumentOutV0_19):
     """
     The document at the other end of a relation, as a list shows it.
     """
@@ -3205,6 +3422,17 @@ class RelatedDocumentOut(RelatedDocumentOutV0_19):
     in_trash: Annotated[bool | None, Field(title="In Trash")] = False
     """
     It lies in the trash: read only, and the relation with it.
+    """
+
+
+class RelatedDocumentOut(RelatedDocumentOutV0_20):
+    """
+    The document at the other end of a relation, as a list shows it.
+    """
+
+    hidden: Annotated[bool | None, Field(title="Hidden")] = False
+    """
+    It is hidden (`PUT /documents/{id}/hidden`): shown dimmed.
     """
 
 
@@ -3275,7 +3503,104 @@ class ReprocessRequest(BaseModel):
     """
 
 
+class ResubmissionIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    day: Annotated[date_aliased, Field(title="Day")]
+    """
+    Today or later (422 `resubmission_in_past` otherwise).
+    """
+    note: Annotated[str | None, Field(max_length=500, title="Note")] = ""
+
+
+class ResubmissionOut(BaseModel):
+    """
+    The day the document's editors want to look at it again; only they see it.
+    """
+
+    day: Annotated[date_aliased, Field(title="Day")]
+    note: Annotated[str, Field(title="Note")]
+    """
+    Why, as a person or a rule's template wrote it.
+    """
+    set_at: Annotated[AwareDatetime, Field(title="Set At")]
+    set_by: Annotated[UUID | None, Field(title="Set By")]
+    """
+    The person who set it (kept when their account is deleted); null for a rule.
+    """
+    rule_id: Annotated[UUID | None, Field(title="Rule Id")]
+    """
+    The rule that set it, if one did.
+    """
+
+
 type ResumeNode = Annotated[Literal["fields", "apply_rules"] | Unknown, Field(title="ResumeNode")]
+
+
+class RetentionIn(BaseModel):
+    """
+    A day (`until`), or for good (`never`).
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    until: Annotated[date_aliased | None, Field(title="Until")] = None
+    never: Annotated[Literal[True] | None, Field(title="Never")] = None
+
+
+type RetentionOrigin = Annotated[
+    Literal["manual", "document_type", "document_type_group", "tag"] | Unknown,
+    Field(title="RetentionOrigin"),
+]
+"""
+Where a document's retention date comes from.
+"""
+
+
+class RetentionOut(BaseModel):
+    """
+    The day the document is kept until.
+    """
+
+    until: Annotated[date_aliased | None, Field(title="Until")]
+    """
+    Null: kept for good.
+    """
+    kept_for_good: Annotated[bool, Field(title="Kept For Good")]
+    origin: RetentionOrigin
+    """
+    `manual`: a person set it, it holds over every period; else the type, a type group or a document tag whose period it comes from (`source_id`).
+    """
+    source_id: Annotated[UUID | None, Field(title="Source Id")]
+    """
+    The type, type group or tag; null for `manual`. A document not done keeps the date it had, also from one deleted since: then the ID stays and names none that exists.
+    """
+    set_by: Annotated[UUID | None, Field(title="Set By")]
+    """
+    For `manual`: the person (kept when their account is deleted).
+    """
+    set_at: Annotated[AwareDatetime | None, Field(title="Set At")]
+    """
+    For `manual`: when.
+    """
+
+
+class RetentionOutlookOut(BaseModel):
+    """
+    What the period would mean today, before it is saved: no rule sets off for the
+    documents it leaves expired, a rule by the date `retention` finds them on its dry run.
+    """
+
+    documents: Annotated[int, Field(title="Documents")]
+    """
+    The documents in use of the type or with the tag.
+    """
+    expired: Annotated[int, Field(title="Expired")]
+    """
+    Of them those done whose retention date would be today or before; one whose date a person set does not count.
+    """
 
 
 type RetryWay = Annotated[Literal["job", "document"] | Unknown, Field(title="RetryWay")]
@@ -3286,6 +3611,34 @@ document.
 
 
 type Role = Annotated[Literal["admin", "user"] | Unknown, Field(title="Role")]
+
+
+class RuleDateSampleOut(BaseModel):
+    document_id: Annotated[UUID, Field(title="Document Id")]
+    title: Annotated[str, Field(title="Title")]
+    day: Annotated[date_aliased, Field(title="Day")]
+    """
+    The document's date the trigger counts from (`trigger.day`).
+    """
+    reached: Annotated[date_aliased, Field(title="Reached")]
+    """
+    The day it reaches (`trigger.reached`).
+    """
+    passed: Annotated[bool, Field(title="Passed")]
+    """
+    The day is before today: no document's day comes, this one's passed last.
+    """
+
+
+class RuleDatesOut(BaseModel):
+    time: Annotated[str, Field(examples=["07:00"], title="Time")]
+    """
+    The time of day the rules with the trigger `date` run (`LEKTO_RULE_DATE_TIME`), `HH:MM`.
+    """
+    time_zone: Annotated[str, Field(examples=["Europe/Berlin"], title="Time Zone")]
+    """
+    The time zone of that time and of the days (`TZ`); `UTC` where it is not set.
+    """
 
 
 class RuleEffectOut(BaseModel):
@@ -3318,6 +3671,36 @@ class RulePatch(BaseModel):
         extra="forbid",
     )
     enabled: Annotated[bool, Field(title="Enabled")]
+
+
+class RuleRef(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    name: Annotated[str, Field(title="Name")]
+
+
+class RuleReviewOut(BaseModel):
+    """
+    A review a rule asked of the document outside processing (a change, a date, applying the
+    rule).
+    """
+
+    reason: ReasonOut
+    """
+    Why, as the rule writes it (`rule`: its name).
+    """
+    rule_id: Annotated[UUID, Field(title="Rule Id")]
+    version: Annotated[int, Field(title="Version")]
+    """
+    The rule's version that asked.
+    """
+    since: Annotated[AwareDatetime, Field(title="Since")]
+    """
+    When the rule first asked, while the review is open.
+    """
+    by_resubmission: Annotated[bool, Field(title="By Resubmission")]
+    """
+    The rule has the trigger `date` on `resubmission` (switched on or off, of any space): while the resubmission is due, `POST /documents/{id}/resubmission/later` ends this review instead of confirming it.
+    """
 
 
 type RuleScope = Annotated[Literal["global", "space"] | Unknown, Field(title="RuleScope")]
@@ -3496,7 +3879,7 @@ type SeriesState = Annotated[
 ]
 
 
-class ServiceOut(BaseModel):
+class ServiceOutV0_20(BaseModel):
     host: Annotated[str, Field(title="Host")]
     """
     The host name of its process (in Docker: the container).
@@ -3512,6 +3895,13 @@ class ServiceOut(BaseModel):
     recorded_at: Annotated[AwareDatetime | None, Field(title="Recorded At")]
     """
     When the worker kept its view, at its start; null for the API.
+    """
+
+
+class ServiceOut(ServiceOutV0_20):
+    time_zone: Annotated[str | None, Field(title="Time Zone")] = None
+    """
+    The time zone it counts days and times of day in, as `TZ` names it (`Europe/Berlin`); null: `TZ` is not set, UTC.
     """
 
 
@@ -3799,26 +4189,6 @@ type Name9 = Annotated[
 ]
 
 
-class TagPatch(BaseModel):
-    """
-    Fields left out stay; a `parent_id` of null makes it a top-level tag. The scope stays.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[Name9 | None, Field(title="Name")] = None
-    parent_id: Annotated[UUID | None, Field(title="Parent Id")] = None
-    assignment: Assignment | None = None
-    shown: Annotated[bool | None, Field(title="Shown")] = None
-    icon: Annotated[Icon | None, Field(title="Icon")] = None
-    color: Annotated[Color | None, Field(title="Color")] = None
-    closed: Annotated[bool | None, Field(title="Closed")] = None
-    """
-    `true` closes a document tag (a season or a project that is over), `false` opens it again; see `closed_at`.
-    """
-
-
 type TagScope = Annotated[
     Literal["document", "contact", "document_type", "topic"] | Unknown, Field(title="TagScope")
 ]
@@ -3858,33 +4228,7 @@ class TallyOut(BaseModel):
     """
 
 
-class TemplatePreviewIn(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    template: Annotated[str, Field(max_length=10000, title="Template")]
-    """
-    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000.
-    """
-    document_id: Annotated[UUID | None, Field(title="Document Id")] = None
-    """
-    A document the caller may read, to render the template with.
-    """
-    purpose: Annotated[Literal["rule", "webhook"] | Unknown | None, Field(title="Purpose")] = "rule"
-    """
-    `webhook`: the template of a webhook's body. It sees `event` (here a `webhook.test`), `document_id`, `lane` and `link` too, is rendered as it is (whitespace kept) and must make JSON.
-    """
-    document_type_id: Annotated[UUID | None, Field(title="Document Type Id")] = None
-    """
-    The type whose fields the template may use (a title pattern's); else the document's type, else every field.
-    """
-    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
-    """
-    The field a rule's action sets with the template: what it renders is read as the field's type has it (`read`, `unreadable`); also without a document if the template uses no value.
-    """
-
-
-class TemplatePreviewOut(BaseModel):
+class TemplatePreviewOutV0_20(BaseModel):
     used: Annotated[list[str], Field(title="Used")]
     """
     The values the template uses (`field.la_brutto`).
@@ -3921,6 +4265,22 @@ class TemplatePreviewOut(BaseModel):
     unreadable: Annotated[bool | None, Field(title="Unreadable")] = False
     """
     With `field_id`: the rendered text cannot be read as the field's type has it, so the action would set nothing.
+    """
+
+
+class TemplatePreviewOut(TemplatePreviewOutV0_20):
+    values: Annotated[
+        dict[str, str] | None,
+        Field(
+            examples=[{"contact": "Stadtwerke", "field.la_brutto": "3.650,00 EUR"}], title="Values"
+        ),
+    ]
+    """
+    The document's values as a template writes them, by path (`contact`, `field.la_brutto`): each one it has, whatever the template; with `purpose` `field` also those of the documents a template field sees (`series.previous.title`, `related.rechnung.field.betrag`). None without a document.
+    """
+    undated: Annotated[bool | None, Field(title="Undated")] = False
+    """
+    With `date`: `missing` is a value of `trigger` because the document does not have the date the trigger counts from; the rule never reaches it by that date.
     """
 
 
@@ -4040,8 +4400,22 @@ class TotpSetupOut(BaseModel):
     """
 
 
+class TrashAction(BaseModel):
+    """
+    Lays the document in the trash with the reason `rule`, where it can be restored: on
+    arrival once it is filed (a yellow one after it was confirmed, a red one never), after a
+    change once it is stored, after the rule's other steps. No step comes after it, and no other
+    rule runs on the document then.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Annotated[Literal["trash"], Field(title="Type")]
+
+
 type TrashReason = Annotated[
-    Literal["deleted", "merged", "split"] | Unknown, Field(title="TrashReason")
+    Literal["deleted", "merged", "split", "rule"] | Unknown, Field(title="TrashReason")
 ]
 
 
@@ -4057,7 +4431,10 @@ class TrashedInto(BaseModel):
     """
 
 
-type Trigger = Annotated[Literal["ingest", "change"] | Unknown, Field(title="Trigger")]
+type Trigger = Annotated[Literal["ingest", "change", "date"] | Unknown, Field(title="Trigger")]
+
+
+type Unit = Annotated[Literal["days", "weeks", "months", "years"] | Unknown, Field(title="Unit")]
 
 
 type DisplayName1 = Annotated[str, Field(max_length=150, title="Display Name")]
@@ -4088,7 +4465,7 @@ class UserCreate(BaseModel):
     """
 
 
-class UserOut(BaseModel):
+class UserOutV0_20(BaseModel):
     """
     A user. Others than admins see only `id`, `username`, `display_name` and
     `personal_space_id`.
@@ -4106,6 +4483,33 @@ class UserOut(BaseModel):
     """
     role: Role | None = None
     active: Annotated[bool | None, Field(title="Active")] = None
+    created_at: Annotated[AwareDatetime | None, Field(title="Created At")] = None
+
+
+class UserOut(BaseModel):
+    """
+    A user. Others than admins see neither `role` nor `created_at`.
+    """
+
+    id: Annotated[UUID, Field(title="Id")]
+    username: Annotated[str, Field(examples=["alice"], title="Username")]
+    display_name: Annotated[str | None, Field(title="Display Name")] = None
+    """
+    How others see the user ("Alice Example"); null or missing: the username.
+    """
+    personal_space_id: Annotated[UUID | None, Field(title="Personal Space Id")] = None
+    """
+    The user's personal space, where a document is handed over to them (`POST /documents/{id}/move`); in `GET /users` and `GET /users/{id}`.
+    """
+    role: Role | None = None
+    active: Annotated[bool, Field(title="Active")]
+    """
+    False: the account is deactivated or deleted; it signs in to nothing and is offered for no choice (a member, a hand-over).
+    """
+    deleted_at: Annotated[AwareDatetime | None, Field(title="Deleted At")] = None
+    """
+    When an admin deleted the user ("Jane Doe (deleted)" where history names them); null or missing: not deleted. An admin restores them (`POST /users/{id}/restore`).
+    """
     created_at: Annotated[AwareDatetime | None, Field(title="Created At")] = None
 
 
@@ -4312,9 +4716,9 @@ type Name10 = Annotated[str, Field(max_length=100, min_length=1, title="Name")]
 type Url = Annotated[str, Field(max_length=2000, title="Url")]
 
 
-type EventTypes = Annotated[list[str], Field(max_length=15, title="Event Types")]
+type EventTypes = Annotated[list[str], Field(max_length=18, title="Event Types")]
 """
-Event types: `document.confirmed`, `document.deleted`, `document.filed`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.updated`, or `*` for all, also future ones. Empty: the webhook serves rules only.
+Event types: `document.confirmed`, `document.date_reached`, `document.deleted`, `document.filed`, `document.hidden`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.unhidden`, `document.updated`, or `*` for all, also future ones. Empty: the webhook serves rules only.
 """
 
 
@@ -4348,7 +4752,7 @@ class WebhookPatch(BaseModel):
     url: Annotated[Url | None, Field(title="Url")] = None
     event_types: Annotated[EventTypes | None, Field(title="Event Types")] = None
     """
-    Event types: `document.confirmed`, `document.deleted`, `document.filed`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.updated`, or `*` for all, also future ones. Empty: the webhook serves rules only.
+    Event types: `document.confirmed`, `document.date_reached`, `document.deleted`, `document.filed`, `document.hidden`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.unhidden`, `document.updated`, or `*` for all, also future ones. Empty: the webhook serves rules only.
     """
     active: Annotated[bool | None, Field(title="Active")] = None
     """
@@ -4399,7 +4803,11 @@ class EventMessage(BaseModel):
     `occurred_at` and `document_id` depend on the type (`classifier.trained`: `number` and
     `examples` of the new model; `mailbox.fetched`: the `mailbox_id`, its new `mails` and the
     mails without a rule a rule took `later`; `intake_folder.scanned`: the `folder_id` and the
-    `files` it took in; `search.meaning_ready`: the `query`).
+    `files` it took in; `search.meaning_ready`: the `query`; `document.date_reached`: the
+    `date` of the document that reached its day (`document_date`, `field.<key>`,
+    `field.<key>.start` or `.end`) and the `day`: today, the day of the run before for a date set
+    to it after that run, or a past day the daily run makes up for; once per document, date and
+    day).
     """
 
     model_config = ConfigDict(
@@ -4557,7 +4965,7 @@ class Problem(BaseModel):
     """
 
 
-class AccountOut(BaseModel):
+class AccountOutV0_20(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     username: Annotated[str, Field(examples=["alice"], title="Username")]
     display_name: Annotated[str | None, Field(title="Display Name")] = None
@@ -4570,6 +4978,32 @@ class AccountOut(BaseModel):
     """
     role: Role | None = None
     active: Annotated[bool | None, Field(title="Active")] = None
+    created_at: Annotated[AwareDatetime | None, Field(title="Created At")] = None
+    has_password: Annotated[bool, Field(title="Has Password")]
+    totp_enabled: Annotated[bool, Field(title="Totp Enabled")]
+    linked_accounts: Annotated[list[LinkOut], Field(title="Linked Accounts")]
+
+
+class AccountOut(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    username: Annotated[str, Field(examples=["alice"], title="Username")]
+    display_name: Annotated[str | None, Field(title="Display Name")] = None
+    """
+    How others see the user ("Alice Example"); null or missing: the username.
+    """
+    personal_space_id: Annotated[UUID | None, Field(title="Personal Space Id")] = None
+    """
+    The user's personal space, where a document is handed over to them (`POST /documents/{id}/move`); in `GET /users` and `GET /users/{id}`.
+    """
+    role: Role | None = None
+    active: Annotated[bool, Field(title="Active")]
+    """
+    False: the account is deactivated or deleted; it signs in to nothing and is offered for no choice (a member, a hand-over).
+    """
+    deleted_at: Annotated[AwareDatetime | None, Field(title="Deleted At")] = None
+    """
+    When an admin deleted the user ("Jane Doe (deleted)" where history names them); null or missing: not deleted. An admin restores them (`POST /users/{id}/restore`).
+    """
     created_at: Annotated[AwareDatetime | None, Field(title="Created At")] = None
     has_password: Annotated[bool, Field(title="Has Password")]
     totp_enabled: Annotated[bool, Field(title="Totp Enabled")]
@@ -4641,6 +5075,14 @@ class BulkActionIn(BaseModel):
     value: Annotated[str | bool | MoneyValue | PeriodValue | None, Field(title="Value")] = None
     """
     `set_field`: the value, in the form of a document's `fields`; none: remove the value. Documents whose type the field does not apply to are skipped.
+    """
+    day: Annotated[date_aliased | None, Field(title="Day")] = None
+    """
+    `resubmit`: the day, today or later (422 `resubmission_in_past`); it replaces the resubmission a document has. `hide` and `unhide` take nothing.
+    """
+    note: Annotated[Note | None, Field(title="Note")] = None
+    """
+    `resubmit`: the note; none: no note.
     """
 
 
@@ -4791,6 +5233,37 @@ class ClassifierStatusOut(BaseModel):
     """
 
 
+class ComputedValueOut(BaseModel):
+    """
+    A value Lekto computed for a template field: the latest on its document.
+    """
+
+    document_id: Annotated[UUID, Field(title="Document Id")]
+    title: Annotated[str, Field(title="Title")]
+    document_date: Annotated[date_aliased | None, Field(title="Document Date")]
+    value: Annotated[str | bool | MoneyValue | PeriodValue | None, Field(title="Value")]
+    """
+    What Lekto wrote; none: the field became empty.
+    """
+    computed_at: Annotated[AwareDatetime, Field(title="Computed At")]
+    cause: Cause
+    """
+    Why: `intake` while the document was processed; `change` a person changed it (`changed`); `update` it changed otherwise (moved, restored, by a rule applied on request or an action on many documents); `follow` a document it reads changed (`source`); `template` the field's template was saved; `recompute` an admin computed the field anew; `space` the members of a space changed.
+    """
+    changed: Annotated[list[str], Field(title="Changed")]
+    """
+    With `change`: what the person changed: `title`, `contact`, `document_type`, `topic`, `tags`, `document_date`, a field as `field:<id>`.
+    """
+    source: ComputedSourceOut | None
+    """
+    With `follow`: the document whose change it followed, if the caller may read it.
+    """
+    empty: ReasonOut | None
+    """
+    Why an empty one is empty: its template misses a value (`template_field_missing`) or failed (`template_field_failed`).
+    """
+
+
 class ConditionSchemaV0_19(BaseModel):
     """
     `field` `op` `value`. Operators by field: contact, document_type: `is`, `in`, `present`,
@@ -4862,8 +5335,10 @@ class ConditionSchema(BaseModel):
     the document's contact),
     document_type_group (those of its type): `contains` (this one), `in` (one of), `present`
     (any), `missing` (none), where a tag or group matches the ones below it too; channel:
-    `is`, `in`; text: `contains`, `matches` (regular expression); document_date and
-    number, amount, date fields: `is`, `gt`, `lt`, `present`, `missing`; text and link
+    `is`, `in`; text: `contains`, `matches` (regular expression); document_date,
+    resubmission, retention (kept for good is `present` and after every date, never before
+    one) and number, amount, date fields: `is`, `gt`, `lt`, `present`, `missing`; hidden:
+    `is` true or false; text and link
     fields: `is`, `in`, `contains`, `matches`, `present`, `missing`; choice: `is`, `in`,
     `present`, `missing`; boolean: `is`, `present`, `missing`; period fields: `is`,
     `overlaps` (shares a day with the given period), `gt` (starts after the date), `lt` (ends
@@ -5016,6 +5491,51 @@ class ContactNumberOut(BaseModel):
     topic_id: Annotated[UUID | None, Field(title="Topic Id")]
 
 
+class DateShiftSchema(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    count: Annotated[int, Field(ge=-100000, le=100000, title="Count")]
+    """
+    Negative: before the base date, positive: after it; 0: on the day itself.
+    """
+    unit: Unit
+
+
+class DateTriggerSchema(BaseModel):
+    """
+    When a rule with the trigger `date` runs on a document: on the day its base date
+    reaches, shifted by `shift`, then, with `end_of`, at the end of the month, quarter or year
+    of that day. It runs once a day at `LEKTO_RULE_DATE_TIME` in the time zone of `TZ`, for
+    the days since the run before; days before the rule's date was set or it was switched on
+    (`dates_since`) do not set it off.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    base: DateBase
+    """
+    `document_date`; `added`: the day it came in, in the time zone of `TZ`; `field`: a date field (`field_id`), or the start or end of a period field (`bound`); `resubmission` and `retention`: the document's resubmission and retention date (the trigger of a rule, the step `set_resubmission`); `run_day`: the day the rule runs (only the step `set_resubmission`). A retention period counts from the first three.
+    """
+    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    """
+    The field of the base `field`.
+    """
+    bound: Bound | None = None
+    """
+    Of a period field: its `start` or `end`; none for a date.
+    """
+    shift: DateShiftSchema | None = None
+    """
+    None: on the base date itself.
+    """
+    end_of: End | None = None
+    """
+    After the shift: the last day of the month, quarter or year of that day.
+    """
+
+
 class DeliveryOut(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     webhook_id: Annotated[UUID, Field(title="Webhook Id")]
@@ -5143,6 +5663,10 @@ class DocumentTypeCreate(BaseModel):
     """
     Documents refer to those of the type (a contract, a policy) by a contract or customer number they share; without it such a number connects no documents.
     """
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")] = None
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it. Admins only, as every change of a type.
+    """
     fields: Annotated[list[FieldAssignmentIn] | None, Field(max_length=500, title="Fields")] = None
     """
     The fields of the type besides the global ones, each once, required or optional: set with it in one transaction (as `PUT /document-types/{id}/fields`).
@@ -5150,6 +5674,68 @@ class DocumentTypeCreate(BaseModel):
     from_document_id: Annotated[UUID | None, Field(title="From Document Id")] = None
     """
     The document it is made from, in its review: the documents waiting for a person that proposed its name, or (a contact's) show one of its identifiers while their contact is open, are judged again (the worker processes them again from the judge, without asking the language model), except this one, which the person reviewing it decides.
+    """
+
+
+class DocumentTypeOutV0_20(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    name: Annotated[str, Field(examples=["ACME Energy"], title="Name")]
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    document_count: Annotated[int | None, Field(title="Document Count")] = None
+    """
+    With `document_counts`: how many documents within the caller's reach (with `all_users`, every document) have it; for a field, a value for it.
+    """
+    description: Annotated[
+        str | None, Field(examples=["Entgeltbescheinigung"], title="Description")
+    ]
+    title_pattern: Annotated[
+        str | None,
+        Field(examples=["Lohn {{ document_date | date: '%Y-%m' }}"], title="Title Pattern"),
+    ]
+    group_ids: Annotated[list[UUID], Field(title="Group Ids")]
+    """
+    The document type groups it is in.
+    """
+    icon: Annotated[str | None, Field(examples=["receipt"], title="Icon")]
+    """
+    The name of a Lucide icon.
+    """
+    relation_target: Annotated[bool, Field(title="Relation Target")]
+    """
+    Documents refer to those of the type (a contract, a policy) by a contract or customer number they share; without it such a number connects no documents.
+    """
+
+
+class DocumentTypeOut(DocumentTypeOutV0_20):
+    key: Annotated[str, Field(examples=["entgeltbescheinigung"], title="Key")]
+    """
+    The type in the templates of template fields (`related.<key>`, `related_list.<key>`): made from its name as a field's key is.
+    """
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")]
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it.
+    """
+
+
+class DocumentTypePatch(BaseModel):
+    """
+    Fields left out stay; a `description`, `title_pattern` or `retention` of null (the first
+    two: or empty) removes it. Another `retention` or other `group_ids` compute the retention
+    dates of its documents anew, in the background.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[Name | None, Field(title="Name")] = None
+    description: Annotated[Description | None, Field(title="Description")] = None
+    title_pattern: Annotated[TitlePattern | None, Field(title="Title Pattern")] = None
+    group_ids: Annotated[GroupIds1 | None, Field(title="Group Ids")] = None
+    icon: Annotated[Icon | None, Field(title="Icon")] = None
+    relation_target: Annotated[bool | None, Field(title="Relation Target")] = None
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")] = None
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it.
     """
 
 
@@ -5268,7 +5854,7 @@ class DryRunMailOut(BaseModel):
     """
 
 
-class EventBody(BaseModel):
+class EventBodyV0_20(BaseModel):
     """
     An event (body `thin`), with the document for body `full`.
     """
@@ -5305,6 +5891,61 @@ class EventBody(BaseModel):
     document_id: Annotated[UUID | None, Field(title="Document Id")]
     """
     null for `webhook.test`.
+    """
+    document: SentDocument | None = None
+    """
+    Body `full` only; null when the document is gone (`document.deleted`).
+    """
+
+
+class EventBody(BaseModel):
+    """
+    An event (body `thin`), with the document for body `full`.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    id: Annotated[UUID, Field(title="Id")]
+    """
+    The event's id, also in `webhook-id`: a repeated request has it too.
+    """
+    type: Annotated[
+        Literal[
+            "document.confirmed",
+            "document.date_reached",
+            "document.deleted",
+            "document.filed",
+            "document.hidden",
+            "document.lane_changed",
+            "document.moved",
+            "document.node_completed",
+            "document.node_deferred",
+            "document.node_delegated",
+            "document.node_started",
+            "document.received",
+            "document.restored",
+            "document.review_required",
+            "document.trashed",
+            "document.unhidden",
+            "document.updated",
+            "webhook.test",
+        ]
+        | Unknown,
+        Field(title="Type"),
+    ]
+    occurred_at: Annotated[AwareDatetime, Field(title="Occurred At")]
+    document_id: Annotated[UUID | None, Field(title="Document Id")]
+    """
+    null for `webhook.test`.
+    """
+    date: Annotated[str | None, Field(examples=["field.cancellable_by"], title="Date")] = None
+    """
+    `document.date_reached` only: which date of the document reached its day: `document_date`, `field.<key>` of a date field, `field.<key>.start` or `field.<key>.end` of a period field.
+    """
+    day: Annotated[date_aliased | None, Field(title="Day")] = None
+    """
+    `document.date_reached` only: the day the date reached, in the time zone of `TZ`: today; the day of the run before, for a date set to it after that run; or a past day the run makes up for after it did not run. One event per document, date and day.
     """
     document: SentDocument | None = None
     """
@@ -5455,6 +6096,13 @@ class FactKindOut(BaseModel):
     """
 
 
+class FieldComputedOut(BaseModel):
+    latest: Annotated[list[ComputedValueOut], Field(title="Latest")]
+    """
+    The latest 20 values on documents within the caller's reach, newest first, each document once.
+    """
+
+
 class FieldCreate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -5484,15 +6132,16 @@ class FieldCreate(BaseModel):
     description: Annotated[Description2 | None, Field(title="Description")] = None
     assignment: Assignment | None = "auto"
     """
-    `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it).
+    `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it); `template`: Lekto computes it from `template` whenever what it reads changes, and nothing else sets it (a required one computed empty keeps a new document open).
     """
+    template: Annotated[Template | None, Field(title="Template")] = None
     position: Annotated[int | None, Field(ge=-9999, le=9999, title="Position")] = 0
     """
     Where the field stands among the fields: smaller first, the same by name.
     """
 
 
-class FieldOut(BaseModel):
+class FieldOutV0_20(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     name: Annotated[str, Field(title="Name")]
     key: Annotated[str, Field(title="Key")]
@@ -5525,6 +6174,21 @@ class FieldOut(BaseModel):
     document_count: Annotated[int | None, Field(title="Document Count")] = None
     """
     With `document_counts`: how many documents within the caller's reach (with `all_users`, every document) have it; for a field, a value for it.
+    """
+
+
+class FieldOut(FieldOutV0_20):
+    key: Annotated[str, Field(title="Key")]
+    """
+    The field in templates of rules, title patterns and template fields: `field.<key>`, from the name (lower case, umlauts as ae/oe/ue, anything else `_`)
+    """
+    assignment: Assignment
+    """
+    `auto`: the language model reads it; `manual`: set by hand only, never asked of the model (a required one keeps the document open until a person sets it); `template`: Lekto computes it from `template` whenever what it reads changes, and nothing else sets it (a required one computed empty keeps a new document open).
+    """
+    template: Annotated[str | None, Field(title="Template")] = None
+    """
+    What Lekto computes it from; null unless `template`.
     """
 
 
@@ -6329,7 +6993,7 @@ class MailboxStatusOut(BaseModel):
 
 
 class MeV0_18(BaseModel):
-    user: UserOut
+    user: UserOutV0_20
     authenticated_with: Annotated[
         Literal["session", "token"] | Unknown, Field(title="Authenticated With")
     ]
@@ -6367,7 +7031,50 @@ class MeV0_18(BaseModel):
     """
 
 
-class Me(MeV0_18):
+class MeV0_20(MeV0_18):
+    shortcut_url: Annotated[str | None, Field(title="Shortcut Url")]
+    """
+    The link that adds the shortcut "An Lekto senden" for iPhone, iPad and Mac (`LEKTO_UI_SHORTCUT_URL`); null: the server offers none.
+    """
+    preferences: PreferencesBody
+    """
+    The user's preferences of the web UI.
+    """
+
+
+class Me(BaseModel):
+    user: UserOut
+    authenticated_with: Annotated[
+        Literal["session", "token"] | Unknown, Field(title="Authenticated With")
+    ]
+    csrf_token: Annotated[str | None, Field(title="Csrf Token")]
+    """
+    With a session: for `X-CSRF-Token`.
+    """
+    session_expires_at: Annotated[AwareDatetime | None, Field(title="Session Expires At")]
+    token_scope: TokenScope | None
+    """
+    With an API token: the preset its rights match; null for rights chosen one by one.
+    """
+    rights: Annotated[list[TokenRight], Field(title="Rights")]
+    """
+    What the caller may: with an API token its rights (an admin right only while the user is an active admin), with a session every right of the user.
+    """
+    has_password: Annotated[bool, Field(title="Has Password")]
+    totp_enabled: Annotated[bool, Field(title="Totp Enabled")]
+    linked_accounts: Annotated[list[LinkOut], Field(title="Linked Accounts")]
+    lekto_version: Annotated[str, Field(title="Lekto Version")]
+    """
+    The version of Lekto that answers (its release).
+    """
+    api_version: Annotated[str, Field(title="Api Version")]
+    """
+    The version of this API, `MAJOR.MINOR` (as `info.version` of the OpenAPI document). During the beta `0.MINOR`, raised with every change; from the first release without beta MAJOR rises with a change that breaks a client, MINOR with one that adds.
+    """
+    instance_id: Annotated[UUID, Field(title="Instance Id")]
+    """
+    The id of this instance: random, made once, kept in the database (a restore keeps it). Tells instances apart, e.g. for Home Assistant.
+    """
     shortcut_url: Annotated[str | None, Field(title="Shortcut Url")]
     """
     The link that adds the shortcut "An Lekto senden" for iPhone, iPad and Mac (`LEKTO_UI_SHORTCUT_URL`); null: the server offers none.
@@ -6480,6 +7187,10 @@ class ModelCallOut(ModelCallOutV0_16):
     """
     The page images that went in the document's message after its text (`LEKTO_LLM_PAGE_IMAGES`); empty without, and for a webhook, which fetches them itself (see `user`).
     """
+    usage: Annotated[dict[str, Any], Field(title="Usage")]
+    """
+    The endpoint's usage report as it sent it: OpenAI's (`prompt_tokens`, `completion_tokens`) or Anthropic's (`input_tokens` beside `cache_creation_input_tokens` and `cache_read_input_tokens`, `output_tokens`), with some endpoints (Ollama through OpenWebUI) durations and speeds; empty if none.
+    """
 
 
 class NamedContactOut(BaseModel):
@@ -6515,6 +7226,44 @@ class NodeStateOut(BaseModel):
     deadline: Annotated[AwareDatetime | None, Field(title="Deadline")] = None
     """
     A delegated node: when the last of its open tasks ends at the latest; none while they wait to be sent.
+    """
+
+
+class NotifyAction(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Annotated[Literal["notify"], Field(title="Type")]
+    recipients: Recipients | None = "editors"
+    """
+    `editors`: the editors of the space the document lies in then; `users`: the persons `user_ids` names.
+    """
+    user_ids: Annotated[list[UUID] | None, Field(max_length=20, title="User Ids")] = []
+    """
+    With `users` only: whom it notifies; a space's rule its members only (422 `rule_notifies_non_member`).
+    """
+    title: Annotated[
+        str,
+        Field(
+            examples=["{{ document_type }} of {{ contact }}"],
+            max_length=500,
+            min_length=1,
+            title="Title",
+        ),
+    ]
+    """
+    A template, as a title's; written at most 100 characters long, on one line.
+    """
+    text: Annotated[
+        str | None,
+        Field(
+            examples=["Cancellable until {{ trigger.day | date: '%d.%m.%Y' }}"],
+            max_length=500,
+            title="Text",
+        ),
+    ] = ""
+    """
+    A template, as a title's; written at most 300 characters long.
     """
 
 
@@ -6783,6 +7532,31 @@ class RelatedOutV0_19(BaseModel):
     """
 
 
+class RelatedOutV0_20(BaseModel):
+    document: RelatedDocumentOutV0_20
+    origin: RelationOrigin
+    """
+    `person` set it, `lekto` recognised it.
+    """
+    state: RelationState
+    """
+    `set`, or `suggested` (a person decides).
+    """
+    evidence: Annotated[dict[str, Any], Field(title="Evidence")]
+    """
+    What Lekto had: `kind` of the source (`fact`, `period`, ...) and its values; empty for a person's.
+    """
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    decided_at: Annotated[AwareDatetime | None, Field(title="Decided At")]
+    """
+    When a person last decided it.
+    """
+    changeable: Annotated[bool, Field(title="Changeable")]
+    """
+    Whether the caller edits the newer of the two: then they accept, reject or remove it.
+    """
+
+
 class RelatedOut(BaseModel):
     document: RelatedDocumentOut
     origin: RelationOrigin
@@ -6831,6 +7605,29 @@ class RelationsOutV0_19(BaseModel):
     """
 
 
+class RelationsOutV0_20(BaseModel):
+    """
+    The relations of a document whose other end the caller reads.
+    """
+
+    refers_to: Annotated[list[RelatedOutV0_20], Field(title="Refers To")]
+    """
+    The older documents it refers to (bezieht sich auf), the newest first.
+    """
+    referred_by: Annotated[list[RelatedOutV0_20], Field(title="Referred By")]
+    """
+    The newer documents that refer to it (darauf beziehen sich).
+    """
+    suggested: Annotated[list[RelatedOutV0_20], Field(title="Suggested")]
+    """
+    Relations Lekto suggests in either direction: a person accepts or rejects them.
+    """
+    editable: Annotated[bool, Field(title="Editable")]
+    """
+    Whether the caller edits the document: then they relate it with another (the newer of the two must be one they edit, 403 otherwise).
+    """
+
+
 class RelationsOut(BaseModel):
     """
     The relations of a document whose other end the caller reads.
@@ -6851,6 +7648,66 @@ class RelationsOut(BaseModel):
     editable: Annotated[bool, Field(title="Editable")]
     """
     Whether the caller edits the document: then they relate it with another (the newer of the two must be one they edit, 403 otherwise).
+    """
+
+
+class ResubmissionState(BaseModel):
+    """
+    A document's resubmission, and the rules it sets off.
+    """
+
+    resubmission: ResubmissionOut | None
+    rules: Annotated[list[RuleRef], Field(title="Rules")]
+    """
+    The rules switched on with the trigger `date` on `resubmission` that reach the document (global, or of its space), whatever their conditions say. Empty: the resubmission sets nothing off by itself; a rule must say what happens on the day.
+    """
+
+
+class RetentionOutlookIn(BaseModel):
+    """
+    A period not yet saved at an existing type or tag.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")]
+    """
+    The period; null: none.
+    """
+
+
+class RetentionSourceOut(BaseModel):
+    """
+    A period that holds for the document, with the day it gives.
+    """
+
+    origin: RetentionOrigin
+    """
+    `document_type`, `document_type_group`, `tag`.
+    """
+    source_id: Annotated[UUID, Field(title="Source Id")]
+    period: Annotated[DateTriggerSchema | KeptForGood, Field(title="Period")]
+    until: Annotated[date_aliased | None, Field(title="Until")]
+    """
+    Null: kept for good, or its base date is missing.
+    """
+    kept_for_good: Annotated[bool, Field(title="Kept For Good")]
+
+
+class RetentionState(BaseModel):
+    """
+    A document's retention date and where it comes from.
+    """
+
+    retention: RetentionOut | None
+    done: Annotated[bool, Field(title="Done")]
+    """
+    Green and out of processing: only then the periods give it a date; until it is, it keeps the one it has.
+    """
+    sources: Annotated[list[RetentionSourceOut], Field(title="Sources")]
+    """
+    Every period that holds for it; the latest day wins, for good above all.
     """
 
 
@@ -6906,6 +7763,20 @@ class RuleAskBody(BaseModel):
     steps: Annotated[dict[str, Any] | None, Field(title="Steps")] = None
     """
     Body `full` only: what the rule's steps before brought.
+    """
+
+
+class RuleDateSampleIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    date: DateTriggerSchema
+    """
+    The trigger `date`, saved or not.
+    """
+    space_id: Annotated[UUID | None, Field(title="Space Id")] = None
+    """
+    The space of a space rule, which the caller is a member of; none for a global rule (every space).
     """
 
 
@@ -7009,6 +7880,20 @@ class SeriesPlaceOut(BaseModel):
     """
 
 
+class SessionOutV0_20(BaseModel):
+    """
+    A new session; its token is in the cookie only.
+    """
+
+    user: UserOutV0_20
+    method: LoginMethod
+    expires_at: Annotated[AwareDatetime, Field(title="Expires At")]
+    csrf_token: Annotated[str, Field(examples=["3f5c0e…"], title="Csrf Token")]
+    """
+    Send as header `X-CSRF-Token` with every changing request.
+    """
+
+
 class SessionOut(BaseModel):
     """
     A new session; its token is in the cookie only.
@@ -7020,6 +7905,28 @@ class SessionOut(BaseModel):
     csrf_token: Annotated[str, Field(examples=["3f5c0e…"], title="Csrf Token")]
     """
     Send as header `X-CSRF-Token` with every changing request.
+    """
+
+
+class SetResubmissionAction(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Annotated[Literal["set_resubmission"], Field(title="Type")]
+    date: DateTriggerSchema
+    """
+    The day: from a date of the document, or from the day the rule runs (`run_day`), shifted and to the end of a month, quarter or year; a day before today becomes today. Without its base date the step is skipped. A resubmission a person set stays; rules that set different ones on one run hold the document for a person.
+    """
+    note: Annotated[
+        str | None,
+        Field(
+            examples=["Kündigung prüfen bis {{ field.vertragsende | date: '%d.%m.%Y' }}"],
+            max_length=500,
+            title="Note",
+        ),
+    ] = ""
+    """
+    A template, as a title's; written at most 500 characters long.
     """
 
 
@@ -7194,9 +8101,13 @@ class TagCreate(BaseModel):
     shown: Annotated[bool | None, Field(title="Shown")] = None
     icon: Annotated[Icon | None, Field(title="Icon")] = None
     color: Annotated[Color | None, Field(title="Color")] = None
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")] = None
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it. Only a document tag or a type group (`document_type`).
+    """
 
 
-class TagOut(BaseModel):
+class TagOutV0_20(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     name: Annotated[str, Field(examples=["ACME Energy"], title="Name")]
     created_at: Annotated[AwareDatetime, Field(title="Created At")]
@@ -7241,6 +8152,76 @@ class TagOut(BaseModel):
     document_type_count: Annotated[int | None, Field(title="Document Type Count")] = None
     """
     With `document_counts`, for a type group (else null): how many document types are in it or a group below it, each once.
+    """
+
+
+class TagOut(TagOutV0_20):
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")]
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it. Only a document tag or a type group.
+    """
+
+
+class TagPatch(BaseModel):
+    """
+    Fields left out stay; a `parent_id` of null makes it a top-level tag, a `retention` of
+    null removes the period. The scope stays. Another `retention` or `parent_id` of a document
+    tag or a type group computes the retention dates of its documents anew, in the
+    background.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[Name9 | None, Field(title="Name")] = None
+    parent_id: Annotated[UUID | None, Field(title="Parent Id")] = None
+    assignment: Assignment | None = None
+    shown: Annotated[bool | None, Field(title="Shown")] = None
+    icon: Annotated[Icon | None, Field(title="Icon")] = None
+    color: Annotated[Color | None, Field(title="Color")] = None
+    closed: Annotated[bool | None, Field(title="Closed")] = None
+    """
+    `true` closes a document tag (a season or a project that is over), `false` opens it again; see `closed_at`.
+    """
+    retention: Annotated[DateTriggerSchema | KeptForGood | None, Field(title="Retention")] = None
+    """
+    How long its documents are kept: from a date of the document (`base` `document_date`, `added` or `field`: a date field, or the start or end of a period field), shifted and to the end of a month, quarter or year as the trigger `date` of a rule, or for good (`never`). Of all periods that hold for a document the latest wins, for good above all; a date a person set holds over every period. A document gets its retention date once it is done (green, out of processing). Null: none; a tag or type group without one takes the one above it. Only a document tag or a type group (`document_type`).
+    """
+
+
+class TemplatePreviewIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    template: Annotated[str, Field(max_length=10000, title="Template")]
+    """
+    A Liquid template (`{{ value }}`, `{% if value %}…{% endif %}`, filters with `|`). Values: `title`, `filename` (the original's name without extension), `original_filename`, `contact`, `document_type`, `topic` (its name), `document_date`, `added`, `tags` (a list, those set), `contact_groups` and `document_type_groups` (lists, the groups the contact and the type are in), `space`, `uploaded_by` (who uploaded it), `channel`, `pages`, `field.<key>` (`FieldOut.key`; an amount has `.amount` and `.currency`, a period `.start` and `.end` and writes itself in ISO 8601 as `2026-09`, `2026-W38`, `2026-Q3` and the like), and the facts: `facts.<kind>` (the document's own value of the kind, as written), `facts.girocode` (`name`, `iban`, `bic`, `amount`, `purpose`) and `fact_list` (each with `kind`, `value`, `written`, `origin`); none a person rejected, none of a person's. Besides Liquid's filters: `datetime` (`format: 'MMMM yyyy'`), `currency`, `decimal`, in `LEKTO_LOCALE_CODE`. Writing a missing value sets nothing (`| default: ''` or `{% if %}` make it optional). All of it, with examples: https://docs.lekto.dev/reference/templates/ At most 500 characters, a webhook's body 10000.
+    """
+    document_id: Annotated[UUID | None, Field(title="Document Id")] = None
+    """
+    A document the caller may read, to render the template with.
+    """
+    purpose: Annotated[
+        Literal["rule", "webhook", "field"] | Unknown | None, Field(title="Purpose")
+    ] = "rule"
+    """
+    `webhook`: the template of a webhook's body. It sees `event` (here a `webhook.test`), `document_id`, `lane` and `link` too, is rendered as it is (whitespace kept) and must make JSON. `field`: the template of a template field (`FieldOut.template`): it sees `series.previous`, `related.<type>` and `related_list.<type>` too, as the field would (only documents every reader of the document may read), no `steps`, and what every reader sees only: no `resubmission` nor `resubmission_note`, of no document.
+    """
+    document_type_id: Annotated[UUID | None, Field(title="Document Type Id")] = None
+    """
+    The type whose fields the template may use (a title pattern's); else the document's type, else every field.
+    """
+    field_id: Annotated[UUID | None, Field(title="Field Id")] = None
+    """
+    The field a rule's action sets with the template, or the template field whose template it is: what it renders is read as the field's type has it (`read`, `unreadable`); also without a document if the template uses no value.
+    """
+    data_type: FieldType | None = None
+    """
+    With `purpose` `field` and no `field_id` (a field not saved yet): the data type what it renders is read as.
+    """
+    date: DateTriggerSchema | None = None
+    """
+    A rule's template: the rule's trigger `date`, saved or not. With a document the template sees `trigger` as when the document's date reaches its day (`trigger.date`, `trigger.day`, `trigger.reached`); without a document that has the date they are missing (`undated`). Without the trigger, or with another part of `trigger`, `trigger` is an unknown value (`error`), as when the rule is saved.
     """
 
 
@@ -7304,11 +8285,11 @@ class TrashOut(BaseModel):
     trashed_at: Annotated[AwareDatetime, Field(title="Trashed At")]
     trashed_by: Annotated[UUID | None, Field(title="Trashed By")]
     """
-    Who put it there; null if the account is deleted since.
+    The person (kept when their account is deleted); null if a rule put it there.
     """
     reason: TrashReason
     """
-    `deleted`: a person deleted it; `merged`: it was merged into another document (`merged_into`), which took its versions; `split`: it was split into other documents (`split_into`).
+    `deleted`: a person deleted it; `merged`: it was merged into another document (`merged_into`), which took its versions; `split`: it was split into other documents (`split_into`); `rule`: a rule's step `trash` laid it there (`trashed_by` null).
     """
     merged_into: TrashedInto | None
     """
@@ -7363,9 +8344,9 @@ class WebhookCreate(BaseModel):
     """
     Where Lekto sends the events (POST). `http` or `https`; targets in the own network are fine. Redirects are not followed.
     """
-    event_types: Annotated[list[str] | None, Field(max_length=15, title="Event Types")] = []
+    event_types: Annotated[list[str] | None, Field(max_length=18, title="Event Types")] = []
     """
-    Event types: `document.confirmed`, `document.deleted`, `document.filed`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.updated`, or `*` for all, also future ones. None: the webhook serves rules only.
+    Event types: `document.confirmed`, `document.date_reached`, `document.deleted`, `document.filed`, `document.hidden`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.unhidden`, `document.updated`, or `*` for all, also future ones. None: the webhook serves rules only.
     """
     active: Annotated[bool | None, Field(title="Active")] = True
     signed: Annotated[bool | None, Field(title="Signed")] = True
@@ -7581,12 +8562,24 @@ class CodeOut(BaseModel):
 
 
 class ConfigurationOutV0_19(BaseModel):
-    api: ServiceOut
-    worker: ServiceOut | None
+    api: ServiceOutV0_20
+    worker: ServiceOutV0_20 | None
     """
     The worker that started last; null while none has kept its view.
     """
     settings: Annotated[list[SettingOutV0_19], Field(title="Settings")]
+    """
+    Every setting, in the order of the reference.
+    """
+
+
+class ConfigurationOutV0_20(BaseModel):
+    api: ServiceOutV0_20
+    worker: ServiceOutV0_20 | None
+    """
+    The worker that started last; null while none has kept its view.
+    """
+    settings: Annotated[list[SettingOut], Field(title="Settings")]
     """
     Every setting, in the order of the reference.
     """
@@ -7601,6 +8594,10 @@ class ConfigurationOut(BaseModel):
     settings: Annotated[list[SettingOut], Field(title="Settings")]
     """
     Every setting, in the order of the reference.
+    """
+    dates: DatesOut
+    """
+    The daily run of the rules by date and of `document.date_reached`.
     """
 
 
@@ -7787,10 +8784,35 @@ class DocumentChangedV0_19(BaseModel):
     """
 
 
-class DocumentChanged(DocumentChangedV0_19):
+class DocumentChangedV0_20(DocumentChangedV0_19):
     trash: TrashOut | None = None
     """
     Since when and why it lies in the trash; null while it is in use. A document in the trash is read only (`GET /documents/{id}`, its pages, text, files, versions, relations and origin); every change answers 409 `in_trash` until it is restored.
+    """
+
+
+class DocumentChanged(DocumentChangedV0_20):
+    uploaded_by: Annotated[UUID | None, Field(title="Uploaded By")]
+    """
+    Who put the document into Lekto (kept when their account is deleted); information only, no rights come with it.
+    """
+    reviews: Annotated[
+        list[RuleReviewOut] | None, Field(title="Reviews", validate_default=True)
+    ] = []
+    """
+    For editors: the reviews rules asked of the document outside processing, one for each rule. A green document with one stands in its editors' inbox under `review` until a person confirms it (`POST /documents/{id}/confirm`), also in bulk; confirming a yellow or red document ends them too. Empty for readers.
+    """
+    resubmission: ResubmissionOut | None = None
+    """
+    For editors: the day they want to look at it again (`PUT /documents/{id}/resubmission`); null without one, and always for readers.
+    """
+    retention: RetentionOut | None = None
+    """
+    The day it is kept until, from the periods of its type, type groups and tags or set by a person (`GET /documents/{id}/retention`); null without one. A rule by the date `retention` says what happens then.
+    """
+    hidden: HiddenOut | None = None
+    """
+    Since when it is hidden (`PUT /documents/{id}/hidden`); null while it is shown.
     """
 
 
@@ -7869,7 +8891,7 @@ class DocumentDetailsV0_19(BaseModel):
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
 
 
-class DocumentDetails(DocumentDetailsV0_19):
+class DocumentDetailsV0_20(DocumentDetailsV0_19):
     """
     A document's metadata and processing state, with the caller's access.
     """
@@ -7877,6 +8899,35 @@ class DocumentDetails(DocumentDetailsV0_19):
     trash: TrashOut | None = None
     """
     Since when and why it lies in the trash; null while it is in use. A document in the trash is read only (`GET /documents/{id}`, its pages, text, files, versions, relations and origin); every change answers 409 `in_trash` until it is restored.
+    """
+
+
+class DocumentDetails(DocumentDetailsV0_20):
+    """
+    A document's metadata and processing state, with the caller's access.
+    """
+
+    uploaded_by: Annotated[UUID | None, Field(title="Uploaded By")]
+    """
+    Who put the document into Lekto (kept when their account is deleted); information only, no rights come with it.
+    """
+    reviews: Annotated[
+        list[RuleReviewOut] | None, Field(title="Reviews", validate_default=True)
+    ] = []
+    """
+    For editors: the reviews rules asked of the document outside processing, one for each rule. A green document with one stands in its editors' inbox under `review` until a person confirms it (`POST /documents/{id}/confirm`), also in bulk; confirming a yellow or red document ends them too. Empty for readers.
+    """
+    resubmission: ResubmissionOut | None = None
+    """
+    For editors: the day they want to look at it again (`PUT /documents/{id}/resubmission`); null without one, and always for readers.
+    """
+    retention: RetentionOut | None = None
+    """
+    The day it is kept until, from the periods of its type, type groups and tags or set by a person (`GET /documents/{id}/retention`); null without one. A rule by the date `retention` says what happens then.
+    """
+    hidden: HiddenOut | None = None
+    """
+    Since when it is hidden (`PUT /documents/{id}/hidden`); null while it is shown.
     """
 
 
@@ -7968,6 +9019,29 @@ class DocumentPreviewOutV0_19(BaseModel):
     """
 
 
+class DocumentPreviewOutV0_20(BaseModel):
+    """
+    What a change would do; nothing is stored.
+    """
+
+    document: DocumentDetailsV0_20 | None
+    """
+    The document after the change; null if the caller could not read it then.
+    """
+    changed: Annotated[list[str], Field(title="Changed")]
+    """
+    Fields that would change: `title`, `contact`, `document_type`, `topic`, `tags`, `document_date`, `field:<id>`, `space`.
+    """
+    rules: Annotated[list[RuleReportOut] | None, Field(title="Rules")]
+    """
+    For editors: the rules the change would set off, and what they would do.
+    """
+    visibility: VisibilityOut | None
+    """
+    Who would see the document; null if the caller could not read it then.
+    """
+
+
 class DocumentPreviewOut(BaseModel):
     """
     What a change would do; nothing is stored.
@@ -7993,6 +9067,21 @@ class DocumentPreviewOut(BaseModel):
 
 class EditedDocumentsV0_19(BaseModel):
     documents: Annotated[list[DocumentDetailsV0_19], Field(title="Documents")]
+    """
+    In the order of the parts: the document where a part replaces it, a new one for each other part. Each is processed again and waits in the inbox.
+    """
+    deleted: Annotated[bool, Field(title="Deleted")]
+    """
+    No part replaced the document, and it is deleted.
+    """
+    merged: Annotated[list[UUID], Field(title="Merged")]
+    """
+    The other documents of a merge: deleted, their versions now the target's, their relations the target's.
+    """
+
+
+class EditedDocumentsV0_20(BaseModel):
+    documents: Annotated[list[DocumentDetailsV0_20], Field(title="Documents")]
     """
     In the order of the parts: the document where a part replaces it, a new one for each other part. Each is processed again and waits in the inbox.
     """
@@ -8390,7 +9479,7 @@ class ListedDocumentV0_19(BaseModel):
     """
 
 
-class ListedDocument(ListedDocumentV0_19):
+class ListedDocumentV0_20(ListedDocumentV0_19):
     """
     A document of a list or a search, with whether it stands in the caller's inbox.
     """
@@ -8398,6 +9487,39 @@ class ListedDocument(ListedDocumentV0_19):
     trash: TrashOut | None = None
     """
     Since when and why it lies in the trash; null while it is in use. A document in the trash is read only (`GET /documents/{id}`, its pages, text, files, versions, relations and origin); every change answers 409 `in_trash` until it is restored.
+    """
+
+
+class ListedDocument(ListedDocumentV0_20):
+    """
+    A document of a list or a search, with whether it stands in the caller's inbox.
+    """
+
+    uploaded_by: Annotated[UUID | None, Field(title="Uploaded By")]
+    """
+    Who put the document into Lekto (kept when their account is deleted); information only, no rights come with it.
+    """
+    reviews: Annotated[
+        list[RuleReviewOut] | None, Field(title="Reviews", validate_default=True)
+    ] = []
+    """
+    For editors: the reviews rules asked of the document outside processing, one for each rule. A green document with one stands in its editors' inbox under `review` until a person confirms it (`POST /documents/{id}/confirm`), also in bulk; confirming a yellow or red document ends them too. Empty for readers.
+    """
+    resubmission: ResubmissionOut | None = None
+    """
+    For editors: the day they want to look at it again (`PUT /documents/{id}/resubmission`); null without one, and always for readers.
+    """
+    retention: RetentionOut | None = None
+    """
+    The day it is kept until, from the periods of its type, type groups and tags or set by a person (`GET /documents/{id}/retention`); null without one. A rule by the date `retention` says what happens then.
+    """
+    hidden: HiddenOut | None = None
+    """
+    Since when it is hidden (`PUT /documents/{id}/hidden`); null while it is shown.
+    """
+    in_inbox: Annotated[bool, Field(title="In Inbox")]
+    """
+    It stands open in the caller's inbox (`GET /inbox`; with `all_users`, in every user's): in processing, yellow, red, green under a review a rule asked for (until it is confirmed), or new and not seen by the caller.
     """
 
 
@@ -8626,6 +9748,12 @@ class ReviewOutV0_19(BaseModel):
     nodes: Annotated[list[NodeReviewOut], Field(title="Nodes")]
 
 
+class ReviewOutV0_20(BaseModel):
+    document: DocumentDetailsV0_20
+    open: Annotated[list[OpenNodeOut], Field(title="Open")]
+    nodes: Annotated[list[NodeReviewOut], Field(title="Nodes")]
+
+
 class ReviewOut(BaseModel):
     document: DocumentDetails
     open: Annotated[list[OpenNodeOut], Field(title="Open")]
@@ -8634,6 +9762,18 @@ class ReviewOut(BaseModel):
 
 class SearchResultItemV0_19(BaseModel):
     document: ListedDocumentV0_19
+    score: Annotated[float | None, Field(title="Score")]
+    """
+    0 to 1, higher is better; only comparable within one result.
+    """
+    snippet: Annotated[list[SnippetSegment], Field(title="Snippet")]
+    """
+    A piece of the text around the first match, as pieces in order; join `text` for the plain text. Never markup.
+    """
+
+
+class SearchResultItemV0_20(BaseModel):
+    document: ListedDocumentV0_20
     score: Annotated[float | None, Field(title="Score")]
     """
     0 to 1, higher is better; only comparable within one result.
@@ -8668,6 +9808,45 @@ class SearchResultPageV0_19(BaseModel):
     word_total: Annotated[int, Field(title="Word Total")]
     """
     An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first.
+    """
+    next_offset: Annotated[int | None, Field(title="Next Offset")]
+    """
+    Pass as `offset` for the next page; null on the last page.
+    """
+    semantic: Annotated[bool, Field(title="Semantic")]
+    """
+    Whether the meaning took part (`mode` is `hybrid`). False without embeddings, with `semantic_ratio=0`, or when the embedding service did not answer in time: the result is by words only then.
+    """
+    mode: SearchMode
+    """
+    `hybrid`: by words and meaning; `words`: by words alone, the fallback that always stays.
+    """
+    reason: ReasonOut | None
+    """
+    Why by words alone where the meaning was to take part (not for `semantic_ratio=0`): `search_no_embeddings`, `search_embed_timeout`, `search_embed_failed`, `search_embed_dimensions`.
+    """
+    meaning_pending: Annotated[bool, Field(title="Meaning Pending")]
+    """
+    The meaning of the query was not ready in time and is still being made: the event `search.meaning_ready` with this `query` follows on the caller's event stream, and the same search then takes the meaning into account.
+    """
+
+
+class SearchResultPageV0_20(BaseModel):
+    items: Annotated[list[SearchResultItemV0_20], Field(title="Items")]
+    """
+    Best first. A page can hold fewer items than `limit`: hits that the caller may no longer read, or that are gone, are left out.
+    """
+    estimated_total: Annotated[int, Field(title="Estimated Total")]
+    """
+    An estimate of the hits, not exact. At most 1000 hits can be reached. With a filter the index does not hold (a value left out, `without`, `in_inbox`, `conditions`), the hits among the first 10000 of the index, checked and counted exactly; a lower bound where the index has more (`total_at_least`).
+    """
+    total_at_least: Annotated[bool, Field(title="Total At Least")]
+    """
+    `estimated_total` is a lower bound: with a filter the index does not hold, the index has more hits than the 10000 checked. An action on all hits (`POST /documents/bulk` with `q`) is refused then (`bulk_search_too_wide`).
+    """
+    word_total: Annotated[int, Field(title="Word Total")]
+    """
+    An estimate of the hits of the words, not exact: what the words find. With the meaning, the hits beyond were found by it alone; for a single word those that hold it come first. With a filter the index does not hold, the hits of the words among those `estimated_total` counts; a lower bound like it (`total_at_least`).
     """
     next_offset: Annotated[int | None, Field(title="Next Offset")]
     """
@@ -8762,6 +9941,17 @@ class StoredFileOut(BaseModel):
     """
 
 
+class TrashPageV0_20(BaseModel):
+    items: Annotated[list[DocumentDetailsV0_20], Field(title="Items")]
+    """
+    The documents in the trash, the latest put there first, each with `trash`.
+    """
+    next_cursor: Annotated[str | None, Field(title="Next Cursor")]
+    """
+    Pass as `cursor` for the next page; null on the last page.
+    """
+
+
 class TrashPage(BaseModel):
     items: Annotated[list[DocumentDetails], Field(title="Items")]
     """
@@ -8788,7 +9978,7 @@ class ApplyOutcomeOut(BaseModel):
     """
 
 
-class ApplyPreviewItemOut(BaseModel):
+class ApplyPreviewItemOutV0_20(BaseModel):
     document_id: Annotated[UUID, Field(title="Document Id")]
     title: Annotated[str, Field(title="Title")]
     contact_id: Annotated[UUID | None, Field(title="Contact Id")]
@@ -8832,6 +10022,38 @@ class ApplyPreviewItemOut(BaseModel):
     sends_refused: Annotated[list[ReasonOut] | None, Field(title="Sends Refused")] = None
     """
     Requests that would not go, and why (the owner may not read the document).
+    """
+
+
+class ApplyPreviewItemOut(ApplyPreviewItemOutV0_20):
+    reached: Annotated[date_aliased | None, Field(title="Reached")] = None
+    """
+    A rule with the trigger `date`: the day the document's date reached, today or before; null for other rules.
+    """
+
+
+class ApplyPreviewOutV0_20(BaseModel):
+    rule_id: Annotated[UUID, Field(title="Rule Id")]
+    version: Annotated[int, Field(title="Version")]
+    """
+    The version the preview used; pass it to apply.
+    """
+    items: Annotated[list[ApplyPreviewItemOutV0_20], Field(title="Items")]
+    next_cursor: Annotated[str | None, Field(title="Next Cursor")]
+    """
+    Pass as `cursor` for the next page; null when all documents were looked at. A page may hold fewer items than `limit` and still have a next one.
+    """
+    looked_at: Annotated[int, Field(title="Looked At")]
+    """
+    Documents this page looked at, those in `items` among them; add them up.
+    """
+    total: Annotated[int, Field(title="Total")]
+    """
+    Documents the whole dry run looks at: those the rule's conditions on contact, document type, their groups, topic, tags and fields do not rule out; the `looked_at` of all pages add up to it.
+    """
+    max_documents: Annotated[int, Field(title="Max Documents")]
+    """
+    Documents one application takes at most (`LEKTO_RULE_MAX_APPLY_DOCUMENTS`): applying more answers 422 `rule_apply_too_many`; apply the rest in a further run.
     """
 
 
@@ -8879,6 +10101,14 @@ class DocumentFilesOut(BaseModel):
 
 class DocumentPageV0_19(BaseModel):
     items: Annotated[list[ListedDocumentV0_19], Field(title="Items")]
+    next_cursor: Annotated[str | None, Field(title="Next Cursor")]
+    """
+    Pass as `cursor` for the next page; null on the last page.
+    """
+
+
+class DocumentPageV0_20(BaseModel):
+    items: Annotated[list[ListedDocumentV0_20], Field(title="Items")]
     next_cursor: Annotated[str | None, Field(title="Next Cursor")]
     """
     Pass as `cursor` for the next page; null on the last page.
@@ -8974,8 +10204,8 @@ class InboxItemOutV0_19(BaseModel):
     """
 
 
-class InboxItemOut(BaseModel):
-    document: DocumentDetails
+class InboxItemOutV0_20(BaseModel):
+    document: DocumentDetailsV0_20
     tab: InboxTab
     """
     Where it stands: `new` (green by itself, not seen by the caller since it became new), `review` (yellow), `intervene` (red), `processing` (no lane yet), `done` (left the caller's inbox in the last 14 days).
@@ -8991,8 +10221,33 @@ class InboxItemOut(BaseModel):
     """
 
 
+class InboxItemOut(BaseModel):
+    document: DocumentDetails
+    tab: InboxTab
+    """
+    Where it stands: `new` (green by itself, not seen by the caller since it became new), `review` (yellow, or green under a review rules asked for: `document.reviews`), `intervene` (red), `processing` (no lane yet), `done` (left the caller's inbox in the last 14 days).
+    """
+    group: InboxGroup | None
+    """
+    The group it stands in, by what is to be done (`GET /inbox`): `intervene`, a question of a document under review (`document_date`, `contact`, `topic`, `document_type`, `fields`, `space`, `title`, `review`, `other`; a green one: `review`), `processing`, `new`; null under `done`. A yellow document stands once under each question.
+    """
+    open: Annotated[list[OpenNodeOut], Field(title="Open")]
+    done: InboxDoneOut | None
+    """
+    How it left the inbox; `done` only.
+    """
+
+
 class InboxPageV0_19(BaseModel):
     items: Annotated[list[InboxItemOutV0_19], Field(title="Items")]
+    next_cursor: Annotated[str | None, Field(title="Next Cursor")]
+    """
+    Pass as `cursor` for the next page; null on the last page.
+    """
+
+
+class InboxPageV0_20(BaseModel):
+    items: Annotated[list[InboxItemOutV0_20], Field(title="Items")]
     next_cursor: Annotated[str | None, Field(title="Next Cursor")]
     """
     Pass as `cursor` for the next page; null on the last page.
@@ -9483,6 +10738,18 @@ class LensFilterBody(BaseModel):
     """
     Only the documents that stand open in the owner's inbox (true) or those that do not (false), as `in_inbox` of `GET /documents`.
     """
+    hidden: HiddenFilter | None = "false"
+    """
+    The hidden documents, as `hidden` of `GET /documents`: left out by default.
+    """
+    expired: Annotated[bool | None, Field(title="Expired")] = None
+    """
+    As `expired` of `GET /documents`, as of the day it is opened.
+    """
+    resubmission: Annotated[bool | None, Field(title="Resubmission")] = None
+    """
+    As `resubmission` of `GET /documents`.
+    """
     conditions: Annotated[
         AllGroupFilterConditionSchemaInput | AnyGroupFilterConditionSchemaInput | None,
         Field(title="Conditions"),
@@ -9513,7 +10780,7 @@ class LensFilterOutV0_19(BaseModel):
     facts: Annotated[list[FactFilterOutV0_19], Field(title="Facts")]
 
 
-class LensFilterOut(BaseModel):
+class LensFilterOutV0_20(BaseModel):
     """
     The filters of a lens as `LensFilterBody`, each fact with its value, the conditions with
     their reference.
@@ -9552,6 +10819,17 @@ class LensFilterOut(BaseModel):
     """
 
 
+class LensFilterOut(LensFilterOutV0_20):
+    """
+    The filters of a lens as `LensFilterBody`, each fact with its value, the conditions with
+    their reference.
+    """
+
+    hidden: HiddenFilter
+    expired: Annotated[bool | None, Field(title="Expired")]
+    resubmission: Annotated[bool | None, Field(title="Resubmission")]
+
+
 class LensOutV0_19(BaseModel):
     id: Annotated[UUID, Field(title="Id")]
     name: Annotated[str, Field(title="Name")]
@@ -9560,6 +10838,25 @@ class LensOutV0_19(BaseModel):
     Where it stands among the user's lenses, from 0.
     """
     filter: LensFilterOutV0_19
+    query: Annotated[str | None, Field(title="Query")]
+    sort: LensSort | None
+    sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
+    grouping: Grouping
+    layout: Layout
+    card_field_ids: Annotated[list[UUID], Field(title="Card Field Ids")]
+    due_field_id: Annotated[UUID | None, Field(title="Due Field Id")]
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
+
+
+class LensOutV0_20(BaseModel):
+    id: Annotated[UUID, Field(title="Id")]
+    name: Annotated[str, Field(title="Name")]
+    position: Annotated[int, Field(title="Position")]
+    """
+    Where it stands among the user's lenses, from 0.
+    """
+    filter: LensFilterOutV0_20
     query: Annotated[str | None, Field(title="Query")]
     sort: LensSort | None
     sort_field_id: Annotated[UUID | None, Field(title="Sort Field Id")]
@@ -9800,7 +11097,11 @@ type Actions = Annotated[
     | SetFieldAction
     | ForceReviewAction
     | SendWebhookAction
+    | NotifyAction
     | AskWebhookAction
+    | SetResubmissionAction
+    | HideAction
+    | TrashAction
     | ConditionStepAction,
     Field(discriminator="type"),
 ]
@@ -9820,10 +11121,14 @@ class RuleChange(BaseModel):
     Higher first; the order of the log and of suggestions. Conflicts are never decided by priority.
     """
     triggers: Annotated[
-        list[Trigger] | None, Field(max_length=2, min_length=1, title="Triggers")
+        list[Trigger] | None, Field(max_length=3, min_length=1, title="Triggers")
     ] = None
     """
-    `ingest`: when a document arrives; `change`: when a person changes it. A rule with a step that asks a webhook: `ingest` only.
+    `ingest`: when a document arrives; `change`: when a person changes it; `date`: when a date of it is reached (`date`). A rule with a step that asks a webhook: `ingest` only.
+    """
+    date: DateTriggerSchema | None = None
+    """
+    Exactly with the trigger `date`: which date, and when.
     """
     conditions: Annotated[
         AllGroupConditionSchemaInput | AnyGroupConditionSchemaInput, Field(title="Conditions")
@@ -9859,10 +11164,14 @@ class RuleCreate(BaseModel):
     Higher first; the order of the log and of suggestions. Conflicts are never decided by priority.
     """
     triggers: Annotated[
-        list[Trigger] | None, Field(max_length=2, min_length=1, title="Triggers")
+        list[Trigger] | None, Field(max_length=3, min_length=1, title="Triggers")
     ] = None
     """
-    `ingest`: when a document arrives; `change`: when a person changes it. A rule with a step that asks a webhook: `ingest` only.
+    `ingest`: when a document arrives; `change`: when a person changes it; `date`: when a date of it is reached (`date`). A rule with a step that asks a webhook: `ingest` only.
+    """
+    date: DateTriggerSchema | None = None
+    """
+    Exactly with the trigger `date`: which date, and when.
     """
     conditions: Annotated[
         AllGroupConditionSchemaInput | AnyGroupConditionSchemaInput, Field(title="Conditions")
@@ -9899,7 +11208,11 @@ type Actions2 = Annotated[
     | SetFieldAction
     | ForceReviewAction
     | SendWebhookAction
+    | NotifyAction
     | AskWebhookAction
+    | SetResubmissionAction
+    | HideAction
+    | TrashAction
     | ConditionStepOut,
     Field(discriminator="type"),
 ]
@@ -9931,6 +11244,23 @@ type Actions2V0_19 = Annotated[
     | SendWebhookAction
     | AskWebhookAction
     | ConditionStepActionOutputV0_19,
+    Field(discriminator="type"),
+]
+
+
+type Actions2V0_20 = Annotated[
+    SetSpaceAction
+    | SetContactAction
+    | SetDocumentTypeAction
+    | SetTopicAction
+    | SetTitleAction
+    | AddTagsAction
+    | RemoveTagsAction
+    | SetFieldAction
+    | ForceReviewAction
+    | SendWebhookAction
+    | AskWebhookAction
+    | ConditionStepOut,
     Field(discriminator="type"),
 ]
 
@@ -9970,10 +11300,49 @@ class RuleOutV0_19(BaseModel):
     updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
 
 
+class RuleOutV0_20(BaseModel):
+    name: Annotated[str, Field(title="Name")]
+    priority: Annotated[int, Field(title="Priority")]
+    triggers: Annotated[list[Trigger], Field(title="Triggers")]
+    conditions: Annotated[
+        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput, Field(title="Conditions")
+    ]
+    actions: Annotated[list[Actions2V0_20], Field(title="Actions")]
+    id: Annotated[UUID, Field(title="Id")]
+    scope: RuleScope
+    space_id: Annotated[UUID | None, Field(title="Space Id")]
+    """
+    The space the rule belongs to and acts in; None for global rules.
+    """
+    version: Annotated[int, Field(title="Version")]
+    """
+    The current version.
+    """
+    enabled: Annotated[bool, Field(title="Enabled")]
+    disabled_reason: Annotated[str | None, Field(title="Disabled Reason")]
+    """
+    Why the rule was disabled automatically, e.g. a contact it uses was deleted, in English.
+    """
+    disabled_reasons: Annotated[list[ReasonOut] | None, Field(title="Disabled Reasons")] = None
+    """
+    The same with its code (one, or none).
+    """
+    managed_by_document_type_id: Annotated[UUID | None, Field(title="Managed By Document Type Id")]
+    """
+    The document type whose title pattern this rule is: it follows the type and is read-only (changing, switching or deleting it is 409); None for other rules.
+    """
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    updated_at: Annotated[AwareDatetime, Field(title="Updated At")]
+
+
 class RuleOut(BaseModel):
     name: Annotated[str, Field(title="Name")]
     priority: Annotated[int, Field(title="Priority")]
     triggers: Annotated[list[Trigger], Field(title="Triggers")]
+    date: DateTriggerSchema | None = None
+    """
+    With the trigger `date`: which date, and when.
+    """
     conditions: Annotated[
         AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput, Field(title="Conditions")
     ]
@@ -9996,6 +11365,10 @@ class RuleOut(BaseModel):
     disabled_reasons: Annotated[list[ReasonOut] | None, Field(title="Disabled Reasons")] = None
     """
     The same with its code (one, or none).
+    """
+    dates_since: Annotated[AwareDatetime | None, Field(title="Dates Since")]
+    """
+    With the trigger `date`: since when the rule waits for its dates, when its date was set or it was switched on last; a day before it does not set it off.
     """
     managed_by_document_type_id: Annotated[UUID | None, Field(title="Managed By Document Type Id")]
     """
@@ -10030,10 +11403,43 @@ class RuleVersionOutV0_19(BaseModel):
     created_by: Annotated[UUID | None, Field(title="Created By")]
 
 
+class RuleVersionOutV0_20(BaseModel):
+    name: Annotated[str, Field(title="Name")]
+    priority: Annotated[int, Field(title="Priority")]
+    triggers: Annotated[list[Trigger], Field(title="Triggers")]
+    conditions: Annotated[
+        AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput | None,
+        Field(title="Conditions"),
+    ]
+    """
+    None: an update dropped every condition of this version (they named kinds of facts Lekto no longer knows); it matches no document, and applying it is 422 (`rule_conditions_dropped`).
+    """
+    actions: Annotated[list[Actions2V0_20], Field(title="Actions")]
+    rule_id: Annotated[UUID, Field(title="Rule Id")]
+    version: Annotated[int, Field(title="Version")]
+    """
+    Counts from 1; every change of the content or of the space adds one.
+    """
+    scope: RuleScope
+    """
+    Where the rule belonged with this version.
+    """
+    space_id: Annotated[UUID | None, Field(title="Space Id")]
+    """
+    The space the rule belonged to with this version; None: global. A version whose space differs from the one before moved the rule.
+    """
+    created_at: Annotated[AwareDatetime, Field(title="Created At")]
+    created_by: Annotated[UUID | None, Field(title="Created By")]
+
+
 class RuleVersionOut(BaseModel):
     name: Annotated[str, Field(title="Name")]
     priority: Annotated[int, Field(title="Priority")]
     triggers: Annotated[list[Trigger], Field(title="Triggers")]
+    date: DateTriggerSchema | None = None
+    """
+    With the trigger `date`: which date, and when.
+    """
     conditions: Annotated[
         AllGroupConditionSchemaOutput | AnyGroupConditionSchemaOutput | None,
         Field(title="Conditions"),
@@ -10078,27 +11484,33 @@ AnyGroupMailConditionBodyOutput.model_rebuild()
 LensCreate.model_rebuild()
 
 
+type AccountOutAny = AccountOut | AccountOutV0_20
 type AllGroupConditionSchemaOutputAny = AllGroupConditionSchemaOutput | AllGroupConditionSchemaOutputV0_19
 type AnyGroupConditionSchemaOutputAny = AnyGroupConditionSchemaOutput | AnyGroupConditionSchemaOutputV0_19
+type ApplyPreviewItemOutAny = ApplyPreviewItemOut | ApplyPreviewItemOutV0_20
+type ApplyPreviewOutAny = ApplyPreviewOut | ApplyPreviewOutV0_20
 type ClassifierStatusOutAny = ClassifierStatusOut | ClassifierStatusOutV0_17
 type ConditionSchemaAny = ConditionSchema | ConditionSchemaV0_19
-type ConfigurationOutAny = ConfigurationOut | ConfigurationOutV0_19
-type DocumentChangedAny = DocumentChanged | DocumentChangedV0_19
-type DocumentDetailsAny = DocumentDetails | DocumentDetailsV0_19
+type ConfigurationOutAny = ConfigurationOut | ConfigurationOutV0_20 | ConfigurationOutV0_19
+type DocumentChangedAny = DocumentChanged | DocumentChangedV0_20 | DocumentChangedV0_19
+type DocumentDetailsAny = DocumentDetails | DocumentDetailsV0_20 | DocumentDetailsV0_19
 type DocumentNumberOutAny = DocumentNumberOut | DocumentNumberOutV0_19
-type DocumentPageAny = DocumentPage | DocumentPageV0_19
-type DocumentPreviewOutAny = DocumentPreviewOut | DocumentPreviewOutV0_19
-type EditedDocumentsAny = EditedDocuments | EditedDocumentsV0_19
+type DocumentPageAny = DocumentPage | DocumentPageV0_20 | DocumentPageV0_19
+type DocumentPreviewOutAny = DocumentPreviewOut | DocumentPreviewOutV0_20 | DocumentPreviewOutV0_19
+type DocumentTypeOutAny = DocumentTypeOut | DocumentTypeOutV0_20
+type EditedDocumentsAny = EditedDocuments | EditedDocumentsV0_20 | EditedDocumentsV0_19
+type EventBodyAny = EventBody | EventBodyV0_20
 type FactFilterOutAny = FactFilterOut | FactFilterOutV0_19
 type FactsOutAny = FactsOut | FactsOutV0_19
+type FieldOutAny = FieldOut | FieldOutV0_20
 type FoundIdentifierOutAny = FoundIdentifierOut | FoundIdentifierOutV0_19
-type InboxItemOutAny = InboxItemOut | InboxItemOutV0_19
-type InboxPageAny = InboxPage | InboxPageV0_19
-type LensFilterOutAny = LensFilterOut | LensFilterOutV0_19
-type LensOutAny = LensOut | LensOutV0_19
-type ListedDocumentAny = ListedDocument | ListedDocumentV0_19
+type InboxItemOutAny = InboxItemOut | InboxItemOutV0_20 | InboxItemOutV0_19
+type InboxPageAny = InboxPage | InboxPageV0_20 | InboxPageV0_19
+type LensFilterOutAny = LensFilterOut | LensFilterOutV0_20 | LensFilterOutV0_19
+type LensOutAny = LensOut | LensOutV0_20 | LensOutV0_19
+type ListedDocumentAny = ListedDocument | ListedDocumentV0_20 | ListedDocumentV0_19
 type MailboxOutAny = MailboxOut | MailboxOutV0_19
-type MeAny = Me | MeV0_18
+type MeAny = Me | MeV0_20 | MeV0_18
 type ModelCallOutAny = ModelCallOut | ModelCallOutV0_16
 type OpenDetailOutAny = OpenDetailOut | OpenDetailOutV0_19
 type OriginOutAny = OriginOut | OriginOutV0_19
@@ -10106,16 +11518,22 @@ type PipelineOutAny = PipelineOut | PipelineOutV0_16
 type PlaceOutAny = PlaceOut | PlaceOutV0_19
 type PlacesOutAny = PlacesOut | PlacesOutV0_19
 type ProposeContextAny = ProposeContext | ProposeContextV0_19
-type PushPreferencesBodyAny = PushPreferencesBody | PushPreferencesBodyV0_19
+type PushPreferencesBodyAny = PushPreferencesBody | PushPreferencesBodyV0_20 | PushPreferencesBodyV0_19
 type ReadingOutAny = ReadingOut | ReadingOutV0_16
-type RelatedDocumentOutAny = RelatedDocumentOut | RelatedDocumentOutV0_19
-type RelatedOutAny = RelatedOut | RelatedOutV0_19
-type RelationsOutAny = RelationsOut | RelationsOutV0_19
-type ReviewOutAny = ReviewOut | ReviewOutV0_19
-type RuleOutAny = RuleOut | RuleOutV0_19
-type RuleVersionOutAny = RuleVersionOut | RuleVersionOutV0_19
+type RelatedDocumentOutAny = RelatedDocumentOut | RelatedDocumentOutV0_20 | RelatedDocumentOutV0_19
+type RelatedOutAny = RelatedOut | RelatedOutV0_20 | RelatedOutV0_19
+type RelationsOutAny = RelationsOut | RelationsOutV0_20 | RelationsOutV0_19
+type ReviewOutAny = ReviewOut | ReviewOutV0_20 | ReviewOutV0_19
+type RuleOutAny = RuleOut | RuleOutV0_20 | RuleOutV0_19
+type RuleVersionOutAny = RuleVersionOut | RuleVersionOutV0_20 | RuleVersionOutV0_19
 type RunExchangeOutAny = RunExchangeOut | RunExchangeOutV0_16
-type SearchResultItemAny = SearchResultItem | SearchResultItemV0_19
-type SearchResultPageAny = SearchResultPage | SearchResultPageV0_19
+type SearchResultItemAny = SearchResultItem | SearchResultItemV0_20 | SearchResultItemV0_19
+type SearchResultPageAny = SearchResultPage | SearchResultPageV0_20 | SearchResultPageV0_19
+type ServiceOutAny = ServiceOut | ServiceOutV0_20
+type SessionOutAny = SessionOut | SessionOutV0_20
 type SettingOutAny = SettingOut | SettingOutV0_19
+type TagOutAny = TagOut | TagOutV0_20
+type TemplatePreviewOutAny = TemplatePreviewOut | TemplatePreviewOutV0_20
+type TrashPageAny = TrashPage | TrashPageV0_20
+type UserOutAny = UserOut | UserOutV0_20
 type VisionOutAny = VisionOut | VisionOutV0_16
