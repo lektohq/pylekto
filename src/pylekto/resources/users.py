@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 from pylekto._http import body
 from pylekto._versions import Answer
 from pylekto.models import (
-    AccountOut,
+    AccountOutAny,
     ProfileOut,
     ProfilePatch,
     UserCreate,
-    UserOut,
+    UserOutAny,
     UserPatch,
     UserRemovalOut,
 )
@@ -20,19 +20,20 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_USERS = Answer(list[UserOut])
-_USER: Answer[AccountOut | UserOut] = Answer(AccountOut | UserOut)
+_USERS: Answer[list[UserOutAny]] = Answer(list[UserOutAny])
+_ONE: Answer[UserOutAny] = Answer(UserOutAny)
+_USER: Answer[AccountOutAny | UserOutAny] = Answer(AccountOutAny | UserOutAny)
 
 
 class UsersResource(Resource):
     """The users: who may sign in, with which role, and their profiles.
 
-    Creating a user with a password or the role admin, resetting a sign-in and deleting a user
-    need a session; pylekto works with tokens only and leaves them out.
+    Creating a user with a password or the role admin, resetting a sign-in, deleting a user and
+    restoring a deleted one need a session; pylekto works with tokens only and leaves them out.
     """
 
-    async def list(self) -> builtins.list[UserOut]:
-        """Return every user.
+    async def list(self) -> builtins.list[UserOutAny]:
+        """Return every user, the deactivated and deleted ones too (``active``, ``deleted_at``).
 
         Example::
 
@@ -42,7 +43,7 @@ class UsersResource(Resource):
         """
         return await self._http.call_as("GET", "/users", _USERS)
 
-    async def create(self, user: UserCreate) -> UserOut:
+    async def create(self, user: UserCreate) -> UserOutAny:
         """Create a user without a password (one who signs in through the identity provider).
 
         Args:
@@ -53,9 +54,9 @@ class UsersResource(Resource):
             jane = await lekto.users.create(UserCreate(username="jane", display_name="Jane Doe"))
 
         """
-        return await self._http.call("POST", "/users", UserOut, json=body(user))
+        return await self._http.call_as("POST", "/users", _ONE, json=body(user))
 
-    async def get(self, user_id: Id) -> AccountOut | UserOut:
+    async def get(self, user_id: Id) -> AccountOutAny | UserOutAny:
         """Return a user; an admin also sees the account (sign-in, second factor, links).
 
         Args:
@@ -68,7 +69,7 @@ class UsersResource(Resource):
         """
         return await self._http.call_as("GET", t"/users/{user_id}", _USER)
 
-    async def update(self, user_id: Id, changes: UserPatch) -> UserOut:
+    async def update(self, user_id: Id, changes: UserPatch) -> UserOutAny:
         """Change a user's role or whether they are active.
 
         Args:
@@ -80,7 +81,7 @@ class UsersResource(Resource):
             await lekto.users.update(user_id, UserPatch(active=False))
 
         """
-        return await self._http.call("PATCH", t"/users/{user_id}", UserOut, json=body(changes))
+        return await self._http.call_as("PATCH", t"/users/{user_id}", _ONE, json=body(changes))
 
     async def profile(self, user_id: Id) -> ProfileOut:
         """Return a user's profile: names, birth date, identifiers, numbers.

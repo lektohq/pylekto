@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import cursor_items, query
 from pylekto._versions import Answer
-from pylekto.models import DocumentCountOut, DocumentDetailsAny, TrashPage
+from pylekto.models import DocumentCountOut, DocumentDetailsAny, TrashPageAny
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from pylekto.types import Id
 
 _DETAILS: Answer[DocumentDetailsAny] = Answer(DocumentDetailsAny)
+_PAGE: Answer[TrashPageAny] = Answer(TrashPageAny)
 
 
 class TrashResource(Resource):
@@ -34,7 +35,7 @@ class TrashResource(Resource):
 
         """
 
-        async def fetch(cursor: str | None) -> TrashPage:
+        async def fetch(cursor: str | None) -> TrashPageAny:
             return await self.page(cursor=cursor, limit=page_size, all_users=all_users)
 
         return cursor_items(fetch)
@@ -45,7 +46,7 @@ class TrashResource(Resource):
         cursor: str | None = None,
         limit: int | None = None,
         all_users: bool | None = None,
-    ) -> TrashPage:
+    ) -> TrashPageAny:
         """Return one page of the trash; ``next_cursor`` leads to the next.
 
         Args:
@@ -60,7 +61,7 @@ class TrashResource(Resource):
 
         """
         params = query(cursor=cursor, limit=limit, all_users=all_users)
-        return await self._http.get("/documents/trash", TrashPage, params=params)
+        return await self._http.call_as("GET", "/documents/trash", _PAGE, params=params)
 
     async def count(self, *, all_users: bool | None = None) -> DocumentCountOut:
         """Count the documents in the trash.
