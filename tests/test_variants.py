@@ -1264,6 +1264,136 @@ UNCHECKED: dict[tuple[str, str], str] = {
             "without",
         )
     },
+    **{
+        ("0.21", f"{operation} assignment: template"): (
+            "a field computed from its template (Lekto 0.23.0); Lekto 0.22.0 answers 422"
+        )
+        for operation in ("POST /fields", "PATCH /fields/{}")
+    },
+    **{
+        ("0.21", f"{operation} assignment: template"): (
+            "the choice it shares with the fields gains template (Lekto 0.23.0), which Lekto "
+            "refuses for a tag (422 template_fields_only), as Lekto 0.22.0 does"
+        )
+        for operation in ("POST /tags", "PATCH /tags/{}")
+    },
+    ("0.21", "POST /templates/preview purpose: field"): (
+        "the preview of a template field (Lekto 0.23.0); Lekto 0.22.0 answers 422"
+    ),
+    (
+        "0.21",
+        (
+            "POST /documents metadata.review[].code: field_is_template, field_set_by_rules, "
+            "field_used_by_retention, field_used_by_template_fields, resubmission_by_person, "
+            "resubmission_in_past, resubmission_not_due, resubmission_without_base, "
+            "rule_notifies_non_member, template_field_failed, template_field_missing, "
+            "template_field_needs_template, template_fields_cycle, template_fields_only, "
+            "template_only_for_template_fields, type_used_by_template_fields, user_deleted, "
+            "user_not_deleted"
+        ),
+    ): "ReasonCode gains the reasons of template fields, resubmissions, rules that notify and "
+    "deleted users (Lekto 0.23.0); Lekto 0.22.0 answers 422",
+    ("0.21", "POST /documents/bulk action.kind: hide, resubmit, unhide"): (
+        "a change of many documents resubmits, hides or shows them (Lekto 0.23.0); Lekto 0.22.0 "
+        "answers 422"
+    ),
+    **{
+        ("0.21", f"POST /documents/bulk action.{name}"): (
+            "the day and note of resubmit (Lekto 0.23.0); Lekto 0.22.0 answers 422"
+        )
+        for name in ("day", "note")
+    },
+    **{
+        ("0.21", f"{operation} {conditions}[].field: resubmission, retention"): (
+            "a condition on the resubmission or the retention date (Lekto 0.23.0); Lekto 0.22.0 "
+            "answers 422"
+        )
+        for operation, prefix in (
+            ("POST /documents/conditions", ""),
+            ("POST /lenses", "filter."),
+            ("PATCH /lenses/{}", "filter."),
+        )
+        for conditions in (f"{prefix}conditions.all", f"{prefix}conditions.any")
+    },
+    **{
+        ("0.21", f"{operation} filter.{name}"): (
+            "a lens takes hidden, expired or resubmitted documents (Lekto 0.23.0); Lekto 0.22.0 "
+            "answers 422"
+        )
+        for operation in ("POST /lenses", "PATCH /lenses/{}")
+        for name in ("expired", "hidden", "resubmission")
+    },
+    **{
+        ("0.21", f"{operation} {conditions}[].field: hidden, resubmission, retention"): (
+            "a rule's condition on the state hidden, the resubmission or the retention date "
+            "(Lekto 0.23.0); Lekto 0.22.0 answers 422"
+        )
+        for operation in ("POST /rules", "PUT /rules/{}")
+        for conditions in (
+            "conditions.all",
+            "conditions.any",
+            "actions[].conditions.all",
+            "actions[].conditions.any",
+        )
+    },
+    **{
+        ("0.21", f"{operation} actions[].type: hide, notify, set_resubmission, trash"): (
+            "a rule notifies, sets a resubmission, hides or trashes (Lekto 0.23.0); Lekto 0.22.0 "
+            "answers 422"
+        )
+        for operation in ("POST /rules", "PUT /rules/{}")
+    },
+    **{
+        ("0.21", f"{operation} actions[].{name}"): (
+            "the fields of the actions notify and set_resubmission (Lekto 0.23.0); Lekto 0.22.0 "
+            "answers 422"
+        )
+        for operation in ("POST /rules", "PUT /rules/{}")
+        for name in ("date", "note", "recipients", "text", "title", "user_ids")
+    },
+    **{
+        ("0.21", f"{operation} triggers[]: date"): (
+            "a rule runs when a date is reached (Lekto 0.23.0); Lekto 0.22.0 answers 422"
+        )
+        for operation in ("POST /rules", "PUT /rules/{}")
+    },
+    **{
+        (
+            "0.21",
+            (
+                f"{operation} triggers was "
+                '{"maxItems": 2, "minItems": 1, "type": "array"} and is '
+                '{"maxItems": 3, "minItems": 1, "type": "array"}'
+            ),
+        ): "the trigger date (Lekto 0.23.0); Lekto 0.22.0 answers 422 for 3"
+        for operation in ("POST /rules", "PUT /rules/{}")
+    },
+    (
+        "0.21",
+        (
+            'PATCH /webhooks/{} event_types was {"maxItems": 15, "type": "array"} '
+            '{"type": "null"} and is {"maxItems": 18, "type": "array"} {"type": "null"}'
+        ),
+    ): "the events date_reached, hidden and unhidden (Lekto 0.23.0); Lekto 0.22.0 answers 422 "
+    "for 16 to 18",
+    (
+        "0.21",
+        (
+            'POST /webhooks event_types was {"default": [], "maxItems": 15, "type": "array"} '
+            'and is {"default": [], "maxItems": 18, "type": "array"}'
+        ),
+    ): "the events date_reached, hidden and unhidden (Lekto 0.23.0); Lekto 0.22.0 answers 422 "
+    "for 16 to 18",
+    (
+        "0.21",
+        (
+            'PUT /push/preferences kinds was required {"maxItems": 5, "type": "array"} and is '
+            'required {"maxItems": 6, "type": "array"}'
+        ),
+    ): "a push of a rule (Lekto 0.23.0); Lekto 0.22.0 answers 422 for 6",
+    ("0.21", "PUT /push/preferences kinds[]: rule"): (
+        "a push of a rule (Lekto 0.23.0); Lekto 0.22.0 answers 422"
+    ),
 }
 
 
