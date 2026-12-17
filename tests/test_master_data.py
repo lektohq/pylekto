@@ -1,5 +1,6 @@
 """Tests of users, spaces, identifiers and the master data against the snapshot."""
 
+import json
 from collections.abc import Awaitable, Callable
 from datetime import date
 
@@ -9,12 +10,16 @@ from pylekto import LektoClient, LektoForbiddenError, LektoServerError, LektoVal
 from pylekto.models import (
     ContactCreate,
     ContactPatch,
+    DateTriggerSchema,
     DocumentTypeCreate,
+    DocumentTypeOut,
     DocumentTypePatch,
     FieldAssignmentsIn,
     FieldCreate,
+    FieldOut,
     FieldPatch,
     IdentifierAttach,
+    KeptForGood,
     MemberIn,
     OpenDecisionsIn,
     ProfilePatch,
@@ -22,12 +27,13 @@ from pylekto.models import (
     SpaceCreate,
     SpacePatch,
     TagCreate,
+    TagOut,
     TagPatch,
     UserCreate,
     UserPatch,
 )
 
-from .conftest import Api, Snapshot, assert_sent, snapshot
+from .conftest import Api, Snapshot, assert_sent, expected, plain, snapshot
 
 type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
@@ -92,6 +98,17 @@ ANSWERS: dict[str, Call] = {
     "fields_values": lambda lekto, r: lekto.fields.values(r.segment(2)),
     "fields_update": lambda lekto, r: lekto.fields.update(
         r.segment(2), FieldPatch.model_validate(r.json)
+    ),
+    "fields_recompute": lambda lekto, r: lekto.fields.recompute(r.segment(2)),
+    "fields_computed": lambda lekto, r: lekto.fields.computed(r.segment(2)),
+    "fields_switch_preview": lambda lekto, r: lekto.fields.switch_preview(
+        r.segment(2), r.json["template"]
+    ),
+    "document_types_retention_outlook": lambda lekto, r: lekto.document_types.retention_outlook(
+        r.segment(2), DateTriggerSchema.model_validate(r.json["retention"])
+    ),
+    "tags_retention_outlook": lambda lekto, r: lekto.tags.retention_outlook(
+        r.segment(2), DateTriggerSchema.model_validate(r.json["retention"])
     ),
     "open_identifiers_page": lambda lekto, _: lekto.open_identifiers.page(limit=5),
     "open_identifiers_search": lambda lekto, r: lekto.open_identifiers.search_page(
@@ -178,6 +195,58 @@ async def test_only_a_document_tag_closes(api: Api, lekto: LektoClient) -> None:
     assert_sent(api, recorded)
     assert raised.value.reason is not None
     assert raised.value.reason.code == "closed_document_tags_only"
+
+
+async def test_a_type_keeps_its_documents_for_a_period_a_tag_for_good(
+    api: Api, lekto: LektoClient
+) -> None:
+    """A period counts from a date of the document; kept for good, they never expire."""
+    recorded = api.replay("document_types_update_retention")
+    document_type = await lekto.document_types.update(
+        recorded.segment(2), DocumentTypePatch.model_validate(recorded.json)
+    )
+    assert_sent(api, recorded)
+    assert plain(document_type) == expected(document_type, recorded)
+    assert isinstance(document_type, DocumentTypeOut)
+    assert isinstance(document_type.retention, DateTriggerSchema)
+    recorded = api.replay("tags_update_retention")
+    tag = await lekto.tags.update(recorded.segment(2), TagPatch.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(tag) == expected(tag, recorded)
+    assert isinstance(tag, TagOut)
+    assert tag.retention == KeptForGood(never=True)
+
+
+@pytest.mark.parametrize(
+    ("retention", "sent"),
+    [(None, None), (KeptForGood(never=True), {"never": True})],
+)
+async def test_the_outlook_of_no_period_or_of_one_for_good(
+    api: Api, lekto: LektoClient, retention: KeptForGood | None, sent: object
+) -> None:
+    """No period goes as null, one for good as ``never``; types and tags send them alike."""
+    recorded = snapshot("tags_retention_outlook")
+    type_id = "0199a3c4-0000-7000-8000-0000000000aa"
+    api.answer("POST", recorded.path, json=recorded.body)
+    api.answer("POST", f"/document-types/{type_id}/retention-outlook", json=recorded.body)
+    outlook = await lekto.tags.retention_outlook(recorded.segment(2), retention)
+    assert outlook.documents == recorded.body["documents"]
+    await lekto.document_types.retention_outlook(type_id, retention)
+    assert [json.loads(request.content) for request in api.requests] == [{"retention": sent}] * 2
+
+
+async def test_a_field_computed_from_a_template(api: Api, lekto: LektoClient) -> None:
+    """A field Lekto computes from a template says so and names it; deleting it answers 204."""
+    recorded = api.replay("fields_create_template")
+    field = await lekto.fields.create(FieldCreate.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(field) == expected(field, recorded)
+    assert isinstance(field, FieldOut)
+    assert field.assignment == "template"
+    assert field.template == recorded.json["template"]
+    deleted = api.replay("fields_delete_template")
+    await lekto.fields.delete(deleted.segment(2))
+    assert_sent(api, deleted)
 
 
 async def test_logo_not_fetched(api: Api, lekto: LektoClient) -> None:

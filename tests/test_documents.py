@@ -17,8 +17,11 @@ from pylekto.models import (
     DocumentPatch,
     FactDecisionIn,
     ImportedMetadataIn,
+    LaterIn,
     ModelCallOut,
     ReprocessRequest,
+    ResubmissionIn,
+    RetentionIn,
 )
 
 from .conftest import DOCUMENT_ID, Api, Snapshot, assert_sent, expected, plain, snapshot
@@ -101,6 +104,23 @@ ANSWERS: dict[str, Call] = {
     ),
     "documents_series": lambda lekto, r: lekto.documents.series(r.segment(2), tz=r.params["tz"]),
     "documents_accept": lambda lekto, r: lekto.documents.accept(r.segment(2)),
+    "documents_set_resubmission": lambda lekto, r: lekto.documents.set_resubmission(
+        r.segment(2), ResubmissionIn.model_validate(r.json)
+    ),
+    "documents_resubmission": lambda lekto, r: lekto.documents.resubmission(r.segment(2)),
+    "documents_resubmit_later": lambda lekto, r: lekto.documents.resubmit_later(
+        r.segment(2), LaterIn.model_validate(r.json)
+    ),
+    "documents_set_retention": lambda lekto, r: lekto.documents.set_retention(
+        r.segment(2), RetentionIn.model_validate(r.json)
+    ),
+    "documents_retention": lambda lekto, r: lekto.documents.retention(r.segment(2)),
+    "documents_delete_retention": lambda lekto, r: lekto.documents.delete_retention(r.segment(2)),
+    "documents_page_hidden": lambda lekto, _: lekto.documents.page(limit=5, hidden="true"),
+    "documents_count_resubmission": lambda lekto, _: lekto.documents.count(
+        resubmission=True, hidden="any"
+    ),
+    "documents_count_expired": lambda lekto, _: lekto.documents.count(expired=True),
     "trash_page": lambda lekto, _: lekto.trash.page(limit=5),
     "trash_count": lambda lekto, _: lekto.trash.count(),
     "trash_restore": lambda lekto, r: lekto.trash.restore(r.segment(2)),
@@ -120,6 +140,11 @@ EMPTY: dict[str, Call] = {
     "documents_move": lambda lekto, r: lekto.documents.move(r.segment(2), r.json["space_id"]),
     "documents_delete": lambda lekto, r: lekto.documents.delete(r.segment(2)),
     "documents_discard": lambda lekto, r: lekto.documents.discard(r.segment(2)),
+    "documents_delete_resubmission": lambda lekto, r: lekto.documents.delete_resubmission(
+        r.segment(2)
+    ),
+    "documents_hide": lambda lekto, r: lekto.documents.hide(r.segment(2)),
+    "documents_unhide": lambda lekto, r: lekto.documents.unhide(r.segment(2)),
     "trash_purge": lambda lekto, r: lekto.trash.purge(r.segment(3)),
     "search_warm": lambda lekto, _: lekto.search.warm(),
     "search_reindex": lambda lekto, _: lekto.search.reindex(),
