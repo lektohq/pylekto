@@ -16,6 +16,7 @@ from pylekto.models import (
     DecidedVia,
     DeliveryOutcome,
     FolderOutcome,
+    HiddenFilter,
     IdentifierKind,
     InboxTab,
     JobState,
@@ -88,6 +89,15 @@ class DocumentFilter(TypedDict, total=False):
     ``in_inbox`` marks them and ``GET /inbox/summary`` counts them: in processing, to review, to
     intervene, or new and not seen by the caller since; in the spaces the caller edits, with
     ``all_users`` in every user's inbox, with the caller's own seen marks."""
+    hidden: HiddenFilter
+    """The hidden documents: left out (``"false"``, Lekto's default), only they (``"true"``),
+    or both (``"any"``)."""
+    expired: bool
+    """Documents whose retention date has come, today or before (``True``), or those without
+    one or with a later one (``False``)."""
+    resubmission: bool
+    """Documents with a resubmission set (``True``) or without one (``False``), as their
+    editors see it: in a space the caller only reads, a document counts as without one."""
 
 
 class SearchFilter(DocumentFilter, total=False):
