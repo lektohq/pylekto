@@ -1,0 +1,32 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "DELETE",
+  "operation": "/spaces/{id}/members/{user_id}",
+  "path": "/spaces/01a282ef-2ce7-73bc-b53b-74504a20c515/members/01a282ef-2ba0-72e4-825d-5e6a348b9150",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a282ef-2ce7-73bc-b53b-74504a20c515",
+    "name": "Muster Household",
+    "personal_of": null,
+    "description": "Shared documents",
+    "role": "edit",
+    "members": [
+      {
+        "user_id": "01a282ea-6880-760f-8101-565bde75a385",
+        "role": "edit",
+        "username": "admin",
+        "display_name": null,
+        "active": true
+      }
+    ],
+    "created_at": "2026-12-17T07:37:22.407135Z",
+    "version": 4
+  }
+}

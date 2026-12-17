@@ -27,6 +27,7 @@ from pylekto.models import (
     ExchangeNode,
     FactDecisionIn,
     FactsOutAny,
+    LaterIn,
     ListedDocumentAny,
     LogEntry,
     OriginOutAny,
@@ -34,6 +35,10 @@ from pylekto.models import (
     PlaceOutAny,
     ReadingOutAny,
     ReprocessRequest,
+    ResubmissionIn,
+    ResubmissionState,
+    RetentionIn,
+    RetentionState,
     ReviewOutAny,
     RunExchangeOutAny,
     SeriesPlaceOut,
@@ -741,6 +746,160 @@ class DocumentsResource(Resource):
 
         """
         await self._http.call_empty("DELETE", t"/documents/{document_id}/seen")
+
+    async def resubmission(self, document_id: Id) -> ResubmissionState:
+        """Return a document's resubmission and the rules by its date that reach the document.
+
+        Editors of its space and admins; a reader is refused (:class:`pylekto.LektoForbiddenError`).
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            state = await lekto.documents.resubmission(document_id)
+            if state.resubmission is not None:
+                print(state.resubmission.day, state.resubmission.note)
+
+        """
+        return await self._http.get(t"/documents/{document_id}/resubmission", ResubmissionState)
+
+    async def set_resubmission(
+        self, document_id: Id, resubmission: ResubmissionIn
+    ) -> ResubmissionState:
+        """Set the day a document's editors want to look at it again, with a note.
+
+        It replaces the one the document has; a day before today is refused
+        (:class:`pylekto.LektoValidationError`).
+
+        Args:
+            document_id: The document.
+            resubmission: The day and the note.
+
+        Example::
+
+            await lekto.documents.set_resubmission(
+                document_id, ResubmissionIn(day=date(2027, 3, 1), note="Has the refund come?")
+            )
+
+        """
+        return await self._http.call(
+            "PUT",
+            t"/documents/{document_id}/resubmission",
+            ResubmissionState,
+            json=body(resubmission),
+        )
+
+    async def delete_resubmission(self, document_id: Id) -> None:
+        """Remove a document's resubmission.
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            await lekto.documents.delete_resubmission(document_id)
+
+        """
+        await self._http.call_empty("DELETE", t"/documents/{document_id}/resubmission")
+
+    async def resubmit_later(self, document_id: Id, later: LaterIn) -> ResubmissionState:
+        """Move a due resubmission (today or before) to a later day, as "Later" in the inbox does.
+
+        The reviews the rules by the date ``resubmission`` asked for end; nothing is confirmed.
+        Without a due resubmission Lekto refuses (:class:`pylekto.LektoConflictError`).
+
+        Args:
+            document_id: The document.
+            later: The new day, and a new note (``None`` keeps the one it has).
+
+        Example::
+
+            await lekto.documents.resubmit_later(document_id, LaterIn(day=date(2027, 4, 1)))
+
+        """
+        return await self._http.call(
+            "POST",
+            t"/documents/{document_id}/resubmission/later",
+            ResubmissionState,
+            json=body(later),
+        )
+
+    async def retention(self, document_id: Id) -> RetentionState:
+        """Return a document's retention date and every period that holds for it.
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            state = await lekto.documents.retention(document_id)
+            if state.retention is not None:
+                print(state.retention.until)
+
+        """
+        return await self._http.get(t"/documents/{document_id}/retention", RetentionState)
+
+    async def set_retention(self, document_id: Id, retention: RetentionIn) -> RetentionState:
+        """Set a document's retention date by hand: a day (``until``) or for good (``never``).
+
+        It holds over every period, an earlier day too, until :meth:`delete_retention`.
+
+        Args:
+            document_id: The document.
+            retention: The day, or for good.
+
+        Example::
+
+            await lekto.documents.set_retention(document_id, RetentionIn(until=date(2036, 12, 31)))
+
+        """
+        return await self._http.call(
+            "PUT", t"/documents/{document_id}/retention", RetentionState, json=body(retention)
+        )
+
+    async def delete_retention(self, document_id: Id) -> RetentionState:
+        """Let go of the retention date set by hand: the document's periods give it again.
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            state = await lekto.documents.delete_retention(document_id)
+
+        """
+        return await self._http.call(
+            "DELETE", t"/documents/{document_id}/retention", RetentionState
+        )
+
+    async def hide(self, document_id: Id) -> None:
+        """Hide a document: it leaves lists, searches, counts, lenses and the stream.
+
+        Filters with ``hidden`` find it again; rules read, change and run it as before.
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            await lekto.documents.hide(document_id)
+
+        """
+        await self._http.call_empty("PUT", t"/documents/{document_id}/hidden")
+
+    async def unhide(self, document_id: Id) -> None:
+        """Show a hidden document again.
+
+        Args:
+            document_id: The document.
+
+        Example::
+
+            await lekto.documents.unhide(document_id)
+
+        """
+        await self._http.call_empty("DELETE", t"/documents/{document_id}/hidden")
 
     async def origin(self, document_id: Id) -> OriginOutAny:
         """Return where the document came from: upload, mail or migration.

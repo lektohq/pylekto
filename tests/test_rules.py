@@ -11,6 +11,7 @@ from pylekto.models import (
     ApplyPreviewRequest,
     ApplyRequest,
     ConditionStepOut,
+    DocumentDetails,
     InboxGroup,
     LensCreate,
     LensOrder,
@@ -18,6 +19,8 @@ from pylekto.models import (
     Question,
     RuleChange,
     RuleCreate,
+    RuleDateSampleIn,
+    RuleOut,
     RulePatch,
     TemplatePreviewIn,
 )
@@ -70,6 +73,10 @@ ANSWERS: dict[str, Call] = {
     "templates_preview": lambda lekto, r: lekto.rules.preview_template(
         TemplatePreviewIn.model_validate(r.json)
     ),
+    "rules_dates": lambda lekto, _: lekto.rules.dates(),
+    "rules_date_sample": lambda lekto, r: lekto.rules.date_sample(
+        RuleDateSampleIn.model_validate(r.json)
+    ),
 }
 
 EMPTY: dict[str, Call] = {
@@ -91,6 +98,47 @@ async def test_a_rule_of_any_condition_with_a_step_that_ends_it(
     deleted = api.replay("rules_delete_branching")
     await lekto.rules.delete(deleted.segment(2))
     assert_sent(api, deleted)
+
+
+async def test_a_rule_by_a_date(api: Api, lekto: LektoClient) -> None:
+    """A rule may run by a date of the document and notify, resubmit and hide; deleted, 204."""
+    recorded = api.replay("rules_create_dated")
+    rule = await lekto.rules.create(RuleCreate.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(rule) == expected(rule, recorded)
+    assert isinstance(rule, RuleOut)
+    assert rule.triggers == ["date"]
+    assert rule.date is not None
+    assert rule.date.base == "resubmission"
+    assert [action.type for action in rule.actions] == ["notify", "set_resubmission", "hide"]
+    deleted = api.replay("rules_delete_dated")
+    await lekto.rules.delete(deleted.segment(2))
+    assert_sent(api, deleted)
+
+
+async def test_a_rule_applied_asks_a_review_outside_processing(
+    api: Api, lekto: LektoClient
+) -> None:
+    """The document stays green and names the rule that asks; a person confirms the review."""
+    recorded = api.replay("rules_create_review")
+    rule = await lekto.rules.create(RuleCreate.model_validate(recorded.json))
+    assert_sent(api, recorded)
+    assert plain(rule) == expected(rule, recorded)
+    recorded = api.replay("documents_get_reviewed")
+    document = await lekto.documents.get(recorded.segment(2))
+    assert_sent(api, recorded)
+    assert plain(document) == expected(document, recorded)
+    assert isinstance(document, DocumentDetails)
+    assert document.lane == "green"
+    assert document.reviews is not None
+    assert [review.rule_id for review in document.reviews] == [rule.id]
+    deleted = api.replay("rules_delete_review")
+    await lekto.rules.delete(deleted.segment(2))
+    assert_sent(api, deleted)
+    recorded = api.replay("documents_confirm_review")
+    confirmed = await lekto.documents.confirm(recorded.segment(2))
+    assert_sent(api, recorded)
+    assert confirmed.id == document.id
 
 
 async def test_a_lens_of_a_fact(api: Api, lekto: LektoClient) -> None:

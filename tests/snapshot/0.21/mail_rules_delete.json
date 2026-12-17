@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "DELETE",
+  "operation": "/mail-rules/{id}",
+  "path": "/mail-rules/01a282ef-6b94-759b-8e23-7af3ca0bc3c7",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

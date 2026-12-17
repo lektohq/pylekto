@@ -286,6 +286,15 @@ UNREAD: dict[type[BaseModel], str] = {
 }
 
 
+# A model with variants that only operations without a method in pylekto answer, with the reason.
+UNANSWERED: dict[type[BaseModel], str] = {
+    models.SessionOut: (
+        "only signing in (POST /auth/login) and changing the password in a session answer it; "
+        "pylekto has a method for neither"
+    ),
+}
+
+
 def models_in(annotation: object) -> set[type[BaseModel]]:
     """Return the models an annotation names, also inside a list or a union."""
     if isinstance(annotation, type) and issubclass(annotation, BaseModel):
@@ -296,8 +305,9 @@ def models_in(annotation: object) -> set[type[BaseModel]]:
 def test_every_model_with_variants_is_recorded() -> None:
     """Each model an older API answers or sends otherwise comes in a recording of the newest API.
 
-    The models its changed fields name (a field the older API lacks, or has with another type) come
-    too, but for the ones in ``UNREAD``, each of which must stand behind such a field.
+    But for the ones in ``UNANSWERED``, which no recording can hold. The models its changed fields
+    name (a field the older API lacks, or has with another type) come too, but for the ones in
+    ``UNREAD``, each of which must stand behind such a field.
     """
     found: set[type[BaseModel]] = set()
     for path in SNAPSHOT.glob("*.json"):
@@ -310,7 +320,9 @@ def test_every_model_with_variants_is_recorded() -> None:
     for path in (SNAPSHOT / "webhooks").glob("*.json"):
         raw = json.loads(path.read_text(encoding="utf-8"))
         found |= held(READERS[path.stem](raw["body"]))
-    assert sorted(model.__name__ for model in set(VARIANTS) - found) == []
+    assert sorted(model.__name__ for model in set(VARIANTS) - found - set(UNANSWERED)) == []
+    assert sorted(model.__name__ for model in set(UNANSWERED) & found) == []
+    assert sorted(model.__name__ for model in set(UNANSWERED) - set(VARIANTS)) == []
     behind = set().union(
         *(
             models_in(field.annotation)

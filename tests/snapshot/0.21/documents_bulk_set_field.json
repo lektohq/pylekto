@@ -1,0 +1,40 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "POST",
+  "operation": "/documents/bulk",
+  "path": "/documents/bulk",
+  "params": {},
+  "json": {
+    "document_ids": [
+      "01a282ee-d66b-7536-ab90-9e47ba19299b"
+    ],
+    "action": {
+      "kind": "set_field",
+      "field_id": "01a282ea-bd62-7328-92d7-6b6a811f0481",
+      "value": {
+        "amount": "12.50",
+        "currency": "EUR"
+      }
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Location": "/api/v1/documents/bulk/01a282ef-12fc-7fee-b200-401f60c99261"
+  },
+  "body": {
+    "id": "01a282ef-12fc-7fee-b200-401f60c99261",
+    "kind": "set_field",
+    "status": "queued",
+    "total": 1,
+    "done": 0,
+    "changed": 0,
+    "unchanged": 0,
+    "skipped": [],
+    "error": null,
+    "created_at": "2026-12-17T07:37:15.772401Z",
+    "finished_at": null
+  }
+}

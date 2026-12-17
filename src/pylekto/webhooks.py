@@ -33,7 +33,7 @@ from pylekto._apis import VARIANTS
 from pylekto._http import body, exchange, http_client, refuse_token, without_input
 from pylekto.exceptions import LektoResponseError, WebhookVerificationError
 from pylekto.models import (
-    EventBody,
+    EventBodyAny,
     ExtractContext,
     ModelCallTask,
     ProposeContextAny,
@@ -51,6 +51,7 @@ _SIGNATURE_VERSION = "v1"
 # How far the timestamp of a request may lie from now; it does not stop a repeated request.
 TOLERANCE = timedelta(minutes=5)
 _PROPOSE: TypeAdapter[ProposeContextAny] = TypeAdapter(ProposeContextAny)
+_EVENT: TypeAdapter[EventBodyAny] = TypeAdapter(EventBodyAny)
 
 
 def verify(
@@ -166,8 +167,10 @@ def _read_any[T](content: bytes | str, adapter: TypeAdapter[T], name: str) -> T:
     raise LektoResponseError(message) from cause
 
 
-def read_event(content: bytes | str) -> EventBody:
+def read_event(content: bytes | str) -> EventBodyAny:
     """Read the body of an event (body ``thin`` or ``full``).
+
+    A Lekto before 0.23.0 sends it in an older shape (``EventBodyV0_20``).
 
     Args:
         content: The request's body.
@@ -178,7 +181,7 @@ def read_event(content: bytes | str) -> EventBody:
         print(event.type, event.document_id)
 
     """
-    return _read(content, EventBody)
+    return _read_any(content, _EVENT, "EventBody")
 
 
 def read_rule_send(content: bytes | str) -> RuleSendBody:

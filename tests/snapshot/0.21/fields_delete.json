@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "DELETE",
+  "operation": "/fields/{id}",
+  "path": "/fields/01a282ef-2f4e-7126-83c9-d086ca03fba6",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

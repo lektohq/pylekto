@@ -1,0 +1,40 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "POST",
+  "operation": "/fields",
+  "path": "/fields",
+  "params": {},
+  "json": {
+    "name": "Muster Due Date",
+    "data_type": "date",
+    "assignment": "template",
+    "template": "{{ document_date | shift: '14 days' }}",
+    "document_type_ids": [
+      "01a282ea-bd4a-7dc0-b33e-3d4c7d06aa3c"
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a282ef-300b-79c2-9dbf-b4c4b61ed176",
+    "name": "Muster Due Date",
+    "key": "muster_due_date",
+    "data_type": "date",
+    "document_type_ids": [
+      "01a282ea-bd4a-7dc0-b33e-3d4c7d06aa3c"
+    ],
+    "choices": [],
+    "required": false,
+    "required_document_type_ids": [],
+    "description": null,
+    "assignment": "template",
+    "template": "{{ document_date | shift: '14 days' }}",
+    "position": 0,
+    "created_at": "2026-12-17T07:37:23.211275Z",
+    "document_count": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "GET",
+  "operation": "/documents/{id}/origin",
+  "path": "/documents/01a282ea-be32-7f45-bcaa-a002ed867e7d/origin",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "mail": null,
+    "folder": null
+  }
+}

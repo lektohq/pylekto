@@ -1,0 +1,26 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "POST",
+  "operation": "/document-types/{id}/retention-outlook",
+  "path": "/document-types/01a282ea-bd4a-7dc0-b33e-3d4c7d06aa3c/retention-outlook",
+  "params": {},
+  "json": {
+    "retention": {
+      "base": "document_date",
+      "shift": {
+        "count": 1,
+        "unit": "years"
+      }
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "documents": 27,
+    "expired": 17
+  }
+}

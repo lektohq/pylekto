@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.23.0",
+  "method": "GET",
+  "operation": "/rule-applications/{id}",
+  "path": "/rule-applications/01a282ef-5ff7-7950-9e97-17bcfd041889",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a282ef-5ff7-7950-9e97-17bcfd041889",
+    "rule_id": "01a282ef-5d39-7e6a-b3f6-2fe368614158",
+    "version": 2,
+    "status": "queued",
+    "total": 1,
+    "done": 0,
+    "applied": 0,
+    "unchanged": 0,
+    "skipped": [],
+    "error": null,
+    "created_at": "2026-12-17T07:37:35.479144Z",
+    "finished_at": null
+  }
+}

@@ -14,12 +14,12 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.22.0 -t lekto:0.22.0 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.22.0``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.23.0 -t lekto:0.23.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.23.0``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.22.0 vapid-key
+      ghcr.io/lektohq/lekto:0.23.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.58.0
@@ -28,7 +28,7 @@ in place of ``ghcr.io/lektohq/lekto:0.22.0``::
       -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.22.0
+      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.23.0
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -59,7 +59,7 @@ in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
       -e LEKTO_VISION_BASE_URL=http://<the receiver's name>:8080/v1 \
       -e LEKTO_VISION_MODEL=muster-vlm \
-      ghcr.io/lektohq/lekto:0.22.0
+      ghcr.io/lektohq/lekto:0.23.0
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
@@ -94,6 +94,7 @@ import time
 import zlib
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
@@ -734,6 +735,36 @@ def _series(recorder: Recorder) -> str:
     raise SystemExit(message)
 
 
+def _day(days: int) -> Lookup:
+    """Return the day so many days after today, in UTC: the time zone of the instance."""
+
+    def lookup(_: Recorder) -> str:
+        return (datetime.now(UTC).date() + timedelta(days=days)).isoformat()
+
+    return lookup
+
+
+def _computed(recorder: Recorder) -> str:
+    """Look up the template field once Lekto has computed it: no job runs or is due."""
+    field_id = recorder.value("template_field")
+    recorder.idle()
+    return field_id
+
+
+def _reviewed(recorder: Recorder) -> str:
+    """Apply the rule that asks a review to the other document; return the document.
+
+    Applied, a rule asks its review of the document outside processing: it keeps its lane.
+    """
+    rule = recorder.value("review_rule")
+    document = recorder.value("other_document")
+    version = recorder.call("GET", f"/rules/{rule}")["version"]
+    request = {"version": version, "document_ids": [document], "accept_conflicts": []}
+    recorder.call("POST", f"/rules/{rule}/apply", json=request)
+    recorder.idle()
+    return document
+
+
 def _cursor(name: str) -> Lookup:
     """Look up the cursor to the page after an earlier recording's."""
 
@@ -802,6 +833,17 @@ LOOKUPS: dict[str, Lookup] = {
     "trashed": _trashed,
     "purged": _trashed,
     "series_document": _series,
+    "today": _day(0),
+    "next_week": _day(7),
+    "template_field": _created("fields_create_template", "/fields", "name", "Muster Due Date"),
+    "computed_field": _computed,
+    "dated_rule": _created(
+        "rules_create_dated", "/rules?include_disabled=true", "name", "Muster Date Rule"
+    ),
+    "review_rule": _created(
+        "rules_create_review", "/rules?include_disabled=true", "name", "Muster Review Rule"
+    ),
+    "reviewed": _reviewed,
 }
 
 # The metadata of the yellow document: a person is to decide its contact and its type.
@@ -878,6 +920,47 @@ BRANCHING_RULE = {
         {"type": "add_tags", "tag_ids": ["{rule_tag}"]},
     ],
 }
+
+# The documents the synthetic ones are: taken over from another system.
+MIGRATED = {"all": [{"field": "channel", "op": "is", "value": "migration"}]}
+# Switched off: by the day of a resubmission it notifies, resubmits a month on and hides.
+DATED_RULE = {
+    "name": "Muster Date Rule",
+    "priority": 120,
+    "scope": "global",
+    "enabled": False,
+    "triggers": ["date"],
+    "date": {"base": "resubmission"},
+    "conditions": MIGRATED,
+    "actions": [
+        {"type": "notify", "title": "{{ title }}", "text": "Due on {{ trigger.day }}"},
+        {
+            "type": "set_resubmission",
+            "date": {"base": "run_day", "shift": {"count": 1, "unit": "months"}},
+            "note": "Look again",
+        },
+        {"type": "hide"},
+    ],
+}
+# Asks a review on a change; applied to a document, it asks it outside processing.
+REVIEW_RULE = {
+    "name": "Muster Review Rule",
+    "priority": 130,
+    "scope": "global",
+    "triggers": ["change"],
+    "conditions": MIGRATED,
+    "actions": [{"type": "force_review", "reason": "check the contract term of {{ contact }}"}],
+}
+# A template field: the day 14 days after the document's date.
+TEMPLATE_FIELD = {
+    "name": "Muster Due Date",
+    "data_type": "date",
+    "assignment": "template",
+    "template": "{{ document_date | shift: '14 days' }}",
+    "document_type_ids": ["{document_type}"],
+}
+# Ten years from the document's date, to the end of that year.
+TEN_YEARS = {"base": "document_date", "shift": {"count": 10, "unit": "years"}, "end_of": "year"}
 
 DOCUMENT = "/documents/{document}"
 UPLOADED = "/documents/{uploaded}"
@@ -1095,6 +1178,70 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("documents_mark_seen", "PUT", DOCUMENT + "/seen", "/documents/{id}/seen"),
     Recording("documents_mark_new", "DELETE", DOCUMENT + "/seen", "/documents/{id}/seen"),
+    # Resubmitted today, then later; kept until a day; hidden: each let go of again.
+    Recording(
+        "documents_set_resubmission",
+        "PUT",
+        DOCUMENT + "/resubmission",
+        "/documents/{id}/resubmission",
+        json={"day": "{today}", "note": "Kündigung prüfen"},
+    ),
+    Recording(
+        "documents_resubmission",
+        "GET",
+        DOCUMENT + "/resubmission",
+        "/documents/{id}/resubmission",
+    ),
+    Recording(
+        "documents_resubmit_later",
+        "POST",
+        DOCUMENT + "/resubmission/later",
+        "/documents/{id}/resubmission/later",
+        json={"day": "{next_week}"},
+    ),
+    Recording(
+        "documents_set_retention",
+        "PUT",
+        DOCUMENT + "/retention",
+        "/documents/{id}/retention",
+        json={"until": "2036-12-31"},
+    ),
+    Recording("documents_retention", "GET", DOCUMENT + "/retention", "/documents/{id}/retention"),
+    Recording("documents_hide", "PUT", DOCUMENT + "/hidden", "/documents/{id}/hidden"),
+    Recording(
+        "documents_page_hidden",
+        "GET",
+        "/documents",
+        "/documents",
+        params={"limit": 5, "hidden": "true"},
+    ),
+    Recording(
+        "documents_count_resubmission",
+        "GET",
+        "/documents/count",
+        "/documents/count",
+        params={"resubmission": "true", "hidden": "any"},
+    ),
+    Recording(
+        "documents_count_expired",
+        "GET",
+        "/documents/count",
+        "/documents/count",
+        params={"expired": "true"},
+    ),
+    Recording("documents_unhide", "DELETE", DOCUMENT + "/hidden", "/documents/{id}/hidden"),
+    Recording(
+        "documents_delete_retention",
+        "DELETE",
+        DOCUMENT + "/retention",
+        "/documents/{id}/retention",
+    ),
+    Recording(
+        "documents_delete_resubmission",
+        "DELETE",
+        DOCUMENT + "/resubmission",
+        "/documents/{id}/resubmission",
+    ),
     Recording(
         "documents_confirm_refused",
         "POST",
@@ -1462,6 +1609,25 @@ RECORDINGS: list[Recording] = [
         "/fields/{id}",
         json={"description": "A made-up number"},
     ),
+    # A field Lekto computes from a template, for the documents of one type.
+    Recording("fields_create_template", "POST", "/fields", "/fields", json=TEMPLATE_FIELD),
+    Recording(
+        "fields_recompute",
+        "POST",
+        "/fields/{template_field}/recompute",
+        "/fields/{id}/recompute",
+    ),
+    Recording(
+        "fields_computed", "GET", "/fields/{computed_field}/computed", "/fields/{id}/computed"
+    ),
+    Recording(
+        "fields_switch_preview",
+        "POST",
+        "/fields/{template_field}/switch-preview",
+        "/fields/{id}/switch-preview",
+        json={"template": "{{ document_date | shift: '30 days' }}"},
+    ),
+    Recording("fields_delete_template", "DELETE", "/fields/{template_field}", "/fields/{id}"),
     Recording(
         "document_types_list",
         "GET",
@@ -1485,6 +1651,21 @@ RECORDINGS: list[Recording] = [
         json={"description": "Insurance policies"},
     ),
     Recording(
+        "document_types_update_retention",
+        "PATCH",
+        "/document-types/{new_type}",
+        "/document-types/{id}",
+        json={"retention": TEN_YEARS},
+    ),
+    # Of the first document's type, which holds documents: one year would leave some expired.
+    Recording(
+        "document_types_retention_outlook",
+        "POST",
+        "/document-types/{document_type}/retention-outlook",
+        "/document-types/{id}/retention-outlook",
+        json={"retention": {"base": "document_date", "shift": {"count": 1, "unit": "years"}}},
+    ),
+    Recording(
         "document_types_set_fields",
         "PUT",
         "/document-types/{new_type}/fields",
@@ -1505,6 +1686,20 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("tags_get", "GET", "/tags/{new_tag}", "/tags/{id}"),
     Recording("tags_update", "PATCH", "/tags/{new_tag}", "/tags/{id}", json={"color": "#0d6b6b"}),
+    Recording(
+        "tags_update_retention",
+        "PATCH",
+        "/tags/{new_tag}",
+        "/tags/{id}",
+        json={"retention": {"never": True}},
+    ),
+    Recording(
+        "tags_retention_outlook",
+        "POST",
+        "/tags/{new_tag}/retention-outlook",
+        "/tags/{id}/retention-outlook",
+        json={"retention": TEN_YEARS},
+    ),
     Recording("tags_delete", "DELETE", "/tags/{new_tag}", "/tags/{id}"),
     # On a run again, creating the tag below answers 409.
     Recording(
@@ -1641,6 +1836,28 @@ RECORDINGS: list[Recording] = [
     Recording("rules_delete", "DELETE", "/rules/{new_rule}", "/rules/{id}"),
     Recording("rules_create_branching", "POST", "/rules", "/rules", json=BRANCHING_RULE),
     Recording("rules_delete_branching", "DELETE", "/rules/{branching_rule}", "/rules/{id}"),
+    # Rules by a date: when they run, which document's date comes next, a rule switched off.
+    Recording("rules_dates", "GET", "/rules/dates", "/rules/dates"),
+    Recording(
+        "rules_date_sample",
+        "POST",
+        "/rules/dates/sample",
+        "/rules/dates/sample",
+        json={"date": {"base": "document_date", "shift": {"count": 1, "unit": "years"}}},
+    ),
+    Recording("rules_create_dated", "POST", "/rules", "/rules", json=DATED_RULE),
+    Recording("rules_delete_dated", "DELETE", "/rules/{dated_rule}", "/rules/{id}"),
+    # A rule applied asks its review of the other document, which a person then confirms.
+    Recording("rules_create_review", "POST", "/rules", "/rules", json=REVIEW_RULE),
+    Recording("documents_get_reviewed", "GET", "/documents/{reviewed}", "/documents/{id}"),
+    Recording("rules_delete_review", "DELETE", "/rules/{review_rule}", "/rules/{id}"),
+    Recording(
+        "documents_confirm_review",
+        "POST",
+        "/documents/{reviewed}/confirm",
+        "/documents/{id}/confirm",
+        json={},
+    ),
     Recording(
         "templates_preview",
         "POST",
