@@ -2,10 +2,11 @@
 """The models of Lekto's REST API: what it takes and what it answers."""
 
 from typing import Annotated, Any, Literal
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 from uuid import UUID
 from pylekto._unknown import Unknown
 from datetime import date as date_aliased
+from typing_extensions import TypeAliasType
 
 
 class AccuracyOut(BaseModel):
@@ -2504,6 +2505,85 @@ class PreferencesBody(BaseModel):
     """
 
 
+type Url = Annotated[str, Field(max_length=2000, title="Url")]
+"""
+A webhook made of its template: its URL.
+"""
+
+
+HeadersAdditionalProperty = TypeAliasType(
+    "HeadersAdditionalProperty", Annotated[str, Field(max_length=4096, min_length=1)]
+)
+
+
+class PresetExportOut(BaseModel):
+    yaml: Annotated[str, Field(title="Yaml")]
+    """
+    The preset: never an id, a URL or a secret.
+    """
+
+
+type Yaml = Annotated[str, Field(max_length=1048576, title="Yaml")]
+"""
+At most 1048576 bytes and 500 things.
+"""
+
+
+type PresetKind = Annotated[
+    Literal[
+        "tag",
+        "contact_group",
+        "document_type_group",
+        "topic",
+        "document_type",
+        "field",
+        "webhook",
+        "rule",
+        "lens",
+        "contact",
+        "space",
+        "user",
+        "mailbox",
+        "folder",
+    ]
+    | Unknown,
+    Field(title="PresetKind"),
+]
+"""
+What a preset holds (a tag of each scope a kind of its own) and what its names refer to:
+those and the placeholders.
+"""
+
+
+class PresetNeedOut(BaseModel):
+    kind: PresetKind
+    name: Annotated[str, Field(title="Name")]
+
+
+type PresetStatus = Annotated[
+    Literal["new", "same", "different"] | Unknown, Field(title="PresetStatus")
+]
+"""
+A thing of a preset next to the one of the same name here.
+"""
+
+
+type PresetTarget = Annotated[
+    Literal["existing", "create", "map", "skip"] | Unknown, Field(title="PresetTarget")
+]
+"""
+What a thing of a preset, or one it needs, becomes.
+"""
+
+
+class PresetWebhookSecretOut(BaseModel):
+    name: Annotated[str, Field(title="Name")]
+    secret: Annotated[SecretStr, Field(title="Secret")]
+    """
+    Shown this once, as when a webhook is created.
+    """
+
+
 type ProcessingStatus = Annotated[
     Literal["processing", "completed", "failed", "review"] | Unknown,
     Field(title="ProcessingStatus"),
@@ -3132,6 +3212,20 @@ type ReasonCode = Annotated[
         "bulk_too_many",
         "bulk_search_too_wide",
         "bulk_ids_and_filter",
+        "preset_yaml_unreadable",
+        "preset_too_large",
+        "preset_too_many",
+        "preset_section_unknown",
+        "preset_name_missing",
+        "preset_duplicate",
+        "preset_setting_unknown",
+        "preset_setting_unreadable",
+        "preset_unreadable",
+        "preset_unassigned",
+        "preset_webhook_url_missing",
+        "preset_source_off",
+        "preset_source_unreachable",
+        "preset_not_found",
         "not_iban",
         "not_customer_number",
         "not_of_kind",
@@ -4713,7 +4807,7 @@ class WebhookOut(BaseModel):
 type Name10 = Annotated[str, Field(max_length=100, min_length=1, title="Name")]
 
 
-type Url = Annotated[str, Field(max_length=2000, title="Url")]
+type Url1 = Annotated[str, Field(max_length=2000, title="Url")]
 
 
 type EventTypes = Annotated[list[str], Field(max_length=18, title="Event Types")]
@@ -4749,7 +4843,7 @@ class WebhookPatch(BaseModel):
         extra="forbid",
     )
     name: Annotated[Name10 | None, Field(title="Name")] = None
-    url: Annotated[Url | None, Field(title="Url")] = None
+    url: Annotated[Url1 | None, Field(title="Url")] = None
     event_types: Annotated[EventTypes | None, Field(title="Event Types")] = None
     """
     Event types: `document.confirmed`, `document.date_reached`, `document.deleted`, `document.filed`, `document.hidden`, `document.lane_changed`, `document.moved`, `document.node_completed`, `document.node_deferred`, `document.node_delegated`, `document.node_started`, `document.received`, `document.restored`, `document.review_required`, `document.trashed`, `document.unhidden`, `document.updated`, or `*` for all, also future ones. Empty: the webhook serves rules only.
@@ -7391,6 +7485,216 @@ class PathCheckOut(BaseModel):
     """
 
 
+class PresetCatalogEntryOut(BaseModel):
+    """
+    A preset of `lektohq/lekto-presets`.
+    """
+
+    path: Annotated[str, Field(examples=["document-types/de/rechnung.yaml"], title="Path")]
+    language: Annotated[str | None, Field(title="Language")]
+    """
+    From the path: `de`, `en`.
+    """
+    kind: PresetKind
+    name: Annotated[str, Field(title="Name")]
+    description: Annotated[str | None, Field(title="Description")]
+    """
+    The `description` of the thing it is about.
+    """
+    things: Annotated[list[PresetNeedOut], Field(title="Things")]
+    """
+    What it holds, the thing it is about first.
+    """
+    placeholders: Annotated[list[PresetNeedOut], Field(title="Placeholders")]
+    """
+    What an import assigns.
+    """
+    exists: Annotated[bool, Field(title="Exists")]
+    """
+    Whether a thing of its kind and name is here.
+    """
+
+
+class PresetDecisionIn(BaseModel):
+    """
+    The target of a thing of the preset or of one it names, by kind and name.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: PresetKind
+    name: Annotated[str, Field(max_length=200, min_length=1, title="Name")]
+    target: PresetTarget
+    """
+    `existing`: the one here of the same name; `create`: a new one (never a placeholder); `map`: the one here of the same kind with `id`; `skip`: none, and what needs it is not taken.
+    """
+    id: Annotated[UUID | None, Field(title="Id")] = None
+    """
+    With `map`.
+    """
+    overwrite: Annotated[bool | None, Field(title="Overwrite")] = False
+    """
+    With `existing`: the one here gets the preset's settings that differ (sets of names joined); without it, it stays as it is.
+    """
+    settings: Annotated[dict[str, Any] | None, Field(title="Settings")] = None
+    """
+    With `create` or an overwrite: the settings instead of the preset's, as a preset writes them (names, not ids).
+    """
+    enabled: Annotated[bool | None, Field(title="Enabled")] = True
+    """
+    A rule: switched on, or saved off.
+    """
+    url: Annotated[Url | None, Field(title="Url")] = None
+    """
+    A webhook made of its template: its URL.
+    """
+    headers: Annotated[
+        dict[
+            Annotated[str, StringConstraints(min_length=1, max_length=100)],
+            HeadersAdditionalProperty,
+        ]
+        | None,
+        Field(max_length=20, title="Headers"),
+    ] = None
+    """
+    A webhook made of its template: the values of its headers, by name.
+    """
+
+
+class PresetImportedOut(BaseModel):
+    kind: PresetKind
+    name: Annotated[str, Field(title="Name")]
+    id: Annotated[UUID, Field(title="Id")]
+    action: Annotated[str, Field(title="Action")]
+    """
+    `created`, `changed`, `kept` or `mapped`.
+    """
+
+
+class PresetIn(BaseModel):
+    """
+    A preset: pasted (`yaml`) or files of the catalog (`paths`); one of the two.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    yaml: Annotated[Yaml | None, Field(title="Yaml")] = None
+    """
+    At most 1048576 bytes and 500 things.
+    """
+    paths: Annotated[list[str] | None, Field(max_length=100, title="Paths")] = None
+    """
+    Paths of the catalog (`GET /presets`), read together.
+    """
+    decisions: Annotated[
+        list[PresetDecisionIn] | None, Field(max_length=1000, title="Decisions")
+    ] = None
+    """
+    Targets other than the preview's; the others as the preview has them.
+    """
+
+
+class PresetNoteOut(BaseModel):
+    """
+    What a preset holds that is not taken (an unknown section, an entry without a name, a
+    thing twice), and the catalog file it is in.
+    """
+
+    reason: ReasonOut
+    file: Annotated[str | None, Field(title="File")]
+
+
+class PresetReferenceOut(BaseModel):
+    """
+    What things name that the preset does not hold.
+    """
+
+    kind: PresetKind
+    name: Annotated[str, Field(title="Name")]
+    placeholder: Annotated[bool, Field(title="Placeholder")]
+    """
+    A contact, space, user, mailbox or intake folder: only ever assigned.
+    """
+    existing_id: Annotated[UUID | None, Field(title="Existing Id")]
+    """
+    The one here of its name.
+    """
+    target: PresetTarget | None
+    """
+    null: not assigned; what needs it is not taken.
+    """
+    id: Annotated[UUID | None, Field(title="Id")]
+    """
+    The one here it stands for.
+    """
+
+
+class PresetSkippedOut(BaseModel):
+    """
+    A setting not taken, and why.
+    """
+
+    setting: Annotated[str, Field(title="Setting")]
+    reason: ReasonOut
+
+
+class PresetThingOut(BaseModel):
+    """
+    A thing of the preset as an import would take it.
+    """
+
+    kind: PresetKind
+    name: Annotated[str, Field(title="Name")]
+    line: Annotated[int, Field(title="Line")]
+    """
+    Where it starts in its file (0: not in the preset).
+    """
+    file: Annotated[str | None, Field(title="File")]
+    """
+    The catalog file it is in; null when pasted.
+    """
+    target: PresetTarget
+    status: PresetStatus
+    """
+    `new`: none here of its name; `same` or `different` from the one here.
+    """
+    existing_id: Annotated[UUID | None, Field(title="Existing Id")]
+    """
+    The one here of its name.
+    """
+    differences: Annotated[list[str], Field(title="Differences")]
+    """
+    The settings that differ from the one here's.
+    """
+    settings: Annotated[dict[str, Any], Field(title="Settings")]
+    """
+    Its settings as taken, as an export writes them: for the editor.
+    """
+    here: Annotated[dict[str, Any] | None, Field(title="Here")]
+    """
+    The settings of the one here, as an export writes them, beside `settings`; null unless it is the target (`existing`) and the thing is taken.
+    """
+    skipped: Annotated[list[PresetSkippedOut], Field(title="Skipped")]
+    """
+    Settings not taken, each with why.
+    """
+    needs: Annotated[list[PresetNeedOut], Field(title="Needs")]
+    """
+    What it names.
+    """
+    refused: ReasonOut | None
+    """
+    Why it is not taken: unreadable, not allowed, or it needs what is not assigned (`preset_unassigned`); null: it is.
+    """
+    overwrite: Annotated[bool, Field(title="Overwrite")]
+    in_preset: Annotated[bool, Field(title="In Preset")]
+    """
+    In the preset, or made by a decision `create`.
+    """
+
+
 class Processing(BaseModel):
     status: ProcessingStatus
     """
@@ -9740,6 +10044,24 @@ class PipelineOut(BaseModel):
     """
     Whether the search takes the meaning into account besides the words (a search index and embeddings are set up): only then does a client say how a search searched (`mode`, `reason`) and warm the model (`POST /documents/search/warm`).
     """
+
+
+class PresetImportOut(BaseModel):
+    things: Annotated[list[PresetImportedOut], Field(title="Things")]
+    refused: Annotated[list[PresetThingOut], Field(title="Refused")]
+    """
+    The things not taken, each with why.
+    """
+    secrets: Annotated[list[PresetWebhookSecretOut], Field(title="Secrets")]
+    """
+    Of each signed webhook it made.
+    """
+
+
+class PresetPreviewOut(BaseModel):
+    things: Annotated[list[PresetThingOut], Field(title="Things")]
+    references: Annotated[list[PresetReferenceOut], Field(title="References")]
+    notes: Annotated[list[PresetNoteOut], Field(title="Notes")]
 
 
 class ReviewOutV0_19(BaseModel):

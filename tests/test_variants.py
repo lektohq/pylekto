@@ -1394,6 +1394,16 @@ UNCHECKED: dict[tuple[str, str], str] = {
     ("0.21", "PUT /push/preferences kinds[]: rule"): (
         "a push of a rule (Lekto 0.23.0); Lekto 0.22.0 answers 422"
     ),
+    (
+        "0.22",
+        (
+            "POST /documents metadata.review[].code: preset_duplicate, preset_name_missing, "
+            "preset_not_found, preset_section_unknown, preset_setting_unknown, "
+            "preset_setting_unreadable, preset_source_off, preset_source_unreachable, "
+            "preset_too_large, preset_too_many, preset_unassigned, preset_unreadable, "
+            "preset_webhook_url_missing, preset_yaml_unreadable"
+        ),
+    ): "ReasonCode gains the reasons of presets (Lekto 0.24.0); Lekto 0.23.0 answers 422",
 }
 
 
