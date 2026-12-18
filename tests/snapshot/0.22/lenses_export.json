@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/lenses/{id}/export",
+  "path": "/lenses/01a28981-6e1f-775d-a2b3-56afbf99a092/export",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "yaml": "lenses:\n  - name: Muster Lens\n    query: Muster\n    layout: list\n"
+  }
+}

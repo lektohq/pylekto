@@ -1,0 +1,37 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/intake-folders/check",
+  "path": "/intake-folders/check",
+  "params": {},
+  "json": {
+    "path": "/intake/muster",
+    "folder_id": "01a28981-825a-7296-8092-74023f5fbf7f"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "role": "folder",
+      "path": "/intake/muster",
+      "exists": false,
+      "readable": false,
+      "writable": false,
+      "files": 0,
+      "folders": 0
+    },
+    {
+      "role": "failed_to",
+      "path": "/intake/muster/failed",
+      "exists": false,
+      "readable": false,
+      "writable": false,
+      "files": 0,
+      "folders": 0
+    }
+  ]
+}

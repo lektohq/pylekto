@@ -1,0 +1,33 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [
+    {
+      "name": "file",
+      "filename": "documents_upload.pdf",
+      "content_type": "application/octet-stream"
+    }
+  ],
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "duplicate of document 01a28980-e3e4-70bd-9a66-adfc5c723cd4",
+    "existing_document_id": "01a28980-e3e4-70bd-9a66-adfc5c723cd4",
+    "reason": {
+      "code": "duplicate_of",
+      "params": {
+        "id": "01a28980-e3e4-70bd-9a66-adfc5c723cd4"
+      }
+    }
+  }
+}

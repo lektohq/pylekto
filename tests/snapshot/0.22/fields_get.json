@@ -1,0 +1,30 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/fields/{id}",
+  "path": "/fields/01a28981-42a1-7546-86dd-bc3b8de329f0",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a28981-42a1-7546-86dd-bc3b8de329f0",
+    "name": "Muster Number",
+    "key": "muster_number",
+    "data_type": "text",
+    "document_type_ids": [],
+    "choices": [],
+    "required": false,
+    "required_document_type_ids": [],
+    "description": null,
+    "assignment": "auto",
+    "template": null,
+    "position": 0,
+    "created_at": "2026-12-18T14:14:39.521947Z",
+    "document_count": null
+  }
+}

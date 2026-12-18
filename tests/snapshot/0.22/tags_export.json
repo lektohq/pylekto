@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/tags/{id}/export",
+  "path": "/tags/01a28981-51ea-77fe-8f8c-863660b9fdd2/export",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "yaml": "tags:\n  - name: Muster Tag\n    color: '#0d6b6b'\n    retention:\n      never: true\n"
+  }
+}

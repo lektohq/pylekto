@@ -1,0 +1,23 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/fields/{id}/switch-preview",
+  "path": "/fields/01a28981-4339-7d82-a16d-af4c6a482e25/switch-preview",
+  "params": {},
+  "json": {
+    "template": "{{ document_date | shift: '30 days' }}"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "documents": 27,
+    "checked": 27,
+    "changed": 27,
+    "emptied": 0,
+    "by_person": 0
+  }
+}

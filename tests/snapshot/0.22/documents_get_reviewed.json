@@ -1,0 +1,188 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/{id}",
+  "path": "/documents/01a2897c-9182-7656-b25b-4ed62f4acbbe",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a2897c-9182-7656-b25b-4ed62f4acbbe",
+    "title": "Gehaltsabrechnung Februar 2024",
+    "original_filename": "20240313134503.pdf",
+    "media_type": "application/pdf",
+    "channel": "migration",
+    "sha256": "404a11843d8689e289c9d1d893e9b78ac3c57f339912d10f0711984e389b15ac",
+    "uploaded_by": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+    "space_id": "01a2897c-58a5-7d7e-bdbd-979e0002f07b",
+    "access": "edit",
+    "contact_id": "01a2897c-9028-748a-a178-72024bb8ec92",
+    "document_type_id": "01a2897c-9102-7061-a5a3-21c9131f941f",
+    "topic_id": null,
+    "tag_ids": [],
+    "document_date": "2024-02-25",
+    "fields": {
+      "01a2897c-9138-7f28-b6de-d4604ed801a4": "2024-02",
+      "01a2897c-913c-7ff6-bc8b-a5bd1c5103b3": {
+        "amount": "4950.00",
+        "currency": "EUR"
+      },
+      "01a2897c-914c-7f15-8892-7417dbb2964d": {
+        "amount": "3188.23",
+        "currency": "EUR"
+      }
+    },
+    "lane": "green",
+    "first_lane": "green",
+    "page_count": 1,
+    "confirmed_at": "2026-12-18T14:12:14.770077Z",
+    "space_confirmed_at": "2026-12-18T14:12:14.770077Z",
+    "processing": {
+      "status": "completed",
+      "run": 1,
+      "nodes": [
+        {
+          "node": "receive",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:09:32.030435Z",
+          "finished_at": "2026-12-18T14:09:32.030435Z",
+          "deadline": null
+        },
+        {
+          "node": "separate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:09:34.017379Z",
+          "finished_at": "2026-12-18T14:09:34.038335Z",
+          "deadline": null
+        },
+        {
+          "node": "ocr",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:09:36.143073Z",
+          "finished_at": "2026-12-18T14:09:39.820090Z",
+          "deadline": null
+        },
+        {
+          "node": "pages",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:09:36.163232Z",
+          "finished_at": "2026-12-18T14:09:36.804497Z",
+          "deadline": null
+        },
+        {
+          "node": "parse",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:11:23.892791Z",
+          "finished_at": "2026-12-18T14:11:24.291701Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_llm",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:05.078782Z",
+          "finished_at": "2026-12-18T14:12:05.085255Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_classifier",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:05.097999Z",
+          "finished_at": "2026-12-18T14:12:05.103071Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_neighbours",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:05.116140Z",
+          "finished_at": "2026-12-18T14:12:05.121359Z",
+          "deadline": null
+        },
+        {
+          "node": "signal_facts",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:05.136008Z",
+          "finished_at": "2026-12-18T14:12:05.143951Z",
+          "deadline": null
+        },
+        {
+          "node": "judge",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:14.761602Z",
+          "finished_at": "2026-12-18T14:12:14.770077Z",
+          "deadline": null
+        },
+        {
+          "node": "fields",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:18.395443Z",
+          "finished_at": "2026-12-18T14:12:18.403463Z",
+          "deadline": null
+        },
+        {
+          "node": "relate",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:20.832058Z",
+          "finished_at": "2026-12-18T14:12:20.837416Z",
+          "deadline": null
+        },
+        {
+          "node": "apply_rules",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:22.908485Z",
+          "finished_at": "2026-12-18T14:12:22.914668Z",
+          "deadline": null
+        },
+        {
+          "node": "file",
+          "status": "done",
+          "outcome": "ok",
+          "started_at": "2026-12-18T14:12:25.144416Z",
+          "finished_at": "2026-12-18T14:12:25.152883Z",
+          "deadline": null
+        }
+      ],
+      "vision": false
+    },
+    "reviews": [
+      {
+        "reason": {
+          "code": "text",
+          "params": {
+            "text": "check the contract term of Brückner Maschinenbau GmbH"
+          },
+          "subject": null,
+          "rule": "Muster Review Rule",
+          "field": null
+        },
+        "rule_id": "01a28981-73c2-7976-b8ab-9771738d0806",
+        "version": 1,
+        "since": "2026-12-18T14:14:54.836495Z",
+        "by_resubmission": false
+      }
+    ],
+    "resubmission": null,
+    "retention": null,
+    "hidden": null,
+    "trash": null,
+    "created_at": "2026-12-18T14:09:32.030435Z",
+    "updated_at": "2026-12-18T14:14:54.836495Z"
+  }
+}

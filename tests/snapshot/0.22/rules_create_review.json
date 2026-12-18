@@ -1,0 +1,75 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/rules",
+  "path": "/rules",
+  "params": {},
+  "json": {
+    "name": "Muster Review Rule",
+    "priority": 130,
+    "scope": "global",
+    "triggers": [
+      "change"
+    ],
+    "conditions": {
+      "all": [
+        {
+          "field": "channel",
+          "op": "is",
+          "value": "migration"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "type": "force_review",
+        "reason": "check the contract term of {{ contact }}"
+      }
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "name": "Muster Review Rule",
+    "priority": 130,
+    "triggers": [
+      "change"
+    ],
+    "date": null,
+    "conditions": {
+      "all": [
+        {
+          "field": "channel",
+          "op": "is",
+          "value": "migration",
+          "field_id": null,
+          "path": null,
+          "case_sensitive": false,
+          "fact_kind": null
+        }
+      ],
+      "not": false
+    },
+    "actions": [
+      {
+        "type": "force_review",
+        "reason": "check the contract term of {{ contact }}"
+      }
+    ],
+    "id": "01a28981-73c2-7976-b8ab-9771738d0806",
+    "scope": "global",
+    "space_id": null,
+    "version": 1,
+    "enabled": true,
+    "disabled_reason": null,
+    "disabled_reasons": [],
+    "dates_since": null,
+    "managed_by_document_type_id": null,
+    "created_at": "2026-12-18T14:14:52.098500Z",
+    "updated_at": "2026-12-18T14:14:52.098500Z"
+  }
+}

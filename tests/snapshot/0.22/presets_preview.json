@@ -1,0 +1,108 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/presets/preview",
+  "path": "/presets/preview",
+  "params": {},
+  "json": {
+    "yaml": "document_types:\n  - name: Muster Preset Type\n    description: A made-up type of the snapshot.\n    groups: [Muster Preset Group]\n    shelf: 3\nfields:\n  - name: Muster Preset Amount\n    data_type: amount\n    document_types: [Muster Preset Type]\ntags:\n  - name: Muster Preset Group\n    scope: document_type\n"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "things": [
+      {
+        "kind": "document_type",
+        "name": "Muster Preset Type",
+        "line": 2,
+        "file": null,
+        "target": "create",
+        "status": "new",
+        "existing_id": null,
+        "differences": [],
+        "settings": {
+          "description": "A made-up type of the snapshot.",
+          "groups": [
+            "Muster Preset Group"
+          ]
+        },
+        "here": null,
+        "skipped": [
+          {
+            "setting": "shelf",
+            "reason": {
+              "code": "preset_setting_unknown",
+              "params": {
+                "line": 5,
+                "setting": "shelf",
+                "kind": "document type"
+              },
+              "subject": null,
+              "rule": null,
+              "field": null
+            }
+          }
+        ],
+        "needs": [
+          {
+            "kind": "document_type_group",
+            "name": "Muster Preset Group"
+          }
+        ],
+        "refused": null,
+        "overwrite": false,
+        "in_preset": true
+      },
+      {
+        "kind": "field",
+        "name": "Muster Preset Amount",
+        "line": 7,
+        "file": null,
+        "target": "create",
+        "status": "new",
+        "existing_id": null,
+        "differences": [],
+        "settings": {
+          "data_type": "amount",
+          "document_types": [
+            "Muster Preset Type"
+          ]
+        },
+        "here": null,
+        "skipped": [],
+        "needs": [
+          {
+            "kind": "document_type",
+            "name": "Muster Preset Type"
+          }
+        ],
+        "refused": null,
+        "overwrite": false,
+        "in_preset": true
+      },
+      {
+        "kind": "document_type_group",
+        "name": "Muster Preset Group",
+        "line": 11,
+        "file": null,
+        "target": "create",
+        "status": "new",
+        "existing_id": null,
+        "differences": [],
+        "settings": {},
+        "here": null,
+        "skipped": [],
+        "needs": [],
+        "refused": null,
+        "overwrite": false,
+        "in_preset": true
+      }
+    ],
+    "references": [],
+    "notes": []
+  }
+}

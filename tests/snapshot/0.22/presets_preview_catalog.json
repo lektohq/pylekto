@@ -1,0 +1,44 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/presets/preview",
+  "path": "/presets/preview",
+  "params": {},
+  "json": {
+    "paths": [
+      "fields/en/archive-number.yaml"
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "things": [
+      {
+        "kind": "field",
+        "name": "Archive number",
+        "line": 2,
+        "file": "fields/en/archive-number.yaml",
+        "target": "create",
+        "status": "new",
+        "existing_id": null,
+        "differences": [],
+        "settings": {
+          "data_type": "number",
+          "description": "The archive number of a paper from a QR code stuck on it with the prefix ASN: the number without the prefix and without leading zeros."
+        },
+        "here": null,
+        "skipped": [],
+        "needs": [],
+        "refused": null,
+        "overwrite": false,
+        "in_preset": true
+      }
+    ],
+    "references": [],
+    "notes": []
+  }
+}

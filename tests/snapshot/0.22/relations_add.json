@@ -1,0 +1,40 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/documents/{id}/relations",
+  "path": "/documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/relations",
+  "params": {},
+  "json": {
+    "document_id": "01a2897c-9182-7656-b25b-4ed62f4acbbe"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "refers_to": [
+      {
+        "document": {
+          "id": "01a2897c-9182-7656-b25b-4ed62f4acbbe",
+          "title": "Gehaltsabrechnung Februar 2024",
+          "document_type_id": "01a2897c-9102-7061-a5a3-21c9131f941f",
+          "contact_id": "01a2897c-9028-748a-a178-72024bb8ec92",
+          "document_date": "2024-02-25",
+          "in_trash": false,
+          "hidden": false
+        },
+        "origin": "person",
+        "state": "set",
+        "evidence": {},
+        "created_at": "2026-12-18T14:14:14.526443Z",
+        "decided_at": "2026-12-18T14:14:14.526443Z",
+        "changeable": true
+      }
+    ],
+    "referred_by": [],
+    "suggested": [],
+    "editable": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/spaces",
+  "path": "/spaces",
+  "params": {},
+  "json": {
+    "name": "Muster Household",
+    "description": "Made up for the snapshot"
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a28981-405b-7687-bbb2-d59d9fa3a265",
+    "name": "Muster Household",
+    "personal_of": null,
+    "description": "Made up for the snapshot",
+    "role": "edit",
+    "members": [
+      {
+        "user_id": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+        "role": "edit",
+        "username": "admin",
+        "display_name": null,
+        "active": true
+      }
+    ],
+    "created_at": "2026-12-18T14:14:38.939343Z",
+    "version": 1
+  }
+}

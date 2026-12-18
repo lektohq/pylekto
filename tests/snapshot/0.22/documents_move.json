@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/documents/{id}/move",
+  "path": "/documents/01a28980-e3e4-70bd-9a66-adfc5c723cd4/move",
+  "params": {},
+  "json": {
+    "space_id": "01a28981-2730-714e-8677-648250511934"
+  },
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

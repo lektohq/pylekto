@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/webhooks/{id}/export",
+  "path": "/webhooks/01a28981-8440-702a-91b9-bc2821b118ce/export",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "yaml": "webhooks:\n  - name: Muster Hook\n    event_types:\n      - document.filed\n      - document.lane_changed\n    signed: false\n"
+  }
+}

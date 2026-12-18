@@ -1,0 +1,39 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/webhooks/{id}/deliveries",
+  "path": "/webhooks/01a28981-8440-702a-91b9-bc2821b118ce/deliveries",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "01a28981-84d9-70a4-919e-942cc98620c0",
+        "webhook_id": "01a28981-8440-702a-91b9-bc2821b118ce",
+        "event_id": "01a28981-84ae-798e-add4-ad238e222d1f",
+        "event_type": "webhook.test",
+        "document_id": null,
+        "attempt": 1,
+        "started_at": "2026-12-18T14:14:56.430881Z",
+        "duration_ms": 41,
+        "outcome": "gave_up",
+        "status_code": null,
+        "error": "cannot connect",
+        "reason": null,
+        "next_attempt_at": null,
+        "document": null,
+        "document_hidden": false
+      }
+    ],
+    "total": 1,
+    "next_offset": null
+  }
+}

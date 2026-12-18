@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/fields/{id}/export",
+  "path": "/fields/01a28981-42a1-7546-86dd-bc3b8de329f0/export",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "yaml": "document_types:\n  - name: Muster Policy\n    description: Insurance policies\n    retention:\n      base: document_date\n      shift:\n        count: 10\n        unit: years\n      end_of: year\nfields:\n  - name: Muster Number\n    data_type: text\n    document_types:\n      - Muster Policy\n    description: A made-up number\n"
+  }
+}

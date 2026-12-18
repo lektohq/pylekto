@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/rules/{id}/export",
+  "path": "/rules/01a28981-6f69-70e3-8b8d-a56fe9e7c141/export",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "yaml": "tags:\n  - name: Muster Rule Tag\nrules:\n  - name: Muster Rule\n    priority: 90\n    conditions:\n      all:\n        - field: text\n          op: contains\n          value: Muster\n    actions:\n      - type: add_tags\n        tags:\n          - Muster Rule Tag\n    scope: global\n"
+  }
+}
