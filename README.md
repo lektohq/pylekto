@@ -12,7 +12,9 @@ periods, `fields` with those computed from a template), `spaces`, `users`,
 `lenses`, `rules` (with templates and dates), `mailboxes`, `mail_rules`, `intake_folders`,
 `folder_rules`,
 `webhooks`, `push`, the `pipeline`, `jobs`, `automation`, the `classifier` and the `events` as they
-happen. `pylekto.webhooks` receives what Lekto sends to a webhook.
+happen; `presets` previews and imports setup shared as YAML, and the types, tags, fields, rules,
+lenses and webhooks `export` one as a preset. `pylekto.webhooks` receives what Lekto sends to a
+webhook.
 
 ```python
 import asyncio
