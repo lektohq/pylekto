@@ -38,6 +38,7 @@ from pylekto.resources import (
     MailRulesResource,
     OpenIdentifiersResource,
     PipelineResource,
+    PresetsResource,
     PushResource,
     RelationsResource,
     RulesResource,
@@ -116,6 +117,7 @@ class LektoClient:
         self.mailboxes = MailboxesResource(http)
         self.open_identifiers = OpenIdentifiersResource(http)
         self.pipeline = PipelineResource(http)
+        self.presets = PresetsResource(http)
         self.push = PushResource(http)
         self.relations = RelationsResource(http)
         self.rules = RulesResource(http)

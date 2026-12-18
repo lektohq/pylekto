@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import body
 from pylekto._versions import Answer
-from pylekto.models import LensCreate, LensOrder, LensOutAny, LensPatch
+from pylekto.models import LensCreate, LensOrder, LensOutAny, LensPatch, PresetExportOut
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
@@ -94,3 +94,16 @@ class LensesResource(Resource):
 
         """
         await self._http.call_empty("DELETE", t"/lenses/{lens_id}")
+
+    async def export(self, lens_id: Id) -> PresetExportOut:
+        """Return the lens as a preset: YAML without ids, URLs or secrets.
+
+        Args:
+            lens_id: The lens.
+
+        Example::
+
+            text = (await lekto.lenses.export(lens_id)).yaml
+
+        """
+        return await self._http.call("GET", t"/lenses/{lens_id}/export", PresetExportOut)

@@ -20,6 +20,7 @@ from pylekto.models import (
     FieldSwitchOut,
     FieldValuesOut,
     IdentifierAttach,
+    PresetExportOut,
     QueuedOut,
     RetentionOutlookOut,
     TagCreate,
@@ -355,6 +356,27 @@ class DocumentTypesResource(Resource):
             json={"retention": None if retention is None else body(retention)},
         )
 
+    async def export(self, document_type_id: Id, *, fields: bool | None = None) -> PresetExportOut:
+        """Return the document type as a preset: YAML without ids, URLs or secrets.
+
+        It brings what the type needs along: its groups and, with ``fields``, its fields.
+
+        Args:
+            document_type_id: The document type.
+            fields: Whether its fields come along (default: Lekto's, with them).
+
+        Example::
+
+            text = (await lekto.document_types.export(document_type_id, fields=False)).yaml
+
+        """
+        return await self._http.call(
+            "GET",
+            t"/document-types/{document_type_id}/export",
+            PresetExportOut,
+            params=query(fields=fields),
+        )
+
 
 class TagsResource(Resource):
     """The tags of documents, contacts, document types and topics."""
@@ -460,6 +482,19 @@ class TagsResource(Resource):
             RetentionOutlookOut,
             json={"retention": None if retention is None else body(retention)},
         )
+
+    async def export(self, tag_id: Id) -> PresetExportOut:
+        """Return the tag as a preset: YAML without ids, URLs or secrets.
+
+        Args:
+            tag_id: The tag.
+
+        Example::
+
+            text = (await lekto.tags.export(tag_id)).yaml
+
+        """
+        return await self._http.call("GET", t"/tags/{tag_id}/export", PresetExportOut)
 
 
 class FieldsResource(Resource):
@@ -609,3 +644,16 @@ class FieldsResource(Resource):
             FieldSwitchOut,
             json={"template": template},
         )
+
+    async def export(self, field_id: Id) -> PresetExportOut:
+        """Return the field as a preset: YAML without ids, URLs or secrets.
+
+        Args:
+            field_id: The field.
+
+        Example::
+
+            text = (await lekto.fields.export(field_id)).yaml
+
+        """
+        return await self._http.call("GET", t"/fields/{field_id}/export", PresetExportOut)
