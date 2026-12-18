@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/documents/{id}/series",
   "path": "/documents/01a2897c-94d4-733e-a5ae-e84937d9bae3/series",

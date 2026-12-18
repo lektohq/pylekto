@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/mail-rules/{id}",
   "path": "/mail-rules/01a28981-81d5-7496-b8e3-e56723f2c918",

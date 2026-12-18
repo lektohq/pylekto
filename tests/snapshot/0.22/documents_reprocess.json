@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/documents/{id}/reprocess",
   "path": "/documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/reprocess",

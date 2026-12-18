@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/documents/{id}/discard",
   "path": "/documents/01a28981-288f-7d75-9873-1a0690c7e234/discard",

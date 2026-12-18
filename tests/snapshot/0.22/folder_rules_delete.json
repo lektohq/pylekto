@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "DELETE",
   "operation": "/folder-rules/{id}",
   "path": "/folder-rules/01a28981-83a9-760a-b6b5-f18a2c6cb124",

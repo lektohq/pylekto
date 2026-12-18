@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/intake-folders/{id}/files",
   "path": "/intake-folders/01a28981-825a-7296-8092-74023f5fbf7f/files",

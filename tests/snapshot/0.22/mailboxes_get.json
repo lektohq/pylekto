@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/mailboxes/{id}",
   "path": "/mailboxes/01a28981-80ab-7d60-8219-0e9b5bdcc0f7",

@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "secret": "whsec_Yb+1AhPlLB4KHCv+WiJQibKQ1HRGS2KZrtBw5uENy1U=",
   "path": "/hook",
   "headers": {
@@ -7,7 +7,7 @@
     "Accept": "*/*",
     "Accept-Encoding": "gzip, deflate, br, zstd",
     "Connection": "keep-alive",
-    "User-Agent": "Lekto/0.24.0",
+    "User-Agent": "Lekto/0.23.2",
     "Content-Type": "application/json",
     "webhook-id": "01a28983-35fb-75a8-bba1-a13174184e23",
     "webhook-timestamp": "1797603407",

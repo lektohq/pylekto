@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/webhooks/{id}/test",
   "path": "/webhooks/01a28981-8440-702a-91b9-bc2821b118ce/test",

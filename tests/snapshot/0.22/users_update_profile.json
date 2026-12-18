@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "PATCH",
   "operation": "/users/{id}/profile",
   "path": "/users/01a28981-3f87-7f7b-8bf9-aaae04f405e2/profile",

@@ -1403,7 +1403,7 @@ UNCHECKED: dict[tuple[str, str], str] = {
             "preset_too_large, preset_too_many, preset_unassigned, preset_unreadable, "
             "preset_webhook_url_missing, preset_yaml_unreadable"
         ),
-    ): "ReasonCode gains the reasons of presets (Lekto 0.24.0); Lekto 0.23.0 answers 422",
+    ): "ReasonCode gains the reasons of presets (Lekto 0.23.2); Lekto 0.23.1 answers 422",
 }
 
 

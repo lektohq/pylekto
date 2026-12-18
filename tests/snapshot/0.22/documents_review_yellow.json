@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/documents/{id}/review",
   "path": "/documents/01a28981-5461-7b21-9e40-68d4893e0250/review",

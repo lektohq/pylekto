@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "PATCH",
   "operation": "/tags/{id}",
   "path": "/tags/01a28981-5373-7dcd-9b9e-fe2a6d6f69ef",

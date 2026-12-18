@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/documents/{id}/exchanges/{node}",
   "path": "/documents/01a28983-3a15-75f6-b7d0-d8600d5ae70a/exchanges/signal_llm",
