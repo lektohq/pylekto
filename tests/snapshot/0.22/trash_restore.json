@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/documents/{id}/restore",
   "path": "/documents/01a28981-28bd-7152-9d8e-14fe670aa6a8/restore",

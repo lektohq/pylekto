@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/rule-applications/{id}",
   "path": "/rule-applications/01a28981-72e2-7275-a493-8b55554e852a",

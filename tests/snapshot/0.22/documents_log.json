@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/documents/{id}/log",
   "path": "/documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/log",
@@ -42,7 +42,7 @@
           "review": []
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:09:32.162455Z",
       "duration_ms": 9.046999999999999
     },
@@ -58,7 +58,7 @@
       "output": {
         "not_looked": "migration"
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:09:34.289403Z",
       "duration_ms": 15.018
     },
@@ -78,7 +78,7 @@
         "pages": 1,
         "pdfa": true
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:09:46.683511Z",
       "duration_ms": 1928.329
     },
@@ -98,7 +98,7 @@
         "first_page": "documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/pages/1.webp",
         "preview": "documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/preview.webp"
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:09:48.657986Z",
       "duration_ms": 606.564
     },
@@ -119,7 +119,7 @@
         "pages": 1,
         "characters": 1585
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:11:30.148125Z",
       "duration_ms": 411.421
     },
@@ -139,7 +139,7 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:06.777170Z",
       "duration_ms": 7.958
     },
@@ -159,7 +159,7 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:06.815321Z",
       "duration_ms": 6.369
     },
@@ -179,7 +179,7 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:06.837884Z",
       "duration_ms": 6.469
     },
@@ -199,7 +199,7 @@
           "params": {}
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:06.866051Z",
       "duration_ms": 6.278
     },
@@ -238,7 +238,7 @@
           "review": []
         }
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:15.494937Z",
       "duration_ms": 8.59
     },
@@ -262,7 +262,7 @@
       "output": {
         "fields": 2
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:18.701946Z",
       "duration_ms": 31.143
     },
@@ -278,7 +278,7 @@
       "output": {
         "relations": []
       },
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:21.040346Z",
       "duration_ms": 6.756
     },
@@ -295,7 +295,7 @@
         "rules": []
       },
       "output": {},
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:23.090365Z",
       "duration_ms": 3.057
     },
@@ -309,7 +309,7 @@
       "model_version": null,
       "input": {},
       "output": {},
-      "pipeline_version": "0.24.0",
+      "pipeline_version": "0.23.2",
       "started_at": "2026-12-18T14:12:25.323189Z",
       "duration_ms": 9.222
     }

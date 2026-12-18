@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/configuration",
   "path": "/configuration",
@@ -14,14 +14,14 @@
   "body": {
     "api": {
       "host": "a1f2c3240cea",
-      "version": "0.24.0",
+      "version": "0.23.2",
       "config_file": null,
       "time_zone": null,
       "recorded_at": null
     },
     "worker": {
       "host": "a1f2c3240cea",
-      "version": "0.24.0",
+      "version": "0.23.2",
       "config_file": null,
       "time_zone": null,
       "recorded_at": "2026-12-18T14:09:20.830519Z"

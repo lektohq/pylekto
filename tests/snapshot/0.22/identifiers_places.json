@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/identifiers/places/{kind}/{ref}",
   "path": "/identifiers/places/customer_number/AT7YgcmTgX732wKSCZZjKoAUg2B9_TD6",

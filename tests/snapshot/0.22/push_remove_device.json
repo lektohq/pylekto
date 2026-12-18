@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "DELETE",
   "operation": "/push/devices/{id}",
   "path": "/push/devices/01a28981-8851-7974-af9a-64d079ca2bef",

@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "PATCH",
   "operation": "/spaces/{id}",
   "path": "/spaces/01a28981-405b-7687-bbb2-d59d9fa3a265",

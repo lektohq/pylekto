@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "secret": "whsec_7qdGsllyG/pMaRpYkkgKjQIzwzWZUxkOggpXwVqTJC0=",
   "path": "/hook",
   "headers": {
@@ -7,7 +7,7 @@
     "Accept": "*/*",
     "Accept-Encoding": "gzip, deflate, br, zstd",
     "Connection": "keep-alive",
-    "User-Agent": "Lekto/0.24.0",
+    "User-Agent": "Lekto/0.23.2",
     "lekto-task-id": "01a28983-46f9-7869-9a25-fac45adca7ba",
     "lekto-callback": "http://127.0.0.1:18000/api/v1/external/tasks/01a28983-46f9-7869-9a25-fac45adca7ba/result",
     "lekto-task-token": "lkt_irD1Si24NOWZ21wquI_u3AgiWYvDj84utniYqvdPbpQ",

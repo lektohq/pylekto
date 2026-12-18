@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/documents/{id}",
   "path": "/documents/0199a3c4-0000-7000-8000-000000000404",

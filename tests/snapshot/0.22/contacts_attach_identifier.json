@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/contacts/{id}/identifiers",
   "path": "/contacts/01a28981-4123-711f-8b24-67e5f0e43580/identifiers",

@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "POST",
   "operation": "/tags/{id}/retention-outlook",
   "path": "/tags/01a28981-51ea-77fe-8f8c-863660b9fdd2/retention-outlook",

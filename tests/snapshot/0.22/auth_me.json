@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/auth/me",
   "path": "/auth/me",
@@ -54,7 +54,7 @@
     "has_password": true,
     "totp_enabled": false,
     "linked_accounts": [],
-    "lekto_version": "0.24.0",
+    "lekto_version": "0.23.2",
     "api_version": "0.22",
     "instance_id": "9ef3b68e-d6ba-4e68-87d3-b7bf166bfd4b",
     "shortcut_url": null,

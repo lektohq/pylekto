@@ -1,5 +1,5 @@
 {
-  "lekto_version": "0.24.0",
+  "lekto_version": "0.23.2",
   "method": "GET",
   "operation": "/fields/{id}/values",
   "path": "/fields/01a2897c-912f-7423-b174-5c87e7c67aff/values",
