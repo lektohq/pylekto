@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/documents/{id}/search-places",
+  "path": "/documents/01a2897c-920d-7c15-a1cb-ae053b8b466c/search-places",
+  "params": {},
+  "json": {
+    "q": "Strom"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "matched": 0,
+    "occurrences": []
+  }
+}

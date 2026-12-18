@@ -77,6 +77,8 @@ ANSWERS: dict[str, Call] = {
     "rules_date_sample": lambda lekto, r: lekto.rules.date_sample(
         RuleDateSampleIn.model_validate(r.json)
     ),
+    "lenses_export": lambda lekto, r: lekto.lenses.export(r.segment(2)),
+    "rules_export": lambda lekto, r: lekto.rules.export(r.segment(2)),
 }
 
 EMPTY: dict[str, Call] = {

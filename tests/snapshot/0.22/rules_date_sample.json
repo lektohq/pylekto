@@ -1,0 +1,29 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/rules/dates/sample",
+  "path": "/rules/dates/sample",
+  "params": {},
+  "json": {
+    "date": {
+      "base": "document_date",
+      "shift": {
+        "count": 1,
+        "unit": "years"
+      }
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "document_id": "01a2897c-99b3-702f-912e-248b3b9087cf",
+    "title": "Bahnticket Musterstadt Hbf – Hafenstadt Hbf 23.12.2025",
+    "day": "2025-12-18",
+    "reached": "2026-12-18",
+    "passed": false
+  }
+}

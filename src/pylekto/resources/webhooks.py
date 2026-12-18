@@ -8,6 +8,7 @@ from pylekto.models import (
     DeliveryOut,
     DeliveryPageOut,
     DeliverySummaryOut,
+    PresetExportOut,
     WebhookCreate,
     WebhookCreated,
     WebhookOut,
@@ -220,3 +221,16 @@ class WebhooksResource(Resource):
             DeliverySummaryOut,
             params=query(event_type=event_type),
         )
+
+    async def export(self, webhook_id: Id) -> PresetExportOut:
+        """Return the webhook as a preset: YAML without ids, URLs or secrets.
+
+        Args:
+            webhook_id: The webhook.
+
+        Example::
+
+            text = (await lekto.webhooks.export(webhook_id)).yaml
+
+        """
+        return await self._http.call("GET", t"/webhooks/{webhook_id}/export", PresetExportOut)

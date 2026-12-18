@@ -1,0 +1,469 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents",
+  "path": "/documents",
+  "params": {
+    "limit": 5,
+    "in_inbox": "true"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "01a2897c-981c-77a7-a365-342f1ffdb62a",
+        "title": "SCN_20251102_161136",
+        "original_filename": "SCN_20251102_161136.pdf",
+        "media_type": "application/pdf",
+        "channel": "migration",
+        "sha256": "30b40193a12a77cce8c686875f63b8ff78cdce0b373d09d82e54f925bb747b9f",
+        "uploaded_by": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+        "space_id": "01a2897c-58a5-7d7e-bdbd-979e0002f07b",
+        "access": "edit",
+        "contact_id": null,
+        "document_type_id": null,
+        "topic_id": null,
+        "tag_ids": [],
+        "document_date": null,
+        "fields": {},
+        "lane": "red",
+        "first_lane": "red",
+        "page_count": 1,
+        "confirmed_at": null,
+        "space_confirmed_at": null,
+        "processing": {
+          "status": "failed",
+          "run": 1,
+          "nodes": [
+            {
+              "node": "receive",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:33.722276Z",
+              "finished_at": "2026-12-18T14:09:33.722276Z",
+              "deadline": null
+            },
+            {
+              "node": "separate",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:35.872834Z",
+              "finished_at": "2026-12-18T14:09:35.887395Z",
+              "deadline": null
+            },
+            {
+              "node": "ocr",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:11:02.630035Z",
+              "finished_at": "2026-12-18T14:11:04.513542Z",
+              "deadline": null
+            },
+            {
+              "node": "pages",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:11:02.132325Z",
+              "finished_at": "2026-12-18T14:11:02.613916Z",
+              "deadline": null
+            },
+            {
+              "node": "parse",
+              "status": "done",
+              "outcome": "failed",
+              "started_at": "2026-12-18T14:12:02.416238Z",
+              "finished_at": "2026-12-18T14:12:02.809739Z",
+              "deadline": null
+            },
+            {
+              "node": "signal_llm",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_classifier",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_neighbours",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_facts",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "judge",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "fields",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "relate",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "apply_rules",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "file",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            }
+          ],
+          "vision": false
+        },
+        "reviews": [],
+        "resubmission": null,
+        "retention": null,
+        "hidden": null,
+        "trash": null,
+        "created_at": "2026-12-18T14:09:33.722276Z",
+        "updated_at": "2026-12-18T14:12:02.809739Z",
+        "in_inbox": true
+      },
+      {
+        "id": "01a2897c-9351-7e81-a458-172c4997844b",
+        "title": "IMG-20241229-WA0050",
+        "original_filename": "IMG-20241229-WA0050.jpg",
+        "media_type": "image/jpeg",
+        "channel": "migration",
+        "sha256": "9f70d6859c04f9ba0365ea19f52de394bb8901e74ff4daa25a1a2468fcd0e888",
+        "uploaded_by": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+        "space_id": "01a2897c-58a5-7d7e-bdbd-979e0002f07b",
+        "access": "edit",
+        "contact_id": null,
+        "document_type_id": null,
+        "topic_id": null,
+        "tag_ids": [],
+        "document_date": null,
+        "fields": {},
+        "lane": "red",
+        "first_lane": "red",
+        "page_count": 1,
+        "confirmed_at": null,
+        "space_confirmed_at": null,
+        "processing": {
+          "status": "failed",
+          "run": 1,
+          "nodes": [
+            {
+              "node": "receive",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:32.496055Z",
+              "finished_at": "2026-12-18T14:09:32.496055Z",
+              "deadline": null
+            },
+            {
+              "node": "separate",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:34.793213Z",
+              "finished_at": "2026-12-18T14:09:34.804521Z",
+              "deadline": null
+            },
+            {
+              "node": "ocr",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:10:08.786284Z",
+              "finished_at": "2026-12-18T14:10:11.000120Z",
+              "deadline": null
+            },
+            {
+              "node": "pages",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:10:11.032140Z",
+              "finished_at": "2026-12-18T14:10:11.181006Z",
+              "deadline": null
+            },
+            {
+              "node": "parse",
+              "status": "done",
+              "outcome": "failed",
+              "started_at": "2026-12-18T14:11:51.566533Z",
+              "finished_at": "2026-12-18T14:11:51.954255Z",
+              "deadline": null
+            },
+            {
+              "node": "signal_llm",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_classifier",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_neighbours",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_facts",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "judge",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "fields",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "relate",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "apply_rules",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "file",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            }
+          ],
+          "vision": false
+        },
+        "reviews": [],
+        "resubmission": null,
+        "retention": null,
+        "hidden": null,
+        "trash": null,
+        "created_at": "2026-12-18T14:09:32.496055Z",
+        "updated_at": "2026-12-18T14:11:51.954255Z",
+        "in_inbox": true
+      },
+      {
+        "id": "01a2897c-92ae-7aa2-a1c8-b65b2fed42c8",
+        "title": "Dokument 2026-03-21 180611",
+        "original_filename": "Dokument 2026-03-21 180611.pdf",
+        "media_type": "application/pdf",
+        "channel": "migration",
+        "sha256": "2f1dd6eb6a747964966948f4aaefbb7cc3d3dc7a1ce744f72937250d2b92633c",
+        "uploaded_by": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+        "space_id": "01a2897c-58a5-7d7e-bdbd-979e0002f07b",
+        "access": "edit",
+        "contact_id": null,
+        "document_type_id": null,
+        "topic_id": null,
+        "tag_ids": [],
+        "document_date": null,
+        "fields": {},
+        "lane": "red",
+        "first_lane": "red",
+        "page_count": 1,
+        "confirmed_at": null,
+        "space_confirmed_at": null,
+        "processing": {
+          "status": "failed",
+          "run": 1,
+          "nodes": [
+            {
+              "node": "receive",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:32.332740Z",
+              "finished_at": "2026-12-18T14:09:32.332740Z",
+              "deadline": null
+            },
+            {
+              "node": "separate",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:34.547614Z",
+              "finished_at": "2026-12-18T14:09:34.559291Z",
+              "deadline": null
+            },
+            {
+              "node": "ocr",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:58.977701Z",
+              "finished_at": "2026-12-18T14:10:01.010882Z",
+              "deadline": null
+            },
+            {
+              "node": "pages",
+              "status": "done",
+              "outcome": "ok",
+              "started_at": "2026-12-18T14:09:59.911927Z",
+              "finished_at": "2026-12-18T14:10:00.507433Z",
+              "deadline": null
+            },
+            {
+              "node": "parse",
+              "status": "done",
+              "outcome": "failed",
+              "started_at": "2026-12-18T14:11:38.933654Z",
+              "finished_at": "2026-12-18T14:11:39.364639Z",
+              "deadline": null
+            },
+            {
+              "node": "signal_llm",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_classifier",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_neighbours",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "signal_facts",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "judge",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "fields",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "relate",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "apply_rules",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            },
+            {
+              "node": "file",
+              "status": "waiting",
+              "outcome": null,
+              "started_at": null,
+              "finished_at": null,
+              "deadline": null
+            }
+          ],
+          "vision": false
+        },
+        "reviews": [],
+        "resubmission": null,
+        "retention": null,
+        "hidden": null,
+        "trash": null,
+        "created_at": "2026-12-18T14:09:32.332740Z",
+        "updated_at": "2026-12-18T14:11:39.364639Z",
+        "in_inbox": true
+      }
+    ],
+    "next_cursor": null
+  }
+}

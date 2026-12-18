@@ -25,6 +25,7 @@ from pylekto.resources.operations import (
     PipelineResource,
     PushResource,
 )
+from pylekto.resources.presets import PresetsResource
 from pylekto.resources.relations import RelationsResource
 from pylekto.resources.rules import RulesResource
 from pylekto.resources.search import SearchResource
@@ -57,6 +58,7 @@ __all__ = [
     "MailboxesResource",
     "OpenIdentifiersResource",
     "PipelineResource",
+    "PresetsResource",
     "PushResource",
     "RelationsResource",
     "RulesResource",

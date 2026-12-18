@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.24.0",
+  "secret": "whsec_Yb+1AhPlLB4KHCv+WiJQibKQ1HRGS2KZrtBw5uENy1U=",
+  "path": "/hook",
+  "headers": {
+    "Host": "lekto-snapshot-hook:8080",
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Connection": "keep-alive",
+    "User-Agent": "Lekto/0.24.0",
+    "Content-Type": "application/json",
+    "webhook-id": "01a28983-35fa-720b-91e1-8da21867949a",
+    "webhook-timestamp": "1797603407",
+    "webhook-signature": "v1,VGRuX/AU64wluIQ9YA/467t7r94ndJd2tk5zgOEDcc8=",
+    "Content-Length": "797"
+  },
+  "body": "{\"id\":\"01a28983-35fa-720b-91e1-8da21867949a\",\"type\":\"rule.send\",\"occurred_at\":\"2026-12-18T14:16:47Z\",\"document_id\":\"01a28983-0dc6-7d7f-af73-d2d91224c651\",\"rule\":{\"id\":\"01a28983-0d77-7929-bb16-51dbc8d5da57\",\"name\":\"Muster Question\"},\"document\":{\"id\":\"01a28983-0dc6-7d7f-af73-d2d91224c651\",\"title\":\"Muster Frage\",\"original_filename\":\"question.pdf\",\"contact\":{\"id\":\"01a2897c-90c5-7f3f-9366-79be9ac0c4fb\",\"name\":\"Volkshochschule Musterstadt\"},\"document_type\":{\"id\":\"01a2897c-910e-73f2-afec-486dd00992ef\",\"name\":\"Rechnung\"},\"topic\":null,\"tags\":[],\"document_date\":\"2026-10-01\",\"added\":\"2026-12-18\",\"space\":{\"id\":\"01a2897c-58a5-7d7e-bdbd-979e0002f07b\",\"name\":\"admin\"},\"lane\":\"green\",\"channel\":\"api\",\"pages\":1,\"fields\":{},\"link\":\"http://127.0.0.1:18000/ui/documents/01a28983-0dc6-7d7f-af73-d2d91224c651\"}}"
+}

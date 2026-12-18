@@ -1,0 +1,20 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/contacts/{id}/logo/fetch",
+  "path": "/contacts/01a28981-4123-711f-8b24-67e5f0e43580/logo/fetch",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 503,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Service Unavailable",
+    "status": 503,
+    "detail": "Lekto does not fetch logos"
+  }
+}

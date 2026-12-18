@@ -1,0 +1,112 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/jobs",
+  "path": "/jobs",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "01a28981-8966-7fea-9425-bb4a6f32ecf4",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-18T14:14:57.638534Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a28981-5461-7b21-9e40-68d4893e0250",
+          "title": "Muster Review"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a28981-8967-75c4-8c99-e2d5c0ead31a",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-18T14:14:57.639508Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2897c-9c56-7e14-8cfd-d27b261082e1",
+          "title": "Jahresabrechnung Strom 2023/2024"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a28981-8968-78f4-9b1f-59a398cdc62f",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-18T14:14:57.640027Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2897c-9c37-7c65-8469-f529e2255e09",
+          "title": "Wohnungsgeberbestätigung"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a28981-8968-77b3-9eff-a79d3494a62f",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-18T14:14:57.640476Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2897c-9c16-771d-a282-cb838b383cce",
+          "title": "Beitragsrechnung 2025"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a28981-8969-751a-8788-26ab8c7bb4f7",
+        "kind": "pipeline.reparse",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-18T14:14:57.641012Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2897c-9bfa-72d6-99a1-88462ba5ab72",
+          "title": "Kontoauszug 10/2024"
+        },
+        "document_hidden": false,
+        "node": "parse",
+        "contact": null,
+        "error": null,
+        "retry": null
+      }
+    ],
+    "total": 305,
+    "next_offset": 5
+  }
+}

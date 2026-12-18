@@ -1,0 +1,120 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/rules",
+  "path": "/rules",
+  "params": {},
+  "json": {
+    "name": "Muster Date Rule",
+    "priority": 120,
+    "scope": "global",
+    "enabled": false,
+    "triggers": [
+      "date"
+    ],
+    "date": {
+      "base": "resubmission"
+    },
+    "conditions": {
+      "all": [
+        {
+          "field": "channel",
+          "op": "is",
+          "value": "migration"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "type": "notify",
+        "title": "{{ title }}",
+        "text": "Due on {{ trigger.day }}"
+      },
+      {
+        "type": "set_resubmission",
+        "date": {
+          "base": "run_day",
+          "shift": {
+            "count": 1,
+            "unit": "months"
+          }
+        },
+        "note": "Look again"
+      },
+      {
+        "type": "hide"
+      }
+    ]
+  },
+  "data": {},
+  "files": [],
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "name": "Muster Date Rule",
+    "priority": 120,
+    "triggers": [
+      "date"
+    ],
+    "date": {
+      "base": "resubmission",
+      "field_id": null,
+      "bound": null,
+      "shift": null,
+      "end_of": null
+    },
+    "conditions": {
+      "all": [
+        {
+          "field": "channel",
+          "op": "is",
+          "value": "migration",
+          "field_id": null,
+          "path": null,
+          "case_sensitive": false,
+          "fact_kind": null
+        }
+      ],
+      "not": false
+    },
+    "actions": [
+      {
+        "type": "notify",
+        "recipients": "editors",
+        "user_ids": [],
+        "title": "{{ title }}",
+        "text": "Due on {{ trigger.day }}"
+      },
+      {
+        "type": "set_resubmission",
+        "date": {
+          "base": "run_day",
+          "field_id": null,
+          "bound": null,
+          "shift": {
+            "count": 1,
+            "unit": "months"
+          },
+          "end_of": null
+        },
+        "note": "Look again"
+      },
+      {
+        "type": "hide"
+      }
+    ],
+    "id": "01a28981-73b8-7ac9-880a-e8358e58de2d",
+    "scope": "global",
+    "space_id": null,
+    "version": 1,
+    "enabled": false,
+    "disabled_reason": null,
+    "disabled_reasons": [],
+    "dates_since": "2026-12-18T14:14:52.088468Z",
+    "managed_by_document_type_id": null,
+    "created_at": "2026-12-18T14:14:52.088468Z",
+    "updated_at": "2026-12-18T14:14:52.088499Z"
+  }
+}

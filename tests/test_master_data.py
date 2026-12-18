@@ -125,6 +125,12 @@ ANSWERS: dict[str, Call] = {
     "open_identifiers_confirm_recommended": lambda lekto, _: (
         lekto.open_identifiers.confirm_recommended()
     ),
+    "document_types_export": lambda lekto, r: lekto.document_types.export(r.segment(2)),
+    "document_types_export_without_fields": lambda lekto, r: lekto.document_types.export(
+        r.segment(2), fields=False
+    ),
+    "fields_export": lambda lekto, r: lekto.fields.export(r.segment(2)),
+    "tags_export": lambda lekto, r: lekto.tags.export(r.segment(2)),
 }
 
 EMPTY: dict[str, Call] = {

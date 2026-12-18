@@ -1,0 +1,48 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/conditions/{ref}",
+  "path": "/documents/conditions/AVbESp5ibEVNomMEhq4JnLt6muv1iMYP_N04YqL68p4mSrR7wrehetFPCA8yBf1L-nc5MEtS788h9CaTIhORcOkNAtGYFSemjJB5m-l-chznfyhFWaFvpD_OS3NMHCll-36KaHTbvPYBWNpCXeOWaOxyUITna-YwBzIuKjOTvOPCeQr0zl5xS7Of-aCbt115xQefRJaU9YUf",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "conditions": {
+      "all": [
+        {
+          "field": "relation",
+          "op": "missing",
+          "value": null,
+          "field_id": null,
+          "fact_kind": null
+        },
+        {
+          "any": [
+            {
+              "field": "channel",
+              "op": "is",
+              "value": "mail",
+              "field_id": null,
+              "fact_kind": null
+            },
+            {
+              "field": "channel",
+              "op": "is",
+              "value": "folder",
+              "field_id": null,
+              "fact_kind": null
+            }
+          ],
+          "not": true
+        }
+      ],
+      "not": false
+    },
+    "ref": "AVbESp5ibEVNomMEhq4JnLt6muv1iMYP_N04YqL68p4mSrR7wrehetFPCA8yBf1L-nc5MEtS788h9CaTIhORcOkNAtGYFSemjJB5m-l-chznfyhFWaFvpD_OS3NMHCll-36KaHTbvPYBWNpCXeOWaOxyUITna-YwBzIuKjOTvOPCeQr0zl5xS7Of-aCbt115xQefRJaU9YUf"
+  }
+}

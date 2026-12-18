@@ -3,8 +3,8 @@
 script/update_openapi.py writes this file.
 """
 
-LEKTO_VERSION = "0.23.0"
-API_VERSION = "0.21"
+LEKTO_VERSION = "0.24.0"
+API_VERSION = "0.22"
 APIS = {
     "0.16": "0.19.1",
     "0.17": "0.20.0",
@@ -12,4 +12,5 @@ APIS = {
     "0.19": "0.21.0",
     "0.20": "0.22.0",
     "0.21": "0.23.0",
+    "0.22": "0.24.0",
 }

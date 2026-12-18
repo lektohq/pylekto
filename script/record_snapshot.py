@@ -14,12 +14,12 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.23.0 -t lekto:0.23.0 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.23.0``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.24.0 -t lekto:0.24.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.24.0``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.23.0 vapid-key
+      ghcr.io/lektohq/lekto:0.24.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.58.0
@@ -28,7 +28,7 @@ in place of ``ghcr.io/lektohq/lekto:0.23.0``::
       -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.23.0
+      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.24.0
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
     # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
@@ -48,18 +48,19 @@ serves the model call that proposes: the script answers it with ``ok`` and an an
 and records the exchange that leaves (``documents_exchanges_model_call``). The script answers
 each task as the signed body names it, never from the headers ``lekto-*``.
 
-Two recordings come from a second instance of the image, empty, without
-``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (push is off: 409) and with a vision language model that never
-reads by itself (``GET /pipeline`` names it): ``--second <its address>``, with its admin's token
-in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without it they are skipped::
+Three recordings come from a second instance of the image, empty, without
+``LEKTO_PUSH_VAPID_PRIVATE_KEY`` (push is off: 409), with a vision language model that never
+reads by itself (``GET /pipeline`` names it) and without the catalog of presets (503):
+``--second <its address>``, with its admin's token in ``PYLEKTO_SNAPSHOT_SECOND_TOKEN``; without
+it they are skipped::
 
     docker run -d --name lekto-snapshot-second --network lekto-snapshot \
       -p 127.0.0.1:18001:8000 -e LEKTO_SECRET_KEY=... -e LEKTO_ADMIN_USERNAME=admin \
       -e LEKTO_ADMIN_PASSWORD=... -e LEKTO_SESSION_COOKIE_SECURE=false \
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
       -e LEKTO_VISION_BASE_URL=http://<the receiver's name>:8080/v1 \
-      -e LEKTO_VISION_MODEL=muster-vlm \
-      ghcr.io/lektohq/lekto:0.23.0
+      -e LEKTO_VISION_MODEL=muster-vlm -e LEKTO_PRESETS_ENABLED=false \
+      ghcr.io/lektohq/lekto:0.24.0
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
@@ -778,6 +779,19 @@ def _cursor(name: str) -> Lookup:
     return lookup
 
 
+def _catalog_field(recorder: Recorder) -> str:
+    """Look up the first English preset of a field in the catalog."""
+    paths = sorted(
+        entry["path"]
+        for entry in recorder.call("GET", "/presets")
+        if entry["kind"] == "field" and entry["language"] == "en"
+    )
+    if not paths:
+        message = "the catalog holds no English field"
+        raise SystemExit(message)
+    return str(paths[0])
+
+
 LOOKUPS: dict[str, Lookup] = {
     "document": _document,
     "other_document": _other_document,
@@ -844,6 +858,7 @@ LOOKUPS: dict[str, Lookup] = {
         "rules_create_review", "/rules?include_disabled=true", "name", "Muster Review Rule"
     ),
     "reviewed": _reviewed,
+    "catalog_field": _catalog_field,
 }
 
 # The metadata of the yellow document: a person is to decide its contact and its type.
@@ -981,6 +996,23 @@ PUSH_DEVICE = {
     "name": "Muster Phone",
     "locale": "en",
 }
+
+# A preset as a person pastes it: a type in a group of types, a field of the type, and a setting
+# Lekto does not know, which the preview leaves out with its reason.
+PRESET = """\
+document_types:
+  - name: Muster Preset Type
+    description: A made-up type of the snapshot.
+    groups: [Muster Preset Group]
+    shelf: 3
+fields:
+  - name: Muster Preset Amount
+    data_type: amount
+    document_types: [Muster Preset Type]
+tags:
+  - name: Muster Preset Group
+    scope: document_type
+"""
 
 RECORDINGS: list[Recording] = [
     Recording("auth_me", "GET", "/auth/me", "/auth/me"),
@@ -1672,6 +1704,21 @@ RECORDINGS: list[Recording] = [
         "/document-types/{id}/fields",
         json={"fields": [{"field_id": "{new_field}", "required": False}]},
     ),
+    # The type with its group and the field set above, then without the field.
+    Recording(
+        "document_types_export",
+        "GET",
+        "/document-types/{new_type}/export",
+        "/document-types/{id}/export",
+    ),
+    Recording(
+        "document_types_export_without_fields",
+        "GET",
+        "/document-types/{new_type}/export",
+        "/document-types/{id}/export",
+        params={"fields": "false"},
+    ),
+    Recording("fields_export", "GET", "/fields/{new_field}/export", "/fields/{id}/export"),
     # The field goes before its document type.
     Recording("fields_delete", "DELETE", "/fields/{new_field}", "/fields/{id}"),
     Recording(
@@ -1700,6 +1747,7 @@ RECORDINGS: list[Recording] = [
         "/tags/{id}/retention-outlook",
         json={"retention": TEN_YEARS},
     ),
+    Recording("tags_export", "GET", "/tags/{new_tag}/export", "/tags/{id}/export"),
     Recording("tags_delete", "DELETE", "/tags/{new_tag}", "/tags/{id}"),
     # On a run again, creating the tag below answers 409.
     Recording(
@@ -1783,6 +1831,7 @@ RECORDINGS: list[Recording] = [
     Recording(
         "lenses_order", "PUT", "/lenses/order", "/lenses/order", json={"ids": ["{new_lens}"]}
     ),
+    Recording("lenses_export", "GET", "/lenses/{new_lens}/export", "/lenses/{id}/export"),
     Recording("lenses_delete", "DELETE", "/lenses/{new_lens}", "/lenses/{id}"),
     Recording(
         "lenses_create_facts",
@@ -1833,6 +1882,7 @@ RECORDINGS: list[Recording] = [
         "rules_application", "GET", "/rule-applications/{application}", "/rule-applications/{id}"
     ),
     Recording("rules_update", "PATCH", "/rules/{new_rule}", "/rules/{id}", json={"enabled": False}),
+    Recording("rules_export", "GET", "/rules/{new_rule}/export", "/rules/{id}/export"),
     Recording("rules_delete", "DELETE", "/rules/{new_rule}", "/rules/{id}"),
     Recording("rules_create_branching", "POST", "/rules", "/rules", json=BRANCHING_RULE),
     Recording("rules_delete_branching", "DELETE", "/rules/{branching_rule}", "/rules/{id}"),
@@ -2045,7 +2095,34 @@ RECORDINGS: list[Recording] = [
         "/webhooks/{new_webhook}/secret",
         "/webhooks/{id}/secret",
     ),
+    Recording("webhooks_export", "GET", "/webhooks/{new_webhook}/export", "/webhooks/{id}/export"),
     Recording("webhooks_delete", "DELETE", "/webhooks/{new_webhook}", "/webhooks/{id}"),
+    # The catalog is the public repository lektohq/lekto-presets as GitHub serves it then; the
+    # second instance has it turned off (503).
+    Recording("presets_catalog", "GET", "/presets", "/presets"),
+    Recording("presets_catalog_off", "GET", "/presets", "/presets", second=True, status=503),
+    Recording(
+        "presets_preview",
+        "POST",
+        "/presets/preview",
+        "/presets/preview",
+        json={"yaml": PRESET},
+    ),
+    Recording(
+        "presets_preview_catalog",
+        "POST",
+        "/presets/preview",
+        "/presets/preview",
+        json={"paths": ["{catalog_field}"]},
+    ),
+    # On a run again, the things are there already: the import takes them as they are.
+    Recording(
+        "presets_import",
+        "POST",
+        "/presets/import",
+        "/presets/import",
+        json={"yaml": PRESET},
+    ),
     # Push notifications: the device is the example of Lekto's description; no test notification is
     # recorded.
     Recording("push_settings", "GET", "/push", "/push"),

@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/presets",
+  "path": "/presets",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 503,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Service Unavailable",
+    "status": 503,
+    "detail": "reading lekto-presets is switched off",
+    "reason": {
+      "code": "preset_source_off",
+      "params": {}
+    }
+  }
+}

@@ -10,6 +10,7 @@ from pylekto.models import (
     ApplyPreviewOutAny,
     ApplyPreviewRequest,
     ApplyRequest,
+    PresetExportOut,
     RuleApplicationOut,
     RuleChange,
     RuleCreate,
@@ -321,3 +322,16 @@ class RulesResource(Resource):
         return await self._http.call_as(
             "POST", "/templates/preview", _TEMPLATE, json=body(template)
         )
+
+    async def export(self, rule_id: Id) -> PresetExportOut:
+        """Return the rule as a preset: YAML without ids, URLs or secrets.
+
+        Args:
+            rule_id: The rule.
+
+        Example::
+
+            text = (await lekto.rules.export(rule_id)).yaml
+
+        """
+        return await self._http.call("GET", t"/rules/{rule_id}/export", PresetExportOut)

@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/folder-rules/dry-run",
+  "path": "/folder-rules/dry-run",
+  "params": {},
+  "json": {
+    "folder_id": "01a28981-825a-7296-8092-74023f5fbf7f",
+    "name": "Muster Folder Rule",
+    "user_id": "01a2897c-58a3-75df-ac76-cbdfa52b63d1",
+    "conditions": {
+      "all": [
+        {
+          "field": "file_type",
+          "op": "is",
+          "value": "pdf"
+        }
+      ]
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": []
+}

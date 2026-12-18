@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 
 import pytest
 
-from pylekto import LektoClient, LektoConflictError, LektoValidationError
+from pylekto import LektoClient, LektoConflictError, LektoServerError, LektoValidationError
 from pylekto.models import (
     ConnectionTestBody,
     FolderCheckBody,
@@ -18,6 +18,7 @@ from pylekto.models import (
     MailRuleCreate,
     MailRuleDryRun,
     MailRulePatch,
+    PresetIn,
     PushDeviceIn,
     PushPreferencesBody,
     VisionOut,
@@ -119,6 +120,13 @@ ANSWERS: dict[str, Call] = {
     "automation_holder_cases": lambda lekto, _: lekto.automation.holder_cases("iban", "right"),
     "classifier_status": lambda lekto, _: lekto.classifier.status(),
     "classifier_models": lambda lekto, _: lekto.classifier.models(),
+    "webhooks_export": lambda lekto, r: lekto.webhooks.export(r.segment(2)),
+    "presets_catalog": lambda lekto, _: lekto.presets.catalog(),
+    "presets_preview": lambda lekto, r: lekto.presets.preview(PresetIn.model_validate(r.json)),
+    "presets_preview_catalog": lambda lekto, r: lekto.presets.preview(
+        PresetIn.model_validate(r.json)
+    ),
+    "presets_import": lambda lekto, r: lekto.presets.import_(PresetIn.model_validate(r.json)),
 }
 
 EMPTY: dict[str, Call] = {
@@ -238,3 +246,14 @@ async def test_deliveries_and_mails_iterate(api: Api, lekto: LektoClient) -> Non
     found_mails = [item async for item in lekto.mailboxes.mails(mailbox, outcome=["failed"])]
     assert len(found_mails) == len(mails.body["items"])
     assert api.requests[-1].url.params.get_list("outcome") == ["failed"]
+
+
+async def test_the_catalog_turned_off(api: Api, lekto: LektoClient) -> None:
+    """An installation without the catalog of presets answers 503 with its reason."""
+    recorded = api.replay("presets_catalog_off")
+    with pytest.raises(LektoServerError) as raised:
+        await lekto.presets.catalog()
+    assert_sent(api, recorded)
+    assert raised.value.status == 503
+    assert raised.value.reason is not None
+    assert raised.value.reason.code == recorded.body["reason"]["code"]
