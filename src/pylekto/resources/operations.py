@@ -8,18 +8,19 @@ from pylekto.models import (
     AutomationOut,
     ClassifierModelOut,
     ClassifierStatusOutAny,
-    HolderCasesOut,
+    HolderCasesOutAny,
     HolderOutcome,
     HoldersOut,
-    JobDurationsOut,
-    JobOut,
-    JobPageOut,
-    JobsSummaryOut,
+    JobDurationsOutAny,
+    JobOutAny,
+    JobPageOutAny,
+    JobsSummaryOutAny,
     PipelineOutAny,
     PushDeviceIn,
     PushDeviceOut,
     PushPreferencesBody,
     PushPreferencesBodyAny,
+    PushPreferencesOut,
     PushSettingsOut,
     PushTestOut,
     QueuedOut,
@@ -36,10 +37,18 @@ if TYPE_CHECKING:
     from pylekto.types import Id
 
 _DEVICES = Answer(list[PushDeviceOut])
+_DURATIONS: Answer[JobDurationsOutAny] = Answer(JobDurationsOutAny)
+_HOLDER_CASES: Answer[HolderCasesOutAny] = Answer(HolderCasesOutAny)
+_JOB: Answer[JobOutAny] = Answer(JobOutAny)
+_JOB_PAGE: Answer[JobPageOutAny] = Answer(JobPageOutAny)
+_JOBS_SUMMARY: Answer[JobsSummaryOutAny] = Answer(JobsSummaryOutAny)
 _MODELS = Answer(list[ClassifierModelOut])
 _CLASSIFIER: Answer[ClassifierStatusOutAny] = Answer(ClassifierStatusOutAny)
 _PIPELINE: Answer[PipelineOutAny] = Answer(PipelineOutAny)
-_PREFERENCES: Answer[PushPreferencesBodyAny] = Answer(PushPreferencesBodyAny)
+# Lekto before 0.24.0 answers what it is sent, without the kinds it offers.
+_PREFERENCES: Answer[PushPreferencesOut | PushPreferencesBodyAny] = Answer(
+    PushPreferencesOut | PushPreferencesBodyAny
+)
 
 
 class PushResource(Resource):
@@ -104,7 +113,7 @@ class PushResource(Resource):
         """
         return await self._http.call("POST", t"/push/devices/{device_id}/test", PushTestOut)
 
-    async def preferences(self) -> PushPreferencesBodyAny:
+    async def preferences(self) -> PushPreferencesOut | PushPreferencesBodyAny:
         """Return what the caller is told about.
 
         Example::
@@ -114,7 +123,9 @@ class PushResource(Resource):
         """
         return await self._http.call_as("GET", "/push/preferences", _PREFERENCES)
 
-    async def set_preferences(self, preferences: PushPreferencesBody) -> PushPreferencesBodyAny:
+    async def set_preferences(
+        self, preferences: PushPreferencesBody
+    ) -> PushPreferencesOut | PushPreferencesBodyAny:
         """Choose what the caller is told about.
 
         Args:
@@ -133,7 +144,10 @@ class PushResource(Resource):
 
 
 class PipelineResource(Resource):
-    """The processing graph, and running parts of it again for every document (admins)."""
+    """The processing graph, and running parts of it again for every document.
+
+    Running them is for admins, from Lekto 0.24.0 on for who has the right ``manage:system``.
+    """
 
     async def get(self) -> PipelineOutAny:
         """Return the processing graph: its nodes, lanes and the steps between them.
@@ -187,9 +201,12 @@ class PipelineResource(Resource):
 
 
 class JobsResource(Resource):
-    """The jobs of the worker: what waits, runs, failed (admins)."""
+    """The jobs of the worker: what waits, runs, failed.
 
-    async def summary(self) -> JobsSummaryOut:
+    Retrying one is for admins, from Lekto 0.24.0 on for who has the right ``manage:system``.
+    """
+
+    async def summary(self) -> JobsSummaryOutAny:
         """Count the jobs by kind and state.
 
         Example::
@@ -197,11 +214,11 @@ class JobsResource(Resource):
             summary = await lekto.jobs.summary()
 
         """
-        return await self._http.get("/jobs/summary", JobsSummaryOut)
+        return await self._http.call_as("GET", "/jobs/summary", _JOBS_SUMMARY)
 
     def list(
         self, *, page_size: int | None = None, **filters: Unpack[JobFilter]
-    ) -> AsyncIterator[JobOut]:
+    ) -> AsyncIterator[JobOutAny]:
         """Iterate over the jobs, page after page.
 
         Args:
@@ -216,7 +233,7 @@ class JobsResource(Resource):
         """
         refuse_unknown(filters, JobFilter)
 
-        async def fetch(offset: int) -> JobPageOut:
+        async def fetch(offset: int) -> JobPageOutAny:
             return await self.page(offset=offset, limit=page_size, **filters)
 
         return offset_items(fetch)
@@ -227,7 +244,7 @@ class JobsResource(Resource):
         offset: int | None = None,
         limit: int | None = None,
         **filters: Unpack[JobFilter],
-    ) -> JobPageOut:
+    ) -> JobPageOutAny:
         """Return one page of the jobs.
 
         Args:
@@ -243,9 +260,9 @@ class JobsResource(Resource):
         refuse_unknown(filters, JobFilter)
 
         params = query(offset=offset, limit=limit, **filters)
-        return await self._http.get("/jobs", JobPageOut, params=params)
+        return await self._http.call_as("GET", "/jobs", _JOB_PAGE, params=params)
 
-    async def durations(self) -> JobDurationsOut:
+    async def durations(self) -> JobDurationsOutAny:
         """Return how long the jobs wait and run, by kind.
 
         Example::
@@ -253,9 +270,9 @@ class JobsResource(Resource):
             durations = await lekto.jobs.durations()
 
         """
-        return await self._http.get("/jobs/durations", JobDurationsOut)
+        return await self._http.call_as("GET", "/jobs/durations", _DURATIONS)
 
-    async def retry(self, job_id: Id) -> JobOut:
+    async def retry(self, job_id: Id) -> JobOutAny:
         """Try a failed job again.
 
         Args:
@@ -266,7 +283,7 @@ class JobsResource(Resource):
             job = await lekto.jobs.retry(job_id)
 
         """
-        return await self._http.call("POST", t"/jobs/{job_id}/retry", JobOut)
+        return await self._http.call_as("POST", t"/jobs/{job_id}/retry", _JOB)
 
 
 class AutomationResource(Resource):
@@ -314,7 +331,7 @@ class AutomationResource(Resource):
 
     async def holder_cases(
         self, measure: IdentifierKind | Literal["recommendation"], outcome: HolderOutcome
-    ) -> HolderCasesOut:
+    ) -> HolderCasesOutAny:
         """Return the decisions behind one number of :meth:`holders`.
 
         Args:
@@ -327,7 +344,9 @@ class AutomationResource(Resource):
 
         """
         params = query(measure=measure, outcome=outcome)
-        return await self._http.get("/automation/holders/cases", HolderCasesOut, params=params)
+        return await self._http.call_as(
+            "GET", "/automation/holders/cases", _HOLDER_CASES, params=params
+        )
 
 
 class ClassifierResource(Resource):

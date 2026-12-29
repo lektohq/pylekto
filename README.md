@@ -92,13 +92,13 @@ without a secret is unsigned. In whatever web framework receives it:
 
 ```python
 from pylekto import webhooks
-from pylekto.models import TaskAnswer
+from pylekto.models import TaskAnswerOk
 
 
 async def receive(headers: dict[str, str], body: bytes) -> None:
     webhooks.verify(headers, body, "whsec_…")  # raises WebhookVerificationError
     asked = webhooks.read_rule_ask(body)  # a model call: read_propose, read_extract
-    await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
+    await webhooks.answer(asked.task, TaskAnswerOk(status="ok", answer={"paid": True}))
 ```
 
 A request that asks names its task in the signed body (`task`): answer that one. `read_event`

@@ -19,9 +19,11 @@ from pylekto.models import (
     HiddenFilter,
     IdentifierKind,
     InboxTab,
+    JobKind,
     JobState,
     LaneFilter,
     MailOutcome,
+    OpenInboxTab,
     OpenSource,
     Period,
     Without,
@@ -36,8 +38,9 @@ class DocumentFilter(TypedDict, total=False):
 
     Every key narrows the documents; values in a list mean any of them, those of a ``not_…``
     list none of them, and an empty list is refused (``ValueError``: leave the key out for no
-    filter). A search takes a :class:`SearchFilter`, the same; a change of many documents, a
-    list, its count, its sums and its facets a :class:`BulkFilter`, which adds ``ids``.
+    filter). A search takes a :class:`SearchFilter`, the same; a list, its order, its count, its
+    sums and its facets a :class:`ListedFilter`, which adds ``ids``; a change of many documents a
+    :class:`BulkFilter`, which adds ``inbox_tab`` as well.
 
     Example::
 
@@ -110,23 +113,11 @@ class SearchFilter(DocumentFilter, total=False):
     """
 
 
-class BulkFilter(SearchFilter, total=False):
-    """Which documents a change of many documents takes: a :class:`SearchFilter` and ``ids``.
+class ListedFilter(SearchFilter, total=False):
+    """Which documents a list, its order, its count, its sums or its facets take.
 
-    The stream and the search do not take ``ids``. An empty ``ids`` is refused as well.
-
-    Example::
-
-        operation = await lekto.documents.bulk(request, ids=["0b3c7a5e"], lane=["red"])
-
-    """
-
-    ids: Sequence[str]
-    """Documents by id: the whole id, or its end of at least 8 characters."""
-
-
-class ListedFilter(BulkFilter, total=False):
-    """Which documents a list, its count, its sums or its facets take: a :class:`BulkFilter`.
+    A :class:`SearchFilter` and ``ids``, which the stream and the search do not take. An empty
+    ``ids`` is refused as well.
 
     Example::
 
@@ -134,6 +125,23 @@ class ListedFilter(BulkFilter, total=False):
         print(inbox.total)
 
     """
+
+    ids: Sequence[str]
+    """Documents by id: the whole id, or its end of at least 8 characters."""
+
+
+class BulkFilter(ListedFilter, total=False):
+    """Which documents a change of many documents takes: a :class:`ListedFilter` and a tab.
+
+    Example::
+
+        operation = await lekto.documents.bulk(request, inbox_tab="new", hidden="any")
+
+    """
+
+    inbox_tab: OpenInboxTab
+    """Documents under this tab of the caller's inbox, with ``all_users`` of every user's. The
+    tab lists the hidden ones too: take them with ``hidden="any"``. Not beside ``in_inbox``."""
 
 
 class InboxFilter(TypedDict, total=False):
@@ -183,7 +191,7 @@ class JobFilter(TypedDict, total=False):
 
     state: Sequence[JobState]
     """Only jobs in these states."""
-    kind: str
+    kind: JobKind
     """Only jobs of this kind, such as ``pipeline.node``."""
 
 
@@ -254,7 +262,7 @@ class AutomationFilter(TypedDict, total=False):
     period: Period
     """The time to look back on."""
     tz: str
-    """The IANA time zone the days and months begin in."""
+    """The IANA time zone the days and months are counted in."""
     via: DecidedVia
     """Only the decisions made in Lekto itself (``session``) or over an API token (``token``)."""
 

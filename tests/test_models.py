@@ -30,6 +30,9 @@ SECRET = re.compile(r"token|secret|password|otpauth")
 # Fields named like a secret that hold none, each with the reason.
 PUBLIC = {
     ("InboxDoneOut", "via_token"): "the name of an API token, not the token",
+    ("LogEntry", "via_token"): "the name of an API token, not the token",
+    ("MailOAuthIn", "token_url"): "the address a provider gives its tokens at, not a token",
+    ("MailOAuthOut", "token_url"): "the address a provider gives its tokens at, not a token",
     ("Me", "csrf_token"): "only with a session, which pylekto never has: it signs in by API token",
     (
         "SessionOut",

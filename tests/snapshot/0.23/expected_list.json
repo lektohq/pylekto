@@ -1,0 +1,70 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/expected",
+  "path": "/expected",
+  "params": {
+    "tz": "Europe/Berlin"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "contact": {
+        "id": "01a2c406-c3b9-765c-9084-bf91063292a0",
+        "name": "Hansebank AG"
+      },
+      "document_type": {
+        "id": "01a2c406-c774-7548-8a6b-511bdda36e84",
+        "name": "Kreditkartenabrechnung"
+      },
+      "number": {
+        "kind": "customer_number",
+        "value": "8812447100"
+      },
+      "cadence": "quarterly",
+      "interval_days": 92,
+      "spread_days": 30,
+      "documents": 4,
+      "last": {
+        "id": "01a2c406-dc37-714a-838b-bef618eb1dec",
+        "title": "Kreditkarte September 2026",
+        "document_date": "2026-09-30"
+      },
+      "next_date": "2026-12-31",
+      "next_period": null,
+      "state": "soon"
+    },
+    {
+      "contact": {
+        "id": "01a2c406-c23a-73ea-95aa-3dfe5b425740",
+        "name": "Cloudberry Hosting Inc."
+      },
+      "document_type": {
+        "id": "01a2c406-c7c6-74c8-a5cd-76e715c05988",
+        "name": "Rechnung"
+      },
+      "number": {
+        "kind": "customer_number",
+        "value": "CBH88412"
+      },
+      "cadence": "quarterly",
+      "interval_days": 91,
+      "spread_days": 2,
+      "documents": 4,
+      "last": {
+        "id": "01a2c406-ea00-758b-978f-59b2e6be99d9",
+        "title": "Cloudberry invoice June 2026",
+        "document_date": "2026-06-01"
+      },
+      "next_date": "2026-09-01",
+      "next_period": null,
+      "state": "ended"
+    }
+  ]
+}

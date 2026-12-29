@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/mailboxes/oauth",
+  "path": "/mailboxes/oauth",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "redirect_uri": "https://lekto.example.com/api/v1/mailboxes/oauth/callback"
+  }
+}

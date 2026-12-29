@@ -1,0 +1,41 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/proposals/{id}/reject",
+  "path": "/proposals/01a2c411-7fbc-71fe-b87d-f7449da2f420/reject",
+  "params": {},
+  "json": {
+    "note": "We have it as Muster Carpentry"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a2c411-7fbc-71fe-b87d-f7449da2f420",
+    "kind": "contact",
+    "name": "Muster Joinery",
+    "status": "rejected",
+    "documents": [
+      {
+        "document_id": "01a2c406-ccd8-7685-9d81-d387e000b0e7",
+        "title": "Stromabrechnung 2023/2024",
+        "proposed_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+        "proposed_at": "2026-12-29T23:10:10.858999Z"
+      }
+    ],
+    "documents_hidden": 0,
+    "proposed_by": [
+      "01a2c406-066e-76f4-8ffe-d7c9d376374c"
+    ],
+    "created_at": "2026-12-29T23:10:10.858999Z",
+    "proposed_at": "2026-12-29T23:10:10.858999Z",
+    "decided_at": "2026-12-29T23:10:11.002078Z",
+    "decided_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+    "note": "We have it as Muster Carpentry",
+    "made_id": null,
+    "exists": null
+  }
+}

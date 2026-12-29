@@ -41,6 +41,7 @@ ANSWERS: dict[str, Call] = {
         cursor=r.params["cursor"], limit=int(r.params["limit"])
     ),
     "inbox_page_done": lambda lekto, _: lekto.inbox.page(tab="done", limit=1),
+    "inbox_order": lambda lekto, _: lekto.inbox.order(),
     "inbox_summary": lambda lekto, _: lekto.inbox.summary(),
     "inbox_mark_seen": lambda lekto, _: lekto.inbox.mark_seen(),
     "expected_list": lambda lekto, _: lekto.expected.list(tz="Europe/Berlin"),

@@ -46,14 +46,12 @@ def test_each_document_filter_is_the_filter_of_its_operations() -> None:
         "semantic_ratio",
         "sort",
     }
-    bulk = set(get_type_hints(BulkFilter))
-    assert bulk - search == {"ids"}
-    assert bulk == query_names("/documents/bulk", "post")
     listed = set(get_type_hints(ListedFilter))
-    assert listed == bulk
+    assert listed - search == {"ids"}
     assert listed == query_names("/documents/count")
     assert listed == query_names("/documents/facets")
     assert query_names("/documents/sums") - listed == {"sum_field_id"}
+    assert query_names("/documents/order") - listed == {"sort", "sort_field_id"}
     assert query_names("/documents") - listed == {
         "cursor",
         "offset",
@@ -61,6 +59,9 @@ def test_each_document_filter_is_the_filter_of_its_operations() -> None:
         "sort",
         "sort_field_id",
     }
+    bulk = set(get_type_hints(BulkFilter))
+    assert bulk - listed == {"inbox_tab"}
+    assert bulk == query_names("/documents/bulk", "post")
 
 
 def test_each_filter_is_the_one_of_its_lists() -> None:

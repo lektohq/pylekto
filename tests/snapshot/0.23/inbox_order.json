@@ -1,0 +1,35 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/inbox/order",
+  "path": "/inbox/order",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "places": [
+      {
+        "id": "01a2c406-e3d6-73ac-84ab-8d59c968bd65",
+        "tab": "intervene"
+      },
+      {
+        "id": "01a2c406-d341-73d8-bae7-a0be960cd843",
+        "tab": "intervene"
+      },
+      {
+        "id": "01a2c406-d015-77c9-8266-3d938c64aca6",
+        "tab": "intervene"
+      },
+      {
+        "id": "01a2c411-80d1-75ce-b431-ec30bb3474d2",
+        "tab": "review"
+      }
+    ],
+    "total": 4
+  }
+}

@@ -33,6 +33,7 @@ SIGN_IN: set[Operation] = {
     ("GET", "/auth/oidc"),
     ("GET", "/auth/oidc/login"),
     ("GET", "/auth/oidc/callback"),
+    ("GET", "/mailboxes/oauth/callback"),
 }
 
 # Lekto names the address of these in a webhook's request; pylekto.webhooks sends them there.

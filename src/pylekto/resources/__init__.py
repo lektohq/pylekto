@@ -26,7 +26,9 @@ from pylekto.resources.operations import (
     PushResource,
 )
 from pylekto.resources.presets import PresetsResource
+from pylekto.resources.proposals import ProposalsResource
 from pylekto.resources.relations import RelationsResource
+from pylekto.resources.roles import RolesResource
 from pylekto.resources.rules import RulesResource
 from pylekto.resources.search import SearchResource
 from pylekto.resources.spaces import SpacesResource
@@ -59,8 +61,10 @@ __all__ = [
     "OpenIdentifiersResource",
     "PipelineResource",
     "PresetsResource",
+    "ProposalsResource",
     "PushResource",
     "RelationsResource",
+    "RolesResource",
     "RulesResource",
     "SearchResource",
     "SpacesResource",

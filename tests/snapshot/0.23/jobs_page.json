@@ -1,0 +1,112 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/jobs",
+  "path": "/jobs",
+  "params": {
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "01a2c413-70f5-77ad-a131-9c99bc19e1ae",
+        "kind": "pipeline.relate",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-29T23:12:18.165038Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2c413-4414-7394-842d-978444886db7",
+          "title": "Muster Reminder"
+        },
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a2c413-70f7-7532-98b6-2fe9b601de1b",
+        "kind": "pipeline.relate",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-29T23:12:18.167527Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2c413-2706-7112-b009-97c8ac370099",
+          "title": "Muster Correction"
+        },
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a2c413-70f8-73c3-9d78-250c1dca348e",
+        "kind": "pipeline.relate",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-29T23:12:18.168955Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2c413-0aa4-737c-a39b-b92a0c6b5b36",
+          "title": "Muster Objection"
+        },
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a2c413-70fa-7499-9142-e71624caca03",
+        "kind": "pipeline.relate",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-29T23:12:18.170272Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2c412-ee4f-775f-a197-e94d6c3895b0",
+          "title": "Muster Statement"
+        },
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      },
+      {
+        "id": "01a2c413-70fb-74a8-90b0-780816775729",
+        "kind": "pipeline.relate",
+        "state": "due",
+        "attempts": 0,
+        "run_at": "2026-12-29T23:12:18.171610Z",
+        "started_at": null,
+        "finished_at": null,
+        "document": {
+          "id": "01a2c411-c2bc-7043-b07e-0dcc3cb17666",
+          "title": "Muster Agreement"
+        },
+        "document_hidden": false,
+        "node": null,
+        "contact": null,
+        "error": null,
+        "retry": null
+      }
+    ],
+    "total": 215,
+    "next_offset": 5
+  }
+}

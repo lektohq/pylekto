@@ -1,4 +1,8 @@
-"""The master data: contacts, document types, tags and fields (changed by admins)."""
+"""The master data: contacts, document types, tags and fields.
+
+Changed by admins, from Lekto 0.24.0 on by who has the right for the kind (``manage:contacts``,
+``manage:document_types``, ``manage:tags``, ``manage:fields``, or ``…_create`` to create alone).
+"""
 
 from typing import TYPE_CHECKING, Unpack
 
@@ -14,6 +18,7 @@ from pylekto.models import (
     FieldAssignmentsIn,
     FieldComputedOut,
     FieldCreate,
+    FieldDocumentCountOut,
     FieldOutAny,
     FieldPatch,
     FieldRecomputeOut,
@@ -575,6 +580,22 @@ class FieldsResource(Resource):
         """
         return await self._http.call_as("PATCH", t"/fields/{field_id}", _FIELD, json=body(changes))
 
+    async def document_count(self, field_id: Id) -> FieldDocumentCountOut:
+        """Count the documents that have a value for a field, within the caller's reach or not.
+
+        Those in the trash too (``trashed``). Needs the right ``manage:fields``.
+
+        Args:
+            field_id: The field.
+
+        Example::
+
+            count = await lekto.fields.document_count(field_id)
+            print(count.total, count.trashed)
+
+        """
+        return await self._http.get(t"/fields/{field_id}/documents/count", FieldDocumentCountOut)
+
     async def delete(self, field_id: Id) -> None:
         """Delete a field definition and its values.
 
@@ -605,7 +626,7 @@ class FieldsResource(Resource):
         return await self._http.get(t"/fields/{field_id}/computed", FieldComputedOut)
 
     async def recompute(self, field_id: Id) -> FieldRecomputeOut:
-        """Compute a template field anew on every document it applies to (admins).
+        """Compute a template field anew on every document it applies to.
 
         A job of Lekto's worker does it; no rule runs. A field not computed from a template is
         refused (:class:`pylekto.LektoValidationError`).
@@ -622,7 +643,7 @@ class FieldsResource(Resource):
         return await self._http.call("POST", t"/fields/{field_id}/recompute", FieldRecomputeOut)
 
     async def switch_preview(self, field_id: Id, template: str) -> FieldSwitchOut:
-        """Return what computing a field from ``template`` would change; nothing is stored (admins).
+        """Return what computing a field from ``template`` would change; nothing is stored.
 
         Of the documents with a value: how many would change, become empty or had their value
         from a person.

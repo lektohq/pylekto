@@ -4,13 +4,14 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import body
 from pylekto._versions import Answer
-from pylekto.models import PresetCatalogEntryOut, PresetImportOut, PresetPreviewOut
+from pylekto.models import PresetCatalogEntryOut, PresetImportOutAny, PresetPreviewOut
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
     from pylekto.models import PresetIn
 
 _CATALOG: Answer[list[PresetCatalogEntryOut]] = Answer(list[PresetCatalogEntryOut])
+_IMPORTED: Answer[PresetImportOutAny] = Answer(PresetImportOutAny)
 
 
 class PresetsResource(Resource):
@@ -50,7 +51,7 @@ class PresetsResource(Resource):
             "POST", "/presets/preview", PresetPreviewOut, json=body(preset)
         )
 
-    async def import_(self, preset: PresetIn) -> PresetImportOut:
+    async def import_(self, preset: PresetIn) -> PresetImportOutAny:
         """Import a preset as its preview plans it, with the decisions given; all or nothing.
 
         Args:
@@ -61,4 +62,4 @@ class PresetsResource(Resource):
             imported = await lekto.presets.import_(PresetIn(yaml=text))
 
         """
-        return await self._http.call("POST", "/presets/import", PresetImportOut, json=body(preset))
+        return await self._http.call_as("POST", "/presets/import", _IMPORTED, json=body(preset))

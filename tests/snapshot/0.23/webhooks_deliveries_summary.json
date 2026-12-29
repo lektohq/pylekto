@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/webhooks/{id}/deliveries/summary",
+  "path": "/webhooks/01a2c411-bbc6-76d1-9bb7-99dde5732a9e/deliveries/summary",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "delivered": 0,
+    "retrying": 0,
+    "gave_up": 1,
+    "dropped": 0,
+    "event_types": [
+      "webhook.test"
+    ],
+    "kept_since": "2026-12-22T23:10:26.451306Z"
+  }
+}

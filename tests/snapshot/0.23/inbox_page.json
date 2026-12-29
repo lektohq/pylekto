@@ -1,0 +1,535 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/inbox",
+  "path": "/inbox",
+  "params": {
+    "tab": "intervene",
+    "limit": 5
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "document": {
+          "id": "01a2c406-e3d6-73ac-84ab-8d59c968bd65",
+          "title": "SCN_20251102_161136",
+          "original_filename": "SCN_20251102_161136.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "30b40193a12a77cce8c686875f63b8ff78cdce0b373d09d82e54f925bb747b9f",
+          "uploaded_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+          "space_id": "01a2c406-0677-7731-b468-29cb66b107bd",
+          "access": "edit",
+          "contact_id": null,
+          "document_type_id": null,
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": null,
+          "fields": {},
+          "lane": "red",
+          "confirmable": true,
+          "first_lane": "red",
+          "page_count": 1,
+          "confirmed_at": null,
+          "space_confirmed_at": null,
+          "processing": {
+            "status": "failed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:58:35.591771Z",
+                "finished_at": "2026-12-29T22:58:35.591771Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T23:00:18.518930Z",
+                "finished_at": "2026-12-29T23:00:18.544064Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T23:02:50.640444Z",
+                "finished_at": "2026-12-29T23:02:55.727504Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T23:02:52.359298Z",
+                "finished_at": "2026-12-29T23:02:53.742365Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "failed",
+                "started_at": "2026-12-29T23:05:23.713986Z",
+                "finished_at": "2026-12-29T23:05:24.734824Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "reviews": [],
+          "resubmission": null,
+          "retention": null,
+          "hidden": null,
+          "trash": null,
+          "created_at": "2026-12-29T22:58:35.591771Z",
+          "updated_at": "2026-12-29T23:05:24.734824Z"
+        },
+        "tab": "intervene",
+        "group": "intervene",
+        "open": [
+          {
+            "node": "parse",
+            "outcome": "failed",
+            "reason": "no text recognised: the pages are blank or hold only pictures",
+            "reasons": [
+              {
+                "code": "no_text",
+                "params": {},
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "fields": []
+          }
+        ],
+        "done": null
+      },
+      {
+        "document": {
+          "id": "01a2c406-d341-73d8-bae7-a0be960cd843",
+          "title": "IMG-20241229-WA0050",
+          "original_filename": "IMG-20241229-WA0050.jpg",
+          "media_type": "image/jpeg",
+          "channel": "migration",
+          "sha256": "9f70d6859c04f9ba0365ea19f52de394bb8901e74ff4daa25a1a2468fcd0e888",
+          "uploaded_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+          "space_id": "01a2c406-0677-7731-b468-29cb66b107bd",
+          "access": "edit",
+          "contact_id": null,
+          "document_type_id": null,
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": null,
+          "fields": {},
+          "lane": "red",
+          "confirmable": true,
+          "first_lane": "red",
+          "page_count": 1,
+          "confirmed_at": null,
+          "space_confirmed_at": null,
+          "processing": {
+            "status": "failed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:58:31.348047Z",
+                "finished_at": "2026-12-29T22:58:31.348047Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:58:34.971932Z",
+                "finished_at": "2026-12-29T22:58:34.989936Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T23:00:00.153252Z",
+                "finished_at": "2026-12-29T23:00:06.439410Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T23:00:04.644946Z",
+                "finished_at": "2026-12-29T23:00:04.913955Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "failed",
+                "started_at": "2026-12-29T23:02:25.652617Z",
+                "finished_at": "2026-12-29T23:02:26.932054Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "reviews": [],
+          "resubmission": null,
+          "retention": null,
+          "hidden": null,
+          "trash": null,
+          "created_at": "2026-12-29T22:58:31.348047Z",
+          "updated_at": "2026-12-29T23:02:26.932054Z"
+        },
+        "tab": "intervene",
+        "group": "intervene",
+        "open": [
+          {
+            "node": "parse",
+            "outcome": "failed",
+            "reason": "no text recognised: the pages are blank or hold only pictures",
+            "reasons": [
+              {
+                "code": "no_text",
+                "params": {},
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "fields": []
+          }
+        ],
+        "done": null
+      },
+      {
+        "document": {
+          "id": "01a2c406-d015-77c9-8266-3d938c64aca6",
+          "title": "Dokument 2026-03-21 180611",
+          "original_filename": "Dokument 2026-03-21 180611.pdf",
+          "media_type": "application/pdf",
+          "channel": "migration",
+          "sha256": "2f1dd6eb6a747964966948f4aaefbb7cc3d3dc7a1ce744f72937250d2b92633c",
+          "uploaded_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+          "space_id": "01a2c406-0677-7731-b468-29cb66b107bd",
+          "access": "edit",
+          "contact_id": null,
+          "document_type_id": null,
+          "topic_id": null,
+          "tag_ids": [],
+          "document_date": null,
+          "fields": {},
+          "lane": "red",
+          "confirmable": true,
+          "first_lane": "red",
+          "page_count": 1,
+          "confirmed_at": null,
+          "space_confirmed_at": null,
+          "processing": {
+            "status": "failed",
+            "run": 1,
+            "nodes": [
+              {
+                "node": "receive",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:58:30.517391Z",
+                "finished_at": "2026-12-29T22:58:30.517391Z",
+                "deadline": null
+              },
+              {
+                "node": "separate",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:58:33.882864Z",
+                "finished_at": "2026-12-29T22:58:33.913949Z",
+                "deadline": null
+              },
+              {
+                "node": "ocr",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:59:34.756583Z",
+                "finished_at": "2026-12-29T22:59:40.645338Z",
+                "deadline": null
+              },
+              {
+                "node": "pages",
+                "status": "done",
+                "outcome": "ok",
+                "started_at": "2026-12-29T22:59:34.997335Z",
+                "finished_at": "2026-12-29T22:59:36.632959Z",
+                "deadline": null
+              },
+              {
+                "node": "parse",
+                "status": "done",
+                "outcome": "failed",
+                "started_at": "2026-12-29T23:01:37.882633Z",
+                "finished_at": "2026-12-29T23:01:39.094058Z",
+                "deadline": null
+              },
+              {
+                "node": "signal_llm",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_classifier",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_neighbours",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "signal_facts",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "judge",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "fields",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "relate",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "apply_rules",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              },
+              {
+                "node": "file",
+                "status": "waiting",
+                "outcome": null,
+                "started_at": null,
+                "finished_at": null,
+                "deadline": null
+              }
+            ],
+            "vision": false
+          },
+          "reviews": [],
+          "resubmission": null,
+          "retention": null,
+          "hidden": null,
+          "trash": null,
+          "created_at": "2026-12-29T22:58:30.517391Z",
+          "updated_at": "2026-12-29T23:01:39.094058Z"
+        },
+        "tab": "intervene",
+        "group": "intervene",
+        "open": [
+          {
+            "node": "parse",
+            "outcome": "failed",
+            "reason": "no text recognised: the pages are blank or hold only pictures",
+            "reasons": [
+              {
+                "code": "no_text",
+                "params": {},
+                "subject": null,
+                "rule": null,
+                "field": null
+              }
+            ],
+            "fields": []
+          }
+        ],
+        "done": null
+      }
+    ],
+    "next_cursor": null
+  }
+}

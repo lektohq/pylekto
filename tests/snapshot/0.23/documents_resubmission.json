@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/{id}/resubmission",
+  "path": "/documents/01a2c406-ccd8-7685-9d81-d387e000b0e7/resubmission",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "resubmission": {
+      "day": "2026-12-29",
+      "note": "Kündigung prüfen",
+      "set_at": "2026-12-29T23:09:02.211834Z",
+      "set_by": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+      "rule_id": null
+    },
+    "rules": []
+  }
+}

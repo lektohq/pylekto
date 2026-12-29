@@ -4,7 +4,14 @@ from typing import TYPE_CHECKING, Unpack
 
 from pylekto._http import cursor_items, query, refuse_unknown
 from pylekto._versions import Answer
-from pylekto.models import ExpectedOut, InboxItemOutAny, InboxPageAny, InboxSeenOut, InboxSummaryOut
+from pylekto.models import (
+    ExpectedOut,
+    InboxItemOutAny,
+    InboxOrderOut,
+    InboxPageAny,
+    InboxSeenOut,
+    InboxSummaryOut,
+)
 from pylekto.resources._base import Resource
 from pylekto.types import InboxFilter
 
@@ -74,6 +81,24 @@ class InboxResource(Resource):
 
         params = query(cursor=cursor, limit=limit, **filters)
         return await self._http.call_as("GET", "/inbox", _PAGE, params=params)
+
+    async def order(self, *, all_users: bool | None = None) -> InboxOrderOut:
+        """Return what stands open, each document once where :meth:`list` gives it first.
+
+        Without reading the documents: the first 1000; ``total`` counts everything open.
+
+        Args:
+            all_users: Every user's inbox (admins).
+
+        Example::
+
+            order = await lekto.inbox.order()
+            print([place.document_id for place in order.places])
+
+        """
+        return await self._http.get(
+            "/inbox/order", InboxOrderOut, params=query(all_users=all_users)
+        )
 
     async def summary(self, *, all_users: bool | None = None) -> InboxSummaryOut:
         """Count the documents under each tab and the entries of each group; name the worst lane.

@@ -11,7 +11,7 @@ from pylekto.models import (
     ApplyPreviewRequest,
     ApplyRequest,
     PresetExportOut,
-    RuleApplicationOut,
+    RuleApplicationOutAny,
     RuleChange,
     RuleCreate,
     RuleDateSampleIn,
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from pylekto.models import RuleScope
     from pylekto.types import Id
 
+_APPLICATION: Answer[RuleApplicationOutAny] = Answer(RuleApplicationOutAny)
 _RULES: Answer[list[RuleOutAny]] = Answer(list[RuleOutAny])
 _VERSIONS: Answer[list[RuleVersionOutAny]] = Answer(list[RuleVersionOutAny])
 _RULE: Answer[RuleOutAny] = Answer(RuleOutAny)
@@ -244,7 +245,7 @@ class RulesResource(Resource):
         """
         return await self._http.get(t"/rules/{rule_id}/apply/hits/{document_id}", TextHitsOut)
 
-    async def apply(self, rule_id: Id, request: ApplyRequest) -> RuleApplicationOut:
+    async def apply(self, rule_id: Id, request: ApplyRequest) -> RuleApplicationOutAny:
         """Apply a version of a rule to existing documents, in the background.
 
         Args:
@@ -257,8 +258,8 @@ class RulesResource(Resource):
             progress = await lekto.rules.application(application.id)
 
         """
-        return await self._http.call(
-            "POST", t"/rules/{rule_id}/apply", RuleApplicationOut, json=body(request)
+        return await self._http.call_as(
+            "POST", t"/rules/{rule_id}/apply", _APPLICATION, json=body(request)
         )
 
     async def dates(self) -> RuleDatesOut:
@@ -293,7 +294,7 @@ class RulesResource(Resource):
         """
         return await self._http.call_as("POST", "/rules/dates/sample", _SAMPLE, json=body(request))
 
-    async def application(self, application_id: Id) -> RuleApplicationOut:
+    async def application(self, application_id: Id) -> RuleApplicationOutAny:
         """Return the progress of applying a rule.
 
         Args:
@@ -304,7 +305,7 @@ class RulesResource(Resource):
             progress = await lekto.rules.application(application_id)
 
         """
-        return await self._http.get(t"/rule-applications/{application_id}", RuleApplicationOut)
+        return await self._http.call_as("GET", t"/rule-applications/{application_id}", _APPLICATION)
 
     async def preview_template(self, template: TemplatePreviewIn) -> TemplatePreviewOutAny:
         """Check a template and render it with a document.

@@ -23,7 +23,7 @@ from pylekto import (
     models,
     webhooks,
 )
-from pylekto.models import TaskAnswer
+from pylekto.models import TaskAnswerError, TaskAnswerOk
 
 from .conftest import SNAPSHOTS, told
 
@@ -375,7 +375,7 @@ async def test_answer() -> None:
         return httpx2.Response(204)
 
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
-        result = TaskAnswer(status="ok", producer="Muster Flow", answer={"paid": True})
+        result = TaskAnswerOk(status="ok", producer="Muster Flow", answer={"paid": True})
         await webhooks.answer(TASK, result, client=client)
     assert sent[0].method == "POST"
     assert str(sent[0].url) == TASK.callback
@@ -398,7 +398,7 @@ async def test_answer_refused(status: int, error: type[Exception]) -> None:
 
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         with pytest.raises(error):
-            await webhooks.answer(TASK, TaskAnswer(status="error", reason="no"), client=client)
+            await webhooks.answer(TASK, TaskAnswerError(status="error", reason="no"), client=client)
 
 
 ELSEWHERE = "https://elsewhere.example.com/collect"
@@ -432,7 +432,10 @@ async def test_a_changed_header_does_not_change_the_task() -> None:
 
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(lekto)) as client:
         await webhooks.answer(
-            asked.task, TaskAnswer(status="ok"), lekto=origin(asked.task.callback), client=client
+            asked.task,
+            TaskAnswerOk(status="ok", answer=None),
+            lekto=origin(asked.task.callback),
+            client=client,
         )
     assert [str(request.url) for request in sent] == [asked.task.callback]
     assert sent[0].headers["Authorization"] == f"Bearer {asked.task.token.get_secret_value()}"
@@ -449,7 +452,9 @@ async def test_a_callback_elsewhere_from_the_headers_is_refused() -> None:
     lekto = origin(webhooks.read_rule_ask(content).task.callback)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(WebhookVerificationError, match=r"elsewhere\.example\.com,") as raised:
-            await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
+            await webhooks.answer(
+                task, TaskAnswerOk(status="ok", answer=None), lekto=lekto, client=client
+            )
     assert task.token.get_secret_value() not in str(raised.value)
 
 
@@ -475,7 +480,9 @@ async def test_a_callback_to_lekto_is_answered(lekto: str, callback: str) -> Non
         id="1", callback=callback, token=SecretStr("lkt_made-up-token"), deadline=None
     )
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(answering)) as client:
-        await webhooks.answer(task, TaskAnswer(status="ok"), lekto=lekto, client=client)
+        await webhooks.answer(
+            task, TaskAnswerOk(status="ok", answer=None), lekto=lekto, client=client
+        )
     assert len(sent) == 1
 
 
@@ -498,7 +505,10 @@ async def test_a_callback_elsewhere_is_refused(callback: str, message: str) -> N
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(WebhookVerificationError, match=re.escape(message)) as raised:
             await webhooks.answer(
-                task, TaskAnswer(status="ok"), lekto="https://lekto.example.com", client=client
+                task,
+                TaskAnswerOk(status="ok", answer=None),
+                lekto="https://lekto.example.com",
+                client=client,
             )
     assert "lkt_" not in str(raised.value)
 
@@ -508,7 +518,9 @@ async def test_lekto_that_is_no_address(lekto: str) -> None:
     """An address of Lekto without an http(s) scheme and a host is a mistake of the caller."""
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(ValueError, match="no address of Lekto"):
-            await webhooks.answer(TASK, TaskAnswer(status="ok"), lekto=lekto, client=client)
+            await webhooks.answer(
+                TASK, TaskAnswerOk(status="ok", answer=None), lekto=lekto, client=client
+            )
 
 
 @pytest.mark.parametrize(
@@ -533,7 +545,7 @@ async def test_a_task_token_a_header_cannot_carry(token: str) -> None:
     task = webhooks.Task(id="1", callback=TASK.callback, token=SecretStr(token), deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(ValueError, match="is empty or holds a character other than") as raised:
-            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
+            await webhooks.answer(task, TaskAnswerOk(status="ok", answer=None), client=client)
     assert "made-up" not in str(raised.value)
     assert raised.value.__cause__ is None
 
@@ -543,7 +555,7 @@ async def test_an_empty_task_token_is_refused() -> None:
     task = webhooks.Task(id="1", callback=TASK.callback, token=SecretStr(""), deadline=None)
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(nowhere)) as client:
         with pytest.raises(ValueError, match="is empty or holds a character other than"):
-            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
+            await webhooks.answer(task, TaskAnswerOk(status="ok", answer=None), client=client)
 
 
 @pytest.mark.parametrize("status", [301, 302, 307, 308])
@@ -555,7 +567,7 @@ async def test_a_redirect_is_no_delivered_answer(status: int) -> None:
 
     async with httpx2.AsyncClient(transport=httpx2.MockTransport(proxy)) as client:
         with pytest.raises(LektoResponseError, match=r"is a redirect to https://elsewhere"):
-            await webhooks.answer(TASK, TaskAnswer(status="ok"), client=client)
+            await webhooks.answer(TASK, TaskAnswerOk(status="ok", answer=None), client=client)
 
 
 @pytest.mark.parametrize("status", [301, 302, 307, 308])
@@ -596,7 +608,7 @@ async def test_a_callback_that_is_no_url() -> None:
         transport=httpx2.MockTransport(lambda _: httpx2.Response(204))
     ) as client:
         with pytest.raises(LektoError):
-            await webhooks.answer(task, TaskAnswer(status="ok"), client=client)
+            await webhooks.answer(task, TaskAnswerOk(status="ok", answer=None), client=client)
 
 
 async def test_a_link_that_is_no_url() -> None:
@@ -626,7 +638,7 @@ async def test_answer_and_download_with_a_client_of_their_own(
         return made[-1]
 
     monkeypatch.setattr(httpx2, "AsyncClient", client)
-    await webhooks.answer(TASK, TaskAnswer(status="ok"))
+    await webhooks.answer(TASK, TaskAnswerOk(status="ok", answer=None))
     link = (
         "https://lekto.example.com/api/v1/external/tasks/1/files/pages/1.webp?expires=1&signature=x"
     )

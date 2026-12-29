@@ -1,0 +1,40 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/presets/import",
+  "path": "/presets/import",
+  "params": {},
+  "json": {
+    "yaml": "document_types:\n  - name: Muster Preset Type\n    description: A made-up type of the snapshot.\n    groups: [Muster Preset Group]\n    shelf: 3\nfields:\n  - name: Muster Preset Amount\n    data_type: amount\n    document_types: [Muster Preset Type]\ntags:\n  - name: Muster Preset Group\n    scope: document_type\n"
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "things": [
+      {
+        "kind": "document_type_group",
+        "name": "Muster Preset Group",
+        "id": "01a2c411-c03e-7349-bbee-f8178eff82ab",
+        "action": "created"
+      },
+      {
+        "kind": "document_type",
+        "name": "Muster Preset Type",
+        "id": "01a2c411-c044-77f4-ab8e-4f5f918b00f5",
+        "action": "created"
+      },
+      {
+        "kind": "field",
+        "name": "Muster Preset Amount",
+        "id": "01a2c411-c050-773e-8a4c-014cf30f899d",
+        "action": "created"
+      }
+    ],
+    "refused": [],
+    "secrets": []
+  }
+}

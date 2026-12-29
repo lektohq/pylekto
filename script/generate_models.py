@@ -24,7 +24,7 @@ from typing import Any
 from datamodel_code_generator.__main__ import Exit, main
 from pydantic import BaseModel
 
-from variants import ASIDE, DATA, key, since, variants
+from variants import ASIDE, DATA, align, key, settle, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
 # The schema of ``Unknown``, by the module models.py imports it from.
@@ -137,11 +137,12 @@ def build(descriptions: dict[str, dict[str, Any]]) -> tuple[str, str]:
 
     The newest API's models, the variants of the older ones beside them with an alias
     ``<Model>Any`` for each model that has some, and the registry of the variants and of what an
-    older API lacks of the requests (``variants.since``). Checks that
-    each variant reads as the class datamodel-codegen wrote for its API, and each newest class
-    with variants as the newest API's.
+    older API lacks of the requests (``variants.since``). A field only the newest API requires is
+    required in each (``variants.settle``), and a model it only names otherwise has its name in
+    each (``variants.align``). Checks that each variant reads as the class
+    datamodel-codegen wrote for its API, and each newest class with variants as the newest API's.
     """
-    descriptions = {api: marked(description) for api, description in descriptions.items()}
+    descriptions = align(settle({api: marked(item) for api, item in descriptions.items()}))
     # The modules are written inside the repository.
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".generate-") as directory:
         modules = {}

@@ -1,0 +1,276 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/rules/{id}/apply/preview",
+  "path": "/rules/01a2c411-a559-7124-89a9-f6065b02f642/apply/preview",
+  "params": {},
+  "json": {
+    "limit": 5
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "rule_id": "01a2c411-a559-7124-89a9-f6065b02f642",
+    "version": 1,
+    "items": [
+      {
+        "document_id": "01a2c411-80d1-75ce-b431-ec30bb3474d2",
+        "title": "Muster Review",
+        "contact_id": "01a2c406-c667-7527-8a02-5725e510577c",
+        "document_type_id": "01a2c406-c7c6-74c8-a5cd-76e715c05988",
+        "document_date": "2025-03-14",
+        "created_at": "2026-12-29T23:10:11.138717Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "space",
+            "old": "01a2c406-0677-7731-b468-29cb66b107bd",
+            "new": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+          "chain": [
+            {
+              "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+              "rules": [
+                {
+                  "rule_id": "01a2c411-a546-72b5-bc86-09a49a6926f0",
+                  "version": 1,
+                  "name": "Muster Arrival Rule",
+                  "scope": "space",
+                  "applied": [
+                    {
+                      "field": "tags",
+                      "old": null,
+                      "new": "01a2c411-a464-7006-8e05-274ae2e543b3"
+                    }
+                  ],
+                  "notes": [],
+                  "sends": []
+                }
+              ],
+              "moved_to": null,
+              "looped_to": null,
+              "problem": null
+            }
+          ]
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      },
+      {
+        "document_id": "01a2c406-eccd-73f6-9bff-f72b13ac863d",
+        "title": "Jahresabrechnung Strom 2023/2024",
+        "contact_id": "01a2c406-c5b2-707f-9f66-be016fee7115",
+        "document_type_id": "01a2c406-c7c6-74c8-a5cd-76e715c05988",
+        "document_date": "2024-03-18",
+        "created_at": "2026-12-29T22:58:37.893278Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "space",
+            "old": "01a2c406-0677-7731-b468-29cb66b107bd",
+            "new": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+          "chain": [
+            {
+              "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+              "rules": [
+                {
+                  "rule_id": "01a2c411-a546-72b5-bc86-09a49a6926f0",
+                  "version": 1,
+                  "name": "Muster Arrival Rule",
+                  "scope": "space",
+                  "applied": [
+                    {
+                      "field": "tags",
+                      "old": null,
+                      "new": "01a2c411-a464-7006-8e05-274ae2e543b3"
+                    }
+                  ],
+                  "notes": [],
+                  "sends": []
+                }
+              ],
+              "moved_to": null,
+              "looped_to": null,
+              "problem": null
+            }
+          ]
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      },
+      {
+        "document_id": "01a2c406-ec97-7497-a4d7-fe98552c6bad",
+        "title": "Wohnungsgeberbestätigung",
+        "contact_id": "01a2c406-c6b8-7164-b549-d8c578852224",
+        "document_type_id": "01a2c406-c733-776e-bf77-a4cf56f2755c",
+        "document_date": "2025-07-25",
+        "created_at": "2026-12-29T22:58:37.838178Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "space",
+            "old": "01a2c406-0677-7731-b468-29cb66b107bd",
+            "new": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+          "chain": [
+            {
+              "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+              "rules": [
+                {
+                  "rule_id": "01a2c411-a546-72b5-bc86-09a49a6926f0",
+                  "version": 1,
+                  "name": "Muster Arrival Rule",
+                  "scope": "space",
+                  "applied": [
+                    {
+                      "field": "tags",
+                      "old": null,
+                      "new": "01a2c411-a464-7006-8e05-274ae2e543b3"
+                    }
+                  ],
+                  "notes": [],
+                  "sends": []
+                }
+              ],
+              "moved_to": null,
+              "looped_to": null,
+              "problem": null
+            }
+          ]
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      },
+      {
+        "document_id": "01a2c406-ec5a-7046-a783-dc4b48c38a72",
+        "title": "Beitragsrechnung 2025",
+        "contact_id": "01a2c406-c395-749e-ba49-6eea076da62e",
+        "document_type_id": "01a2c406-c7c6-74c8-a5cd-76e715c05988",
+        "document_date": "2024-12-02",
+        "created_at": "2026-12-29T22:58:37.771698Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "space",
+            "old": "01a2c406-0677-7731-b468-29cb66b107bd",
+            "new": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+          "chain": [
+            {
+              "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+              "rules": [
+                {
+                  "rule_id": "01a2c411-a546-72b5-bc86-09a49a6926f0",
+                  "version": 1,
+                  "name": "Muster Arrival Rule",
+                  "scope": "space",
+                  "applied": [
+                    {
+                      "field": "tags",
+                      "old": null,
+                      "new": "01a2c411-a464-7006-8e05-274ae2e543b3"
+                    }
+                  ],
+                  "notes": [],
+                  "sends": []
+                }
+              ],
+              "moved_to": null,
+              "looped_to": null,
+              "problem": null
+            }
+          ]
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      },
+      {
+        "document_id": "01a2c406-ebfc-73ef-8440-8a87686d9bc7",
+        "title": "Kontoauszug 10/2024",
+        "contact_id": "01a2c406-c560-7564-830a-a66fdcc0713e",
+        "document_type_id": "01a2c406-c75f-7738-8c1a-c12d492be8a4",
+        "document_date": "2024-10-31",
+        "created_at": "2026-12-29T22:58:37.674029Z",
+        "page_count": 1,
+        "changes": [
+          {
+            "field": "space",
+            "old": "01a2c406-0677-7731-b468-29cb66b107bd",
+            "new": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb"
+          }
+        ],
+        "conflicts": [],
+        "notes": [],
+        "outcome": {
+          "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+          "chain": [
+            {
+              "space_id": "01a2c410-f522-72ec-b36b-dbc4f7b29bdb",
+              "rules": [
+                {
+                  "rule_id": "01a2c411-a546-72b5-bc86-09a49a6926f0",
+                  "version": 1,
+                  "name": "Muster Arrival Rule",
+                  "scope": "space",
+                  "applied": [
+                    {
+                      "field": "tags",
+                      "old": null,
+                      "new": "01a2c411-a464-7006-8e05-274ae2e543b3"
+                    }
+                  ],
+                  "notes": [],
+                  "sends": []
+                }
+              ],
+              "moved_to": null,
+              "looped_to": null,
+              "problem": null
+            }
+          ]
+        },
+        "accepted": null,
+        "sends": [],
+        "sends_refused": [],
+        "reached": null
+      }
+    ],
+    "next_cursor": "AaLEBuv8c--EQIqHaG2bxw",
+    "looked_at": 5,
+    "total": 101,
+    "max_documents": 1000
+  }
+}

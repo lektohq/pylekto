@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, Unpack
 from pylekto._http import Part, Upload, body, cursor_items, file_part, query, refuse_unknown
 from pylekto._versions import Answer
 from pylekto.models import (
-    BulkOperationOut,
+    BulkOperationOutAny,
     BulkRequest,
     ConditionsOut,
     ConfirmRequest,
@@ -17,6 +17,7 @@ from pylekto.models import (
     DocumentFacetsOut,
     DocumentFilesOut,
     DocumentListSort,
+    DocumentOrderOut,
     DocumentOutOfReach,
     DocumentPageAny,
     DocumentPatch,
@@ -29,7 +30,7 @@ from pylekto.models import (
     FactsOutAny,
     LaterIn,
     ListedDocumentAny,
-    LogEntry,
+    LogEntryAny,
     OriginOutAny,
     PagePreviews,
     PlaceOutAny,
@@ -42,14 +43,15 @@ from pylekto.models import (
     ReviewOutAny,
     RunExchangeOutAny,
     SeriesPlaceOut,
-    StreamOut,
+    StreamOutAny,
 )
 from pylekto.resources._base import Resource
 from pylekto.types import BulkFilter, DocumentFilter, ListedFilter
 
 if TYPE_CHECKING:
     import builtins
-    from collections.abc import AsyncIterator, Sequence
+    from collections.abc import AsyncIterator, Mapping, Sequence
+    from uuid import UUID
 
     from pylekto.models import (
         AllGroupFilterConditionSchemaInput,
@@ -65,7 +67,8 @@ _CHANGED: Answer[DocumentChangedAny | DocumentOutOfReach] = Answer(
 _CONFIRMED: Answer[DocumentDetailsAny | DocumentOutOfReach] = Answer(
     DocumentDetailsAny | DocumentOutOfReach
 )
-_LOG = Answer(list[LogEntry])
+_BULK: Answer[BulkOperationOutAny] = Answer(BulkOperationOutAny)
+_LOG: Answer[list[LogEntryAny]] = Answer(list[LogEntryAny])
 _EXCHANGES: Answer[list[RunExchangeOutAny]] = Answer(list[RunExchangeOutAny])
 _READING: Answer[ReadingOutAny] = Answer(ReadingOutAny)
 _STRUCTURE = Answer(dict[str, Any])
@@ -78,6 +81,7 @@ _PAGE: Answer[DocumentPageAny] = Answer(DocumentPageAny)
 _PLACE: Answer[PlaceOutAny] = Answer(PlaceOutAny)
 _REVIEW: Answer[ReviewOutAny] = Answer(ReviewOutAny)
 _SERIES: Answer[SeriesPlaceOut | None] = Answer(SeriesPlaceOut | None)
+_STREAM: Answer[StreamOutAny] = Answer(StreamOutAny)
 
 
 class DocumentsResource(Resource):
@@ -156,6 +160,33 @@ class DocumentsResource(Resource):
         )
         return await self._http.call_as("GET", "/documents", _PAGE, params=params)
 
+    async def order(
+        self,
+        *,
+        sort: DocumentListSort | None = None,
+        sort_field_id: Id | None = None,
+        **filters: Unpack[ListedFilter],
+    ) -> DocumentOrderOut:
+        """Return the ids of the documents :meth:`list` gives, in its order, without reading them.
+
+        The first 1000; ``total`` counts all that match.
+
+        Args:
+            sort: The order; ``field`` or ``-field`` sorts by ``sort_field_id``.
+            sort_field_id: The field to sort by.
+            **filters: Which documents (:class:`pylekto.types.ListedFilter`).
+
+        Example::
+
+            order = await lekto.documents.order(lane=["yellow"], sort="-created_at")
+            following = order.ids[order.ids.index(document.id) + 1]
+
+        """
+        refuse_unknown(filters, ListedFilter)
+
+        params = query(sort=sort, sort_field_id=sort_field_id, **filters)
+        return await self._http.get("/documents/order", DocumentOrderOut, params=params)
+
     async def count(self, **filters: Unpack[ListedFilter]) -> DocumentCountOut:
         """Count the documents the filters take.
 
@@ -210,7 +241,7 @@ class DocumentsResource(Resource):
         params = query(sum_field_id=sum_field_id, **filters)
         return await self._http.get("/documents/sums", DocumentSumsOut, params=params)
 
-    async def stream(self, **filters: Unpack[DocumentFilter]) -> StreamOut:
+    async def stream(self, **filters: Unpack[DocumentFilter]) -> StreamOutAny:
         """Return the documents of the stream view, by lane.
 
         Args:
@@ -224,7 +255,8 @@ class DocumentsResource(Resource):
         """
         refuse_unknown(filters, DocumentFilter)
 
-        return await self._http.get("/documents/stream", StreamOut, params=query(**filters))
+        params = query(**filters)
+        return await self._http.call_as("GET", "/documents/stream", _STREAM, params=params)
 
     async def conditions_ref(
         self, conditions: AllGroupFilterConditionSchemaInput | AnyGroupFilterConditionSchemaInput
@@ -543,7 +575,7 @@ class DocumentsResource(Resource):
             "GET", t"/documents/{document_id}/exchanges/{node}", _EXCHANGES
         )
 
-    async def log(self, document_id: Id) -> builtins.list[LogEntry]:
+    async def log(self, document_id: Id) -> builtins.list[LogEntryAny]:
         """Return the processing log: each node, its outcome and its reasons.
 
         Args:
@@ -962,6 +994,7 @@ class DocumentsResource(Resource):
         files: Sequence[tuple[str, Upload]] = (),
         documents: Sequence[Id] = (),
         target: Id | None = None,
+        originals: Mapping[UUID, str] | Mapping[str, str] | None = None,
     ) -> EditedDocumentsAny:
         """Edit the pages: reorder, rotate, split, merge, take pages from other files.
 
@@ -972,6 +1005,9 @@ class DocumentsResource(Resource):
             files: Files whose pages the parts take (sources 1, 2, …), as name and content.
             documents: Other documents whose pages the parts take (the sources after the files).
             target: In a merge, the document the replacing part makes the next version of.
+            originals: The files the pages were chosen from: the ``sha256`` read of this document
+                and of each in ``documents``, by its id. If one has another file by now, Lekto
+                changes nothing (:class:`pylekto.LektoConflictError`).
 
         Example::
 
@@ -987,12 +1023,17 @@ class DocumentsResource(Resource):
             fields.append(("documents", (None, json.dumps([str(other) for other in documents]))))
         if target is not None:
             fields.append(("target", (None, str(target))))
+        if originals is not None:
+            read = {str(document): sha256 for document, sha256 in originals.items()}
+            fields.append(("originals", (None, json.dumps(read))))
         fields += [file_part(content, name, "files") for name, content in files]
         return await self._http.call_as(
             "POST", t"/documents/{document_id}/edit", _EDITED, files=fields
         )
 
-    async def bulk(self, request: BulkRequest, **filters: Unpack[BulkFilter]) -> BulkOperationOut:
+    async def bulk(
+        self, request: BulkRequest, **filters: Unpack[BulkFilter]
+    ) -> BulkOperationOutAny:
         """Change many documents at once, in the background.
 
         Args:
@@ -1008,11 +1049,11 @@ class DocumentsResource(Resource):
         """
         refuse_unknown(filters, BulkFilter)
 
-        return await self._http.call(
-            "POST", "/documents/bulk", BulkOperationOut, params=query(**filters), json=body(request)
+        return await self._http.call_as(
+            "POST", "/documents/bulk", _BULK, params=query(**filters), json=body(request)
         )
 
-    async def bulk_progress(self, operation_id: Id) -> BulkOperationOut:
+    async def bulk_progress(self, operation_id: Id) -> BulkOperationOutAny:
         """Return the progress of a change of many documents.
 
         Args:
@@ -1024,4 +1065,4 @@ class DocumentsResource(Resource):
             print(progress.done, progress.total)
 
         """
-        return await self._http.get(t"/documents/bulk/{operation_id}", BulkOperationOut)
+        return await self._http.call_as("GET", t"/documents/bulk/{operation_id}", _BULK)

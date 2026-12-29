@@ -14,12 +14,12 @@ repository. It records a Lekto on this machine (``127.0.0.1``, ``localhost``, ``
 one at any other address needs ``--throwaway``, and is refused before the first request
 without it. Before that release, build its image from the commit of Lekto's ``main`` the
 description came from, with that version (in Lekto's repository:
-``docker build --target runtime --build-arg LEKTO_VERSION=0.23.2 -t lekto:0.23.2 .``), and run it
-in place of ``ghcr.io/lektohq/lekto:0.23.2``::
+``docker build --target runtime --build-arg LEKTO_VERSION=0.24.0 -t lekto:0.24.0 .``), and run it
+in place of ``ghcr.io/lektohq/lekto:0.24.0``::
 
     # the push key, made before the instance starts: the value its first line sets
     docker run --rm --user 1000:1000 -e HOME=/tmp --entrypoint /opt/lekto/venv/bin/lekto \
-      ghcr.io/lektohq/lekto:0.23.2 vapid-key
+      ghcr.io/lektohq/lekto:0.24.0 vapid-key
     docker network create lekto-snapshot
     docker run -d --name meili-snapshot --network lekto-snapshot \
       -e MEILI_MASTER_KEY=... -e MEILI_ENV=development getmeili/meilisearch:v1.58.0
@@ -28,10 +28,11 @@ in place of ``ghcr.io/lektohq/lekto:0.23.2``::
       -e LEKTO_SESSION_COOKIE_SECURE=false -e LEKTO_MEILISEARCH_URL=http://meili-snapshot:7700 \
       -e LEKTO_MEILISEARCH_API_KEY=... -e LEKTO_PUBLIC_URL=http://127.0.0.1:18000 \
       -e LEKTO_PUSH_VAPID_PRIVATE_KEY=... -e LEKTO_PUSH_SUBJECT=mailto:jane@example.com \
-      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.23.2
+      -e LEKTO_API_MAX_UPLOAD_SIZE=1MiB ghcr.io/lektohq/lekto:0.24.0
     # tasks need the public URL, the address the script answers them at; an upload larger
     # than 1 MiB is refused (413), the synthetic documents are smaller
-    # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write)
+    # an API token: sign in at http://127.0.0.1:18000/ui, Settings, API tokens (read_write);
+    # a role with the right to create contacts and yourself as a member: System, Roles
     python <lekto>/examples/mcp-eval/seed.py --url http://127.0.0.1:18000 --token ... \
       --documents 100
     # wait until the inbox shows nothing in processing; then read the facts of the documents
@@ -60,7 +61,7 @@ it they are skipped::
       -e LEKTO_PUBLIC_URL=http://127.0.0.1:18001 \
       -e LEKTO_VISION_BASE_URL=http://<the receiver's name>:8080/v1 \
       -e LEKTO_VISION_MODEL=muster-vlm -e LEKTO_PRESETS_ENABLED=false \
-      ghcr.io/lektohq/lekto:0.23.2
+      ghcr.io/lektohq/lekto:0.24.0
 
 The error answers come from the instance as it is: a token it does not know (401), an id it
 does not have (404), the uploaded file again (409), a file over its limit (413), a file of a
@@ -745,6 +746,27 @@ def _day(days: int) -> Lookup:
     return lookup
 
 
+def _finished_bulk(recorder: Recorder) -> str:
+    """Look up the change of a tab of the inbox once it is through: no job runs or is due."""
+    recorder.idle()
+    return str(_earlier(recorder, "documents_bulk_tab")["id"])
+
+
+def _filing_rule(recorder: Recorder) -> str:
+    """Look up the rule that files into a space with a rule of its own, made on the first run.
+
+    Switched off: it is only previewed.
+    """
+    for rule in recorder.call("GET", "/rules", params={"include_disabled": "true"}):
+        if rule["name"] == FILING_RULE["name"]:
+            return str(rule["id"])
+    space = recorder.value("space")
+    recorder.call("POST", "/rules", json=recorder.fill({**ARRIVAL_RULE, "space_id": space}))
+    action = {"type": "set_space", "space_id": space}
+    rule = recorder.call("POST", "/rules", json={**FILING_RULE, "actions": [action]})
+    return str(rule["id"])
+
+
 def _computed(recorder: Recorder) -> str:
     """Look up the template field once Lekto has computed it: no job runs or is due."""
     field_id = recorder.value("template_field")
@@ -779,6 +801,60 @@ def _cursor(name: str) -> Lookup:
     return lookup
 
 
+def _named(recorder: Recorder, path: str, name: str, **values: Any) -> str:
+    """Return the id of the object with a name at a path, made with ``values`` on the first run."""
+    for item in recorder.call("GET", path):
+        if item["name"] == name:
+            return str(item["id"])
+    return str(recorder.call("POST", path, json={"name": name, **values})["id"])
+
+
+def _corrected(recorder: Recorder) -> str:
+    """Look up a document Lekto relates to four others by itself, taken over on the first run.
+
+    A corrected statement of a month answers a letter, stands under a contract, and a reminder
+    names its number: each relation rests on something else.
+    """
+    contact = _named(recorder, "/contacts", "Muster Matter")
+    page = recorder.call("GET", "/documents", params={"contact_id": contact, "limit": 100})
+    made = {item["title"]: str(item["id"]) for item in page["items"]}
+    types = {
+        "contract": _named(recorder, "/document-types", "Muster Contract", relation_target=True),
+        "letter": _named(recorder, "/document-types", "Muster Letter"),
+        "statement": _named(recorder, "/document-types", "Muster Statement"),
+    }
+    period = _named(
+        recorder,
+        "/fields",
+        "Muster Period",
+        data_type="period",
+        assignment="manual",
+        document_type_ids=[types["statement"]],
+    )
+    for title, kind, day, facts in MATTER:
+        if title in made:
+            continue
+        metadata = {
+            "title": title,
+            "contact_id": contact,
+            "document_type_id": types[kind],
+            "document_date": day,
+            "fields": {period: FEBRUARY} if kind == "statement" else {},
+        }
+        made[title] = recorder.upload(
+            f"{title.lower().replace(' ', '-')}.pdf",
+            pdf(title),
+            channel="migration",
+            metadata=json.dumps(metadata),
+        )
+        recorder.settle(made[title])
+        for fact, value in facts.items():
+            decision = {"action": "add", "kind": fact, "value": value}
+            recorder.call("POST", f"/documents/{made[title]}/facts/decisions", json=decision)
+    recorder.idle()
+    return made["Muster Correction"]
+
+
 def _catalog_field(recorder: Recorder) -> str:
     """Look up the first English preset of a field in the catalog."""
     paths = sorted(
@@ -802,7 +878,7 @@ LOOKUPS: dict[str, Lookup] = {
     "contact": _of_document("contact_id"),
     "document_type": _of_document("document_type_id"),
     "uploaded": _answer("documents_upload"),
-    "bulk": _answer("documents_bulk"),
+    "finished_bulk": _finished_bulk,
     "conditions_ref": lambda recorder: str(_earlier(recorder, "documents_conditions_ref")["ref"]),
     "open_kind": _open("kind"),
     "open_value": _open("value"),
@@ -816,6 +892,7 @@ LOOKUPS: dict[str, Lookup] = {
     "new_type": _created("document_types_create", "/document-types", "name", "Muster Policy"),
     "new_tag": _created("tags_create", "/tags", "name", "Muster Tag"),
     "new_lens": _created("lenses_create", "/lenses", "name", "Muster Lens"),
+    "filing_rule": _filing_rule,
     "new_rule": _created("rules_create", "/rules?include_disabled=true", "name", "Muster Rule"),
     "rule_tag": _tag("Muster Rule Tag", "document"),
     "branching_rule": _created(
@@ -824,6 +901,9 @@ LOOKUPS: dict[str, Lookup] = {
     "fact_lens": _created("lenses_create_facts", "/lenses", "name", "Muster Fact Lens"),
     "application": _answer("rules_apply"),
     "new_mailbox": _created("mailboxes_create", "/mailboxes", "name", "Muster Mailbox"),
+    "oauth_mailbox": _created(
+        "mailboxes_create_oauth", "/mailboxes", "name", "Muster OAuth Mailbox"
+    ),
     "new_mail_rule": _created("mail_rules_create", "/mail-rules", "name", "Muster Mail Rule"),
     "new_folder": _created("intake_folders_create", "/intake-folders", "name", "Muster Folder"),
     "new_folder_rule": _created(
@@ -833,6 +913,8 @@ LOOKUPS: dict[str, Lookup] = {
     "new_device": _created("push_add_device", "/push/devices", "name", "Muster Phone"),
     "job": _job,
     "me": lambda recorder: str(recorder.call("GET", "/auth/me")["user"]["id"]),
+    "role": lambda recorder: str(recorder.call("GET", "/roles")[0]["id"]),
+    "proposal": _answer("proposals_create"),
     "season_tag": _tag("Muster Season 2025", "document"),
     "season_child": _created("tags_create_child", "/tags", "name", "Muster Receipts 2025"),
     "topic_tag": _tag("Muster Topic", "topic"),
@@ -859,6 +941,7 @@ LOOKUPS: dict[str, Lookup] = {
     ),
     "reviewed": _reviewed,
     "catalog_field": _catalog_field,
+    "corrected": _corrected,
 }
 
 # The metadata of the yellow document: a person is to decide its contact and its type.
@@ -871,6 +954,22 @@ YELLOW = {
     ],
 }
 
+FEBRUARY = {"start": "2025-02-01", "end": "2025-02-28"}
+# The documents of one matter, in the order they come in: title, type, date, and the facts a
+# person adds, as Lekto reads none in a document taken over.
+MATTER: tuple[tuple[str, str, str, dict[str, str]], ...] = (
+    ("Muster Agreement", "contract", "2024-01-02", {}),
+    ("Muster Statement", "statement", "2025-03-03", {}),
+    ("Muster Objection", "letter", "2025-03-14", {}),
+    (
+        "Muster Correction",
+        "statement",
+        "2025-04-02",
+        {"letter_date": "2025-03-14", "invoice_number": "MU-2025-0402"},
+    ),
+    ("Muster Reminder", "letter", "2025-05-05", {"invoice_number": "MU-2025-0402"}),
+)
+
 MAILBOX = {
     "name": "Muster Mailbox",
     "host": "imap.example.com",
@@ -878,6 +977,16 @@ MAILBOX = {
     "security": "tls",
     "username": "jane@example.com",
     "password": "made-up-password",
+    "enabled": False,
+}
+OAUTH_MAILBOX = {
+    "name": "Muster OAuth Mailbox",
+    "username": "jane@example.com",
+    "oauth": {
+        "provider": "google",
+        "client_id": "made-up-client",
+        "client_secret": "made-up-secret",
+    },
     "enabled": False,
 }
 # Documents without a relation that came neither by mail nor from a folder.
@@ -957,6 +1066,23 @@ DATED_RULE = {
         {"type": "hide"},
     ],
 }
+# Switched off: files into a space, whose own rule tags what arrives there.
+FILING_RULE = {
+    "name": "Muster Filing Rule",
+    "priority": 125,
+    "scope": "global",
+    "enabled": False,
+    "triggers": ["change"],
+    "conditions": MIGRATED,
+}
+ARRIVAL_RULE = {
+    "name": "Muster Arrival Rule",
+    "priority": 100,
+    "scope": "space",
+    "triggers": ["ingest", "change"],
+    "conditions": MIGRATED,
+    "actions": [{"type": "add_tags", "tag_ids": ["{rule_tag}"]}],
+}
 # Asks a review on a change; applied to a document, it asks it outside processing.
 REVIEW_RULE = {
     "name": "Muster Review Rule",
@@ -1028,6 +1154,13 @@ RECORDINGS: list[Recording] = [
         "/documents",
         params={"limit": 100000},
         status=422,
+    ),
+    Recording(
+        "documents_order",
+        "GET",
+        "/documents/order",
+        "/documents/order",
+        params={"sort": "document_date", "in_inbox": "false"},
     ),
     Recording("documents_count", "GET", "/documents/count", "/documents/count"),
     Recording("documents_facets", "GET", "/documents/facets", "/documents/facets"),
@@ -1398,7 +1531,21 @@ RECORDINGS: list[Recording] = [
         json={"document_ids": ["{uploaded}"], "action": {"kind": "confirm"}},
         settle="uploaded",
     ),
-    Recording("documents_bulk_progress", "GET", "/documents/bulk/{bulk}", "/documents/bulk/{id}"),
+    # What nobody deleted cannot be restored: each document is skipped, with why.
+    Recording(
+        "documents_bulk_tab",
+        "POST",
+        "/documents/bulk",
+        "/documents/bulk",
+        params={"inbox_tab": "intervene"},
+        json={"action": {"kind": "restore"}},
+    ),
+    Recording(
+        "documents_bulk_progress",
+        "GET",
+        "/documents/bulk/{finished_bulk}",
+        "/documents/bulk/{id}",
+    ),
     Recording(
         "documents_bulk_set_field",
         "POST",
@@ -1537,7 +1684,10 @@ RECORDINGS: list[Recording] = [
         status=403,
     ),
     Recording("users_removal", "GET", "/users/{new_user}/removal", "/users/{id}/removal"),
+    Recording("roles_list", "GET", "/roles", "/roles"),
+    Recording("roles_get", "GET", "/roles/{role}", "/roles/{id}"),
     Recording("spaces_list", "GET", "/spaces", "/spaces"),
+    Recording("spaces_intake", "GET", "/intake-spaces", "/intake-spaces"),
     Recording(
         "spaces_create",
         "POST",
@@ -1626,6 +1776,12 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("fields_get", "GET", "/fields/{new_field}", "/fields/{id}"),
     Recording("fields_values", "GET", "/fields/{amount_field}/values", "/fields/{id}/values"),
+    Recording(
+        "fields_document_count",
+        "GET",
+        "/fields/{amount_field}/documents/count",
+        "/fields/{id}/documents/count",
+    ),
     Recording(
         "documents_sums_refused",
         "GET",
@@ -1770,6 +1926,38 @@ RECORDINGS: list[Recording] = [
         json={"closed": True},
         status=422,
     ),
+    # Proposed for the first document, then rejected.
+    Recording(
+        "proposals_create",
+        "POST",
+        "/proposals",
+        "/proposals",
+        json={"kind": "contact", "name": "Muster Joinery", "document_id": "{document}"},
+    ),
+    Recording("proposals_list", "GET", "/proposals", "/proposals"),
+    Recording(
+        "proposals_list_document",
+        "GET",
+        "/proposals",
+        "/proposals",
+        params={"document_id": "{document}", "status": "open"},
+    ),
+    Recording("proposals_get", "GET", "/proposals/{proposal}", "/proposals/{id}"),
+    Recording(
+        "proposals_reject",
+        "POST",
+        "/proposals/{proposal}/reject",
+        "/proposals/{id}/reject",
+        json={"note": "We have it as Muster Carpentry"},
+    ),
+    Recording(
+        "proposals_reject_refused",
+        "POST",
+        "/proposals/{proposal}/reject",
+        "/proposals/{id}/reject",
+        json={"note": ""},
+        status=409,
+    ),
     # Inbox and expected documents; the yellow document comes only now.
     Recording("inbox_page", "GET", "/inbox", "/inbox", params={"tab": "intervene", "limit": 5}),
     Recording(
@@ -1795,6 +1983,7 @@ RECORDINGS: list[Recording] = [
         "/inbox",
         params={"limit": "{inbox_limit}", "cursor": "{inbox_cursor_next}"},
     ),
+    Recording("inbox_order", "GET", "/inbox/order", "/inbox/order"),
     Recording("inbox_summary", "GET", "/inbox/summary", "/inbox/summary"),
     Recording(
         "documents_review_yellow", "GET", "/documents/{yellow}/review", "/documents/{id}/review"
@@ -1861,7 +2050,7 @@ RECORDINGS: list[Recording] = [
     Recording(
         "rules_preview_apply",
         "POST",
-        "/rules/{new_rule}/apply/preview",
+        "/rules/{filing_rule}/apply/preview",
         "/rules/{id}/apply/preview",
         json={"limit": 5},
     ),
@@ -1988,6 +2177,10 @@ RECORDINGS: list[Recording] = [
     ),
     Recording("mail_rules_delete", "DELETE", "/mail-rules/{new_mail_rule}", "/mail-rules/{id}"),
     Recording("mailboxes_delete", "DELETE", "/mailboxes/{new_mailbox}", "/mailboxes/{id}"),
+    # A mailbox nobody signed in to yet at its provider.
+    Recording("mailboxes_oauth", "GET", "/mailboxes/oauth", "/mailboxes/oauth"),
+    Recording("mailboxes_create_oauth", "POST", "/mailboxes", "/mailboxes", json=OAUTH_MAILBOX),
+    Recording("mailboxes_delete_oauth", "DELETE", "/mailboxes/{oauth_mailbox}", "/mailboxes/{id}"),
     # Intake folders and folder rules (the folder is switched off and holds nothing).
     Recording("intake_folders_create", "POST", "/intake-folders", "/intake-folders", json=FOLDER),
     Recording("intake_folders_list", "GET", "/intake-folders", "/intake-folders"),
@@ -2149,6 +2342,12 @@ RECORDINGS: list[Recording] = [
     Recording("pipeline_get", "GET", "/pipeline", "/pipeline"),
     Recording("pipeline_get_vision", "GET", "/pipeline", "/pipeline", second=True),
     Recording("pipeline_reparse", "POST", "/pipeline/reparse", "/pipeline/reparse"),
+    Recording(
+        "relations_get_found",
+        "GET",
+        "/documents/{corrected}/relations",
+        "/documents/{id}/relations",
+    ),
     Recording("pipeline_relate", "POST", "/pipeline/relate", "/pipeline/relate"),
     Recording("pipeline_render_pages", "POST", "/pipeline/render-pages", "/pipeline/render-pages"),
     Recording("pipeline_read_facts", "POST", "/pipeline/read-facts", "/pipeline/read-facts"),

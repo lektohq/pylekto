@@ -70,8 +70,8 @@ LISTS: dict[str, Listing] = {
     "JobsResource.list": Listing(
         "jobs_page",
         "offset",
-        lambda lekto, _: lekto.jobs.list(page_size=PAGE_SIZE, state=["failed"], kind="made.up"),
-        filters={"state": ["failed"], "kind": ["made.up"]},
+        lambda lekto, _: lekto.jobs.list(page_size=PAGE_SIZE, state=["failed"], kind="mail.fetch"),
+        filters={"state": ["failed"], "kind": ["mail.fetch"]},
     ),
     "MailboxesResource.mails": Listing(
         "mailboxes_mails_page",

@@ -11,7 +11,7 @@ from typing import Any, get_args
 
 import pytest
 from pydantic import BaseModel, TypeAdapter, ValidationError, create_model
-from variants import key
+from variants import key, settled
 
 from pylekto import API_VERSION, APIS, models, webhooks
 from pylekto._apis import VARIANTS
@@ -34,7 +34,13 @@ READERS: dict[str, Any] = {
     "rule_ask": webhooks.read_rule_ask,
     "rule_send": webhooks.read_rule_send,
 }
-
+# The component that describes what Lekto sends a webhook, by the name of its recording.
+SENT: dict[str, str] = {
+    "document_filed": "EventBody",
+    "external_propose": "ProposeContext",
+    "rule_ask": "RuleAskBody",
+    "rule_send": "RuleSendBody",
+}
 
 # What a value of each JSON type is once read, to tell the members of a union apart.
 JSON_TYPES: dict[str, type | tuple[type, ...]] = {
@@ -245,6 +251,75 @@ def test_what_lekto_sent_a_webhook_reads_as_its_model(api: str, name: str) -> No
     READERS[name](raw["body"])
 
 
+def fields(schema: dict[str, Any], value: object, api: str) -> set[tuple[str, str]]:
+    """Return the fields ``value`` has, each with the component of ``api`` that describes it."""
+    if "$ref" in schema:
+        name = schema["$ref"].rsplit("/", 1)[-1]
+        found = description(api)["components"]["schemas"][name]
+        here = {(name, field) for field in value} if isinstance(value, dict) else set()
+        return here | fields(found, value, api)
+    if members := [*schema.get("anyOf", []), *schema.get("oneOf", [])]:
+        return fields(next(item for item in members if named(item, value, api)), value, api)
+    return set().union(*(fields(inner, item, api) for inner, item in inside(schema, value)))
+
+
+def recorded_fields(api: str) -> set[tuple[str, str]]:
+    """Return the fields the recordings of ``api`` hold, by their component."""
+    found: set[tuple[str, str]] = set()
+    for path in (SNAPSHOTS / api).glob("*.json"):
+        recorded = snapshot(path.stem, api)
+        if recorded.text is None and recorded.status < HTTPStatus.BAD_REQUEST and recorded.body:
+            schema = answer_schema(api, recorded.method, recorded.operation, recorded.status)
+            found |= fields(schema, recorded.body, api)
+    for path in (SNAPSHOTS / api / "webhooks").glob("*.json"):
+        body = json.loads(json.loads(path.read_text(encoding="utf-8"))["body"])
+        found |= fields(component(SENT[path.stem]), body, api)
+    return found
+
+
+_GROUP = "Lekto writes each group of conditions whole; no rule of the snapshot holds one"
+_SOURCE = "Lekto writes each source of a candidate whole; no log of the snapshot names one"
+# A field only the newest API requires that no recording of an older one holds, with why it comes.
+UNPROVEN: dict[tuple[str, str], str] = {
+    ("AnyGroup_ConditionSchema_-Output", "not"): _GROUP,
+    ("AnyGroup_FolderConditionBody_-Output", "not"): _GROUP,
+    ("AnyGroup_MailConditionBody_-Output", "not"): _GROUP,
+    ("CandidateSourceOut", "documents"): _SOURCE,
+    ("CandidateSourceOut", "found"): _SOURCE,
+    ("CandidateSourceOut", "identifiers"): _SOURCE,
+    ("CandidateSourceOut", "named_in_text"): _SOURCE,
+    ("CandidateSourceOut", "quote"): _SOURCE,
+    ("CandidateSourceOut", "recipient"): _SOURCE,
+    ("CandidateSourceOut", "score"): _SOURCE,
+    ("CandidateSourceOut", "similarity"): _SOURCE,
+    ("CandidateSourceOut", "threshold"): _SOURCE,
+    ("CandidateSourceOut", "votes"): _SOURCE,
+    ("DocumentOutOfReach", "access"): (
+        "Lekto always writes it, with its one value; no change of the snapshot takes a document "
+        "out of the caller's reach"
+    ),
+    ("ExtractContext", "contract"): (
+        "Lekto puts it into every body it sends; the snapshot's webhook proposes and is not asked "
+        "to extract"
+    ),
+    ("RuleReportOut", "sends"): (
+        "Lekto writes each report of a rule whole; no change the snapshot records sets one off"
+    ),
+}
+
+
+def test_older_apis_answer_every_field_only_the_newest_requires() -> None:
+    """A recording of each older API holds the fields the generator requires there as well.
+
+    ``variants.settled`` names them; the models then refuse a recording that lacks one. Those no
+    recording holds stand in ``UNPROVEN``.
+    """
+    missing: set[tuple[str, str]] = set()
+    for api in set(APIS) - {API_VERSION}:
+        missing |= settled(description(api), DESCRIPTION) - recorded_fields(api)
+    assert sorted(missing) == sorted(UNPROVEN)
+
+
 def read(schema: dict[str, Any], value: object) -> set[type[BaseModel]]:
     """Return the classes a value of the newest API holds, read as ``schema`` names it."""
     if "$ref" in schema:
@@ -279,6 +354,10 @@ UNREAD: dict[type[BaseModel], str] = {
         "the documents of the snapshot come by upload and migration; its intake folder is "
         "switched off and holds no file"
     ),
+    models.MailEvidenceOut: (
+        "it relates the documents of one mail; the snapshot's mailboxes are switched off and "
+        "fetch none"
+    ),
     models.SentImageOut: (
         "Lekto lists a call's page images only for a model it calls itself; the call a webhook "
         "serves, which the snapshot records, lists none"
@@ -286,8 +365,11 @@ UNREAD: dict[type[BaseModel], str] = {
 }
 
 
-# A model with variants that only operations without a method in pylekto answer, with the reason.
+# A model with variants the newest API answers no method of pylekto with, with the reason.
 UNANSWERED: dict[type[BaseModel], str] = {
+    models.PushPreferencesBody: (
+        "Lekto 0.24.0 only takes it and answers PushPreferencesOut; an older one answers it"
+    ),
     models.SessionOut: (
         "only signing in (POST /auth/login) and changing the password in a session answer it; "
         "pylekto has a method for neither"

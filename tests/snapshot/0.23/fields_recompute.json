@@ -1,0 +1,17 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/fields/{id}/recompute",
+  "path": "/fields/01a2c411-31ff-7510-a2ba-469994b9e2b1/recompute",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "documents": 27
+  }
+}
