@@ -13,7 +13,7 @@ Example::
 
     webhooks.verify(request.headers, request.body, secret)
     asked = webhooks.read_rule_ask(request.body)
-    await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
+    await webhooks.answer(asked.task, TaskAnswerOk(status="ok", answer={"paid": True}))
 
 Why it is built so: .knowledge/architecture/pylekto-reasons-http.md.
 """
@@ -317,7 +317,7 @@ async def answer(
     Args:
         task: The task of the signed body (``asked.task``, ``context.task``), or of
             :func:`read_task`.
-        result: ``status`` ``ok`` with the ``answer``, or ``error`` with a ``reason``.
+        result: A ``TaskAnswerOk`` with the ``answer``, or a ``TaskAnswerError`` with a ``reason``.
         lekto: Lekto's address, as for :class:`pylekto.LektoClient`; needed for a task of
             :func:`read_task`, whose headers no signature covers.
         client: An httpx2 client to send it with; default: one made for the moment.
@@ -325,7 +325,7 @@ async def answer(
     Example::
 
         asked = webhooks.read_rule_ask(await request.body())
-        await webhooks.answer(asked.task, TaskAnswer(status="ok", answer={"paid": True}))
+        await webhooks.answer(asked.task, TaskAnswerOk(status="ok", answer={"paid": True}))
 
     """
     if lekto is not None:

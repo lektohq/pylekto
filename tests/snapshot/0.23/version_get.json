@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/version",
+  "path": "/version",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "lekto_version": "0.24.0",
+    "api_version": "0.23",
+    "update_check": true,
+    "checked_at": "2026-12-29T23:07:11.073043Z",
+    "latest": null,
+    "update_available": false
+  }
+}

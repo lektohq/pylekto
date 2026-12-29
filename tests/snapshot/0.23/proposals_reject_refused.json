@@ -1,0 +1,28 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/proposals/{id}/reject",
+  "path": "/proposals/01a2c411-7fbc-71fe-b87d-f7449da2f420/reject",
+  "params": {},
+  "json": {
+    "note": ""
+  },
+  "data": {},
+  "files": [],
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "the proposal 'Muster Joinery' is decided already",
+    "reason": {
+      "code": "proposal_decided",
+      "params": {
+        "name": "Muster Joinery"
+      }
+    }
+  }
+}

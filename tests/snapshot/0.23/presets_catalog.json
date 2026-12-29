@@ -1,0 +1,1638 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/presets",
+  "path": "/presets",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": [
+    {
+      "path": "document-types/de/antrag.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Antrag",
+      "description": "Eigener Antrag oder eigene Erklärung an eine Behörde, Kasse, Bank oder Versicherung: Antrag auf Leistung, Versicherung oder Kredit, Änderungsantrag, Einkommensteuererklärung, Antrag auf Lohnsteuer-Ermäßigung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Antrag"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/arztbrief.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Arztbrief",
+      "description": "Medizinischer Bericht über eine Untersuchung oder Behandlung: Arztbrief, Arztbericht, Befund, Laborwerte, Diagnose, Ultraschall. Nicht: Arztrechnung (Rechnung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Arztbrief"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/bescheid.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Bescheid",
+      "description": "Verbindliche Entscheidung einer Behörde oder Kasse: Steuerbescheid, Kfz-Steuerbescheid, Elterngeld-, Kindergeld- oder ALG-Bescheid, Bußgeldbescheid. Nicht: Standmitteilung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Bescheid"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/bescheinigung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Bescheinigung",
+      "description": "Eine Stelle bestätigt einen Sachverhalt: Meldebestätigung, Mitgliedsbescheinigung, Arbeitsbescheinigung, Versicherungsbestätigung, Registrierungsbestätigung, HU-Prüfbericht. Nicht: Steuer-, Entgelt- oder Lohnsteuerbescheinigung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Bescheinigung"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/depotbericht.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Depotbericht",
+      "description": "Bestand und Entwicklung eines Depots oder einer Vermögensverwaltung: Depotauszug, Quartalsbericht, Finanzportfolio, Quartalsaufstellung. Nicht: einzelne Käufe und Verkäufe (Wertpapierabrechnung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Depotbericht"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/dokument.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Dokument",
+      "description": "Einseitige Mitteilung eines Unternehmens oder einer Stelle, die keine Antwort verlangt und zu keinem anderen Typ passt: Kundeninformation, Willkommensschreiben, Änderung von AGB oder Preisen, Preisliste, Leistungsbeschreibung, Merkblatt. Nicht: Schriftwechsel in einer Sache (Korrespondenz).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Dokument"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/einzelverbindungsnachweis.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Einzelverbindungsnachweis",
+      "description": "Einzelverbindungsnachweis (EVN) eines Mobilfunk- oder Telefonanbieters: Liste der Verbindungen eines Monats, meist Anlage zur Rechnung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Einzelverbindungsnachweis"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/entgeltbescheinigung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Entgeltbescheinigung",
+      "description": "Monatliche Abrechnung des Arbeitgebers über Lohn oder Gehalt: Entgeltbescheinigung, Lohn- oder Gehaltsabrechnung, Bezügemitteilung. Nicht: Jahresbescheinigung fürs Finanzamt (Lohnsteuerbescheinigung), Meldung zur Sozialversicherung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Entgeltbescheinigung"
+        },
+        {
+          "kind": "field",
+          "name": "Leistungszeitraum"
+        },
+        {
+          "kind": "field",
+          "name": "Bruttoverdienst"
+        },
+        {
+          "kind": "field",
+          "name": "Nettoverdienst"
+        },
+        {
+          "kind": "field",
+          "name": "Auszahlungsbetrag"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/kontoauszug.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Kontoauszug",
+      "description": "Auszug eines Giro-, Spar-, Tagesgeld- oder Kreditkartenkontos: Buchungen eines Zeitraums mit Saldo, Rechnungsabschluss, Kreditkartenabrechnung. Nicht: Depotauszug (Depotbericht), jährliche Entgelte (Kostenaufstellung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Kontoauszug"
+        },
+        {
+          "kind": "field",
+          "name": "Leistungszeitraum"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/korrespondenz.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Korrespondenz",
+      "description": "Schriftwechsel in einer einzelnen Sache, die der Haushalt angestoßen hat oder auf die er antworten soll: eigene Briefe und E-Mails, Reklamation, Beschwerde, Rückfrage und die Antworten darauf. Nicht: Mitteilung an alle Kunden, auch persönlich adressiert (Dokument); Antrag.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Korrespondenz"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/kostenaufstellung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Kostenaufstellung",
+      "description": "Jährliche Aufstellung der Kosten und Entgelte eines Kontos oder Depots: Entgeltaufstellung, Kostenaufstellung, Ex-post-Kosteninformation.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Kostenaufstellung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/kuendigung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Kündigung",
+      "description": "Beendigung eines Vertrags oder einer Mitgliedschaft, von welcher Seite auch immer: Kündigung, Kündigungsbestätigung, Widerruf, Bestätigung des Vertragsendes. Nicht: der Vertrag selbst (Vertrag).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Kündigung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/lohnsteuerbescheinigung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Lohnsteuerbescheinigung",
+      "description": "Lohnsteuerbescheinigung des Arbeitgebers für ein Kalenderjahr: Bruttoarbeitslohn, einbehaltene Lohnsteuer, Solidaritätszuschlag, Kirchensteuer. Nicht: monatliche Abrechnung (Entgeltbescheinigung), Bescheinigung einer Bank oder Versicherung (Steuerbescheinigung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Lohnsteuerbescheinigung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/meldung-zur-sozialversicherung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Meldung zur Sozialversicherung",
+      "description": "Meldung an die Sozialversicherung oder ihre Bestätigung: Meldebescheinigung des Arbeitgebers, Meldung beitragsfreier Zeiten oder Anrechnungszeiten an die Rentenversicherung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Meldung zur Sozialversicherung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/nebenkostenabrechnung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Nebenkostenabrechnung",
+      "description": "Jährliche Abrechnung der Neben- oder Betriebskosten einer Wohnung oder eines Hauses: Nebenkostenabrechnung, Betriebskostenabrechnung, Heizkostenabrechnung, Hausgeldabrechnung. Nicht: Jahresabrechnung eines Strom- oder Gasanbieters (Rechnung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Nebenkostenabrechnung"
+        },
+        {
+          "kind": "field",
+          "name": "Leistungszeitraum"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/rechnung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Rechnung",
+      "description": "Forderung oder Abrechnung eines Anbieters über einen Betrag: Rechnung, Quittung, Abschlags- und Schlussrechnung, Gutschrift, Erstattung, Abrechnung eines Tarifs oder Bonusprogramms mit Auszahlung. Nicht: Nebenkosten-, Spesen- oder Wertpapierabrechnung, Kostenaufstellung, Kontoauszug, Bescheid.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Rechnung"
+        },
+        {
+          "kind": "document_type_group",
+          "name": "Finanzen"
+        },
+        {
+          "kind": "field",
+          "name": "Rechnungsnummer"
+        },
+        {
+          "kind": "field",
+          "name": "Betrag"
+        },
+        {
+          "kind": "field",
+          "name": "Fällig am"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/spendennachweis.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Spendennachweis",
+      "description": "Zuwendungsbestätigung für eine Spende oder einen Mitgliedsbeitrag an eine gemeinnützige Organisation, Partei oder Kirche, auch als Sammelbestätigung. Nicht: Bescheinigung einer Bank oder Versicherung (Steuerbescheinigung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Spendennachweis"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/spesenabrechnung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Spesenabrechnung",
+      "description": "Abrechnung dienstlicher Auslagen mit dem Arbeitgeber: Reisekostenabrechnung, Spesenabrechnung, Auslagenerstattung, Kilometergeld. Nicht: Rechnung eines Anbieters (Rechnung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Spesenabrechnung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/standmitteilung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Standmitteilung",
+      "description": "Jährliche Mitteilung über den Stand einer Altersvorsorge: Renteninformation und Versicherungsverlauf der Rentenversicherung, Wert- oder Standmitteilung einer Lebens-, Renten- oder Direktversicherung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Standmitteilung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/steuerbescheinigung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Steuerbescheinigung",
+      "description": "Bescheinigung für die Steuererklärung: Jahressteuerbescheinigung, Erträgnisaufstellung, Beitragsbescheinigung einer Versicherung, Bescheinigung nach EStG. Nicht: Lohnsteuerbescheinigung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Steuerbescheinigung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/uebergabeprotokoll.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Übergabeprotokoll",
+      "description": "Protokoll einer Übergabe, meist einer Wohnung beim Ein- oder Auszug: Zustand, Zählerstände, Schlüssel.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Übergabeprotokoll"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/urkunde.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Urkunde",
+      "description": "Amtliche oder kirchliche Urkunde zum Personenstand: Geburts-, Heirats-, Sterbe- oder Taufurkunde, Auszug aus dem Personenstandsregister.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Urkunde"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/vertrag.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Vertrag",
+      "description": "Vereinbarung mit Pflichten beider Seiten, auch ihre Bestätigung oder Änderung: Vertrag, Vertragsbestätigung, Auftragsbestätigung eines Tarifs, Versicherungsschein, Mietvertrag, Arbeitsvertrag, Nachtrag. Nicht: Kündigung, allgemeine AGB (Dokument).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Vertrag"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/wertpapierabrechnung.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Wertpapierabrechnung",
+      "description": "Ein einzelner Vorgang im Depot: Kauf, Verkauf, Zeichnung, Ausschüttung, Dividende, Bezugsrecht, Vorabpauschale, Verlustverrechnung. Nicht: Depotauszug (Depotbericht), Jahressteuerbescheinigung.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Wertpapierabrechnung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/zeitnachweis.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Zeitnachweis",
+      "description": "Aufstellung geleisteter Arbeitszeit: Stundenzettel, Arbeitszeitnachweis, Zeiterfassung eines Monats, Urlaubs- oder Überstundenkonto. Nicht: Lohn- oder Gehaltsabrechnung (Entgeltbescheinigung).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Zeitnachweis"
+        },
+        {
+          "kind": "field",
+          "name": "Leistungszeitraum"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/zertifikat.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Zertifikat",
+      "description": "Nachweis einer Schulung, Unterweisung oder Qualifikation: Teilnahmebescheinigung, Schulungszertifikat, Sprachzertifikat, Führungszeugnis. Nicht: Urkunde zum Personenstand, Schul- oder Arbeitszeugnis.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Zertifikat"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/de/zeugnis.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Zeugnis",
+      "description": "Bewertung einer Leistung: Schulzeugnis, Arbeitszeugnis, Ausbildungs-, Prüfungs- oder Praktikumszeugnis.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Zeugnis"
+        }
+      ],
+      "placeholders": [],
+      "exists": true
+    },
+    {
+      "path": "document-types/de/zugangsdaten.yaml",
+      "language": "de",
+      "kind": "document_type",
+      "name": "Zugangsdaten",
+      "description": "Zugangsdaten und Codes: PIN, PUK, Passwort, Aktivierungs- oder Freischaltcode, Lizenzschlüssel, Brief zur Online-Ausweisfunktion.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Zugangsdaten"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/account-statement.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Account statement",
+      "description": "Statement of a current, savings, instant-access or credit card account: the bookings of a period with the balance, closing statement, credit card statement. Not: statement of holdings (Portfolio statement), annual charges (Cost statement).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Account statement"
+        },
+        {
+          "kind": "field",
+          "name": "Period"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/application.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Application",
+      "description": "Own application or declaration to an authority, fund, bank or insurer: application for a benefit, an insurance or a loan, request for a change, income tax return, application for a wage tax allowance.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Application"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/cancellation.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Cancellation",
+      "description": "End of a contract or a membership, from whichever side: notice of termination, confirmation of cancellation, withdrawal, confirmation that the contract ends. Not: the contract itself (Contract).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Cancellation"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/certificate.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Certificate",
+      "description": "Proof of a training, an instruction or a qualification: certificate of attendance, training certificate, language certificate, certificate of good conduct. Not: civil status certificate, school report or employment reference.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Certificate"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/civil-status-certificate.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Civil status certificate",
+      "description": "Official or church certificate of civil status: birth, marriage, death or baptism certificate, extract from the civil status register.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Civil status certificate"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/confirmation.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Confirmation",
+      "description": "A body confirms a fact: confirmation of registration, of membership, of employment or of insurance, confirmation of an account, vehicle inspection report. Not: Tax certificate, Pay slip, Wage tax certificate.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Confirmation"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/contract.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Contract",
+      "description": "Agreement with duties on both sides, also its confirmation or change: contract, contract confirmation, order confirmation of a tariff, insurance policy, tenancy agreement, employment contract, amendment. Not: Cancellation, general terms (Document).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Contract"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/correspondence.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Correspondence",
+      "description": "Letters on a single matter that the household started or is to answer: own letters and e-mails, claim, complaint, query and the answers to them. Not: a message to all customers, even if addressed personally (Document); Application.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Correspondence"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/cost-statement.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Cost statement",
+      "description": "Annual statement of the costs and charges of an account or a securities account: statement of charges, cost statement, ex-post cost information.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Cost statement"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/credentials.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Credentials",
+      "description": "Access data and codes: PIN, PUK, password, activation or unlock code, licence key, letter for the online function of the ID card.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Credentials"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/document.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Document",
+      "description": "One-way message of a company or a body that asks for no answer and fits no other type: customer information, welcome letter, change of terms or prices, price list, service description, information sheet. Not: letters on one matter (Correspondence).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Document"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/donation-receipt.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Donation receipt",
+      "description": "Receipt for a donation or a membership fee to a charity, a party or a church, also as a collective receipt. Not: a certificate of a bank or an insurer (Tax certificate).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Donation receipt"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/expense-report.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Expense report",
+      "description": "Settlement of business expenses with the employer: travel expense report, expense report, reimbursement of expenses, mileage allowance. Not: a provider's invoice (Invoice).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Expense report"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/handover-record.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Handover record",
+      "description": "Record of a handover, mostly of a flat when moving in or out: condition, meter readings, keys.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Handover record"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/invoice.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Invoice",
+      "description": "A provider's claim or statement over an amount: invoice, receipt, partial and final invoice, credit note, refund, statement of a tariff or a bonus programme with a payout. Not: Service charge statement, Expense report, Trade confirmation, Cost statement, Account statement, Official notice.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Invoice"
+        },
+        {
+          "kind": "document_type_group",
+          "name": "Finances"
+        },
+        {
+          "kind": "field",
+          "name": "Invoice number"
+        },
+        {
+          "kind": "field",
+          "name": "Amount"
+        },
+        {
+          "kind": "field",
+          "name": "Due date"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/itemised-call-list.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Itemised call list",
+      "description": "Itemised list of the calls of a mobile or phone provider: the connections of a month, mostly an attachment to the invoice.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Itemised call list"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/medical-report.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Medical report",
+      "description": "Medical report on an examination or a treatment: doctor's letter, medical report, findings, lab results, diagnosis, ultrasound. Not: a doctor's bill (Invoice).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Medical report"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/official-notice.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Official notice",
+      "description": "Binding decision of an authority or a fund: tax assessment, vehicle tax assessment, notice on parental allowance, child benefit or unemployment benefit, penalty notice. Not: Pension statement.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Official notice"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/pay-slip.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Pay slip",
+      "description": "The employer's monthly statement of wages or salary: pay slip, payroll statement, salary statement. Not: the annual certificate for the tax office (Wage tax certificate), Social insurance notification.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Pay slip"
+        },
+        {
+          "kind": "field",
+          "name": "Period"
+        },
+        {
+          "kind": "field",
+          "name": "Gross pay"
+        },
+        {
+          "kind": "field",
+          "name": "Net pay"
+        },
+        {
+          "kind": "field",
+          "name": "Payout"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/pension-statement.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Pension statement",
+      "description": "Annual statement of the state of a retirement provision: pension information and insurance record of the statutory pension insurance, statement of the value of a life, pension or direct insurance.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Pension statement"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/portfolio-statement.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Portfolio statement",
+      "description": "Holdings and performance of a securities account or a managed portfolio: statement of holdings, quarterly report, portfolio overview, quarterly statement. Not: single purchases and sales (Trade confirmation).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Portfolio statement"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/reference.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Reference",
+      "description": "Assessment of a performance: school report, employment reference, report of a training, an examination or an internship.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Reference"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/service-charge-statement.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Service charge statement",
+      "description": "Annual statement of the service or operating costs of a flat or a house: service charge statement, operating cost statement, heating cost statement, statement of the owners' association. Not: annual bill of an electricity or gas supplier (Invoice).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Service charge statement"
+        },
+        {
+          "kind": "field",
+          "name": "Period"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/social-insurance-notification.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Social insurance notification",
+      "description": "Notification to the social insurance or its confirmation: the employer's notification certificate, notification of contribution-free or credited periods to the pension insurance.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Social insurance notification"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/tax-certificate.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Tax certificate",
+      "description": "Certificate for the tax return: annual tax certificate, statement of income, certificate of contributions to an insurance, certificate under income tax law. Not: Wage tax certificate.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Tax certificate"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/timesheet.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Timesheet",
+      "description": "Record of the hours worked: timesheet, record of working time, time recording of a month, holiday or overtime account. Not: wage or salary statement (Pay slip).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Timesheet"
+        },
+        {
+          "kind": "field",
+          "name": "Period"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/trade-confirmation.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Trade confirmation",
+      "description": "A single transaction in a securities account: purchase, sale, subscription, distribution, dividend, subscription right, advance lump-sum tax, loss offsetting. Not: statement of holdings (Portfolio statement), annual tax certificate.",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Trade confirmation"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "document-types/en/wage-tax-certificate.yaml",
+      "language": "en",
+      "kind": "document_type",
+      "name": "Wage tax certificate",
+      "description": "The employer's wage tax certificate for a calendar year: gross wages, wage tax withheld, solidarity surcharge, church tax. Not: the monthly statement (Pay slip), a certificate of a bank or an insurer (Tax certificate).",
+      "things": [
+        {
+          "kind": "document_type",
+          "name": "Wage tax certificate"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "fields/de/archivnummer.yaml",
+      "language": "de",
+      "kind": "field",
+      "name": "Archivnummer",
+      "description": "Die Archivnummer eines Papiers aus einem aufgeklebten QR-Code mit dem Präfix ASN: die Zahl ohne das Präfix und ohne vorangestellte Nullen.",
+      "things": [
+        {
+          "kind": "field",
+          "name": "Archivnummer"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "fields/en/archive-number.yaml",
+      "language": "en",
+      "kind": "field",
+      "name": "Archive number",
+      "description": "The archive number of a paper from a QR code stuck on it with the prefix ASN: the number without the prefix and without leading zeros.",
+      "things": [
+        {
+          "kind": "field",
+          "name": "Archive number"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "lenses/de/gehaltsabrechnungen.yaml",
+      "language": "de",
+      "kind": "lens",
+      "name": "Gehaltsabrechnungen",
+      "description": "Lohn- und Gehaltsabrechnungen als Kacheln, die neueste zuerst, mit Brutto, Netto und Auszahlung.",
+      "things": [
+        {
+          "kind": "lens",
+          "name": "Gehaltsabrechnungen"
+        },
+        {
+          "kind": "document_type",
+          "name": "Entgeltbescheinigung"
+        },
+        {
+          "kind": "field",
+          "name": "Leistungszeitraum"
+        },
+        {
+          "kind": "field",
+          "name": "Bruttoverdienst"
+        },
+        {
+          "kind": "field",
+          "name": "Nettoverdienst"
+        },
+        {
+          "kind": "field",
+          "name": "Auszahlungsbetrag"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "lenses/de/offene-rechnungen.yaml",
+      "language": "de",
+      "kind": "lens",
+      "name": "Offene Rechnungen",
+      "description": "Rechnungen, die noch nicht bezahlt sind, nach Fälligkeit; bezahlte bekommen das Tag Bezahlt.",
+      "things": [
+        {
+          "kind": "lens",
+          "name": "Offene Rechnungen"
+        },
+        {
+          "kind": "tag",
+          "name": "Bezahlt"
+        },
+        {
+          "kind": "document_type_group",
+          "name": "Finanzen"
+        },
+        {
+          "kind": "document_type",
+          "name": "Rechnung"
+        },
+        {
+          "kind": "field",
+          "name": "Rechnungsnummer"
+        },
+        {
+          "kind": "field",
+          "name": "Betrag"
+        },
+        {
+          "kind": "field",
+          "name": "Fällig am"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "lenses/en/open-invoices.yaml",
+      "language": "en",
+      "kind": "lens",
+      "name": "Open invoices",
+      "description": "Invoices not paid yet, by due date; paid ones get the tag Paid.",
+      "things": [
+        {
+          "kind": "lens",
+          "name": "Open invoices"
+        },
+        {
+          "kind": "tag",
+          "name": "Paid"
+        },
+        {
+          "kind": "document_type_group",
+          "name": "Finances"
+        },
+        {
+          "kind": "document_type",
+          "name": "Invoice"
+        },
+        {
+          "kind": "field",
+          "name": "Invoice number"
+        },
+        {
+          "kind": "field",
+          "name": "Amount"
+        },
+        {
+          "kind": "field",
+          "name": "Due date"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "lenses/en/pay-slips.yaml",
+      "language": "en",
+      "kind": "lens",
+      "name": "Pay slips",
+      "description": "Wage and salary statements as tiles, the newest first, with gross, net and payout.",
+      "things": [
+        {
+          "kind": "lens",
+          "name": "Pay slips"
+        },
+        {
+          "kind": "document_type",
+          "name": "Pay slip"
+        },
+        {
+          "kind": "field",
+          "name": "Period"
+        },
+        {
+          "kind": "field",
+          "name": "Gross pay"
+        },
+        {
+          "kind": "field",
+          "name": "Net pay"
+        },
+        {
+          "kind": "field",
+          "name": "Payout"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "rules/de/steuerbescheid.yaml",
+      "language": "de",
+      "kind": "rule",
+      "name": "Steuerbescheid",
+      "description": "Erkennt Bescheide des Finanzamts, ordnet sie ein und legt sie nach drei Wochen zur Prüfung wieder vor.",
+      "things": [
+        {
+          "kind": "rule",
+          "name": "Steuerbescheid"
+        },
+        {
+          "kind": "document_type",
+          "name": "Bescheid"
+        },
+        {
+          "kind": "tag",
+          "name": "Steuern"
+        }
+      ],
+      "placeholders": [
+        {
+          "kind": "contact",
+          "name": "Finanzamt"
+        }
+      ],
+      "exists": false
+    },
+    {
+      "path": "rules/en/tax-assessment.yaml",
+      "language": "en",
+      "kind": "rule",
+      "name": "Tax assessment",
+      "description": "Recognises assessments of the tax office, files them and brings them back after three weeks to check them.",
+      "things": [
+        {
+          "kind": "rule",
+          "name": "Tax assessment"
+        },
+        {
+          "kind": "document_type",
+          "name": "Official notice"
+        },
+        {
+          "kind": "tag",
+          "name": "Taxes"
+        }
+      ],
+      "placeholders": [
+        {
+          "kind": "contact",
+          "name": "Tax office"
+        }
+      ],
+      "exists": false
+    },
+    {
+      "path": "tags/de/arbeit.yaml",
+      "language": "de",
+      "kind": "topic",
+      "name": "Arbeit",
+      "description": "Alles zur Arbeit: Vertrag, Abrechnungen, Zeugnisse und Schriftwechsel mit dem Arbeitgeber.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Arbeit"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/arzt.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Arzt",
+      "description": "Ärztinnen und Ärzte, Praxen, Kliniken und Apotheken.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Arzt"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/bank.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Bank",
+      "description": "Banken, Sparkassen, Broker und Kreditkartenanbieter.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Bank"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/geld.yaml",
+      "language": "de",
+      "kind": "topic",
+      "name": "Geld",
+      "description": "Ein Thema je Konto und Anlage, vom Girokonto bis zur Altersvorsorge; Lekto ordnet die Dokumente zu.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Geld"
+        },
+        {
+          "kind": "topic",
+          "name": "Girokonto"
+        },
+        {
+          "kind": "topic",
+          "name": "Tagesgeld"
+        },
+        {
+          "kind": "topic",
+          "name": "Festgeld"
+        },
+        {
+          "kind": "topic",
+          "name": "Depot"
+        },
+        {
+          "kind": "topic",
+          "name": "Kreditkarte"
+        },
+        {
+          "kind": "topic",
+          "name": "Kredit"
+        },
+        {
+          "kind": "topic",
+          "name": "Bausparen"
+        },
+        {
+          "kind": "topic",
+          "name": "Altersvorsorge"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/schule.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Schule",
+      "description": "Kitas, Schulen, Hochschulen und andere Bildungseinrichtungen.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Schule"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/telefon-und-internet.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Telefon und Internet",
+      "description": "Anbieter von Mobilfunk, Festnetz, Internet und Fernsehen.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Telefon und Internet"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/todo.yaml",
+      "language": "de",
+      "kind": "tag",
+      "name": "Todo",
+      "description": "Dokumente, um die man sich noch kümmern muss; nur von Hand vergeben, nie von Lekto.",
+      "things": [
+        {
+          "kind": "tag",
+          "name": "Todo"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/vermieter.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Vermieter",
+      "description": "Vermieter, Hausverwaltungen und Wohnungsgesellschaften.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Vermieter"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/versicherung.yaml",
+      "language": "de",
+      "kind": "contact_group",
+      "name": "Versicherung",
+      "description": "Versicherungen und Krankenkassen.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Versicherung"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/de/versicherungen.yaml",
+      "language": "de",
+      "kind": "topic",
+      "name": "Versicherungen",
+      "description": "Ein Thema je Art der Versicherung, von der Haftpflicht bis zur Reiseversicherung; Lekto ordnet die Dokumente zu.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Versicherungen"
+        },
+        {
+          "kind": "topic",
+          "name": "Haftpflicht"
+        },
+        {
+          "kind": "topic",
+          "name": "Hausrat"
+        },
+        {
+          "kind": "topic",
+          "name": "Wohngebäude"
+        },
+        {
+          "kind": "topic",
+          "name": "Kfz"
+        },
+        {
+          "kind": "topic",
+          "name": "Kranken"
+        },
+        {
+          "kind": "topic",
+          "name": "Zahnzusatz"
+        },
+        {
+          "kind": "topic",
+          "name": "Pflege"
+        },
+        {
+          "kind": "topic",
+          "name": "Leben"
+        },
+        {
+          "kind": "topic",
+          "name": "Berufsunfähigkeit"
+        },
+        {
+          "kind": "topic",
+          "name": "Unfall"
+        },
+        {
+          "kind": "topic",
+          "name": "Rechtsschutz"
+        },
+        {
+          "kind": "topic",
+          "name": "Reise"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/bank.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "Bank",
+      "description": "Banks, savings banks, brokers and credit card providers.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Bank"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/doctor.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "Doctor",
+      "description": "Doctors, practices, clinics and pharmacies.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Doctor"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/insurance.yaml",
+      "language": "en",
+      "kind": "topic",
+      "name": "Insurance",
+      "description": "A topic for each kind of insurance, from liability to travel insurance; Lekto files the documents.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Insurance"
+        },
+        {
+          "kind": "topic",
+          "name": "Liability"
+        },
+        {
+          "kind": "topic",
+          "name": "Household contents"
+        },
+        {
+          "kind": "topic",
+          "name": "Buildings"
+        },
+        {
+          "kind": "topic",
+          "name": "Car"
+        },
+        {
+          "kind": "topic",
+          "name": "Health"
+        },
+        {
+          "kind": "topic",
+          "name": "Dental"
+        },
+        {
+          "kind": "topic",
+          "name": "Long-term care"
+        },
+        {
+          "kind": "topic",
+          "name": "Life"
+        },
+        {
+          "kind": "topic",
+          "name": "Disability"
+        },
+        {
+          "kind": "topic",
+          "name": "Accident"
+        },
+        {
+          "kind": "topic",
+          "name": "Legal expenses"
+        },
+        {
+          "kind": "topic",
+          "name": "Travel"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/insurer.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "Insurer",
+      "description": "Insurance companies and health insurance funds.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Insurer"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/landlord.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "Landlord",
+      "description": "Landlords, property managers and housing companies.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Landlord"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/money.yaml",
+      "language": "en",
+      "kind": "topic",
+      "name": "Money",
+      "description": "A topic for each account and investment, from the current account to retirement savings; Lekto files the documents.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Money"
+        },
+        {
+          "kind": "topic",
+          "name": "Current account"
+        },
+        {
+          "kind": "topic",
+          "name": "Savings account"
+        },
+        {
+          "kind": "topic",
+          "name": "Fixed deposit"
+        },
+        {
+          "kind": "topic",
+          "name": "Brokerage account"
+        },
+        {
+          "kind": "topic",
+          "name": "Credit card"
+        },
+        {
+          "kind": "topic",
+          "name": "Loan"
+        },
+        {
+          "kind": "topic",
+          "name": "Home savings"
+        },
+        {
+          "kind": "topic",
+          "name": "Retirement savings"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/phone-and-internet.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "Phone and internet",
+      "description": "Providers of mobile, landline, internet and television.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "Phone and internet"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/school.yaml",
+      "language": "en",
+      "kind": "contact_group",
+      "name": "School",
+      "description": "Nurseries, schools, universities and other places of education.",
+      "things": [
+        {
+          "kind": "contact_group",
+          "name": "School"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/to-do.yaml",
+      "language": "en",
+      "kind": "tag",
+      "name": "To do",
+      "description": "Documents still to be dealt with; given by hand only, never by Lekto.",
+      "things": [
+        {
+          "kind": "tag",
+          "name": "To do"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    },
+    {
+      "path": "tags/en/work.yaml",
+      "language": "en",
+      "kind": "topic",
+      "name": "Work",
+      "description": "Everything about work: contract, statements, references and letters with the employer.",
+      "things": [
+        {
+          "kind": "topic",
+          "name": "Work"
+        }
+      ],
+      "placeholders": [],
+      "exists": false
+    }
+  ]
+}

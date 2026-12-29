@@ -34,7 +34,13 @@ from pylekto._http import (
     offset_items,
     parse,
 )
-from pylekto.models import DocumentPatch, MailboxPatch, Problem, RuleCreate, WebhookCreated
+from pylekto.models import (
+    DocumentPatch,
+    MailboxPatch,
+    PresetWebhookSecretOut,
+    Problem,
+    RuleCreate,
+)
 
 from .conftest import (
     DOCUMENT_ID,
@@ -194,6 +200,10 @@ REFUSED: dict[
     "documents_upload_unsupported": (
         lambda lekto, _: lekto.documents.upload(b"made up", "documents_upload_unsupported.txt"),
         LektoApiError,
+    ),
+    "proposals_reject_refused": (
+        lambda lekto, recorded: lekto.proposals.reject(recorded.segment(2)),
+        LektoConflictError,
     ),
     "events_listen_refused": (lambda lekto, _: _first_event(lekto), LektoRateLimitError),
 }
@@ -472,14 +482,13 @@ async def test_answer_the_models_do_not_describe(api: Api, lekto: LektoClient) -
 def test_an_answer_that_does_not_fit_shows_no_secret() -> None:
     """The cause names the field and the error, not the end of the signing secret pydantic shows."""
     secret = "whsec_TWFkZSB1cCBmb3IgYSByZXZpZXchIDEyMzQ1"
-    recorded = snapshot("webhooks_create").body
-    answer = {key: value for key, value in recorded.items() if key != "name"} | {"secret": secret}
-    request = httpx2.Request("POST", f"{URL}/api/v1/webhooks")
-    response = httpx2.Response(201, json=answer, request=request)
+    request = httpx2.Request("POST", f"{URL}/api/v1/made-up")
+    response = httpx2.Response(201, json={"secret": secret}, request=request)
     with pytest.raises(
-        LektoResponseError, match=r"^Lekto's answer to POST /api/v1/webhooks is no WebhookCreated$"
+        LektoResponseError,
+        match=r"^Lekto's answer to POST /api/v1/made-up is no PresetWebhookSecretOut$",
     ) as raised:
-        parse(response, WebhookCreated)
+        parse(response, PresetWebhookSecretOut)
     assert secret[-16:] not in told(raised.value)
     assert "ValidationError" not in told(raised.value)
     assert str(raised.value.__cause__) == "name: missing"

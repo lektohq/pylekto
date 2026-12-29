@@ -1,0 +1,36 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/folder-rules/{id}",
+  "path": "/folder-rules/01a2c411-bb4f-74bf-b260-c09cef931dfa",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "id": "01a2c411-bb4f-74bf-b260-c09cef931dfa",
+    "folder_id": "01a2c411-bac1-75b2-b6ac-b1bc90283531",
+    "name": "Muster Folder Rule",
+    "priority": 100,
+    "conditions": {
+      "all": [
+        {
+          "field": "file_type",
+          "op": "is",
+          "value": "pdf"
+        }
+      ],
+      "not": false
+    },
+    "user_id": "01a2c406-066e-76f4-8ffe-d7c9d376374c",
+    "space_id": null,
+    "enabled": true,
+    "disabled_reason": null,
+    "created_at": "2026-12-29T23:10:26.127778Z",
+    "updated_at": "2026-12-29T23:10:26.127778Z"
+  }
+}

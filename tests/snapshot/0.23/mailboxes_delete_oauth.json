@@ -1,0 +1,15 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "DELETE",
+  "operation": "/mailboxes/{id}",
+  "path": "/mailboxes/01a2c411-baa0-706a-9b2f-80036f13fe3f",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 204,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null
+}

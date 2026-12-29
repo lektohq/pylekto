@@ -10,8 +10,8 @@ from pylekto.models import (
     DeliverySummaryOut,
     PresetExportOut,
     WebhookCreate,
-    WebhookCreated,
-    WebhookOut,
+    WebhookCreatedAny,
+    WebhookOutAny,
     WebhookPatch,
 )
 from pylekto.resources._base import Resource
@@ -23,7 +23,9 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
-_WEBHOOKS = Answer(list[WebhookOut])
+_CREATED: Answer[WebhookCreatedAny] = Answer(WebhookCreatedAny)
+_WEBHOOK: Answer[WebhookOutAny] = Answer(WebhookOutAny)
+_WEBHOOKS: Answer[list[WebhookOutAny]] = Answer(list[WebhookOutAny])
 
 
 class WebhooksResource(Resource):
@@ -32,7 +34,7 @@ class WebhooksResource(Resource):
     To receive what they send, see :mod:`pylekto.webhooks`.
     """
 
-    async def list(self, *, owner: Id | None = None) -> builtins.list[WebhookOut]:
+    async def list(self, *, owner: Id | None = None) -> builtins.list[WebhookOutAny]:
         """Return the caller's webhooks, or those of another user (admins).
 
         Args:
@@ -45,7 +47,7 @@ class WebhooksResource(Resource):
         """
         return await self._http.call_as("GET", "/webhooks", _WEBHOOKS, params=query(owner=owner))
 
-    async def create(self, webhook: WebhookCreate) -> WebhookCreated:
+    async def create(self, webhook: WebhookCreate) -> WebhookCreatedAny:
         """Create a webhook; the answer holds its secret, which Lekto never shows again.
 
         The webhook belongs to the token that creates it: revoking the token deletes it.
@@ -62,9 +64,9 @@ class WebhooksResource(Resource):
                 store(created.secret.get_secret_value())
 
         """
-        return await self._http.call("POST", "/webhooks", WebhookCreated, json=body(webhook))
+        return await self._http.call_as("POST", "/webhooks", _CREATED, json=body(webhook))
 
-    async def get(self, webhook_id: Id) -> WebhookOut:
+    async def get(self, webhook_id: Id) -> WebhookOutAny:
         """Return a webhook.
 
         Args:
@@ -75,9 +77,9 @@ class WebhooksResource(Resource):
             hook = await lekto.webhooks.get(webhook_id)
 
         """
-        return await self._http.get(t"/webhooks/{webhook_id}", WebhookOut)
+        return await self._http.call_as("GET", t"/webhooks/{webhook_id}", _WEBHOOK)
 
-    async def update(self, webhook_id: Id, changes: WebhookPatch) -> WebhookOut:
+    async def update(self, webhook_id: Id, changes: WebhookPatch) -> WebhookOutAny:
         """Change a webhook or switch it on or off; only the values set in ``changes`` change.
 
         Args:
@@ -89,8 +91,8 @@ class WebhooksResource(Resource):
             await lekto.webhooks.update(webhook_id, WebhookPatch(active=False))
 
         """
-        return await self._http.call(
-            "PATCH", t"/webhooks/{webhook_id}", WebhookOut, json=body(changes)
+        return await self._http.call_as(
+            "PATCH", t"/webhooks/{webhook_id}", _WEBHOOK, json=body(changes)
         )
 
     async def delete(self, webhook_id: Id) -> None:
@@ -106,7 +108,7 @@ class WebhooksResource(Resource):
         """
         await self._http.call_empty("DELETE", t"/webhooks/{webhook_id}")
 
-    async def renew_secret(self, webhook_id: Id) -> WebhookCreated:
+    async def renew_secret(self, webhook_id: Id) -> WebhookCreatedAny:
         """Give a webhook a new secret; the old one stays valid for a while.
 
         Args:
@@ -118,9 +120,9 @@ class WebhooksResource(Resource):
             store(renewed.secret)
 
         """
-        return await self._http.call("POST", t"/webhooks/{webhook_id}/secret", WebhookCreated)
+        return await self._http.call_as("POST", t"/webhooks/{webhook_id}/secret", _CREATED)
 
-    async def stop_signing(self, webhook_id: Id) -> WebhookOut:
+    async def stop_signing(self, webhook_id: Id) -> WebhookOutAny:
         """Send a webhook's requests unsigned from now on.
 
         Args:
@@ -131,7 +133,7 @@ class WebhooksResource(Resource):
             await lekto.webhooks.stop_signing(webhook_id)
 
         """
-        return await self._http.call("DELETE", t"/webhooks/{webhook_id}/secret", WebhookOut)
+        return await self._http.call_as("DELETE", t"/webhooks/{webhook_id}/secret", _WEBHOOK)
 
     async def test(self, webhook_id: Id) -> DeliveryOut:
         """Send a webhook a test request and return how it went.

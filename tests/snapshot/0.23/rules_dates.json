@@ -1,0 +1,18 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/rules/dates",
+  "path": "/rules/dates",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "time": "07:00",
+    "time_zone": "UTC"
+  }
+}

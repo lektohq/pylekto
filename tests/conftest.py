@@ -89,6 +89,7 @@ def me(**changes: Any) -> dict[str, Any]:
         "api_version": API_VERSION,
         "instance_id": INSTANCE_ID,
         "shortcut_url": None,
+        "currency": "EUR",
         "preferences": {"character_keys": True},
     } | changes
 

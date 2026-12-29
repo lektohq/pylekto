@@ -1,0 +1,26 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "PATCH",
+  "operation": "/tags/{id}",
+  "path": "/tags/01a2c411-7f82-73c1-a4f2-f11504782f73",
+  "params": {},
+  "json": {
+    "closed": true
+  },
+  "data": {},
+  "files": [],
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/problem+json"
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Unprocessable Content",
+    "status": 422,
+    "detail": "only a document tag can be closed",
+    "reason": {
+      "code": "closed_document_tags_only",
+      "params": {}
+    }
+  }
+}

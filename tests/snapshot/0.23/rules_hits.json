@@ -1,0 +1,22 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/rules/{id}/apply/hits/{document_id}",
+  "path": "/rules/01a2c411-a47e-7313-a99f-666397e88c54/apply/hits/01a2c406-ccd8-7685-9d81-d387e000b0e7",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "hits": [
+      {
+        "value": "Muster",
+        "occurrences": []
+      }
+    ]
+  }
+}

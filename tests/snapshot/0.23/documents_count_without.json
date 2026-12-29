@@ -1,0 +1,24 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/count",
+  "path": "/documents/count",
+  "params": {
+    "contact_id": [
+      "01a2c406-c667-7527-8a02-5725e510577c"
+    ],
+    "without": [
+      "contact"
+    ]
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "total": 4
+  }
+}

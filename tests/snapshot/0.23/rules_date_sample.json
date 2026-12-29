@@ -1,0 +1,29 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "POST",
+  "operation": "/rules/dates/sample",
+  "path": "/rules/dates/sample",
+  "params": {},
+  "json": {
+    "date": {
+      "base": "document_date",
+      "shift": {
+        "count": 1,
+        "unit": "years"
+      }
+    }
+  },
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "document_id": "01a2c406-d5cc-7783-9680-6c02533da2a5",
+    "title": "SF-Einstufung 2026",
+    "day": "2026-01-05",
+    "reached": "2027-01-05",
+    "passed": false
+  }
+}

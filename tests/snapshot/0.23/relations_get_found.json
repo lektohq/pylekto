@@ -1,0 +1,106 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/{id}/relations",
+  "path": "/documents/01a2c413-2706-7112-b009-97c8ac370099/relations",
+  "params": {},
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "refers_to": [
+      {
+        "document": {
+          "id": "01a2c413-0aa4-737c-a39b-b92a0c6b5b36",
+          "title": "Muster Objection",
+          "document_type_id": "01a2c411-c21f-73a2-b665-b215ae6b77cf",
+          "contact_id": "01a2c411-c1a0-74d7-9af3-68e0c537635b",
+          "document_date": "2025-03-14",
+          "in_trash": false,
+          "hidden": false
+        },
+        "origin": "lekto",
+        "state": "set",
+        "evidence": {
+          "kind": "letter_date",
+          "date": "2025-03-14"
+        },
+        "created_at": "2026-12-29T23:12:07.922474Z",
+        "decided_at": null,
+        "changeable": true
+      },
+      {
+        "document": {
+          "id": "01a2c412-ee4f-775f-a197-e94d6c3895b0",
+          "title": "Muster Statement",
+          "document_type_id": "01a2c411-c244-727f-a24f-549a44a9cc5c",
+          "contact_id": "01a2c411-c1a0-74d7-9af3-68e0c537635b",
+          "document_date": "2025-03-03",
+          "in_trash": false,
+          "hidden": false
+        },
+        "origin": "lekto",
+        "state": "set",
+        "evidence": {
+          "kind": "period",
+          "field_id": "01a2c411-c26b-7337-9bb3-a28cba37dfba",
+          "period": "2025-02"
+        },
+        "created_at": "2026-12-29T23:12:05.166015Z",
+        "decided_at": null,
+        "changeable": true
+      },
+      {
+        "document": {
+          "id": "01a2c411-c2bc-7043-b07e-0dcc3cb17666",
+          "title": "Muster Agreement",
+          "document_type_id": "01a2c411-c1f7-70eb-8461-5ab3043962ac",
+          "contact_id": "01a2c411-c1a0-74d7-9af3-68e0c537635b",
+          "document_date": "2024-01-02",
+          "in_trash": false,
+          "hidden": false
+        },
+        "origin": "lekto",
+        "state": "set",
+        "evidence": {
+          "kind": "target",
+          "fact_kind": null,
+          "value": null,
+          "date": "2024-01-02"
+        },
+        "created_at": "2026-12-29T23:12:05.166015Z",
+        "decided_at": null,
+        "changeable": true
+      }
+    ],
+    "referred_by": [
+      {
+        "document": {
+          "id": "01a2c413-4414-7394-842d-978444886db7",
+          "title": "Muster Reminder",
+          "document_type_id": "01a2c411-c21f-73a2-b665-b215ae6b77cf",
+          "contact_id": "01a2c411-c1a0-74d7-9af3-68e0c537635b",
+          "document_date": "2025-05-05",
+          "in_trash": false,
+          "hidden": false
+        },
+        "origin": "lekto",
+        "state": "set",
+        "evidence": {
+          "kind": "fact",
+          "fact_kind": "invoice_number",
+          "value": "MU-2025-0402"
+        },
+        "created_at": "2026-12-29T23:12:16.745420Z",
+        "decided_at": null,
+        "changeable": true
+      }
+    ],
+    "suggested": [],
+    "editable": true
+  }
+}

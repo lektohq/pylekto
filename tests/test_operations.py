@@ -35,6 +35,10 @@ ANSWERS: dict[str, Call] = {
     "mailboxes_create": lambda lekto, r: lekto.mailboxes.create(
         MailboxCreate.model_validate(r.json)
     ),
+    "mailboxes_create_oauth": lambda lekto, r: lekto.mailboxes.create(
+        MailboxCreate.model_validate(r.json)
+    ),
+    "mailboxes_oauth": lambda lekto, _: lekto.mailboxes.oauth(),
     "mailboxes_list": lambda lekto, _: lekto.mailboxes.list(),
     "mailboxes_get": lambda lekto, r: lekto.mailboxes.get(r.segment(2)),
     "mailboxes_update": lambda lekto, r: lekto.mailboxes.update(
@@ -132,6 +136,7 @@ ANSWERS: dict[str, Call] = {
 EMPTY: dict[str, Call] = {
     "mail_rules_delete": lambda lekto, r: lekto.mail_rules.delete(r.segment(2)),
     "mailboxes_delete": lambda lekto, r: lekto.mailboxes.delete(r.segment(2)),
+    "mailboxes_delete_oauth": lambda lekto, r: lekto.mailboxes.delete(r.segment(2)),
     "folder_rules_delete": lambda lekto, r: lekto.folder_rules.delete(r.segment(2)),
     "intake_folders_delete": lambda lekto, r: lekto.intake_folders.delete(r.segment(2)),
     "webhooks_delete": lambda lekto, r: lekto.webhooks.delete(r.segment(2)),

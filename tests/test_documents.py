@@ -31,6 +31,7 @@ type Call = Callable[[LektoClient, Snapshot], Awaitable[object]]
 
 ANSWERS: dict[str, Call] = {
     "documents_page": lambda lekto, _: lekto.documents.page(limit=5),
+    "documents_order": lambda lekto, _: lekto.documents.order(sort="document_date", in_inbox=False),
     "documents_count": lambda lekto, _: lekto.documents.count(),
     "documents_facets": lambda lekto, _: lekto.documents.facets(),
     "documents_sums": lambda lekto, r: lekto.documents.sums(r.params["sum_field_id"]),
@@ -98,6 +99,9 @@ ANSWERS: dict[str, Call] = {
         r.segment(2), ConfirmRequest.model_validate(r.json)
     ),
     "documents_bulk": lambda lekto, r: lekto.documents.bulk(BulkRequest.model_validate(r.json)),
+    "documents_bulk_tab": lambda lekto, r: lekto.documents.bulk(
+        BulkRequest.model_validate(r.json), inbox_tab="intervene"
+    ),
     "documents_bulk_progress": lambda lekto, r: lekto.documents.bulk_progress(r.segment(3)),
     "documents_bulk_set_field": lambda lekto, r: lekto.documents.bulk(
         BulkRequest.model_validate(r.json)
@@ -130,6 +134,7 @@ ANSWERS: dict[str, Call] = {
     "search_status": lambda lekto, _: lekto.search.status(),
     "search_check": lambda lekto, _: lekto.search.check(),
     "relations_get": lambda lekto, r: lekto.relations.get(r.segment(2)),
+    "relations_get_found": lambda lekto, r: lekto.relations.get(r.segment(2)),
     "relations_add": lambda lekto, r: lekto.relations.add(r.segment(2), r.json["document_id"]),
     "relations_remove": lambda lekto, r: lekto.relations.remove(r.segment(2), r.segment(4)),
 }
@@ -184,7 +189,9 @@ async def test_confirm_with_open_fields(api: Api, lekto: LektoClient) -> None:
 
 async def test_confirm_without_changes(api: Api, lekto: LektoClient) -> None:
     """Confirming without a request sends an empty one."""
-    api.answer("POST", f"/documents/{DOCUMENT_ID}/confirm", 202, json={"id": DOCUMENT_ID})
+    api.answer(
+        "POST", f"/documents/{DOCUMENT_ID}/confirm", 202, json={"id": DOCUMENT_ID, "access": None}
+    )
     answer = await lekto.documents.confirm(DOCUMENT_ID)
     assert str(answer.id) == DOCUMENT_ID
     assert json.loads(api.requests[-1].content) == {}
@@ -252,7 +259,7 @@ async def test_edit_pages(api: Api, lekto: LektoClient) -> None:
 
 
 async def test_edit(api: Api, lekto: LektoClient) -> None:
-    """An edit sends its parts, other documents, the target and files as multipart parts."""
+    """An edit sends its parts, other documents, the target, files and what was read of them."""
     recorded = snapshot("documents_edit")
     api.answer("POST", recorded.path, recorded.status, json=recorded.body)
     other = "0199a3c4-0000-7000-8000-0000000000bb"
@@ -262,12 +269,14 @@ async def test_edit(api: Api, lekto: LektoClient) -> None:
         files=[("more.pdf", b"%PDF-1.4")],
         documents=[UUID(other)],
         target=recorded.segment(2),
+        originals={UUID(other): "ab" * 32},
     )
     assert plain(answer) == expected(answer, recorded)
     sent = form(api)
     assert b'name="parts"\r\n\r\n' + recorded.data["parts"].encode() in sent
     assert b'name="documents"\r\n\r\n["' + other.encode() + b'"]' in sent
     assert b'name="target"\r\n\r\n' + recorded.segment(2).encode() in sent
+    assert b'name="originals"\r\n\r\n{"' + other.encode() + b'": "' + b"ab" * 32 + b'"}' in sent
     assert b'name="files"; filename="more.pdf"' in sent
 
 

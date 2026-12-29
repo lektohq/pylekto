@@ -8,15 +8,16 @@ _CONFIGURATION: Answer[ConfigurationOutAny] = Answer(ConfigurationOutAny)
 
 
 class ConfigurationResource(Resource):
-    """Lekto's settings, as the API and the worker read them (admins only)."""
+    """Lekto's settings, as the API and the worker read them."""
 
     async def get(self) -> ConfigurationOutAny:
         """Return every setting with its value, its source and its default.
 
-        Needs an admin (403 otherwise). A secret shows only whether it is set and the file it
-        came from. ``worker`` is the worker's own report from its last start; ``differs`` marks a
-        setting it reads otherwise than the API. Read only: the settings come from the
-        environment and the configuration file.
+        For admins, from Lekto 0.24.0 on for who has the right ``manage:system`` (403 otherwise).
+        A secret shows only whether it is set and the file it came from. ``worker`` is the
+        worker's own report from its last start; ``differs`` marks a setting it reads otherwise
+        than the API. Read only: the settings come from the environment and the configuration
+        file.
 
         Example::
 

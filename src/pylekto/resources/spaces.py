@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from pylekto._http import body, parse, query
 from pylekto._versions import Answer
-from pylekto.models import MemberIn, SpaceCreate, SpaceOut, SpacePatch
+from pylekto.models import IntakeSpaceOut, MemberIn, SpaceCreate, SpaceOut, SpacePatch
 from pylekto.resources._base import Resource
 
 if TYPE_CHECKING:
@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
     from pylekto.types import Id
 
+_INTAKE = Answer(list[IntakeSpaceOut])
 _SPACES = Answer(list[SpaceOut])
 
 
@@ -33,6 +34,19 @@ class SpacesResource(Resource):
         return await self._http.call_as(
             "GET", "/spaces", _SPACES, params=query(all_users=all_users)
         )
+
+    async def intake(self) -> builtins.list[IntakeSpaceOut]:
+        """Return every space with its name and who edits it, for the mail and folder rules.
+
+        Also those the caller is no member of. Needs the right ``manage:intake``.
+
+        Example::
+
+            for space in await lekto.spaces.intake():
+                print(space.name, space.editors)
+
+        """
+        return await self._http.call_as("GET", "/intake-spaces", _INTAKE)
 
     async def create(self, space: SpaceCreate) -> SpaceOut:
         """Create a space, with members if given.

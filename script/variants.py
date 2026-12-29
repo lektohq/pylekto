@@ -10,7 +10,9 @@ optional fields.
 - **Which models:** those a client reads (answers, and what Lekto sends to a webhook), whose shape
   differs: their schema without texts, examples, deprecations and the values of choices (pylekto
   reads values it does not know as ``Unknown``), defaults included, with the shapes of the models
-  they name. A model that holds a changed one changes with it.
+  they name. A model that holds a changed one changes with it. A field an older API only leaves
+  out of its required ones is no difference (``settle``), nor is another name for a model of
+  the same shape (``align``).
 - **Inheritance:** where a newer shape only adds fields and keeps the others and its
   configuration as they were, its class inherits from the older one and declares the new fields
   alone (``ContactOut(ContactOutV0_15)``); after a break it stands alone.
@@ -190,6 +192,90 @@ def read_models(description: Mapping[str, Any]) -> set[str]:
             continue
         found.add(name)
         todo += _refs(schemas.get(name, {})) - found
+    return found
+
+
+def settled(older: Mapping[str, Any], newest: Mapping[str, Any]) -> set[tuple[str, str]]:
+    """Return the fields of the read models that only ``newest`` requires, by their component.
+
+    Each in the same outline in both, its default aside.
+    """
+    before, after = (item.get("components", {}).get("schemas", {}) for item in (older, newest))
+    found: set[tuple[str, str]] = set()
+    for component in read_models(older) & read_models(newest) & before.keys() & after.keys():
+        old, new = before[component], after[component]
+        fields = old.get("properties", {})
+        for name in set(new.get("required", [])) - set(old.get("required", [])):
+            if name in fields and _typed(fields[name]) == _typed(new["properties"][name]):
+                found.add((component, name))
+    return found
+
+
+def _typed(field: Mapping[str, Any]) -> Any:
+    """Return the outline of a field without its default."""
+    return _outline({key: value for key, value in field.items() if key != "default"})
+
+
+def settle(descriptions: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Return ``descriptions`` with each field of ``settled`` required in the older APIs too.
+
+    With the default it has in the newest one, or none.
+    """
+    newest = descriptions[max(descriptions, key=key)]
+    found: dict[str, dict[str, Any]] = {}
+    for api, description in descriptions.items():
+        found[api] = deepcopy(dict(description))
+        for component, name in sorted(settled(description, newest)):
+            schema = found[api]["components"]["schemas"][component]
+            after = newest["components"]["schemas"][component]["properties"][name]
+            schema["required"] = [*schema.get("required", []), name]
+            schema["properties"][name].pop("default", None)
+            if "default" in after:
+                schema["properties"][name]["default"] = after["default"]
+    return found
+
+
+def renamed(older: Mapping[str, Any], newest: Mapping[str, Any]) -> dict[str, str]:
+    """Return the components ``older`` names otherwise than ``newest``, with their name there.
+
+    Those of one shape in both, named at the same place of a component both have.
+    """
+    before, after = (item.get("components", {}).get("schemas", {}) for item in (older, newest))
+    old, new = shapes(older), shapes(newest)
+    found: dict[str, set[str]] = {}
+    for component in sorted(before.keys() & after.keys()):
+        for was, now in _paired(_outline(before[component]), _outline(after[component])):
+            if was not in after and old[was] == new[now] == old.get(now, new[now]):
+                found.setdefault(was, set()).add(now)
+    return {was: names.pop() for was, names in found.items() if len(names) == 1}
+
+
+def _paired(old: Any, new: Any) -> set[tuple[str, str]]:
+    """Return the components two outlines name at the same place, each by another name."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        was, now = old.get("$ref"), new.get("$ref")
+        if isinstance(was, str) and isinstance(now, str) and was != now:
+            return {(was.removeprefix(SCHEMAS), now.removeprefix(SCHEMAS))}
+        return set().union(*(_paired(old[name], new[name]) for name in old.keys() & new.keys()))
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return set().union(*(_paired(*pair) for pair in zip(old, new, strict=True)))
+    return set()
+
+
+def align(descriptions: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Return ``descriptions`` with each component of ``renamed`` under its newest name."""
+    newest = descriptions[max(descriptions, key=key)]
+    found: dict[str, dict[str, Any]] = {}
+    for api, description in descriptions.items():
+        text = json.dumps(description)
+        names = renamed(description, newest)
+        for was, now in names.items():
+            text = text.replace(json.dumps(SCHEMAS + was), json.dumps(SCHEMAS + now))
+        found[api] = json.loads(text)
+        schemas = found[api].get("components", {}).get("schemas", {})
+        for was, now in names.items():
+            schemas.setdefault(now, schemas[was])
+            del schemas[was]
     return found
 
 

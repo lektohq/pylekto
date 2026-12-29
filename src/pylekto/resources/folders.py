@@ -1,4 +1,7 @@
-"""``/intake-folders`` and ``/folder-rules``: documents that come in from folders (admins)."""
+"""``/intake-folders`` and ``/folder-rules``: documents that come in from folders.
+
+For admins, from Lekto 0.24.0 on for who has the right ``manage:intake``.
+"""
 
 from typing import TYPE_CHECKING, Unpack
 

@@ -400,6 +400,49 @@ def test_a_default_alone_makes_a_variant(tmp_path: Path) -> None:
     assert models.ContactOut.model_validate(contact).tags == ["inbox"]
 
 
+@pytest.mark.parametrize("default", [{}, {"default": None}], ids=["none", "null"])
+def test_a_field_that_only_becomes_required_makes_no_variant(
+    tmp_path: Path, default: dict[str, Any]
+) -> None:
+    """0.17 requires the note Lekto 0.16 answers as well: both read as one model, which has it."""
+    note = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+    old = {"ContactOut": strict(id={"type": "string"}), "ContactPage": OLD_SCHEMAS["ContactPage"]}
+    old["ContactOut"]["properties"]["note"] = {**note, **default}
+    new = deepcopy(old)
+    new["ContactOut"] = strict(id={"type": "string"}, note=note)
+    models, _, registry = reading(tmp_path, old, new, "ContactOut", "ContactPage")
+    assert not hasattr(models, "ContactOutV0_16")
+    assert "models.ContactOut:" not in registry
+    assert models.ContactOut.model_validate({"id": "c1", "note": None}).note is None
+    with pytest.raises(ValidationError, match="note"):
+        models.ContactOut.model_validate({"id": "c1"})
+
+
+def test_a_field_that_becomes_required_with_another_type_makes_a_variant(tmp_path: Path) -> None:
+    """The note is a number in 0.17: Lekto 0.16 may leave it out."""
+    old = {"ContactOut": strict(id={"type": "string"})}
+    old["ContactOut"]["properties"]["note"] = {"type": "string"}
+    new = {"ContactOut": strict(id={"type": "string"}, note={"type": "integer"})}
+    models, _, _ = reading(tmp_path, old, new, "ContactOut")
+    assert models.ContactOutV0_16.model_validate({"id": "c1"}).note is None
+    with pytest.raises(ValidationError, match="note"):
+        models.ContactOut.model_validate({"id": "c1"})
+
+
+def test_a_field_of_a_request_that_becomes_required_is_left_as_it_is() -> None:
+    """The rule is for what a client reads: what an older Lekto takes without a field stays."""
+
+    def require(schema: dict[str, Any]) -> None:
+        schema["required"] = ["name"]
+
+    apis = {
+        "0.16": description("0.16", OLD_SCHEMAS),
+        "0.17": description("0.17", newer(ContactPatch=require)),
+    }
+    assert variants.settled(apis["0.16"], apis["0.17"]) == set()
+    assert variants.settle(apis) == apis
+
+
 def laid_out(*, title: bool, versioned: bool) -> dict[str, Any]:
     """Return a contact whose layout shows its title by default or not, and a page of them."""
     found = contacts("person", "company", tags=[], versioned=versioned)
@@ -671,6 +714,46 @@ def test_a_model_renamed_in_the_same_shape_changes_no_shape() -> None:
     assert variants.shapes(described("IntakeRuleRefOut"))["MailOut"] == older
     changed = described("IntakeRuleRefOut", enabled={"type": "boolean"})
     assert variants.shapes(changed)["MailOut"] != older
+
+
+def trashed(name: str, **fields: Any) -> dict[str, Any]:
+    """Return a page of a document whose trash names another one, as the component ``name``."""
+    return {
+        name: strict(id={"type": "string"}, **fields),
+        "TrashOut": strict(into={"type": "array", "items": ref(name)}),
+        "PageOut": strict(trash=ref("TrashOut")),
+    }
+
+
+@pytest.mark.parametrize("both", [False, True], ids=["alone", "beside the new name"])
+def test_a_model_the_newest_api_only_names_otherwise_is_the_newest_in_a_variant(
+    tmp_path: Path, *, both: bool
+) -> None:
+    """0.17 names ``IntoOut`` ``RefOut`` and versions the page: the trash is one class in both."""
+    old = trashed("IntoOut") | (trashed("RefOut") if both else {})
+    old["TrashOut"] = trashed("IntoOut")["TrashOut"]
+    new = trashed("RefOut")
+    add_version(new["PageOut"])
+    models, _, registry = reading(tmp_path, old, new, "PageOut", "TrashOut")
+    page = models.PageOutV0_16.model_validate({"trash": {"into": [{"id": "d1"}]}})
+    assert type(page.trash) is models.TrashOut
+    assert type(page.trash.into[0]) is models.RefOut
+    assert issubclass(models.PageOut, models.PageOutV0_16)
+    assert "models.TrashOut:" not in registry
+    assert not hasattr(models, "IntoOutV0_16")
+
+
+def test_a_model_of_another_shape_under_a_new_name_keeps_its_own() -> None:
+    """Not a new name alone: the newest one has a title, or the old name stands for two models."""
+    newest = answering("0.17", trashed("RefOut", title={"type": "string"}), "PageOut")
+    apis = {"0.16": answering("0.16", trashed("IntoOut"), "PageOut"), "0.17": newest}
+    assert variants.renamed(apis["0.16"], newest) == {}
+    assert variants.align(apis) == apis
+    two = trashed("RefOut") | {"OtherOut": strict(id={"type": "string"})}
+    two["PageOut"] = strict(trash=ref("TrashOut"), into=ref("OtherOut"))
+    old = trashed("IntoOut")
+    old["PageOut"] = strict(trash=ref("TrashOut"), into=ref("IntoOut"))
+    assert variants.renamed(answering("0.16", old), answering("0.17", two)) == {}
 
 
 # Long enough that ruff wraps the field over lines.
@@ -1404,6 +1487,230 @@ UNCHECKED: dict[tuple[str, str], str] = {
             "preset_webhook_url_missing, preset_yaml_unreadable"
         ),
     ): "ReasonCode gains the reasons of presets (Lekto 0.23.2); Lekto 0.23.1 answers 422",
+    (
+        "0.23",
+        (
+            'GET /jobs ?kind was {"maxLength": 100, "type": "string"} {"type": "null"} and '
+            'is {"type": "null"} {"type": "string"}'
+        ),
+    ): (
+        "the kinds of jobs are named (Lekto 0.24.0); Lekto 0.23.2 takes each, and "
+        "lists none of a kind it lacks"
+    ),
+    **{
+        ("0.23", item): (
+            "the description names the values of a field (Lekto 0.24.0); Lekto 0.23.2 "
+            "takes each of them"
+        )
+        for item in (
+            (
+                'PATCH /documents/{} fields was {"additionalProperties": true, "type": '
+                '"object"} {"type": "null"} and is {"type": "null"} {"type": "object"}'
+            ),
+            ("PATCH /documents/{} fields{}"),
+            (
+                "POST /auth/tokens rights[]: manage:contacts, manage:contacts_create, "
+                "manage:document_types, manage:document_types_create, manage:fields, "
+                "manage:fields_create, manage:intake, manage:private_webhooks, manage:system, "
+                "manage:tags, manage:tags_create"
+            ),
+            (
+                'POST /documents metadata.fields was {"additionalProperties": true, "type": '
+                '"object"} and is {"type": "object"}'
+            ),
+            ("POST /documents metadata.fields{}"),
+            (
+                'POST /documents/{}/confirm changes.fields was {"additionalProperties": true, '
+                '"type": "object"} {"type": "null"} and is {"type": "null"} {"type": "object"}'
+            ),
+            ("POST /documents/{}/confirm changes.fields{}"),
+            (
+                'POST /documents/{}/dry-run fields was {"additionalProperties": true, "type": '
+                '"object"} {"type": "null"} and is {"type": "null"} {"type": "object"}'
+            ),
+            ("POST /documents/{}/dry-run fields{}"),
+        )
+    },
+    **{
+        ("0.23", item): ("a mailbox takes every mail (Lekto 0.24.0); Lekto 0.23.2 answers 422")
+        for item in (
+            ("PATCH /mailboxes/{} start: all"),
+            ("POST /mailboxes start: all"),
+        )
+    },
+    (
+        "0.23",
+        (
+            'POST /auth/tokens rights was {"maxItems": 23, "type": "array"} {"type": '
+            '"null"} and is {"maxItems": 32, "type": "array"} {"type": "null"}'
+        ),
+    ): (
+        "the rights of roles (Lekto 0.24.0); creating a token needs a session, so "
+        "pylekto has no method for it"
+    ),
+    (
+        "0.23",
+        (
+            "POST /documents metadata.review[].code: classifier_not_configured, "
+            "edit_too_many_pages, field_value_refused, glyphs_repaired, glyphs_unrepaired, "
+            "mail_file_not_replaceable, mail_oauth_client_refused, mail_oauth_ended, "
+            "mail_oauth_failed, mail_oauth_login_failed, mail_oauth_no_public_url, "
+            "mail_oauth_not_lasting, mail_oauth_secret_again, mail_oauth_unreachable, "
+            "mail_oauth_unreadable, mail_oauth_unsupported, mail_sign_in_first, "
+            "mail_too_complex, pages_changed_meanwhile, period_in_words, preset_refused, "
+            "proposal_decided, proposal_of_other_kind, right_missing, role_right_invalid, "
+            "roles_from_provider, token_right_not_held, totp_secret_unreadable"
+        ),
+    ): ("ReasonCode gains the reasons of Lekto 0.24.0; Lekto 0.23.2 answers 422"),
+    **{
+        ("0.23", item): (
+            "the form refuses a field it does not know (Lekto 0.24.0), of which pylekto sends none"
+        )
+        for item in (
+            (
+                'POST /documents the body was content: multipart/form-data required {"type": '
+                '"object"} and is content: multipart/form-data required '
+                '{"additionalProperties": false, "type": "object"}'
+            ),
+            (
+                "POST /documents/{}/edit the body was content: multipart/form-data required "
+                '{"type": "object"} and is content: multipart/form-data required '
+                '{"additionalProperties": false, "type": "object"}'
+            ),
+            (
+                "POST /documents/{}/edit/pages the body was content: multipart/form-data "
+                'required {"type": "object"} and is content: multipart/form-data required '
+                '{"additionalProperties": false, "type": "object"}'
+            ),
+            (
+                "POST /documents/{}/versions the body was content: multipart/form-data "
+                'required {"type": "object"} and is content: multipart/form-data required '
+                '{"additionalProperties": false, "type": "object"}'
+            ),
+            (
+                "PUT /contacts/{}/logo the body was content: multipart/form-data required "
+                '{"type": "object"} and is content: multipart/form-data required '
+                '{"additionalProperties": false, "type": "object"}'
+            ),
+        )
+    },
+    **{
+        ("0.23", item): (
+            "a field takes a whole JSON number as well (Lekto 0.24.0); Lekto 0.23.2 "
+            "answers 422 for one here, and takes the others"
+        )
+        for item in (
+            (
+                'POST /documents/bulk action.value was {"additionalProperties": false, "type": '
+                '"object"} {"type": "boolean"} {"type": "null"} {"type": "string"} and is '
+                '{"type": "null"}'
+            ),
+            (
+                'POST /documents/bulk action.value.amount was required {"type": "string"} and '
+                "is gone"
+            ),
+            (
+                'POST /documents/bulk action.value.currency was required {"type": "string"} '
+                "and is gone"
+            ),
+            (
+                'POST /documents/bulk action.value.end was required {"format": "date", "type": '
+                '"string"} and is gone'
+            ),
+            (
+                'POST /documents/bulk action.value.start was required {"format": "date", '
+                '"type": "string"} and is gone'
+            ),
+        )
+    },
+    (
+        "0.23",
+        (
+            'POST /documents/{}/confirm resume_at was {"default": "apply_rules"} {"type": '
+            '"string"} and is {"type": "string"}'
+        ),
+    ): (
+        "without it, a corrected document type has its fields read (Lekto 0.24.0); "
+        "Lekto 0.23.2 goes on from apply_rules"
+    ),
+    **{
+        ("0.23", item): (
+            "the description names the limit (Lekto 0.24.0); Lekto 0.23.2 takes parts of "
+            "up to 256 KiB"
+        )
+        for item in (
+            (
+                'POST /documents/{}/edit parts was required {"contentMediaType": '
+                '"application/json", "type": "string"} {"type": "array"} and is required '
+                '{"contentMediaType": "application/json", "type": "string"} {"maxItems": '
+                '41000, "type": "array"}'
+            ),
+            (
+                'POST /documents/{}/edit parts[].pages was required {"minItems": 1, "type": '
+                '"array"} and is required {"maxItems": 41000, "minItems": 1, "type": "array"}'
+            ),
+        )
+    },
+    **{
+        ("0.23", item): (
+            "the description names what Lekto reads (Lekto 0.24.0); Lekto 0.23.2 reads the same"
+        )
+        for item in (
+            ('POST /external/tasks/{}/result answer was {"default": null} and is required'),
+            (
+                'POST /external/tasks/{}/result producer was {"default": null} {"maxLength": '
+                '100, "type": "string"} {"type": "null"} and is {"default": null} '
+                '{"maxLength": 100, "minLength": 1, "pattern": '
+                '"^[^\\\\x00-\\\\x1f\\\\x7f-\\\\x9f\\\\u2028\\\\u2029]*'
+                "[^\\\\s\\\\x00-\\\\x1f\\\\x7f-\\\\x9f\\\\u2028\\\\u2029]"
+                '[^\\\\x00-\\\\x1f\\\\x7f-\\\\x9f\\\\u2028\\\\u2029]*$", '
+                '"type": "string"} {"type": "null"}'
+            ),
+            (
+                'POST /external/tasks/{}/result reason was {"default": null} {"type": "null"} '
+                '{"type": "string"} and is required {"minLength": 1, "pattern": "\\\\S", '
+                '"type": "string"}'
+            ),
+        )
+    },
+    **{
+        ("0.23", item): (
+            "a mailbox signs in with oauth in its place (Lekto 0.24.0), a field pylekto "
+            "refuses to send to an older Lekto"
+        )
+        for item in (
+            (
+                'POST /mailboxes host was required {"maxLength": 255, "minLength": 1, "type": '
+                '"string"} and is {"maxLength": 255, "minLength": 1, "type": "string"} '
+                '{"type": "null"}'
+            ),
+            (
+                'POST /mailboxes password was required {"format": "password", "maxLength": '
+                '1000, "minLength": 1, "type": "string", "writeOnly": true} and is {"format": '
+                '"password", "maxLength": 1000, "minLength": 1, "type": "string", "writeOnly": '
+                'true} {"type": "null"}'
+            ),
+            (
+                'POST /mailboxes port was required {"maximum": 65535.0, "minimum": 1.0, '
+                '"type": "integer"} and is {"maximum": 65535.0, "minimum": 1.0, "type": '
+                '"integer"} {"type": "null"}'
+            ),
+            (
+                'POST /mailboxes security was required {"type": "string"} and is {"type": '
+                '"null"} {"type": "string"}'
+            ),
+        )
+    },
+    (
+        "0.23",
+        (
+            'PUT /push/preferences kinds was required {"maxItems": 6, "type": "array"} and '
+            'is required {"maxItems": 7, "type": "array"}'
+        ),
+    ): ("a push of proposals (Lekto 0.24.0); Lekto 0.23.2 answers 422 for 7"),
+    ("0.23", ("PUT /push/preferences kinds[]: proposals")): (
+        "a push of proposals (Lekto 0.24.0); Lekto 0.23.2 answers 422"
+    ),
 }
 
 

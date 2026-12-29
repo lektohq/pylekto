@@ -98,6 +98,11 @@ that commit, release pylekto; Lekto raises its pin and is then published.
   Requests have one shape: one an older Lekto does not take (an operation, a query value, a body
   field; `_apis.OPERATIONS`, `_apis.SENT`) raises `LektoUnsupportedError` before sending. A test
   fails on a request the newest API lacks.
+  A field of an answer that an older API has with the same type and only does not require is no
+  difference: the generator requires it there too (`settle` in `script/variants.py`), and a test
+  wants it in a recording of each such API, or its reason in `UNPROVEN`
+  (`.knowledge/architecture/pylekto-reasons-generator.md`). Nor is a model Lekto names otherwise
+  in the same shape: it has its newest name in the older APIs too (`align`).
 - Every choice (an `enum` of strings, in the models) is `Literal[...] | Unknown`: a value a newer
   Lekto sends and pylekto does not know reads as `pylekto.Unknown` (a `str`) instead of failing,
   and goes back to Lekto as a filter. A plain `str` is no `Unknown`, so type checkers keep

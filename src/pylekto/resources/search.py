@@ -126,7 +126,9 @@ class SearchResource(Resource):
         await self._http.call_empty("POST", "/documents/search/warm")
 
     async def reindex(self) -> None:
-        """Rebuild the search index in the background (admins).
+        """Rebuild the search index in the background.
+
+        For admins, from Lekto 0.24.0 on for who has the right ``manage:system``.
 
         Example::
 
@@ -146,7 +148,9 @@ class SearchResource(Resource):
         return await self._http.get("/search/status", SearchStatusOut)
 
     async def check(self) -> IndexCheckOut:
-        """Compare the search index with the documents (admins).
+        """Compare the search index with the documents.
+
+        For admins, from Lekto 0.24.0 on for who has the right ``manage:system``.
 
         Example::
 

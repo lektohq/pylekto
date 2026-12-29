@@ -20,9 +20,14 @@ if TYPE_CHECKING:
 MODULES = (test_documents, test_master_data, test_operations, test_rules)
 ANSWERS = {name: call for module in MODULES for name, call in module.ANSWERS.items()}
 EMPTY = {name: call for module in MODULES for name, call in module.EMPTY.items()}
-# Recordings of a request an older API answers 422 to, which pylekto cannot refuse before
-# sending (``UNCHECKED`` in test_variants.py): the older API has none to replay.
-UNREFUSED = {"documents_bulk_set_field": "0.19"}
+# Recordings an older API has none of to replay, with the first API that has: of a request it
+# answers 422 to, which pylekto cannot refuse before sending (``UNCHECKED`` in test_variants.py),
+# or a second one of a request it takes, of an object its snapshot did not make.
+UNREFUSED = {
+    "documents_bulk_set_field": "0.19",
+    "mailboxes_delete_oauth": "0.23",
+    "relations_get_found": "0.23",
+}
 
 
 def test_the_tables_share_no_name() -> None:
@@ -62,12 +67,13 @@ async def _refused(api: Api, connected: LektoClient, speaks: str, name: str, cal
 
 
 def _first(name: str, newest: Snapshot) -> str:
-    """Return the first API with the recording's request: its operation, or a query value."""
+    """Return the first API with the recording's request: its operation, a query or body value."""
     taken = operation(newest.method, newest.operation)
     if taken in OPERATIONS:
         return OPERATIONS[taken]
     later = SENT.get(taken, {})
-    values = [later[f"?{key}"] for key in newest.params if f"?{key}" in later]
+    names = [*(f"?{key}" for key in newest.params), *(newest.json or {})]
+    values = [later[name] for name in names if name in later]
     if values:
         return max(values, key=lambda api: version_key(api) or (0, 0))
     return UNREFUSED[name]

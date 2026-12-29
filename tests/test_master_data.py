@@ -23,6 +23,7 @@ from pylekto.models import (
     MemberIn,
     OpenDecisionsIn,
     ProfilePatch,
+    ProposalCreate,
     RefIn,
     SpaceCreate,
     SpacePatch,
@@ -50,7 +51,10 @@ ANSWERS: dict[str, Call] = {
         r.segment(2), ProfilePatch.model_validate(r.json)
     ),
     "users_removal": lambda lekto, r: lekto.users.removal(r.segment(2)),
+    "roles_list": lambda lekto, _: lekto.roles.list(),
+    "roles_get": lambda lekto, r: lekto.roles.get(r.segment(2)),
     "spaces_list": lambda lekto, _: lekto.spaces.list(),
+    "spaces_intake": lambda lekto, _: lekto.spaces.intake(),
     "spaces_create": lambda lekto, r: lekto.spaces.create(SpaceCreate.model_validate(r.json)),
     "spaces_get": lambda lekto, r: lekto.spaces.get(r.segment(2)),
     "spaces_update": lambda lekto, r: lekto.spaces.update(
@@ -96,6 +100,7 @@ ANSWERS: dict[str, Call] = {
     "fields_create": lambda lekto, r: lekto.fields.create(FieldCreate.model_validate(r.json)),
     "fields_get": lambda lekto, r: lekto.fields.get(r.segment(2)),
     "fields_values": lambda lekto, r: lekto.fields.values(r.segment(2)),
+    "fields_document_count": lambda lekto, r: lekto.fields.document_count(r.segment(2)),
     "fields_update": lambda lekto, r: lekto.fields.update(
         r.segment(2), FieldPatch.model_validate(r.json)
     ),
@@ -131,6 +136,15 @@ ANSWERS: dict[str, Call] = {
     ),
     "fields_export": lambda lekto, r: lekto.fields.export(r.segment(2)),
     "tags_export": lambda lekto, r: lekto.tags.export(r.segment(2)),
+    "proposals_create": lambda lekto, r: lekto.proposals.create(
+        ProposalCreate.model_validate(r.json)
+    ),
+    "proposals_list": lambda lekto, _: lekto.proposals.list(),
+    "proposals_list_document": lambda lekto, r: lekto.proposals.list(
+        document_id=r.params["document_id"], status="open"
+    ),
+    "proposals_get": lambda lekto, r: lekto.proposals.get(r.segment(2)),
+    "proposals_reject": lambda lekto, r: lekto.proposals.reject(r.segment(2), r.json["note"]),
 }
 
 EMPTY: dict[str, Call] = {

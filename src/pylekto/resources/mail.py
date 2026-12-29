@@ -1,4 +1,7 @@
-"""``/mailboxes`` and ``/mail-rules``: documents that come in by mail (admins)."""
+"""``/mailboxes`` and ``/mail-rules``: documents that come in by mail.
+
+For admins, from Lekto 0.24.0 on for who has the right ``manage:intake``.
+"""
 
 from typing import TYPE_CHECKING, Unpack
 
@@ -11,6 +14,7 @@ from pylekto.models import (
     MailboxCreate,
     MailboxOutAny,
     MailboxPatch,
+    MailOAuthInfo,
     MailOut,
     MailPageOut,
     MailRuleCreate,
@@ -47,6 +51,19 @@ class MailboxesResource(Resource):
 
         """
         return await self._http.call_as("GET", "/mailboxes", _MAILBOXES)
+
+    async def oauth(self) -> MailOAuthInfo:
+        """Return the redirect URI to enter at a provider that signs in to its mailboxes.
+
+        None without ``LEKTO_PUBLIC_URL``. Signing in itself needs a browser session.
+
+        Example::
+
+            info = await lekto.mailboxes.oauth()
+            print(info.redirect_uri)
+
+        """
+        return await self._http.get("/mailboxes/oauth", MailOAuthInfo)
 
     async def create(self, mailbox: MailboxCreate) -> MailboxOutAny:
         """Create a mailbox.

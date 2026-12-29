@@ -39,8 +39,10 @@ from pylekto.resources import (
     OpenIdentifiersResource,
     PipelineResource,
     PresetsResource,
+    ProposalsResource,
     PushResource,
     RelationsResource,
+    RolesResource,
     RulesResource,
     SearchResource,
     SpacesResource,
@@ -118,8 +120,10 @@ class LektoClient:
         self.open_identifiers = OpenIdentifiersResource(http)
         self.pipeline = PipelineResource(http)
         self.presets = PresetsResource(http)
+        self.proposals = ProposalsResource(http)
         self.push = PushResource(http)
         self.relations = RelationsResource(http)
+        self.roles = RolesResource(http)
         self.rules = RulesResource(http)
         self.search = SearchResource(http)
         self.spaces = SpacesResource(http)

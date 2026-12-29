@@ -1,0 +1,33 @@
+{
+  "lekto_version": "0.24.0",
+  "method": "GET",
+  "operation": "/documents/{id}/series",
+  "path": "/documents/01a2c406-db34-723a-85d8-0bc8fc9c5ca1/series",
+  "params": {
+    "tz": "Europe/Berlin"
+  },
+  "json": null,
+  "data": {},
+  "files": [],
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "number": {
+      "kind": "customer_number",
+      "value": "8812447100"
+    },
+    "cadence": "quarterly",
+    "documents": 4,
+    "previous": null,
+    "next": {
+      "id": "01a2c406-db8e-7517-948a-efc14466e119",
+      "title": "Kreditkarte Februar 2026",
+      "document_date": "2026-02-28"
+    },
+    "next_date": null,
+    "next_period": null,
+    "state": null
+  }
+}
