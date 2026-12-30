@@ -3,12 +3,12 @@
 name-template: "pylekto $RESOLVED_VERSION 🦉"
 tag-template: "v$RESOLVED_VERSION"
 
-change-template: "- $TITLE ($NUMBERS)$BODY"
+pr-template: "- $CHANGE_TITLE ($PR_NUMBERS)$CHANGE_BODY"
 change-title-escapes: '\<*_&|'
-sort-by: merged_at
+sort-by: date
 sort-direction: ascending
 
-new-contributor-template: "- $AUTHOR_MENTION made their first contribution in #$NUMBER"
+new-contributor-template: "- $AUTHOR_MENTION made their first contribution in $CHANGE_REFERENCE"
 no-new-contributor-template: "<!-- no new contributors -->"
 
 group-changes:
