@@ -27,8 +27,11 @@ from pydantic import BaseModel
 from variants import ASIDE, DATA, align, key, settle, since, variants
 
 ROOT = Path(__file__).resolve().parent.parent
-# The schema of ``Unknown``, by the module models.py imports it from.
-UNKNOWN = {"type": "string", "x-python-type": "pylekto._unknown.Unknown"}
+# The schema of ``Unknown``: a file of its own beside the description, whose models
+# datamodel-codegen imports instead of writing them.
+UNKNOWN = {"$ref": "unknown.json#/$defs/Unknown"}
+UNKNOWN_FILE = {"$defs": {"Unknown": {"type": "string"}}}
+IMPORTED = ["--external-ref-mapping", "unknown.json=pylekto._unknown"]
 # The signed links Lekto hands out: kept off the repr of their model.
 HIDDEN = frozenset(
     {
@@ -122,7 +125,8 @@ def module(description: dict[str, Any], directory: Path) -> str:
     source = directory / "openapi.json"
     output = directory / "models.py"
     source.write_text(json.dumps(opened(hidden(description))), encoding="utf-8")
-    arguments = ["--input", str(source), "--output", str(output), *REPR]
+    (directory / "unknown.json").write_text(json.dumps(UNKNOWN_FILE), encoding="utf-8")
+    arguments = ["--input", str(source), "--output", str(output), *REPR, *IMPORTED]
     # Run in the repository, where the settings of datamodel-codegen stand.
     with contextlib.chdir(ROOT):
         result = main(arguments)
