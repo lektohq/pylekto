@@ -337,7 +337,7 @@ async def test_list_follows_the_cursor(api: Api, lekto: LektoClient) -> None:
 async def test_search_list_follows_the_offset(api: Api, lekto: LektoClient) -> None:
     """``search.list`` yields the hits of every page, each request at the next offset."""
     recorded = snapshot("search_page")
-    last = {**recorded.body, "items": [], "next_offset": None}
+    last: dict[str, Any] = {**recorded.body, "items": [], "next_offset": None}
     api.answer("POST", "/documents/search", json={**recorded.body, "next_offset": 5}, when={})
     api.answer("POST", "/documents/search", json=last, when={"offset": "5"})
     found = [hit async for hit in lekto.search.list("Strom", page_size=5)]
