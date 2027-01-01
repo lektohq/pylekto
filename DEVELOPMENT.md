@@ -18,7 +18,7 @@ uv run pytest                    # with coverage; fails below 95 %
 uv run typos
 uv run yamllint .
 uv run prek run --all-files      # every hook at once, as before each commit
-python3 -m unittest discover -s .github/scripts   # the next version, the pins of the actions
+python3 -m unittest discover -s .github/scripts   # the next version, pins, the age of a release
 ```
 
 Run all checks before every commit; `script/setup` installs them as a Git hook (`prek install`).

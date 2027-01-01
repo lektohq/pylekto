@@ -44,6 +44,12 @@ dev = [
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
+# Only releases at least 10 days old, as Renovate proposes them (renovate.json): uv keeps to it at
+# every resolution, transitive packages and Renovate's lock runs included. A security fix that is
+# younger gets an entry in `exclude-newer-package` for its package.
+[tool.uv]
+exclude-newer = "10 days"
+
 [tool.ruff]
 line-length = 100
 target-version = "py314"
