@@ -29,7 +29,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "covdefaults>=2.3.0",
-    "datamodel-code-generator>=0.88.0",
+    "datamodel-code-generator>=0.113.0",
     "mypy>=2.4.1",
     "prek>=0.5.9",
     "pytest>=9.2.0",

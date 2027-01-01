@@ -775,7 +775,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "covdefaults", specifier = ">=2.3.0" },
-    { name = "datamodel-code-generator", specifier = ">=0.88.0" },
+    { name = "datamodel-code-generator", specifier = ">=0.113.0" },
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "prek", specifier = ">=0.5.9" },
     { name = "pytest", specifier = ">=9.2.0" },
