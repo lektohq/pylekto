@@ -47,7 +47,7 @@ Before every commit (`script/setup` installs them as a Git hook):
 
 ```sh
 uv run prek run --all-files                       # Ruff, mypy, pytest (coverage ≥ 95 %), typos, yamllint
-python3 -m unittest discover -s .github/scripts   # the next version, the pins of the actions
+python3 -m unittest discover -s .github/scripts   # the next version, pins, the age of a release
 ```
 
 ## Layout
